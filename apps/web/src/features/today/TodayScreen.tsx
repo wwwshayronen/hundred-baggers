@@ -1,10 +1,9 @@
 import type { MetricKey, Report } from '@hb/shared';
-import { api, invalidate, useResource } from '../../api/index.ts';
+import { api, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { formatValue } from '../../lib/format.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { ScoreRing } from '../../ui/ScoreRing.tsx';
-import { useToast } from '../../ui/Toast.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { CopyOverviewButton } from '../report/ReportScreen.tsx';
 import { Paragraphs } from '../report/StoryTab.tsx';
@@ -38,19 +37,13 @@ function PriceSpark({ report }: { report: Report }) {
 
 export function TodayScreen() {
   const { data, loading } = useResource('today', api.today);
-  const toast = useToast();
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
 
-  const runNow = async () => {
-    toast('Claude is researching — this takes a few minutes');
-    await api.runResearch();
-    invalidate('today', 'reports');
-  };
 
   if (loading) return <main className="screen"><div className="skeleton" style={{ height: 60 }} /><div className="skeleton" style={{ height: 420 }} /></main>;
 
   const report = data?.report;
-  const deepDive = report && report.chapters.length > 1 ? report.chapters[report.chapters.length - 1]! : null;
+  const dives = data?.deepDives ?? [];
   const passes = report?.checklist.filter((c) => c.status === 'pass').length ?? 0;
 
   return (
@@ -58,7 +51,7 @@ export function TodayScreen() {
       <header className="screen-head">
         <div>
           <div className="eyebrow">{date}</div>
-          <h1 className="title-xl">{deepDive ? `Deep dive · day ${deepDive.day}` : 'Today’s pick'}</h1>
+          <h1 className="title-xl">Today’s pick</h1>
         </div>
         {report && <CopyOverviewButton report={report} />}
       </header>
@@ -68,7 +61,6 @@ export function TodayScreen() {
           <Icon name="sparkle" size={28} />
           <h2 className="title-l">Your first research arrives at 9:00</h2>
           <p className="body">Every morning Claude studies one small company that could grow 100× and explains it in plain language.</p>
-          <button className="btn primary" onClick={runNow}>Research one now</button>
         </section>
       )}
 
@@ -106,14 +98,6 @@ export function TodayScreen() {
             </div>
           </a>
 
-          {deepDive && (
-            <section className="card rise">
-              <div className="eyebrow" style={{ marginBottom: 6, color: 'var(--accent)' }}>New today</div>
-              <h2 className="title-m" style={{ marginBottom: 8 }}>{deepDive.title}</h2>
-              <Paragraphs text={deepDive.body.split(/\n\s*\n/).slice(0, 2).join('\n\n')} />
-              <a href={href({ name: 'report', id: report.id })} className="btn small" style={{ marginTop: 12 }}>Read all deep dives</a>
-            </section>
-          )}
 
           <section className="card rise">
             <h2 className="title-m" style={{ marginBottom: 4 }}>Your call</h2>
@@ -122,6 +106,24 @@ export function TodayScreen() {
           </section>
         </>
       )}
+
+      {dives.map((d) => {
+        const last = d.chapters[d.chapters.length - 1]!;
+        const fresh = d.chapters.length > 1;
+        return (
+          <section key={d.id} className="card rise">
+            <div className="spread" style={{ marginBottom: 6 }}>
+              <span className="eyebrow" style={{ color: 'var(--accent)' }}>{fresh ? `Deep dive · day ${last.day}` : 'Researching'} · {d.ticker}</span>
+              <span className="num muted" style={{ fontSize: 13 }}>fit {d.fitScore.toFixed(1)}</span>
+            </div>
+            <h2 className="title-m" style={{ marginBottom: 8 }}>{fresh ? last.title : `Claude is digging deeper into ${d.name}`}</h2>
+            {fresh
+              ? <Paragraphs text={last.body.split(/\n\s*\n/).slice(0, 2).join('\n\n')} />
+              : <p className="body">The next chapter arrives with tomorrow’s 9:00 research.</p>}
+            <a href={href({ name: 'report', id: d.id })} className="btn small" style={{ marginTop: 12 }}>Open {d.ticker}</a>
+          </section>
+        );
+      })}
 
       <NotifyPrompt compact />
     </main>

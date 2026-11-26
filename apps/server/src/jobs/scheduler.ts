@@ -1,59 +1,40 @@
 import { Cron } from 'croner';
+import type { Firestore } from 'firebase-admin/firestore';
 import type { Report } from '@hb/shared';
 import { config } from '../config.ts';
-import type { PushService } from '../push/pushService.ts';
-import type { ResearchService } from '../research/researchService.ts';
-import type { Store } from '../store/Store.ts';
+import { paths } from '../firebase.ts';
+import { sendPush } from '../push/pushService.ts';
 
-/** "09:00" minus N minutes → cron "0 8 * * *" */
-function cronAt(hhmm: string, minusMinutes = 0): string {
-  const [h, m] = hhmm.split(':').map(Number) as [number, number];
-  const total = (((h * 60 + m - minusMinutes) % 1440) + 1440) % 1440;
-  return `${total % 60} ${Math.floor(total / 60)} * * *`;
+export const todayIn = (tz: string) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date());
+
+/** Builds the 9:00 message from today's drop. Null when nothing new arrived today. */
+export async function todaysMessage(db: Firestore) {
+  const daily = (await db.doc(paths.daily(todayIn(config.timezone))).get()).data() as
+    | { pickId: string | null; deepDiveIds: string[] }
+    | undefined;
+  if (!daily) return null;
+  const pick = daily.pickId ? ((await db.doc(paths.report(daily.pickId)).get()).data() as Report | undefined) : undefined;
+  const dives = daily.deepDiveIds.length;
+  if (pick) {
+    return {
+      title: `Today’s pick: ${pick.ticker} · fit ${pick.fitScore}/10`,
+      body: dives ? `${pick.oneLiner} (+${dives} deep dive${dives > 1 ? 's' : ''})` : pick.oneLiner,
+    };
+  }
+  return dives ? { title: 'New deep dive ready', body: `${dives} stock${dives > 1 ? 's' : ''} you’re researching got a new chapter.` } : null;
 }
 
-export function notificationFor(report: Report): { title: string; body: string } {
-  const day = report.chapters.length;
-  return day > 1
-    ? { title: `Deep dive day ${day}: ${report.ticker}`, body: report.chapters[day - 1]!.title }
-    : { title: `Today's pick: ${report.ticker} · fit ${report.fitScore}/10`, body: report.oneLiner };
-}
-
-/**
- * Two daily jobs in the user's timezone:
- *  - research starts `researchLeadMinutes` before the notification time
- *  - the push goes out at the notification time (running research first if it hasn't finished)
- */
-export class Scheduler {
-  private jobs: Cron[] = [];
-
-  constructor(private store: Store, private research: ResearchService, private push: PushService) {}
-
-  async start() {
-    this.stop();
-    const { settings } = await this.store.read();
-    const opts = { timezone: settings.timezone, protect: true };
-
-    this.jobs.push(
-      new Cron(cronAt(settings.notifyAt, config.researchLeadMinutes), opts, () =>
-        this.research.runDaily().catch((e) => console.error('[research]', e)),
-      ),
-      new Cron(cronAt(settings.notifyAt), opts, () => this.notify().catch((e) => console.error('[notify]', e))),
-    );
-    console.log(`[scheduler] research ${config.researchLeadMinutes}m before ${settings.notifyAt}, push at ${settings.notifyAt} (${settings.timezone})`);
-  }
-
-  stop() {
-    this.jobs.forEach((j) => j.stop());
-    this.jobs = [];
-  }
-
-  async notify() {
-    await this.research.runDaily(); // no-op when already done today
-    const db = await this.store.read();
-    const report = db.reports.find((r) => r.id === db.todayReportId);
-    if (!report) return;
-    const n = notificationFor(report);
-    await this.push.broadcast({ ...n, url: '/#/today', tag: 'daily-report' });
-  }
+export function startScheduler(db: Firestore) {
+  const [h, m] = config.notifyAt.split(':').map(Number) as [number, number];
+  new Cron(`${m} ${h} * * *`, { timezone: config.timezone, protect: true }, async () => {
+    try {
+      const msg = await todaysMessage(db);
+      if (!msg) return console.warn('[notify] no research for today — nothing sent');
+      const sent = await sendPush(db, { ...msg, url: '/#/today', tag: 'daily-report' });
+      console.log(`[notify] sent to ${sent} device(s)`);
+    } catch (e) {
+      console.error('[notify]', e);
+    }
+  });
+  console.log(`[scheduler] push at ${config.notifyAt} ${config.timezone}`);
 }

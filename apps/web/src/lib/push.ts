@@ -1,4 +1,5 @@
 import { api } from '../api/index.ts';
+import { getFb } from '../firebase/client.ts';
 
 export type PushState = 'unsupported' | 'needs-install' | 'denied' | 'off' | 'on';
 
@@ -24,17 +25,17 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-/** Asks permission and registers this device for the daily 9:00 push. */
+/** Asks permission and registers this device (under the signed-in user) for the 9:00 push. */
 export async function enablePush(): Promise<PushState> {
-  const { key, enabled } = await api.pushKey();
-  if (!enabled || !key) throw new Error('The server has no push keys yet (VAPID_PUBLIC_KEY).');
+  const key = (await getFb())?.vapidPublicKey;
+  if (!key) throw new Error('Notifications aren’t set up on the server yet');
   const permission = await Notification.requestPermission();
   if (permission !== 'granted') return 'denied';
   const reg = await navigator.serviceWorker.ready;
   const sub =
     (await reg.pushManager.getSubscription()) ??
     (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) }));
-  await api.subscribe(sub.toJSON());
+  await api.savePushSubscription(sub.toJSON());
   return 'on';
 }
 

@@ -1,4 +1,4 @@
-import type { Holding, Report, ReportStatus, Settings, TodayPayload } from '@hb/shared';
+import type { Holding, Report, ReportStatus } from '@hb/shared';
 
 export interface ReportSummary {
   id: string;
@@ -13,24 +13,28 @@ export interface ReportSummary {
 
 export type PortfolioItem = Holding & { fitScore: number | null; oneLiner: string };
 
+export interface TodayData {
+  /** Today's new pick (shared by everyone). */
+  report: Report | null;
+  /** Stocks this user asked Claude to keep researching. */
+  deepDives: Report[];
+  portfolioCount: number;
+}
+
 export type Decision =
   | { action: 'add'; replaceSlot?: number; note?: string }
   | { action: 'keep-researching' }
   | { action: 'watchlist' }
   | { action: 'pass' };
 
-/** Everything the UI needs from a backend; implemented by the HTTP client and the demo. */
+/** Everything the UI needs; implemented by Firestore and by the demo. */
 export interface Api {
-  today(): Promise<TodayPayload>;
+  today(): Promise<TodayData>;
   reports(): Promise<ReportSummary[]>;
   report(id: string): Promise<Report>;
   decide(id: string, d: Decision): Promise<void>;
   portfolio(): Promise<PortfolioItem[]>;
   removeHolding(slot: number): Promise<void>;
-  settings(): Promise<Settings>;
-  saveSettings(patch: Partial<Settings>): Promise<Settings>;
-  pushKey(): Promise<{ key: string; enabled: boolean }>;
-  subscribe(sub: PushSubscriptionJSON): Promise<void>;
+  savePushSubscription(sub: PushSubscriptionJSON): Promise<void>;
   testPush(): Promise<void>;
-  runResearch(): Promise<void>;
 }

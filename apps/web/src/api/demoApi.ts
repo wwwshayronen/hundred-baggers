@@ -1,5 +1,5 @@
 import type { Report } from '@hb/shared';
-import { demoHistory, demoPortfolio, demoReport, demoSettings } from './demoData.ts';
+import { demoHistory, demoPortfolio, demoReport } from './demoData.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /** In-memory backend so the app is explorable before a server is connected. */
@@ -7,14 +7,17 @@ const state = {
   report: structuredClone(demoReport) as Report,
   history: structuredClone(demoHistory),
   portfolio: structuredClone(demoPortfolio) as PortfolioItem[],
-  settings: { ...demoSettings },
   focus: null as null | { reportId: string; ticker: string; day: number },
 };
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
 
 export const demoApi: Api = {
-  today: () => wait({ report: state.report, focus: state.focus, portfolioCount: state.portfolio.length }),
+  today: () => wait({
+    report: state.report,
+    deepDives: state.focus ? [state.report] : [],
+    portfolioCount: state.portfolio.length,
+  }),
   reports: () => wait(state.history),
   report: (id) => (id === state.report.id ? wait(state.report) : Promise.reject(new Error('Demo: only today’s report has full research'))),
   async decide(id, d) {
@@ -44,10 +47,6 @@ export const demoApi: Api = {
     state.portfolio = state.portfolio.filter((p) => p.slot !== slot);
     await wait(null);
   },
-  settings: () => wait(state.settings),
-  saveSettings: async (patch) => wait(Object.assign(state.settings, patch)),
-  pushKey: () => wait({ key: '', enabled: false }),
-  subscribe: () => wait(undefined),
+  savePushSubscription: () => wait(undefined),
   testPush: () => wait(undefined),
-  runResearch: () => wait(undefined, 900),
 };

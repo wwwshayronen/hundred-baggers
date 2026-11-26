@@ -1,4 +1,7 @@
-import { useDemo, useNeedsToken } from '../api/index.ts';
+import { resetCache, useDemo } from '../api/index.ts';
+import { useEffect } from 'react';
+import { SignInScreen } from '../features/auth/SignInScreen.tsx';
+import { useAuth } from '../firebase/auth.ts';
 import { HistoryScreen } from '../features/history/HistoryScreen.tsx';
 import { PortfolioScreen } from '../features/portfolio/PortfolioScreen.tsx';
 import { ReportScreen } from '../features/report/ReportScreen.tsx';
@@ -31,30 +34,28 @@ function Screen({ route }: { route: Route }) {
 export function App() {
   const route = useRoute();
   const demo = useDemo();
-  const needsToken = useNeedsToken();
+  const auth = useAuth();
+  const uid = auth.status === 'signed-in' ? auth.user.uid : null;
+  useEffect(() => resetCache(), [uid]);
   return (
     <ToastProvider>
       <div className="app">
         {demo && <a href={href({ name: 'setup' })} className="chip ok demo-pill">Demo data</a>}
-        {needsToken && route.name !== 'setup' ? (
-          <main className="screen">
-            <section className="card hero stack" style={{ alignItems: 'flex-start', marginTop: 40 }}>
-              <h1 className="title-l">Connect this phone</h1>
-              <p className="body">Your research server is private. Enter its access token once in Setup and you’re in.</p>
-              <a className="btn primary" href={href({ name: 'setup' })}>Go to Setup</a>
-            </section>
-          </main>
+        {!demo && auth.status === 'loading' ? (
+          <main className="screen"><div className="skeleton" style={{ height: 60 }} /><div className="skeleton" style={{ height: 420 }} /></main>
+        ) : !demo && auth.status !== 'signed-in' ? (
+          <SignInScreen unavailable={auth.status === 'unavailable'} />
         ) : (
           <Screen route={route} />
         )}
-        <nav className="tabbar" aria-label="Main">
+        {(demo || auth.status === 'signed-in') && <nav className="tabbar" aria-label="Main">
           {TABS.map((t) => (
             <a key={t.label} href={href(t.route)} aria-current={route.name === t.route.name ? 'page' : undefined}>
               <Icon name={t.icon} size={21} />
               {t.label}
             </a>
           ))}
-        </nav>
+        </nav>}
       </div>
     </ToastProvider>
   );

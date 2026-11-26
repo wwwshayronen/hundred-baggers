@@ -1,22 +1,17 @@
 import { serve } from '@hono/node-server';
 import { config } from './config.ts';
-import { FmpProvider } from './data/fmpProvider.ts';
+import { firebase } from './firebase.ts';
 import { createApp } from './http/app.ts';
-import { Scheduler } from './jobs/scheduler.ts';
-import { PushService } from './push/pushService.ts';
-import { ResearchService } from './research/researchService.ts';
-import { FileStore } from './store/FileStore.ts';
+import { ingestResearch } from './ingest/ingest.ts';
+import { startScheduler } from './jobs/scheduler.ts';
 
-const store = new FileStore(config.dataDir);
-const provider = config.fmpApiKey ? new FmpProvider(config.fmpApiKey) : null;
-if (!provider) console.warn('[data] FMP_API_KEY not set — Claude will gather numbers via web search');
+serve({ fetch: createApp().fetch, port: config.port }, (info) => console.log(`[http] listening on :${info.port}`));
 
-const research = new ResearchService(store, provider);
-const push = new PushService(store);
-const scheduler = new Scheduler(store, research, push);
-
-await scheduler.start();
-
-serve({ fetch: createApp({ store, research, push, scheduler }).fetch, port: config.port }, (info) =>
-  console.log(`[http] listening on :${info.port}`),
-);
+const fb = firebase();
+if (!fb) {
+  console.warn('[firebase] FIREBASE_SERVICE_ACCOUNT not set — serving the app only (no ingest, no 9:00 push)');
+} else {
+  // Each research push redeploys this service, so loading new drops on boot is enough.
+  ingestResearch(fb.db).catch((e) => console.error('[ingest]', e));
+  startScheduler(fb.db);
+}

@@ -5,25 +5,27 @@ Every morning at 9:00 you get a notification: Claude has researched one small co
 (each one has an ⓘ explainer), and lets you **add it**, **keep researching it** (Claude digs into a new angle the next
 day instead of picking a new stock), **watchlist** it, or **pass**.
 
-## What's inside
+## How it works
 
 ```
-packages/shared     Domain types shared by server and app (Report, Metric, Settings…)
-apps/server         Node + TypeScript (Hono)
-  research/         Claude prompts, web-search calls, JSON validation (zod), report assembly
-  data/             Fundamentals provider interface + Financial Modeling Prep adapter, metric math + grading
-  jobs/             Daily scheduler: research at 08:00, push at 09:00 (Asia/Jerusalem, configurable)
-  push/             Web Push (VAPID)
-  portfolio/        Add / swap / keep-researching / watchlist / pass rules
-  store/            Store interface + JSON-file implementation (swap for Postgres by implementing Store)
-  http/             REST API (/api/*) and static hosting of the PWA
-apps/web            React 19 + TypeScript + Vite PWA
-  app/              Hash router with View Transitions, app shell, tab bar
-  api/              Typed client, demo backend (fictional company) used when no server answers
-  charts/           Hand-built SVG charts with touch scrubbing + share-as-image
-  features/         today · report (story / numbers / risks / deep dives) · decide · portfolio · simulate · history · setup
-  lib/              glossary (ⓘ texts), simulation model, copy-overview builder, push helpers, formatting
-  sw.ts             Service worker: offline shell, cached reports, push + notification click
+07:13  Scheduled Claude session  ──  researches (web search), writes research/drafts/<date>.json
+                                     node tools/build-research.ts <date>  → research/<date>.json
+                                     git push
+       Railway redeploys         ──  server loads new research/*.json into Firestore on boot
+09:00  Server cron               ──  web push to every signed-in device
+       PWA                       ──  Google sign-in, reads reports from Firestore, per-user portfolio
+```
+
+No Claude API key: the research is done by a scheduled Claude session (see `research/GUIDE.md`).
+
+```
+packages/shared     Types, metric grading, research draft format + validation (dependency-free)
+tools/              build-research.ts, research-context.ts — run with plain `node`
+research/           GUIDE.md, drafts/, and one JSON drop per day
+apps/server         Hono on Railway: serves the PWA, ingests research into Firestore, 9:00 push,
+                    public /api/public/queue (stocks users asked to keep researching), auth proxy
+apps/web            React 19 + Vite PWA: Firebase Auth (Google), Firestore, charts, simulator
+firestore.rules     Reports read-only; each user owns users/{uid}/**
 ```
 
 ## Features
@@ -40,31 +42,15 @@ apps/web            React 19 + TypeScript + Vite PWA
   monthly additions, index-fund comparison and, per scenario, how many of the 10 stocks end up wiped out, flat, 5×, 20× or 100×.
 - **PWA** — installable, works offline for reports already loaded, 9:00 push notification.
 
-## Run locally
+## Setup
 
-```bash
-npm install
-cp apps/server/.env.example apps/server/.env   # add ANTHROPIC_API_KEY (+ FMP_API_KEY recommended)
-npm run vapid                                   # paste the two keys into .env
-npm run dev                                     # server :8787, app :5173 (proxied /api)
-npm run research:now -w @hb/server              # produce today's report immediately
-```
-
-With no server running, the app shows demo data for a fictional company so you can click through everything.
-
-## Deploy (Railway, one service)
-
-1. Create a service from this repo. Build: `npm install && npm run build`. Start: `npm start`.
-2. Add a **volume** mounted at `/data` and set `DATA_DIR=/data`.
-3. Set env vars from `apps/server/.env.example` (`ANTHROPIC_API_KEY`, `VAPID_*`, optional `FMP_API_KEY`, `APP_TOKEN`).
-4. Open the URL on your phone → **Add to Home Screen** → open it → **Setup** → turn on the 9:00 notification.
-   (On iPhone, web push only works from the home-screen app, iOS 16.4+.)
-
-The server hosts the PWA itself, so the service worker and push share one origin.
+1. Firebase: enable Google sign-in, create Firestore, publish `firestore.rules`, add the Railway domain to
+   Authorized domains, and add `https://<railway-domain>/__/auth/handler` to the OAuth client's redirect URIs.
+2. Railway variables: `FIREBASE_SERVICE_ACCOUNT` (service account JSON), `FIREBASE_WEB_CONFIG` (web config JSON),
+   `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`.
+3. Each push to `main` redeploys; new research drops are loaded on boot.
 
 ## Notes
 
-- Numbers come from Financial Modeling Prep when `FMP_API_KEY` is set; otherwise Claude gathers them with web search and
-  each metric is labelled "web research — double-check".
-- Model: `CLAUDE_MODEL` (default `claude-opus-5-5`). One report ≈ 2 Claude calls with up to 12 web searches each.
+- Numbers come from Claude's web research of filings and are marked "double-check before acting".
 - Research, not financial advice. The app tracks decisions; it never places trades.

@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, METRIC_META, SECTION_TITLES, type Metric, type MetricKey, type Report, type SectionId } from '@hb/shared';
+import { METRIC_META, SECTION_TITLES, type Metric, type MetricKey, type Report, type SectionId } from '@hb/shared';
 import type { PortfolioItem, ReportSummary } from './types.ts';
 
 /** Entirely fictional company used for the demo / offline preview. */
@@ -94,4 +94,3 @@ export const demoPortfolio: PortfolioItem[] = [
   addedAt: ago(30 * (6 - i)), note: '', fitScore: fit as number, oneLiner: 'Fictional demo company.',
 }));
 
-export const demoSettings = { ...DEFAULT_SETTINGS };
