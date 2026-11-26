@@ -1,0 +1,76 @@
+import { useState } from 'react';
+import type { Report } from '@hb/shared';
+import { api, useResource } from '../../api/index.ts';
+import { navigate } from '../../app/router.ts';
+import { buildOverview } from '../../lib/overview.ts';
+import { Icon } from '../../ui/Icon.tsx';
+import { ScoreRing } from '../../ui/ScoreRing.tsx';
+import { Segmented } from '../../ui/Segmented.tsx';
+import { useToast } from '../../ui/Toast.tsx';
+import { DecisionBar } from '../decide/DecisionBar.tsx';
+import { DeepDivesTab } from './DeepDivesTab.tsx';
+import { NumbersTab } from './NumbersTab.tsx';
+import { RisksTab } from './RisksTab.tsx';
+import { StoryTab } from './StoryTab.tsx';
+
+type Tab = 'story' | 'numbers' | 'risks' | 'dives';
+
+export function CopyOverviewButton({ report, label = false }: { report: Report; label?: boolean }) {
+  const toast = useToast();
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(buildOverview(report));
+      toast('Overview copied — paste it into any AI agent');
+    } catch {
+      toast('Copy failed — your browser blocked the clipboard');
+    }
+  };
+  return label
+    ? <button className="btn small" onClick={copy}><Icon name="copy" size={16} /> Copy overview</button>
+    : <button className="icon-btn" onClick={copy} aria-label="Copy overview for another AI agent"><Icon name="copy" size={18} /></button>;
+}
+
+export function ReportScreen({ id }: { id: string }) {
+  const { data: report, error } = useResource(`report:${id}`, () => api.report(id));
+  const [tab, setTab] = useState<Tab>('story');
+
+  if (error) return <main className="screen"><p className="muted">{error.message}</p></main>;
+  if (!report) return <main className="screen"><div className="skeleton" style={{ height: 120 }} /><div className="skeleton" style={{ height: 320 }} /></main>;
+
+  return (
+    <main className="screen">
+      <header className="spread">
+        <button className="icon-btn" onClick={() => history.length > 1 ? history.back() : navigate({ name: 'today' })} aria-label="Back"><Icon name="back" /></button>
+        <CopyOverviewButton report={report} label />
+      </header>
+
+      <section className="row" style={{ gap: 16 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="eyebrow">{report.exchange} · {report.sector}</div>
+          <h1 className="title-xl">{report.ticker}</h1>
+          <p className="muted">{report.name}</p>
+        </div>
+        <ScoreRing score={report.fitScore} />
+      </section>
+      <p style={{ fontSize: 17, fontWeight: 500 }}>{report.oneLiner}</p>
+
+      <Segmented label="Report sections" value={tab} onChange={setTab} options={[
+        { value: 'story', label: 'Story' },
+        { value: 'numbers', label: 'Numbers' },
+        { value: 'risks', label: 'Risks' },
+        { value: 'dives', label: report.chapters.length > 1 ? `Deep dives · ${report.chapters.length - 1}` : 'Deep dives' },
+      ]} />
+
+      {tab === 'story' && <StoryTab report={report} />}
+      {tab === 'numbers' && <NumbersTab report={report} />}
+      {tab === 'risks' && <RisksTab report={report} />}
+      {tab === 'dives' && <DeepDivesTab report={report} />}
+
+      <section className="card">
+        <h3 className="title-m" style={{ marginBottom: 12 }}>Your call</h3>
+        <DecisionBar report={report} />
+      </section>
+      <p className="faint" style={{ fontSize: 12 }}>Research written by Claude to help you think — not financial advice. Small companies can lose most of their value.</p>
+    </main>
+  );
+}

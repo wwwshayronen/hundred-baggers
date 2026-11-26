@@ -1,0 +1,129 @@
+import type { MetricKey, Report } from '@hb/shared';
+import { api, invalidate, useResource } from '../../api/index.ts';
+import { href } from '../../app/router.ts';
+import { formatValue } from '../../lib/format.ts';
+import { Icon } from '../../ui/Icon.tsx';
+import { ScoreRing } from '../../ui/ScoreRing.tsx';
+import { useToast } from '../../ui/Toast.tsx';
+import { DecisionBar } from '../decide/DecisionBar.tsx';
+import { CopyOverviewButton } from '../report/ReportScreen.tsx';
+import { Paragraphs } from '../report/StoryTab.tsx';
+import { NotifyPrompt } from './NotifyPrompt.tsx';
+
+const KEY_STATS: MetricKey[] = ['marketCap', 'revenueGrowth', 'roic'];
+
+function metric(report: Report, key: MetricKey) {
+  return report.sections.flatMap((s) => s.metrics).find((m) => m.key === key);
+}
+
+function PriceSpark({ report }: { report: Report }) {
+  const v = report.priceHistory.map((p) => p.value);
+  if (v.length < 2) return null;
+  const min = Math.min(...v), max = Math.max(...v);
+  const pts = v.map((y, i) => `${(i / (v.length - 1)) * 300},${70 - ((y - min) / (max - min || 1)) * 62}`);
+  const line = `M${pts.join(' L')}`;
+  return (
+    <svg viewBox="0 0 300 74" preserveAspectRatio="none" style={{ width: '100%', height: 74 }} aria-hidden="true">
+      <defs>
+        <linearGradient id="todayFill" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.3" />
+          <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={`${line} L300,74 L0,74 Z`} fill="url(#todayFill)" />
+      <path d={line} fill="none" stroke="var(--accent)" strokeWidth="2" vectorEffect="non-scaling-stroke" className="draw" strokeDasharray="2000" />
+    </svg>
+  );
+}
+
+export function TodayScreen() {
+  const { data, loading } = useResource('today', api.today);
+  const toast = useToast();
+  const date = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  const runNow = async () => {
+    toast('Claude is researching — this takes a few minutes');
+    await api.runResearch();
+    invalidate('today', 'reports');
+  };
+
+  if (loading) return <main className="screen"><div className="skeleton" style={{ height: 60 }} /><div className="skeleton" style={{ height: 420 }} /></main>;
+
+  const report = data?.report;
+  const deepDive = report && report.chapters.length > 1 ? report.chapters[report.chapters.length - 1]! : null;
+  const passes = report?.checklist.filter((c) => c.status === 'pass').length ?? 0;
+
+  return (
+    <main className="screen">
+      <header className="screen-head">
+        <div>
+          <div className="eyebrow">{date}</div>
+          <h1 className="title-xl">{deepDive ? `Deep dive · day ${deepDive.day}` : 'Today’s pick'}</h1>
+        </div>
+        {report && <CopyOverviewButton report={report} />}
+      </header>
+
+      {!report && (
+        <section className="card hero stack" style={{ alignItems: 'flex-start' }}>
+          <Icon name="sparkle" size={28} />
+          <h2 className="title-l">Your first research arrives at 9:00</h2>
+          <p className="body">Every morning Claude studies one small company that could grow 100× and explains it in plain language.</p>
+          <button className="btn primary" onClick={runNow}>Research one now</button>
+        </section>
+      )}
+
+      {report && (
+        <>
+          <a href={href({ name: 'report', id: report.id })} className="card hero rise" style={{ display: 'block' }}>
+            <div className="row" style={{ gap: 14, alignItems: 'flex-start' }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="row" style={{ gap: 10 }}>
+                  <span className="avatar">{report.ticker.slice(0, 4)}</span>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="title-l">{report.ticker}</div>
+                    <div className="muted" style={{ fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{report.name}</div>
+                  </div>
+                </div>
+              </div>
+              <ScoreRing score={report.fitScore} />
+            </div>
+            <p style={{ fontSize: 17, fontWeight: 500, margin: '14px 0 6px' }}>{report.oneLiner}</p>
+            <PriceSpark report={report} />
+            <div className="metric-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', marginTop: 8 }}>
+              {KEY_STATS.map((k) => {
+                const m = metric(report, k);
+                return (
+                  <div key={k}>
+                    <div className="faint" style={{ fontSize: 11 }}>{m?.label}</div>
+                    <div className={`num ${m?.grade ?? ''}`} style={{ fontWeight: 700, fontSize: 17 }}>{m ? formatValue(m.value, m.unit) : '—'}</div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="spread" style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
+              <span className="muted" style={{ fontSize: 13 }}>Passes {passes} of {report.checklist.length} 100-bagger checks</span>
+              <span className="row" style={{ gap: 4, color: 'var(--accent)', fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap' }}>Full research <Icon name="chevron" size={16} /></span>
+            </div>
+          </a>
+
+          {deepDive && (
+            <section className="card rise">
+              <div className="eyebrow" style={{ marginBottom: 6, color: 'var(--accent)' }}>New today</div>
+              <h2 className="title-m" style={{ marginBottom: 8 }}>{deepDive.title}</h2>
+              <Paragraphs text={deepDive.body.split(/\n\s*\n/).slice(0, 2).join('\n\n')} />
+              <a href={href({ name: 'report', id: report.id })} className="btn small" style={{ marginTop: 12 }}>Read all deep dives</a>
+            </section>
+          )}
+
+          <section className="card rise">
+            <h2 className="title-m" style={{ marginBottom: 4 }}>Your call</h2>
+            <p className="muted" style={{ fontSize: 13, marginBottom: 12 }}>{data!.portfolioCount} of 10 slots filled</p>
+            <DecisionBar report={report} />
+          </section>
+        </>
+      )}
+
+      <NotifyPrompt compact />
+    </main>
+  );
+}

@@ -1,0 +1,40 @@
+import { useRef, type ReactNode } from 'react';
+import { shareChart } from '../lib/shareChart.ts';
+import { Icon } from '../ui/Icon.tsx';
+import { useToast } from '../ui/Toast.tsx';
+
+/** Card around a chart with a one-tap share-as-image button. */
+export function ChartCard({ title, subtitle, children, footnote }: {
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+  footnote?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const toast = useToast();
+
+  const share = async () => {
+    const svg = ref.current?.querySelector<SVGSVGElement>('svg.chart');
+    if (!svg) return;
+    try {
+      const how = await shareChart(svg, title, subtitle);
+      if (how === 'downloaded') toast('Chart saved as image');
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') toast('Couldn’t share the chart');
+    }
+  };
+
+  return (
+    <section className="card" ref={ref}>
+      <div className="spread" style={{ alignItems: 'flex-start', marginBottom: 10 }}>
+        <div>
+          <h3 className="title-m">{title}</h3>
+          <p className="muted" style={{ fontSize: 13 }}>{subtitle}</p>
+        </div>
+        <button className="icon-btn" onClick={share} aria-label={`Share chart: ${title}`}><Icon name="share" size={18} /></button>
+      </div>
+      {children}
+      {footnote && <p className="chart-tip" style={{ marginTop: 10 }}>{footnote}</p>}
+    </section>
+  );
+}

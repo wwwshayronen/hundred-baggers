@@ -1,0 +1,16 @@
+{
+  "name": "hundred-baggers",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @hb/server & npm run dev -w @hb/web",
+    "build": "npm run build -w @hb/web",
+    "start": "npm run start -w @hb/server",
+    "typecheck": "npm run typecheck -w @hb/web && npm run typecheck -w @hb/server",
+    "test": "npm run test -w @hb/web",
+    "vapid": "npx web-push generate-vapid-keys"
+  },
+  "engines": { "node": ">=20" }
+}

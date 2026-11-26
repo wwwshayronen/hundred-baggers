@@ -1,0 +1,53 @@
+import type { Report } from '@hb/shared';
+import { demoHistory, demoPortfolio, demoReport, demoSettings } from './demoData.ts';
+import type { Api, PortfolioItem } from './types.ts';
+
+/** In-memory backend so the app is explorable before a server is connected. */
+const state = {
+  report: structuredClone(demoReport) as Report,
+  history: structuredClone(demoHistory),
+  portfolio: structuredClone(demoPortfolio) as PortfolioItem[],
+  settings: { ...demoSettings },
+  focus: null as null | { reportId: string; ticker: string; day: number },
+};
+
+const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
+
+export const demoApi: Api = {
+  today: () => wait({ report: state.report, focus: state.focus, portfolioCount: state.portfolio.length }),
+  reports: () => wait(state.history),
+  report: (id) => (id === state.report.id ? wait(state.report) : Promise.reject(new Error('Demo: only today’s report has full research'))),
+  async decide(id, d) {
+    const r = state.report;
+    if (id !== r.id) return;
+    const summary = state.history.find((h) => h.id === id);
+    if (d.action === 'keep-researching') {
+      r.status = 'researching';
+      state.focus = { reportId: id, ticker: r.ticker, day: r.chapters.length + 1 };
+    } else if (d.action === 'add') {
+      if (d.replaceSlot) state.portfolio = state.portfolio.filter((p) => p.slot !== d.replaceSlot);
+      const used = new Set(state.portfolio.map((p) => p.slot));
+      const slot = d.replaceSlot ?? [...Array(10).keys()].map((i) => i + 1).find((n) => !used.has(n))!;
+      state.portfolio.push({ slot, ticker: r.ticker, name: r.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', fitScore: r.fitScore, oneLiner: r.oneLiner });
+      state.portfolio.sort((a, b) => a.slot - b.slot);
+      r.status = 'added';
+      state.focus = null;
+    } else {
+      r.status = d.action === 'pass' ? 'passed' : 'watchlist';
+      state.focus = null;
+    }
+    if (summary) summary.status = r.status;
+    await wait(null);
+  },
+  portfolio: () => wait(state.portfolio),
+  async removeHolding(slot) {
+    state.portfolio = state.portfolio.filter((p) => p.slot !== slot);
+    await wait(null);
+  },
+  settings: () => wait(state.settings),
+  saveSettings: async (patch) => wait(Object.assign(state.settings, patch)),
+  pushKey: () => wait({ key: '', enabled: false }),
+  subscribe: () => wait(undefined),
+  testPush: () => wait(undefined),
+  runResearch: () => wait(undefined, 900),
+};

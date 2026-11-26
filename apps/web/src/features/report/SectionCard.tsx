@@ -1,0 +1,40 @@
+import type { Metric, Section } from '@hb/shared';
+import { formatValue } from '../../lib/format.ts';
+import { GradeChip } from '../../ui/GradeChip.tsx';
+import { Icon } from '../../ui/Icon.tsx';
+
+/** One question ("Is it growing?") with its verdict and metric tiles. */
+export function SectionCard({ section, onInfo }: { section: Section; onInfo: (m: Metric) => void }) {
+  return (
+    <section className="card rise">
+      <div className="spread" style={{ alignItems: 'flex-start', marginBottom: 6 }}>
+        <h3 className="title-m">{section.title}</h3>
+        <GradeChip grade={section.grade} />
+      </div>
+      <p className="body" style={{ marginBottom: 14 }}>{section.verdict}</p>
+      <div className="metric-grid">
+        {section.metrics.map((m) => (
+          <button key={m.key} className="metric" onClick={() => onInfo(m)} aria-label={`${m.label}: ${formatValue(m.value, m.unit)}. What does this mean?`}>
+            <span className="metric-label">
+              {m.label}
+              <span style={{ color: 'var(--faint)' }}><Icon name="info" size={16} /></span>
+            </span>
+            <span className={`metric-value num ${m.grade}`}>{formatValue(m.value, m.unit)}</span>
+            {m.series && m.series.length > 1 && <Spark values={m.series.map((p) => p.value)} grade={m.grade} />}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Spark({ values, grade }: { values: number[]; grade: Metric['grade'] }) {
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const pts = values.map((v, i) => `${(i / (values.length - 1)) * 100},${22 - ((v - min) / (max - min || 1)) * 20}`).join(' ');
+  return (
+    <svg viewBox="0 0 100 24" preserveAspectRatio="none" style={{ width: '100%', height: 22 }} aria-hidden="true">
+      <polyline points={pts} fill="none" stroke={`var(--${grade})`} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+    </svg>
+  );
+}
