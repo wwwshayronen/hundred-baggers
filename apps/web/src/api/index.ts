@@ -19,6 +19,16 @@ export function setDemo(on: boolean) {
   emit();
 }
 
+/** True after the server rejected us for a missing/wrong APP_TOKEN. */
+let needsToken = false;
+export function clearNeedsToken() {
+  needsToken = false;
+  cache.clear();
+  emit();
+}
+export const useNeedsToken = () =>
+  useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), () => needsToken);
+
 export const useDemo = () =>
   useSyncExternalStore((l) => (listeners.add(l), () => listeners.delete(l)), () => demo);
 
@@ -30,6 +40,11 @@ export const api: Api = new Proxy({} as Api, {
       try {
         return await (httpApi[key] as (...a: unknown[]) => unknown)(...args);
       } catch (err) {
+        // Emit only on the change, otherwise every listener refetches → 401 → emit… forever.
+        if (err instanceof ApiError && err.status === 401 && !needsToken) {
+          needsToken = true;
+          emit();
+        }
         const offline = err instanceof TypeError || (err instanceof ApiError && err.status === 0);
         // Online but nothing answers → no server deployed yet, show the demo.
         if (offline && navigator.onLine) {

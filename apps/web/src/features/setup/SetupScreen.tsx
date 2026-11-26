@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Settings } from '@hb/shared';
-import { api, invalidate, setDemo, useDemo, useResource } from '../../api/index.ts';
+import { api, clearNeedsToken, invalidate, setDemo, useDemo, useResource } from '../../api/index.ts';
 import { getConnection, setConnection } from '../../api/httpApi.ts';
 import { money } from '../../lib/format.ts';
 import { useToast } from '../../ui/Toast.tsx';
@@ -11,14 +11,45 @@ const SECTORS = ['Biotech', 'Mining', 'Oil & gas', 'Banks', 'Crypto', 'Cannabis'
 const CAPS = [300e6, 500e6, 1e9, 2e9, 5e9];
 
 export function SetupScreen() {
-  const { data: saved } = useResource('settings', api.settings);
+  const { data: saved, error } = useResource('settings', api.settings);
   const [s, setS] = useState<Settings | null>(null);
   const [conn, setConn] = useState(getConnection);
   const demo = useDemo();
   const toast = useToast();
   useEffect(() => { if (saved) setS(saved); }, [saved]);
 
-  if (!s) return <main className="screen"><div className="skeleton" style={{ height: 400 }} /></main>;
+  const saveConnection = () => {
+    setConnection(conn);
+    setDemo(false);
+    clearNeedsToken();
+    toast('Connecting to your server…');
+  };
+
+  const server = (
+    <section className="card stack" style={{ gap: 14 }}>
+      <h2 className="title-m">Server</h2>
+      <p className="muted" style={{ fontSize: 13 }}>
+        {demo ? 'You’re looking at demo data with a fictional company. Connect your server to get real research.' : error ? 'Enter your access token to connect.' : 'Connected to your research server.'}
+      </p>
+      <div className="field">
+        <label htmlFor="base">Server address (leave empty if this app is served by it)</label>
+        <input id="base" className="input" placeholder="https://your-app.up.railway.app" value={conn.base} onChange={(e) => setConn({ ...conn, base: e.target.value.replace(/\/$/, '') })} />
+      </div>
+      <div className="field">
+        <label htmlFor="token">Access token (APP_TOKEN)</label>
+        <input id="token" className="input" type="password" value={conn.token} onChange={(e) => setConn({ ...conn, token: e.target.value })} />
+      </div>
+      <div className="row">
+        <button className="btn" style={{ flex: 1 }} onClick={saveConnection}>Connect</button>
+        <button className="btn ghost" style={{ flex: 1 }} onClick={() => setDemo(!demo)}>{demo ? 'Leave demo' : 'Try demo'}</button>
+      </div>
+      {!demo && !error && (
+        <button className="btn ghost small" onClick={async () => { await api.testPush(); toast('Test notification sent'); }}>Send a test notification</button>
+      )}
+    </section>
+  );
+
+  if (!s) return <main className="screen"><h1 className="title-xl">Setup</h1>{error ? server : <div className="skeleton" style={{ height: 400 }} />}</main>;
 
   const toggle = (key: 'markets' | 'avoidSectors', v: string) =>
     setS({ ...s, [key]: s[key].includes(v) ? s[key].filter((x) => x !== v) : [...s[key], v] });
@@ -33,11 +64,6 @@ export function SetupScreen() {
     }
   };
 
-  const saveConnection = () => {
-    setConnection(conn);
-    setDemo(false);
-    toast('Connecting to your server…');
-  };
 
   return (
     <main className="screen">
@@ -87,27 +113,7 @@ export function SetupScreen() {
         <button className="btn primary block" onClick={save}>Save</button>
       </section>
 
-      <section className="card stack" style={{ gap: 14 }}>
-        <h2 className="title-m">Server</h2>
-        <p className="muted" style={{ fontSize: 13 }}>
-          {demo ? 'You’re looking at demo data with a fictional company. Connect your server to get real research.' : 'Connected to your research server.'}
-        </p>
-        <div className="field">
-          <label htmlFor="base">Server address (leave empty if this app is served by it)</label>
-          <input id="base" className="input" placeholder="https://your-app.up.railway.app" value={conn.base} onChange={(e) => setConn({ ...conn, base: e.target.value.replace(/\/$/, '') })} />
-        </div>
-        <div className="field">
-          <label htmlFor="token">Access token (APP_TOKEN)</label>
-          <input id="token" className="input" type="password" value={conn.token} onChange={(e) => setConn({ ...conn, token: e.target.value })} />
-        </div>
-        <div className="row">
-          <button className="btn" style={{ flex: 1 }} onClick={saveConnection}>Connect</button>
-          <button className="btn ghost" style={{ flex: 1 }} onClick={() => setDemo(!demo)}>{demo ? 'Leave demo' : 'Try demo'}</button>
-        </div>
-        {!demo && (
-          <button className="btn ghost small" onClick={async () => { await api.testPush(); toast('Test notification sent'); }}>Send a test notification</button>
-        )}
-      </section>
+      {server}
     </main>
   );
 }
