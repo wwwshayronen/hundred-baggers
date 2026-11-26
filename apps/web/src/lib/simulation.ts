@@ -110,6 +110,42 @@ export function runSimulation(inputs: SimInputs): { results: ScenarioResult[]; b
   return { results, benchmark };
 }
 
+const ORDER: ScenarioId[] = ['worst', 'mediocre', 'best'];
+
+/** True when worst ≤ mediocre ≤ best at 20 years. */
+export function isOrdered(scenarios: Scenario[]): boolean {
+  const m = ORDER.map((id) => portfolioMultiple(scenarios.find((s) => s.id === id)!.mix, HORIZON_YEARS));
+  return m[0]! <= m[1]! && m[1]! <= m[2]!;
+}
+
+/** Re-labels mixes so the worst outcome is "worst" and the best is "best" (fixes old saved inputs). */
+export function sortScenarios(inputs: SimInputs): SimInputs {
+  const mixes = inputs.scenarios
+    .map((s) => s.mix)
+    .sort((a, b) => portfolioMultiple(a, HORIZON_YEARS) - portfolioMultiple(b, HORIZON_YEARS));
+  return {
+    ...inputs,
+    scenarios: ORDER.map((id, i) => ({ ...inputs.scenarios.find((s) => s.id === id)!, mix: mixes[i]! })),
+  };
+}
+
+/**
+ * Applies a change only if the scenarios stay in order; otherwise returns
+ * which neighbour blocks it so the UI can explain.
+ */
+export function tryUpdateScenario(scenarios: Scenario[], next: Scenario): { ok: true; scenarios: Scenario[] } | { ok: false; reason: string } {
+  const updated = scenarios.map((s) => (s.id === next.id ? next : s));
+  if (isOrdered(updated)) return { ok: true, scenarios: updated };
+  const name = (id: ScenarioId) => scenarios.find((s) => s.id === id)!.name.toLowerCase();
+  const i = ORDER.indexOf(next.id);
+  const before = portfolioMultiple(scenarios.find((s) => s.id === next.id)!.mix, HORIZON_YEARS);
+  const after = portfolioMultiple(next.mix, HORIZON_YEARS);
+  const reason = after > before
+    ? `The ${name(next.id)} can’t beat the ${name(ORDER[i + 1]!)} — improve that one first.`
+    : `The ${name(next.id)} can’t be worse than the ${name(ORDER[i - 1]!)} — lower that one first.`;
+  return { ok: false, reason };
+}
+
 /** Change one bucket and keep the total at 10 by adjusting the "flat" bucket. */
 export function adjustMix(mix: Mix, key: OutcomeKey, delta: number): Mix {
   if (key === 'flat') return mix;

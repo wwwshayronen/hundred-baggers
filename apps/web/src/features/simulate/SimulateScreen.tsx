@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { ChartCard } from '../../charts/ChartCard.tsx';
 import { LineChart } from '../../charts/LineChart.tsx';
 import { money, pct } from '../../lib/format.ts';
-import { DEFAULT_INPUTS, runSimulation, type ScenarioId, type SimInputs } from '../../lib/simulation.ts';
+import { DEFAULT_INPUTS, isOrdered, runSimulation, sortScenarios, tryUpdateScenario, type ScenarioId, type SimInputs } from '../../lib/simulation.ts';
+import { useToast } from '../../ui/Toast.tsx';
 import { storage } from '../../lib/storage.ts';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { ScenarioEditor } from './ScenarioEditor.tsx';
@@ -25,7 +26,11 @@ function Slider({ id, label, value, min, max, step, format, onChange }: {
 }
 
 export function SimulateScreen() {
-  const [inputs, setInputs] = useState<SimInputs>(() => storage.get('hb.sim', DEFAULT_INPUTS));
+  const [inputs, setInputs] = useState<SimInputs>(() => {
+    const saved = storage.get('hb.sim', DEFAULT_INPUTS);
+    return isOrdered(saved.scenarios) ? saved : sortScenarios(saved);
+  });
+  const toast = useToast();
   const [horizon, setHorizon] = useState<'10' | '20'>('20');
   const [editing, setEditing] = useState<ScenarioId>('mediocre');
   useEffect(() => storage.set('hb.sim', inputs), [inputs]);
@@ -107,7 +112,11 @@ export function SimulateScreen() {
         <Segmented label="Scenario to edit" value={editing} onChange={setEditing}
           options={inputs.scenarios.map((s) => ({ value: s.id, label: s.name.replace(' case', '') }))} />
         <ScenarioEditor scenario={scenario}
-          onChange={(next) => set({ scenarios: inputs.scenarios.map((s) => (s.id === next.id ? next : s)) })} />
+          onChange={(next) => {
+            const r = tryUpdateScenario(inputs.scenarios, next);
+            if (r.ok) set({ scenarios: r.scenarios });
+            else toast(r.reason);
+          }} />
         <button className="btn ghost small" onClick={() => setInputs(DEFAULT_INPUTS)}>Reset to defaults</button>
       </section>
 

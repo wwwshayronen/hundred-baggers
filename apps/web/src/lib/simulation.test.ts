@@ -28,3 +28,19 @@ describe('simulation', () => {
     expect(m!.at20).toBeLessThan(b!.at20);
   });
 });
+
+describe('scenario order', () => {
+  it('blocks mediocre from beating best', async () => {
+    const { tryUpdateScenario, adjustMix } = await import('./simulation.ts');
+    let s = DEFAULT_INPUTS.scenarios;
+    let mediocre = s[1]!;
+    for (let i = 0; i < 3; i++) mediocre = { ...mediocre, mix: adjustMix(mediocre.mix, 'x100', 1) };
+    expect(tryUpdateScenario(s, mediocre).ok).toBe(false);
+  });
+  it('re-sorts saved inputs that are out of order', async () => {
+    const { sortScenarios, isOrdered } = await import('./simulation.ts');
+    const bad = { ...DEFAULT_INPUTS, scenarios: [DEFAULT_INPUTS.scenarios[2]!, DEFAULT_INPUTS.scenarios[1]!, DEFAULT_INPUTS.scenarios[0]!].map((sc, i) => ({ ...sc, id: (['worst', 'mediocre', 'best'] as const)[i] })) };
+    expect(isOrdered(bad.scenarios)).toBe(false);
+    expect(isOrdered(sortScenarios(bad).scenarios)).toBe(true);
+  });
+});
