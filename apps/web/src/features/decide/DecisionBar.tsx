@@ -21,7 +21,7 @@ export function DecisionBar({ report }: { report: Report }) {
     invalidate('today', 'reports', `report:${report.id}`);
     toast(
       action === 'keep-researching'
-        ? `Tomorrow Claude digs deeper into ${report.ticker}`
+        ? `Tomorrow you get a deep dive on ${report.ticker} instead of a new pick`
         : action === 'watchlist' ? 'Saved to watchlist' : 'Passed — Claude finds a new one tomorrow',
     );
   };

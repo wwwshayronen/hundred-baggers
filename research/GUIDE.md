@@ -12,30 +12,43 @@ This is research, not financial advice.
 
 ## Each run
 
-1. `node tools/research-context.ts` — tickers already covered (never pick them again) and past reports.
-2. Fetch `https://app-production-0cd11627.up.railway.app/api/public/queue` — reports users asked
-   Claude to **keep researching** (`deepDives`). The queue is JSON; read it exactly.
-3. **New pick** (always one): find ONE listed company that could plausibly become a 100-bagger in 10–20 years.
-   Filters: market cap under ~$1B (prefer $100–700M), ROIC ideally > 15%, insiders own ideally > 10%,
-   growing sales, not a biotech/mining/crypto lottery ticket, liquid enough for a retail investor
-   (US, Canada, UK, Europe or Israel listings). Prefer under-followed companies with a long runway.
-   Do 15–30 searches: business model, latest annual report and quarterly results, customers, competitors,
-   management and insider ownership/trades, market size, risks, recent news.
-4. **Deep dives** (one per queued report, max 3 per day): read the original report in `research/`, pick a NEW
-   angle not yet covered (management & insiders · moat & competitors · the bear case argued hard ·
-   customers & unit economics · valuation scenarios for 10× and 100× · latest filings and news), research it,
-   and end with a clear "so what" for the buy decision.
+Users have their **own filters** (markets, sectors to skip, max size, min ROIC, min insider ownership).
+Users with identical filters form a **group** and share one pick. Users who asked Claude to **keep
+researching** a stock get a new chapter on it that day **instead of** a new pick.
+
+1. `node tools/research-context.ts` — every report so far (ids, tickers, deep dives).
+2. Fetch `https://app-production-0cd11627.up.railway.app/api/public/queue` and read it exactly:
+   - `groups[]`: `{ group, users, settings, exclude }` — one job per group, biggest first. `settings` are that
+     group's filters; `exclude` are tickers those users already got (never pick them again for that group).
+   - `deepDives[]`: `{ reportId, ticker, requests }` — reports users asked Claude to keep researching.
+   If `groups` is empty (no users yet), research one pick for the default filters below with group `"default"`.
+3. **Picks** — one per group, **at most 4 new companies per day**. One company may serve several groups
+   if it truly fits every one of their filters (list all those group ids in its `groups`). If there are more
+   groups than you can cover, serve the largest groups first and reuse picks where they fit.
+   Each pick: a listed company that could plausibly become a 100-bagger in 10–20 years and **matches the
+   group's settings** (market cap under `maxMarketCapUsd`, listed in one of `markets`, not in
+   `avoidSectors`, ROIC ≥ `minRoicPct` and insider ownership ≥ `minInsiderPct` where data exists — if a
+   great candidate misses a soft filter by a little, say so in `why`). Prefer under-followed companies with a
+   long runway; liquid enough for a retail investor. Do 15–30 searches per company: business model, latest
+   annual and quarterly results, customers, competitors, management and insider ownership/trades, market
+   size, risks, recent news.
+   Default filters: under $1B (prefer $100–700M), ROIC > 15%, insiders > 10%, US/Canada/UK/Europe/Israel,
+   no biotech/mining/crypto.
+4. **Deep dives** — one per queued report (max 4 per day, most-requested first): read the original report in
+   `research/`, pick a NEW angle not yet covered (management & insiders · moat & competitors · the bear case
+   argued hard · customers & unit economics · valuation scenarios for 10× and 100× · latest filings and
+   news), research it, and end with a clear "so what" for the buy decision.
 5. Write `research/drafts/<YYYY-MM-DD>.json` (format below), then
    `node tools/build-research.ts <YYYY-MM-DD>` and fix every problem it reports until it prints ✓.
-6. Commit **both** files with message `research: <date> <TICKER>` and push to `main`.
-   Railway redeploys, loads the drop into Firestore, and the 9:00 notification goes out.
+6. Commit **both** files with message `research: <date> <TICKERS>` and push to `main`.
+   Railway redeploys, loads the drop into Firestore, gives each user their own day, and the 9:00 push goes out.
 
 ## Draft format
 
 ```jsonc
 {
   "date": "2026-11-27",
-  "pick": {
+  "picks": [ { "groups": ["g_24a99cfa5e"], "pick": {
     "ticker": "XXXX", "name": "Company Inc.", "exchange": "NASDAQ", "sector": "Industrial software",
     "why": "2–3 sentences: why this one, today",
     "oneLiner": "The whole idea in one plain sentence",
@@ -71,7 +84,7 @@ This is research, not financial advice.
     "bull": ["…", "…", "…"], "bear": ["…", "…", "…"],
     "mustGoRight": ["…", "…"], "killSwitches": ["signals that the thesis is broken", "…"],
     "sources": [ { "title": "FY2025 annual report", "url": "https://…" } ]   // at least 3, real URLs you opened
-  },
+  } } ],
   "deepDives": [
     { "reportId": "2026-11-26-XXXX", "title": "Management: who runs it and how they're paid",
       "body": "paragraphs separated by \n\n", "findings": ["new facts"], "scoreChange": 0.5,

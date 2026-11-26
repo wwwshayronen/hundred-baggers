@@ -2,7 +2,7 @@ import { serve } from '@hono/node-server';
 import { config } from './config.ts';
 import { firebase } from './firebase.ts';
 import { createApp } from './http/app.ts';
-import { ingestResearch } from './ingest/ingest.ts';
+import { ingestResearch } from './research/ingest.ts';
 import { startScheduler } from './jobs/scheduler.ts';
 
 serve({ fetch: createApp().fetch, port: config.port }, (info) => console.log(`[http] listening on :${info.port}`));

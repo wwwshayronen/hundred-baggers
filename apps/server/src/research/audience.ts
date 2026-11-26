@@ -1,0 +1,64 @@
+import { createHash } from 'node:crypto';
+import type { Firestore } from 'firebase-admin/firestore';
+import { normalizeSettings, type ResearchSettings } from '@hb/shared';
+import { paths } from '../firebase.ts';
+
+/** Same filters → same group → one shared pick. */
+export function groupId(settings: Partial<ResearchSettings> | undefined): string {
+  const n = normalizeSettings(settings ?? {});
+  return 'g_' + createHash('sha256').update(JSON.stringify(n)).digest('hex').slice(0, 10);
+}
+
+export interface Audience {
+  uid: string;
+  group: string;
+  settings: ResearchSettings;
+  /** Reports this user asked Claude to keep researching. Non-empty = no new pick for them. */
+  deepDiveIds: string[];
+  seenTickers: string[];
+}
+
+/** Everyone who signed in, with their filters and open "keep researching" requests. */
+export async function loadAudience(db: Firestore): Promise<Audience[]> {
+  const [users, requests] = await Promise.all([
+    db.collection('users').get(),
+    db.collection(paths.deepDiveRequests).get(),
+  ]);
+  const byUser = new Map<string, string[]>();
+  for (const r of requests.docs) {
+    for (const uid of (r.get('requestedBy') as string[] | undefined) ?? []) byUser.set(uid, [...(byUser.get(uid) ?? []), r.id]);
+  }
+  return users.docs.map((u) => {
+    const settings = normalizeSettings((u.get('settings') as Partial<ResearchSettings> | undefined) ?? {});
+    return {
+      uid: u.id,
+      group: groupId(settings),
+      settings,
+      deepDiveIds: byUser.get(u.id) ?? [],
+      seenTickers: (u.get('seenTickers') as string[] | undefined) ?? [],
+    };
+  });
+}
+
+/** What the daily research run needs: one job per filter group, plus deep dives. No user ids leave the server. */
+export async function researchQueue(db: Firestore) {
+  const audience = await loadAudience(db);
+  const groups = new Map<string, { group: string; users: number; settings: ResearchSettings; exclude: Set<string> }>();
+  for (const a of audience) {
+    if (a.deepDiveIds.length) continue; // focused on a deep dive today
+    const g = groups.get(a.group) ?? { group: a.group, users: 0, settings: a.settings, exclude: new Set<string>() };
+    g.users++;
+    a.seenTickers.forEach((t) => g.exclude.add(t));
+    groups.set(a.group, g);
+  }
+  const requests = await db.collection(paths.deepDiveRequests).get();
+  return {
+    groups: [...groups.values()]
+      .sort((a, b) => b.users - a.users)
+      .map((g) => ({ group: g.group, users: g.users, settings: g.settings, exclude: [...g.exclude].sort() })),
+    deepDives: requests.docs
+      .map((d) => ({ reportId: d.id, ticker: d.get('ticker') as string, requests: ((d.get('requestedBy') as string[]) ?? []).length }))
+      .filter((d) => d.requests > 0)
+      .sort((a, b) => b.requests - a.requests),
+  };
+}

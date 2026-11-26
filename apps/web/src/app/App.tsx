@@ -2,6 +2,7 @@ import { resetCache, useDemo } from '../api/index.ts';
 import { useEffect } from 'react';
 import { SignInScreen } from '../features/auth/SignInScreen.tsx';
 import { useAuth } from '../firebase/auth.ts';
+import { ensureUserDoc } from '../api/firestoreApi.ts';
 import { HistoryScreen } from '../features/history/HistoryScreen.tsx';
 import { PortfolioScreen } from '../features/portfolio/PortfolioScreen.tsx';
 import { ReportScreen } from '../features/report/ReportScreen.tsx';
@@ -36,7 +37,10 @@ export function App() {
   const demo = useDemo();
   const auth = useAuth();
   const uid = auth.status === 'signed-in' ? auth.user.uid : null;
-  useEffect(() => resetCache(), [uid]);
+  useEffect(() => {
+    resetCache();
+    if (uid) void ensureUserDoc(uid);
+  }, [uid]);
   return (
     <ToastProvider>
       <div className="app">

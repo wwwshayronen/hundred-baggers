@@ -1,4 +1,4 @@
-import type { Holding, Report, ReportStatus } from '@hb/shared';
+import type { Holding, Report, ReportStatus, ResearchSettings } from '@hb/shared';
 
 export interface ReportSummary {
   id: string;
@@ -35,6 +35,8 @@ export interface Api {
   decide(id: string, d: Decision): Promise<void>;
   portfolio(): Promise<PortfolioItem[]>;
   removeHolding(slot: number): Promise<void>;
+  settings(): Promise<ResearchSettings>;
+  saveSettings(s: ResearchSettings): Promise<void>;
   savePushSubscription(sub: PushSubscriptionJSON): Promise<void>;
   testPush(): Promise<void>;
 }

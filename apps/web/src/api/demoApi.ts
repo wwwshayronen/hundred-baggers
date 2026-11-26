@@ -1,4 +1,4 @@
-import type { Report } from '@hb/shared';
+import { DEFAULT_RESEARCH_SETTINGS, type Report, type ResearchSettings } from '@hb/shared';
 import { demoHistory, demoPortfolio, demoReport } from './demoData.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
@@ -8,6 +8,7 @@ const state = {
   history: structuredClone(demoHistory),
   portfolio: structuredClone(demoPortfolio) as PortfolioItem[],
   focus: null as null | { reportId: string; ticker: string; day: number },
+  settings: { ...DEFAULT_RESEARCH_SETTINGS } as ResearchSettings,
 };
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
@@ -47,6 +48,8 @@ export const demoApi: Api = {
     state.portfolio = state.portfolio.filter((p) => p.slot !== slot);
     await wait(null);
   },
+  settings: () => wait(state.settings),
+  saveSettings: async (s) => { state.settings = s; await wait(null); },
   savePushSubscription: () => wait(undefined),
   testPush: () => wait(undefined),
 };

@@ -2,14 +2,8 @@ import { api, resetCache, setDemo, useDemo } from '../../api/index.ts';
 import { signOut, useAuth } from '../../firebase/auth.ts';
 import { useToast } from '../../ui/Toast.tsx';
 import { NotifyPrompt } from '../today/NotifyPrompt.tsx';
+import { ResearchFilters } from './ResearchFilters.tsx';
 
-const FILTERS = [
-  ['Company size', 'Under ~$1B (most $100–700M)'],
-  ['Return on capital', 'Ideally above 15%'],
-  ['Owned by insiders', 'Ideally above 10%'],
-  ['Markets', 'US, Canada, UK, Europe, Israel'],
-  ['Skipped', 'Biotech, mining, crypto lottery tickets'],
-];
 
 export function SetupScreen() {
   const auth = useAuth();
@@ -20,7 +14,7 @@ export function SetupScreen() {
   return (
     <main className="screen">
       <header>
-        <div className="eyebrow">Account & notifications</div>
+        <div className="eyebrow">Account, filters & notifications</div>
         <h1 className="title-xl">Setup</h1>
       </header>
 
@@ -44,17 +38,7 @@ export function SetupScreen() {
         }}>Send a test notification</button>
       )}
 
-      <section className="card">
-        <h2 className="title-m" style={{ marginBottom: 4 }}>What Claude hunts for</h2>
-        <p className="muted" style={{ fontSize: 13, marginBottom: 10 }}>
-          Claude researches one new company every morning before 9:00, plus a new chapter on any stock you asked it to keep researching.
-        </p>
-        {FILTERS.map(([k, v]) => (
-          <div key={k} className="spread" style={{ padding: '10px 0', borderBottom: '1px solid var(--line)', fontSize: 14 }}>
-            <span className="muted">{k}</span><span style={{ textAlign: 'right' }}>{v}</span>
-          </div>
-        ))}
-      </section>
+      <ResearchFilters />
 
       <section className="card stack" style={{ gap: 10 }}>
         <h2 className="title-m">Demo</h2>

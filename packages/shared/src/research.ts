@@ -51,16 +51,22 @@ export interface DeepDiveDraft {
   sources?: { title: string; url: string }[];
 }
 
+/** One researched company and the user groups (from /api/public/queue) it is for. */
+export interface PickEntry<P> {
+  groups: string[];
+  pick: P;
+}
+
 export interface ResearchDraft {
   date: string;
-  pick: PickDraft | null;
+  picks: PickEntry<PickDraft>[];
   deepDives: DeepDiveDraft[];
 }
 
-/** The built file. `pick` is a complete Report; deep dives are appended at ingest. */
+/** The built file. Each pick is a complete Report; deep dives are appended at ingest. */
 export interface ResearchDrop {
   date: string;
-  pick: Report | null;
+  picks: PickEntry<Report>[];
   deepDives: DeepDiveDraft[];
 }
 
@@ -78,32 +84,22 @@ export function validateDraft(d: ResearchDraft): string[] {
     if (!Array.isArray(v) || v.length < min) e.push(`${path} must be an array with at least ${min} item(s)`);
   };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) e.push('date must be YYYY-MM-DD');
+  arr(d.picks, 'picks', 0);
   arr(d.deepDives, 'deepDives', 0);
-  if (!d.pick && !d.deepDives?.length) e.push('a draft needs a pick or at least one deep dive');
-
-  const p = d.pick;
-  if (p) {
-    for (const k of ['ticker', 'name', 'why', 'oneLiner', 'sector'] as const) str(p[k], `pick.${k}`);
-    str(p.story, 'pick.story', 400);
-    if (typeof p.fitScore !== 'number' || p.fitScore < 0 || p.fitScore > 10) e.push('pick.fitScore must be 0–10');
-    for (const k of CHECK_KEYS) {
-      const c = p.checklist?.find((x) => x.key === k);
-      if (!c) e.push(`pick.checklist missing "${k}"`);
-      else if (!['pass', 'fail', 'unclear'].includes(c.status)) e.push(`pick.checklist.${k}.status invalid`);
+  if (!d.picks?.length && !d.deepDives?.length) e.push('a draft needs at least one pick or deep dive');
+  const seenGroups = new Set<string>();
+  const seenTickers = new Set<string>();
+  d.picks?.forEach((entry, i) => {
+    if (!Array.isArray(entry.groups) || entry.groups.length === 0) e.push(`picks[${i}].groups must list at least one group id`);
+    for (const g of entry.groups ?? []) {
+      if (seenGroups.has(g)) e.push(`group ${g} has more than one pick`);
+      seenGroups.add(g);
     }
-    for (const id of SECTION_IDS) if (!p.sections?.some((s) => s.id === id)) e.push(`pick.sections missing "${id}"`);
-    for (const k of METRIC_KEYS) {
-      const m = p.metrics?.find((x) => x.key === k);
-      if (!m) { e.push(`pick.metrics missing "${k}"`); continue; }
-      if (m.value !== null && typeof m.value !== 'number') e.push(`pick.metrics.${k}.value must be number|null`);
-      str(m.explain, `pick.metrics.${k}.explain`, 20);
-      if (m.series && !m.series.every((s) => typeof s.label === 'string' && typeof s.value === 'number')) e.push(`pick.metrics.${k}.series malformed`);
-    }
-    for (const k of ['bull', 'bear', 'mustGoRight', 'killSwitches'] as const) arr(p[k], `pick.${k}`, 2);
-    arr(p.sources, 'pick.sources', 3);
-    p.sources?.forEach((s, i) => { if (!/^https?:\/\//.test(s.url ?? '')) e.push(`pick.sources[${i}].url must be http(s)`); });
-    str(p.twinEngines?.explain, 'pick.twinEngines.explain', 40);
-  }
+    const t = entry.pick?.ticker?.toUpperCase();
+    if (t && seenTickers.has(t)) e.push(`ticker ${t} appears in two picks — merge their groups instead`);
+    if (t) seenTickers.add(t);
+    validatePick(entry.pick, `picks[${i}].pick`, e);
+  });
   d.deepDives?.forEach((x, i) => {
     str(x.reportId, `deepDives[${i}].reportId`);
     str(x.title, `deepDives[${i}].title`);
@@ -111,6 +107,38 @@ export function validateDraft(d: ResearchDraft): string[] {
     if (typeof x.scoreChange !== 'number' || Math.abs(x.scoreChange) > 3) e.push(`deepDives[${i}].scoreChange must be -3..3`);
   });
   return e;
+}
+
+function validatePick(p: PickDraft | undefined, at: string, e: string[]) {
+  const str = (v: unknown, path: string, min = 1) => {
+    if (typeof v !== 'string' || v.trim().length < min) e.push(`${path} must be a string (min ${min} chars)`);
+  };
+  const arr = (v: unknown, path: string, min = 1) => {
+    if (!Array.isArray(v) || v.length < min) e.push(`${path} must be an array with at least ${min} item(s)`);
+  };
+  if (!p) return void e.push(`${at} is missing`);
+  {
+    for (const k of ['ticker', 'name', 'why', 'oneLiner', 'sector'] as const) str(p[k], `${at}.${k}`);
+    str(p.story, `${at}.story`, 400);
+    if (typeof p.fitScore !== 'number' || p.fitScore < 0 || p.fitScore > 10) e.push(`${at}.fitScore must be 0–10`);
+    for (const k of CHECK_KEYS) {
+      const c = p.checklist?.find((x) => x.key === k);
+      if (!c) e.push(`${at}.checklist missing "${k}"`);
+      else if (!['pass', 'fail', 'unclear'].includes(c.status)) e.push(`${at}.checklist.${k}.status invalid`);
+    }
+    for (const id of SECTION_IDS) if (!p.sections?.some((s) => s.id === id)) e.push(`${at}.sections missing "${id}"`);
+    for (const k of METRIC_KEYS) {
+      const m = p.metrics?.find((x) => x.key === k);
+      if (!m) { e.push(`${at}.metrics missing "${k}"`); continue; }
+      if (m.value !== null && typeof m.value !== 'number') e.push(`${at}.metrics.${k}.value must be number|null`);
+      str(m.explain, `${at}.metrics.${k}.explain`, 20);
+      if (m.series && !m.series.every((s) => typeof s.label === 'string' && typeof s.value === 'number')) e.push(`${at}.metrics.${k}.series malformed`);
+    }
+    for (const k of ['bull', 'bear', 'mustGoRight', 'killSwitches'] as const) arr(p[k], `${at}.${k}`, 2);
+    arr(p.sources, `${at}.sources`, 3);
+    p.sources?.forEach((s, i) => { if (!/^https?:\/\//.test(s.url ?? '')) e.push(`${at}.sources[${i}].url must be http(s)`); });
+    str(p.twinEngines?.explain, `${at}.twinEngines.explain`, 40);
+  }
 }
 
 export const reportIdFor = (date: string, ticker: string) => `${date}-${ticker.toUpperCase().replace(/[^A-Z0-9.]/g, '')}`;

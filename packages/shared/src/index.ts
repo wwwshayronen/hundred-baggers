@@ -112,24 +112,14 @@ export interface Holding {
   note: string;
 }
 
-export interface Settings {
+/** Per-user research filters. Users with identical filters share the same daily pick. */
+export interface ResearchSettings {
   maxMarketCapUsd: number;
   minRoicPct: number;
   minInsiderPct: number;
+  /** Empty = any market. */
   markets: string[];
   avoidSectors: string[];
-  noRepeatMonths: number;
-  /** Local time the notification goes out, "HH:MM". */
-  notifyAt: string;
-  timezone: string;
-}
-
-/** What the app shows on the Today screen. */
-export interface TodayPayload {
-  report: Report | null;
-  /** Set when the user chose "keep researching" — Claude stays on this stock. */
-  focus: { reportId: string; ticker: string; day: number } | null;
-  portfolioCount: number;
 }
 
 export const PORTFOLIO_SIZE = 10;
@@ -156,13 +146,25 @@ export const SECTION_TITLES: Record<SectionId, string> = {
   owners: 'Do the bosses have skin in the game?',
 };
 
-export const DEFAULT_SETTINGS: Settings = {
+export const DEFAULT_RESEARCH_SETTINGS: ResearchSettings = {
   maxMarketCapUsd: 1_000_000_000,
   minRoicPct: 15,
   minInsiderPct: 10,
-  markets: ['US'],
-  avoidSectors: [],
-  noRepeatMonths: 6,
-  notifyAt: '09:00',
-  timezone: 'Asia/Jerusalem',
+  markets: ['US', 'Canada', 'UK', 'Europe', 'Israel'],
+  avoidSectors: ['Biotech', 'Mining', 'Crypto'],
 };
+
+export const MARKET_OPTIONS = ['US', 'Canada', 'UK', 'Europe', 'Israel', 'Asia', 'Australia'];
+export const SECTOR_OPTIONS = ['Biotech', 'Mining', 'Oil & gas', 'Banks', 'Crypto', 'Cannabis', 'Real estate'];
+
+/** Stable, order-independent form used to group users with the same filters. */
+export function normalizeSettings(s: Partial<ResearchSettings>): ResearchSettings {
+  const d = DEFAULT_RESEARCH_SETTINGS;
+  return {
+    maxMarketCapUsd: s.maxMarketCapUsd ?? d.maxMarketCapUsd,
+    minRoicPct: s.minRoicPct ?? d.minRoicPct,
+    minInsiderPct: s.minInsiderPct ?? d.minInsiderPct,
+    markets: [...(s.markets ?? d.markets)].sort(),
+    avoidSectors: [...(s.avoidSectors ?? d.avoidSectors)].sort(),
+  };
+}

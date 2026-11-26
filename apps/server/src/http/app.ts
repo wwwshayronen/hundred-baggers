@@ -3,6 +3,7 @@ import { serveStatic } from '@hono/node-server/serve-static';
 import { config } from '../config.ts';
 import { firebase, paths } from '../firebase.ts';
 import { pushEnabled, sendPush } from '../push/pushService.ts';
+import { researchQueue } from '../research/audience.ts';
 
 export function createApp() {
   const app = new Hono();
@@ -18,18 +19,14 @@ export function createApp() {
   );
 
   /**
-   * Public, read by the daily Claude research run: which reports users asked to keep researching.
-   * Holds only tickers and counts — nothing about who asked.
+   * Public, read by the daily Claude research run: one job per group of users with the same
+   * filters (settings + tickers to skip), and the reports users asked to keep researching.
+   * Contains no user ids, names or emails.
    */
   app.get('/api/public/queue', async (c) => {
     const fb = firebase();
-    if (!fb) return c.json({ deepDives: [], note: 'Firebase not configured yet' });
-    const snap = await fb.db.collection(paths.deepDiveRequests).get();
-    const deepDives = snap.docs
-      .map((d) => ({ reportId: d.id, ticker: d.get('ticker') as string, requests: ((d.get('requestedBy') as string[]) ?? []).length }))
-      .filter((d) => d.requests > 0)
-      .sort((a, b) => b.requests - a.requests);
-    return c.json({ deepDives });
+    if (!fb) return c.json({ groups: [], deepDives: [], note: 'Firebase not configured yet' });
+    return c.json(await researchQueue(fb.db));
   });
 
   /** Signed-in user sends themselves a test notification. */

@@ -39,7 +39,7 @@ const known = new Set<string>();
 for (const f of readdirSync(join(root, 'research'))) {
   if (/^\d{4}-\d{2}-\d{2}\.json$/.test(f)) {
     const drop = JSON.parse(readFileSync(join(root, 'research', f), 'utf8')) as ResearchDrop;
-    if (drop.pick) known.add(drop.pick.id);
+    for (const e of drop.picks ?? []) known.add(e.pick.id);
   }
 }
 const unknown = draft.deepDives.filter((d) => !known.has(d.reportId));
@@ -50,9 +50,9 @@ if (unknown.length) {
 
 const drop: ResearchDrop = {
   date,
-  pick: draft.pick ? buildPick(date, draft.pick) : null,
+  picks: draft.picks.map((e) => ({ groups: e.groups, pick: buildPick(date, e.pick) })),
   deepDives: draft.deepDives,
 };
 const out = join(root, 'research', `${date}.json`);
 writeFileSync(out, JSON.stringify(drop, null, 2) + '\n');
-console.log(`✓ wrote research/${date}.json — ${drop.pick ? `pick ${drop.pick.ticker} (${drop.pick.id}), fit ${drop.pick.fitScore}` : 'no new pick'}; ${drop.deepDives.length} deep dive(s)`);
+console.log(`✓ wrote research/${date}.json — ${drop.picks.map((e) => `${e.pick.ticker} (fit ${e.pick.fitScore}) for ${e.groups.join(', ')}`).join('; ') || 'no new picks'}; ${drop.deepDives.length} deep dive(s)`);

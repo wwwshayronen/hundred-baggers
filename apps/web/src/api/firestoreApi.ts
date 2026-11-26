@@ -2,7 +2,7 @@ import {
   arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query,
   serverTimestamp, setDoc, writeBatch, type Firestore,
 } from 'firebase/firestore';
-import { PORTFOLIO_SIZE, type Holding, type Report, type ReportStatus } from '@hb/shared';
+import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, normalizeSettings, type Holding, type Report, type ReportStatus, type ResearchSettings } from '@hb/shared';
 import { currentUser } from '../firebase/auth.ts';
 import { getFb } from '../firebase/client.ts';
 import type { Api, PortfolioItem } from './types.ts';
@@ -10,7 +10,8 @@ import type { Api, PortfolioItem } from './types.ts';
 /*
  * Firestore layout (see firestore.rules):
  *   reports/{id}                     written by the server from Claude's daily research
- *   daily/{date}                     { pickId, deepDiveIds }
+ *   users/{uid}                      { settings, seenTickers } — settings decide which pick you get
+ *   users/{uid}/daily/{date}         { pickId, deepDiveIds } — your own day, written by the server
  *   deepDiveRequests/{reportId}      { ticker, requestedBy: uid[] } — read by the daily research run
  *   users/{uid}/decisions/{reportId} { status }
  *   users/{uid}/holdings/{slot}      Holding
@@ -49,12 +50,13 @@ export const firestoreApi: Api = {
   async today() {
     const { db, uid } = await ctx();
     const [dailySnap, mine, holdings] = await Promise.all([
-      getDocs(query(collection(db, 'daily'), orderBy('date', 'desc'), limit(1))),
+      getDocs(query(collection(db, `users/${uid}/daily`), orderBy('date', 'desc'), limit(1))),
       decisions(db, uid),
       getDocs(collection(db, `users/${uid}/holdings`)),
     ]);
     const pickId = dailySnap.docs[0]?.get('pickId') as string | null | undefined;
     const pick = pickId ? await getReport(db, pickId) : null;
+    // Every stock you're still researching (newest chapters arrive via your daily feed).
     const researching = [...mine].filter(([, s]) => s === 'researching').map(([id]) => id);
     const dives = (await Promise.all(researching.map((id) => getReport(db, id)))).filter((r): r is Report => !!r);
     return {
@@ -138,6 +140,17 @@ export const firestoreApi: Api = {
     if (h) await setDecision(db, uid, h.reportId, 'watchlist');
   },
 
+  async settings() {
+    const { db, uid } = await ctx();
+    const snap = await getDoc(doc(db, 'users', uid));
+    return normalizeSettings((snap.get('settings') as Partial<ResearchSettings> | undefined) ?? DEFAULT_RESEARCH_SETTINGS);
+  },
+
+  async saveSettings(settings) {
+    const { db, uid } = await ctx();
+    await setDoc(doc(db, 'users', uid), { settings: normalizeSettings(settings), updatedAt: serverTimestamp() }, { merge: true });
+  },
+
   async savePushSubscription(sub) {
     const { db, uid } = await ctx();
     // Stable id per device so re-subscribing doesn't duplicate.
@@ -154,3 +167,14 @@ export const firestoreApi: Api = {
     if (!sent) throw new Error('No device registered — turn notifications on first');
   },
 };
+
+/** Makes sure the server sees this user (and their default filters) from the first sign-in. */
+export async function ensureUserDoc(uid: string) {
+  const fb = await getFb();
+  if (!fb) return;
+  const ref = doc(fb.db, 'users', uid);
+  const snap = await getDoc(ref);
+  if (!snap.exists() || !snap.get('settings')) {
+    await setDoc(ref, { settings: DEFAULT_RESEARCH_SETTINGS, createdAt: serverTimestamp() }, { merge: true });
+  }
+}
