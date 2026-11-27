@@ -1,0 +1,126 @@
+{
+  "date": "2026-11-27",
+  "picks": [
+    {
+      "groups": ["default"],
+      "pick": {
+        "ticker": "CRAWA",
+        "name": "Crawford United Corporation",
+        "exchange": "OTC",
+        "sector": "Industrial products / acquirer",
+        "why": "A tiny, family-controlled Ohio industrial holding company that earns roughly 18–19% on its capital, grew sales about 22% in the first nine months of 2025, and trades around 17× earnings. It hides on the OTC market with almost no analyst coverage, which is exactly where Mayer says 100-baggers start. Caveat: the newest results we could verify are through September 2025, so check the latest filings before acting.",
+        "oneLiner": "A family-run Ohio company that buys small, boring industrial businesses, makes them better, and keeps the cash working.",
+        "story": "Crawford United is a small holding company from Cleveland, Ohio. It owns two kinds of businesses. One builds big custom air-handling systems (the giant fans, filters and coils that keep air clean in hospitals, labs and factories). The other makes parts and products for industrial and transportation customers. About 475 people work there, and sales were about $175 million over the twelve months to September 2025.\n\nThe engine is simple: buy small, family-owned manufacturers at sensible prices, keep their names and managers, and plug them into a bigger, steadier parent. They bought Heany Industries (January 2024), Advanced Industrial Coatings (September 2024) and Rahn Industries (January 2025). Sales went from $85 million in 2020 to $175 million in the twelve months to September 2025, and profit roughly tripled, from $5.8 million to $17.6 million.\n\nWhy it could get much bigger: there are thousands of small US manufacturers whose owners want to retire. A buyer with a good reputation, cheap money and patience can keep doing deals for decades. The air-handling unit reportedly has a backlog of more than a year of sales, so demand is not the problem right now.\n\nWhy the market may be missing it: the shares trade on the OTC market, not a major exchange, and only about 1 million shares float freely. Big funds can't buy it, and almost nobody writes about it. Insiders, mostly the Crawford family, own most of the company, so there is little stock left over for outsiders.\n\nThe biggest worry: that same tiny float. It can be hard to buy or sell without moving the price, and you are a passenger next to a controlling family. Acquirers can also overpay or stumble when a deal disappoints. And we could not verify any 2026 results, so the latest numbers here are about a year old.",
+        "fitScore": 6.2,
+        "checklist": [
+          { "key": "smallCap", "label": "Small company (under $1B)", "status": "pass", "note": "About $293 million market value at the February 2026 price of $82.43." },
+          { "key": "highRoic", "label": "Earns a lot on its money", "status": "pass", "note": "Return on invested capital of about 18–19% in 2024–2025, above the 15% bar." },
+          { "key": "runway", "label": "Long runway to grow", "status": "pass", "note": "Thousands of small family manufacturers need a buyer; at $175M of sales, Crawford has barely started." },
+          { "key": "ownerOperator", "label": "Founders/insiders own a lot", "status": "pass", "note": "Directors and officers as a group owned about 70% of Class A and 83% of Class B shares in the 2025 proxy." },
+          { "key": "valuation", "label": "Reasonable price", "status": "pass", "note": "About 17× trailing profit and 18× free cash flow at the February 2026 price — fair, not a steal." },
+          { "key": "moat", "label": "Hard to copy", "status": "unclear", "note": "Custom air handling for hospitals and labs is a niche with sticky customers, but the rest is ordinary manufacturing." },
+          { "key": "coffeeCan", "label": "Could you hold it 10+ years?", "status": "unclear", "note": "Yes if the family keeps buying well; the tiny float and OTC listing make it hard to own in size." }
+        ],
+        "sections": [
+          { "id": "growth", "verdict": "Sales doubled from 2020 to 2025, helped a lot by acquisitions.", "grade": "good" },
+          { "id": "profitability", "verdict": "Margins are rising and it earns close to 19% on its capital.", "grade": "good" },
+          { "id": "safety", "verdict": "Small debt, about half a year of profit, with a mostly unused credit line.", "grade": "ok" },
+          { "id": "price", "verdict": "Around 17× earnings: a fair price for a growing business, not a bargain.", "grade": "ok" },
+          { "id": "owners", "verdict": "The Crawford family and insiders control the company and own most of it.", "grade": "good" }
+        ],
+        "metrics": [
+          {
+            "key": "revenueGrowth", "value": 21.7,
+            "explain": "Sales for the first nine months of 2025 were $137.3M, up 21.7% from $112.8M a year earlier — part acquisitions, part growth. We couldn't verify any 2026 results.",
+            "series": [
+              { "label": "2020", "value": 85070000 }, { "label": "2021", "value": 104160000 }, { "label": "2022", "value": 127750000 },
+              { "label": "2023", "value": 143890000 }, { "label": "2024", "value": 150200000 }, { "label": "TTM Sep-25", "value": 174730000 }
+            ]
+          },
+          {
+            "key": "freeCashFlow", "value": 16380000,
+            "explain": "About $16.4M of spare cash in the year to September 2025 — roughly $9 of every $100 of sales left after paying for equipment.",
+            "series": [
+              { "label": "2020", "value": 9320000 }, { "label": "2021", "value": -1360000 }, { "label": "2022", "value": 7300000 },
+              { "label": "2023", "value": 16760000 }, { "label": "2024", "value": 16860000 }, { "label": "TTM Sep-25", "value": 16380000 }
+            ]
+          },
+          {
+            "key": "roic", "value": 19.3,
+            "explain": "For every $100 tied up in the business, it earns about $19 a year (StockAnalysis, trailing figure as of early 2026). GuruFocus put FY2024 at about 18%.",
+            "series": [ { "label": "2024", "value": 18.2 }, { "label": "TTM Sep-25", "value": 19.3 } ]
+          },
+          {
+            "key": "grossMargin", "value": 29.3,
+            "explain": "$29 of every $100 of sales is left after the cost of making the product, up from about $21 in 2021–2022. That's normal for a manufacturer, and it's rising.",
+            "series": [
+              { "label": "2020", "value": 22.3 }, { "label": "2021", "value": 21.0 }, { "label": "2022", "value": 21.2 },
+              { "label": "2023", "value": 26.2 }, { "label": "2024", "value": 27.7 }, { "label": "TTM Sep-25", "value": 29.3 }
+            ]
+          },
+          {
+            "key": "netCash", "value": -15090000,
+            "explain": "Cash minus all debt, USD: about $1.9M of cash against $17.0M of total debt at September 2025 (StockAnalysis, likely including leases; Zacks put bank debt nearer $8M). Small next to $29M of yearly EBITDA.",
+            "series": [ { "label": "2023", "value": -12700000 }, { "label": "2024", "value": -11790000 }, { "label": "Sep-25", "value": -15090000 } ]
+          },
+          {
+            "key": "shareCount", "value": 0.3,
+            "explain": "Yearly % change in diluted shares: about +0.3%. About 3.55 million shares in total (2.82M Class A plus 0.73M Class B), so owners are barely diluted.",
+            "series": [ { "label": "2025", "value": 3.55 } ]
+          },
+          {
+            "key": "insiderOwnership", "value": 69.9,
+            "explain": "Directors and officers as a group owned 69.9% of Class A and 82.5% of Class B shares (March 2025 proxy, including family holding companies). Data sites that count only individuals show about 34%."
+          },
+          {
+            "key": "marketCap", "value": 292790000,
+            "explain": "About $293M at $82.43 per share (last price we could verify, February 5, 2026). The current price may differ."
+          },
+          {
+            "key": "priceToFcf", "value": 17.9,
+            "explain": "You pay about $18 for every $1 of yearly spare cash ($293M market value ÷ $16.4M free cash flow, our math from the figures above)."
+          },
+          {
+            "key": "peRatio", "value": 16.6,
+            "explain": "You pay about $17 for every $1 of yearly profit ($293M ÷ $17.6M trailing net income, our math). Ordinary for a small industrial."
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 15, "multipleNow": 16.6, "multipleFair": 22,
+          "explain": "Profit grew from $5.8M (2020) to $17.6M (TTM Sep-25), about 26% a year with deals. If it slows to 15% a year for 20 years, profit grows about 16×. If the market then pays 22× instead of ~17×, that's another 1.3×: roughly 21× in total. Getting to 100× would need about 25% a year for 20 years — only possible if the acquisition machine keeps working at a much bigger size."
+        },
+        "bull": [
+          "Profit roughly tripled from 2020 to 2025 while the share count barely moved.",
+          "Three acquisitions in about 18 months, with debt still under 1× EBITDA and most of a $30M credit line unused.",
+          "Insiders own most of the company, so management eats its own cooking.",
+          "Almost no analysts or funds follow it, so the price can re-rate if it moves to a major exchange."
+        ],
+        "bear": [
+          "Only about 1 million shares float freely and it trades on the OTC market — hard to buy or sell, and prices can swing.",
+          "Much of the growth is bought. One bad, expensive deal could hurt returns.",
+          "Industrial and transportation demand is cyclical; a recession would hit orders.",
+          "The controlling family decides everything; outside shareholders have little say."
+        ],
+        "mustGoRight": [
+          "Keep buying small manufacturers at sensible prices and keep return on capital above 15%.",
+          "Keep the air-handling backlog full and margins rising as new plants and deals are absorbed."
+        ],
+        "killSwitches": [
+          "Return on invested capital falls below about 12% for two years in a row.",
+          "A large deal funded with heavy debt or lots of new shares.",
+          "Insiders start selling meaningful amounts of stock."
+        ],
+        "sources": [
+          { "title": "Crawford United Q3 2025 results press release (SEC 8-K Exhibit 99.1)", "url": "https://www.sec.gov/Archives/edgar/data/47307/000143774925032859/ex_846369.htm" },
+          { "title": "Crawford United 2025 proxy statement (DEF 14A) — ownership table", "url": "https://www.sec.gov/Archives/edgar/data/47307/000143774925011464/crawa20250304_def14a.htm" },
+          { "title": "StockAnalysis — Crawford United financials", "url": "https://stockanalysis.com/quote/otc/CRAWA/financials" },
+          { "title": "StockAnalysis — Crawford United statistics", "url": "https://stockanalysis.com/quote/otc/CRAWA/statistics" },
+          { "title": "Zacks — Crawford United upgraded to Outperform on M&A execution (Nov 2025)", "url": "https://www.zacks.com/stock/news/2794941/crawford-united-upgraded-to-outperform-on-m-a-execution-end-markets" },
+          { "title": "Simply Wall St — Crawford United ownership", "url": "https://simplywall.st/stocks/us/tech/otc-craw.a/crawford-united/ownership" },
+          { "title": "GuruFocus — Crawford United return on capital", "url": "https://www.gurufocus.com/term/roc/CRAWA" }
+        ]
+      }
+    }
+  ],
+  "deepDives": []
+}
