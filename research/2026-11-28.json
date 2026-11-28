@@ -1,0 +1,417 @@
+{
+  "date": "2026-11-28",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-11-28-ITRN",
+        "createdAt": "2026-11-28T06:00:00.000Z",
+        "ticker": "ITRN",
+        "name": "Ituran Location and Control Ltd.",
+        "exchange": "NASDAQ",
+        "sector": "Vehicle telematics (car tracking & connected-car services)",
+        "oneLiner": "An Israeli family-run company that 2.7 million drivers pay every month to track and recover their cars, now selling the same service to carmakers in Latin America.",
+        "story": "Ituran puts a small tracking box in a car and charges a monthly fee. If the car is stolen, Ituran's own recovery teams find it. The service started in Israel, where insurers often require it. It is now big in Brazil, Argentina and Mexico, and it has started in the US. At the end of September 2026 it had about 2.68 million paying subscribers.\n\nWhy do people keep paying? In Israel and Brazil, insurers give discounts, or demand a tracker, for cars that thieves like. A subscription costs little next to a stolen car. About 76% of sales are these repeat monthly fees, and about 60 cents of every subscription dollar is gross profit (money left after the direct cost of the service).\n\nThe growth idea: carmakers want cars that are 'connected' from the factory. Ituran now builds and runs that for Stellantis (the Connect Fiat program on the Fiat Strada), Renault in Latin America, plus Yamaha and BMW programs. Each deal adds subscribers without Ituran paying to find customers one by one. It also won its first multi-year 'Big Data' contract from bodies under Israel's Ministry of Transport. In the US, it is starting with tracking for small car-rental firms.\n\nWhy the market may be missing it: it's a quiet Israeli company that analysts file under 'stolen car tracking', a business people assume is dying. Yet it earned about 50% on its capital in 2025, and sales growth sped up from 5–7% a year to 15–18% in 2026.\n\nThe biggest worry: this looks more like a cash machine than a rocket. Ituran paid out about 100% of its 2025 profit as dividends, so it isn't reinvesting much to grow. Carmakers could build their own connected systems and cut Ituran out. Most of the business is in Israel and Latin America, so wars, currency swings and Brazil's economy hit it directly.",
+        "fitScore": 5.4,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "unclear",
+            "note": "About $995M at the last price we could verify (Oct 23, 2026), right on the $1B line. We couldn't verify the price after the Nov 24 results."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "Return on invested capital was about 50% in 2025 and 57% over the last 12 months (StockAnalysis), far above our 15% bar."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "New carmaker deals and the US are real openings, but its home markets are mature, and management said the new projects would add very little in 2026."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Moked Ituran, the founders' holding company, owns about 19.5%. Directors and officers own 19.7% as a group, and two Sheratzky sons are co-CEOs."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 15× profit and 12.6× free cash flow, cheap for a debt-free company growing 15%+."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "pass",
+            "note": "Its own recovery teams, insurer relationships and decades of networks in Israel and Brazil are hard to rebuild. Israel's antitrust authority even treats it as a monopoly."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "The business is steady and pays a ~4% dividend, but Israeli security risk, Latin American currencies and carmakers' own systems make a 10-year hold bumpy."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Sales grew a slow 5–10% a year until 2025, then sped up to 15–18% in 2026.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 18.3,
+                "grade": "ok",
+                "explain": "Sales in the first nine months of 2026 were $314.0M, up 18.3% from $265.5M a year earlier (our math from the Q3 release). Q3 alone was up 15%, and subscription fees were up 19%. The TTM figure is FY2025 plus 9M-2026 minus 9M-2025.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 270880000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 293070000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 319980000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 336260000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 359020000
+                  },
+                  {
+                    "label": "TTM Sep-26",
+                    "value": 407520000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Very profitable: about half of every sales dollar is gross profit, and it earns roughly 50% on its capital.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 79320000,
+                "grade": "good",
+                "explain": "In the 12 months to June 2026 it had about $79M of spare cash after paying for equipment, or $20 of every $100 of sales. We couldn't verify a figure that includes Q3. Operating cash flow for 9M-2026 was $75.7M, up from $59.2M.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 39160000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 18610000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 62980000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 60640000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 66800000
+                  },
+                  {
+                    "label": "TTM Jun-26",
+                    "value": 79320000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 57.3,
+                "grade": "good",
+                "explain": "For every $100 tied up in the business, it earns about $50–57 a year (StockAnalysis's calculation). Part of the reason the number is so high is that it runs with very little capital, because it pays most profit out.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 35.93
+                  },
+                  {
+                    "label": "2022",
+                    "value": 33.41
+                  },
+                  {
+                    "label": "2023",
+                    "value": 36.95
+                  },
+                  {
+                    "label": "2024",
+                    "value": 43.81
+                  },
+                  {
+                    "label": "2025",
+                    "value": 49.61
+                  },
+                  {
+                    "label": "TTM",
+                    "value": 57.33
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 49.95,
+                "grade": "ok",
+                "explain": "About $50 of every $100 of sales is left after the direct cost of the service and devices (12 months to June 2026). In Q3 2026 it reached 52.0%, and the subscription part alone was 59.9%.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 47.19
+                  },
+                  {
+                    "label": "2022",
+                    "value": 46.94
+                  },
+                  {
+                    "label": "2023",
+                    "value": 47.87
+                  },
+                  {
+                    "label": "2024",
+                    "value": 47.77
+                  },
+                  {
+                    "label": "2025",
+                    "value": 49.74
+                  },
+                  {
+                    "label": "TTM Jun-26",
+                    "value": 49.95
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "No debt and about $108M of cash at the end of September 2026.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": 107600000,
+                "grade": "good",
+                "explain": "The Q3 2026 release says Ituran had $107.6M of cash and securities and no debt at Sep 30, 2026. StockAnalysis showed $4.2M of debt in June, so the June figure is net of that.",
+                "series": [
+                  {
+                    "label": "Jun-26",
+                    "value": 99550000
+                  },
+                  {
+                    "label": "Sep-26",
+                    "value": 107600000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": -0.33,
+                "grade": "good",
+                "explain": "The share count is shrinking slightly (−0.3% a year) because of small buybacks. That's good: your slice of the company grows a little. Yearly counts are rounded in the source; 9M-2026 diluted shares were 19.767M.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 21
+                  },
+                  {
+                    "label": "2022",
+                    "value": 20
+                  },
+                  {
+                    "label": "2023",
+                    "value": 20
+                  },
+                  {
+                    "label": "2024",
+                    "value": 20
+                  },
+                  {
+                    "label": "2025",
+                    "value": 20
+                  },
+                  {
+                    "label": "9M-26",
+                    "value": 19.767
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "About 15× profit, a modest price for this quality.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 995000000,
+                "grade": "good",
+                "explain": "About $995M at $50.31 a share on Oct 23, 2026 (StockAnalysis). We couldn't verify the price after the Nov 24 Q3 results, so it may now be a bit above or below $1B.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 12.56,
+                "grade": "good",
+                "explain": "You pay about $12.60 for each $1 of yearly spare cash, cheap for a business this profitable (StockAnalysis, Oct 2026, based on cash flow to June).",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 14.8,
+                "grade": "good",
+                "explain": "Our math: profit over the last 12 months was about $67.4M (FY2025 $58.0M + 9M-2026 $52.1M − 9M-2025 $42.7M), and $995M ÷ $67.4M is about 14.8×. StockAnalysis showed 15.6× before Q3.",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "The founding Sheratzky family controls about a fifth of the company and runs it day to day.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 19.68,
+                "grade": "good",
+                "explain": "The FY2025 annual report (20-F) says directors and officers own 19.68% as a group, mostly through Moked Ituran (19.52%), the founders' holding company. StockAnalysis shows only 1.85% because it doesn't count that holding company.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 10,
+          "multipleNow": 14.8,
+          "multipleFair": 18,
+          "explain": "Profit grew from $34M (2021) to about $67M (last 12 months), roughly 15% a year. If it grows 10% a year for 20 years, profit rises about 6.7×. If the market then pays 18× instead of ~15×, that's 1.2× more: about 8× in total, plus a ~4% yearly dividend. Reaching 100× would need about 25% a year for 20 years, only possible if the carmaker and data businesses become far bigger than today. Most of the return here is likely to come from dividends, not a 100-bagger."
+        },
+        "priceHistory": [],
+        "bull": [
+          "About 76% of sales are repeat monthly subscriptions, and that part grew 19% in Q3 2026.",
+          "It has signed deals with big carmakers (Stellantis/Fiat, Renault, Yamaha, BMW) that bring in subscribers without the cost of selling to each driver.",
+          "It earns about 50% on its capital, has no debt, and pays a dividend of about 4%.",
+          "Profit grew faster than sales in Q3 2026: operating income was up 29% and net income up 23%."
+        ],
+        "bear": [
+          "It pays out about 100% of its profit, so there is little reinvestment to fuel big growth.",
+          "Carmakers could build their own connected-car systems and cut out partners like Ituran.",
+          "It is concentrated in Israel and Latin America: war, currencies (shekel, real, peso) and Brazil's economy hit results directly.",
+          "It removed 67,000 subscribers after a US customer went bankrupt, so the young US business is still unproven."
+        ],
+        "mustGoRight": [
+          "Carmaker deals must grow from pilots into hundreds of thousands of subscribers.",
+          "Brazil must keep winning share with leasing companies and big fleets.",
+          "The US expansion must start to add real numbers."
+        ],
+        "killSwitches": [
+          "Net subscriber adds fall well below the 160,000–188,000 target for 2026.",
+          "A big carmaker deal is cancelled or not renewed after its three-year term.",
+          "Subscription gross margin falls well below about 60%.",
+          "The Sheratzky family starts selling large amounts of its stake."
+        ],
+        "sources": [
+          {
+            "title": "Ituran Q3 2026 results press release (SEC Form 6-K, Nov 24, 2026)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0001337117/000117891326005329/exhibit_99-1.htm"
+          },
+          {
+            "title": "Ituran Form 20-F for FY2025 (major shareholders, risk factors)",
+            "url": "https://www.streetinsider.com/Basic+Content/Form+20-F+Ituran+Location+%26amp%3B+Contro+For%3A+Dec+31/26357655.html"
+          },
+          {
+            "title": "StockAnalysis: ITRN statistics",
+            "url": "https://stockanalysis.com/stocks/itrn/statistics"
+          },
+          {
+            "title": "StockAnalysis: ITRN income statement",
+            "url": "https://stockanalysis.com/stocks/itrn/financials/"
+          },
+          {
+            "title": "StockAnalysis: ITRN cash flow",
+            "url": "https://stockanalysis.com/stocks/itrn/financials/cash-flow-statement/"
+          },
+          {
+            "title": "StockAnalysis: ITRN ratios",
+            "url": "https://stockanalysis.com/stocks/itrn/financials/ratios/"
+          },
+          {
+            "title": "Ituran Q4 2025 earnings call transcript (Motley Fool)",
+            "url": "https://www.fool.com/earnings/call-transcripts/2026/03/05/ituran-itrn-q4-2025-earnings-call-transcript"
+          },
+          {
+            "title": "Ituran selected for Connect Fiat in South America (Feb 2026)",
+            "url": "https://www.prnewswire.com/il/news-releases/ituran-selected-to-provide-full-connectivity-solution-for-fiat-connect-in-south-america-302696864.html"
+          },
+          {
+            "title": "Ituran signs OEM agreement with Renault in Latin America (Nov 2025)",
+            "url": "https://www.prnewswire.com/il/news-releases/ituran-signs-new-oem-agreement-with-renault-in-latin-america-302624412.html"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-11-28",
+            "title": "Why Claude picked it",
+            "body": "Ituran just reported its best quarter: sales up 15%, profit up 23%, and money coming in from monthly subscriptions up 19%. It earns a very high return on its money, has no debt, and the founding Sheratzky family still runs it. The catch: it's worth about $1B, right on our size limit, and it pays out almost all its profit as dividends instead of reinvesting it, so it fits a patient dividend compounder better than a classic 100-bagger.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
