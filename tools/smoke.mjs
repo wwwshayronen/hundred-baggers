@@ -1,0 +1,55 @@
+/**
+ * Opens every screen of a built preview in demo mode on a phone-sized browser,
+ * fails on any page error, and saves screenshots.
+ *   node tools/smoke.mjs <previewUrl> <outDir>
+ * Needs Playwright (verify.sh links the global install into node_modules).
+ */
+import { chromium, devices } from 'playwright';
+import { mkdirSync } from 'node:fs';
+
+const [url = 'http://localhost:4199', out = '/tmp/hb-shots'] = process.argv.slice(2);
+mkdirSync(out, { recursive: true });
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2 });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => m.type() === 'error' && !/Failed to load resource|favicon|fonts\.g/.test(m.text()) && errors.push(m.text()));
+// The static preview has no server: /api/* 404s are expected (the app falls back to demo).
+page.on('response', (r) => r.status() >= 400 && !new URL(r.url()).pathname.startsWith('/api/') && errors.push(`${r.status()} ${r.url()}`));
+
+await page.goto(url);
+await page.evaluate(() => {
+  localStorage.setItem('hb.demo', 'true');
+  localStorage.setItem('hb.installDismissedAt', String(Date.now()));
+});
+
+const routes = [
+  ['today', '#/today'],
+  ['report-story', '#/report/demo-nwnd'],
+  ['portfolio', '#/portfolio'],
+  ['simulate', '#/simulate'],
+  ['history', '#/history'],
+  ['setup', '#/setup'],
+];
+for (const [name, hash] of routes) {
+  await page.goto(`${url}/${hash}`);
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
+}
+// Report tabs
+await page.goto(`${url}/#/report/demo-nwnd`);
+await page.waitForTimeout(800);
+for (const tab of ['Numbers', 'Risks']) {
+  await page.getByRole('tab', { name: tab }).click();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `${out}/report-${tab.toLowerCase()}.png`, fullPage: true });
+}
+
+await browser.close();
+if (errors.length) {
+  console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);
+  process.exit(1);
+}
+console.log(`✓ smoke passed — screenshots in ${out}`);

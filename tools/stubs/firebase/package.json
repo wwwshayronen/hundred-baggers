@@ -1,0 +1,1 @@
+{"name":"firebase","version":"0.0.0-stub","exports":{"./app":"./app.js","./auth":"./auth.js","./firestore":"./firestore.js"}}
