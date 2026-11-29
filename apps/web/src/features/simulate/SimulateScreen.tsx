@@ -79,6 +79,12 @@ export function SimulateScreen() {
           You put in <b style={{ color: 'var(--text)' }} className="num">{money(contributed)}</b> over {years} years.
           An index fund at {inputs.benchmarkPct}% would be <b style={{ color: 'var(--text)' }} className="num">{money(benchmark.values[years]!)}</b>.
         </p>
+        {years < 20 && (
+          <p className="card tight muted" style={{ fontSize: 13 }}>
+            Winners grow slowly, then fast. Here each one compounds steadily toward its 20-year result, so at year 10 a future
+            100-bagger has usually done about <b style={{ color: 'var(--text)' }}>10×</b>. Switch to 20 years to see the full effect.
+          </p>
+        )}
       </div>
 
       <ChartCard title="Portfolio value over time" subtitle={`${money(inputs.start)} to start + ${money(inputs.monthly)}/month`}
@@ -111,7 +117,7 @@ export function SimulateScreen() {
         <h2 className="title-m">Shape each scenario</h2>
         <Segmented label="Scenario to edit" value={editing} onChange={setEditing}
           options={inputs.scenarios.map((s) => ({ value: s.id, label: s.name.replace(' case', '') }))} />
-        <ScenarioEditor scenario={scenario}
+        <ScenarioEditor scenario={scenario} perStock={inputs.start / 10} years={years}
           onChange={(next) => {
             const r = tryUpdateScenario(inputs.scenarios, next);
             if (r.ok) set({ scenarios: r.scenarios });

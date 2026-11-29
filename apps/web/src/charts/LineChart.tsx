@@ -42,7 +42,7 @@ export function LineChart({ labels, series, format, area = false, height = 170, 
     <div>
       <div className="row" style={{ flexWrap: 'wrap', gap: 14, marginBottom: 8, minHeight: 36 }}>
         {series.map((s) => (
-          <div key={s.name} style={{ fontSize: 12 }}>
+          <div key={s.name} style={{ fontSize: 12 }} data-legend-name={s.name} data-legend-value={format(s.values[idx] ?? 0)} data-legend-color={s.color}>
             <div className="row" style={{ gap: 6, color: 'var(--muted)' }}>
               <span className="dot" style={{ color: s.color }} />{s.name}
             </div>

@@ -50,7 +50,7 @@ export const DEFAULT_INPUTS: SimInputs = {
 export const mixTotal = (m: Mix) => OUTCOMES.reduce((s, o) => s + m[o.key], 0);
 
 /** Value of $1 in a bucket after `t` years. */
-function bucketMultiple(multiple: number, t: number): number {
+export function bucketMultiple(multiple: number, t: number): number {
   if (multiple === 0) return Math.max(0, 1 - t / 10);
   return Math.pow(multiple, t / HORIZON_YEARS);
 }

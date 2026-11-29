@@ -2,11 +2,14 @@
  * Renders a chart's <svg> to a PNG (with title and footer) and opens the
  * native share sheet, falling back to a download on desktop.
  */
-export async function shareChart(svg: SVGSVGElement, title: string, subtitle: string): Promise<'shared' | 'downloaded'> {
+export interface LegendItem { name: string; value: string; color: string }
+
+export async function shareChart(svg: SVGSVGElement, title: string, subtitle: string, legend: LegendItem[] = []): Promise<'shared' | 'downloaded'> {
   const box = svg.viewBox.baseVal;
   const scale = 2;
   const pad = 32;
-  const headH = 64;
+  const legendH = legend.length ? 52 : 0;
+  const headH = 64 + legendH;
   const footH = 36;
   const w = box.width + pad * 2;
   const h = box.height + pad * 2 + headH + footH;
@@ -39,6 +42,26 @@ export async function shareChart(svg: SVGSVGElement, title: string, subtitle: st
   ctx.fillStyle = '#93A39C';
   ctx.font = '500 13px Inter, Arial, sans-serif';
   ctx.fillText(subtitle, pad, pad + 44);
+  // Legend: coloured dot, name, value — so the image carries the numbers.
+  let lx = pad;
+  for (const item of legend) {
+    const probe = document.createElement('span');
+    probe.style.color = item.color;
+    document.body.appendChild(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(lx + 4, pad + 70, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#93A39C';
+    ctx.font = '500 12px Inter, Arial, sans-serif';
+    ctx.fillText(item.name, lx + 14, pad + 74);
+    ctx.fillStyle = '#EAF2EE';
+    ctx.font = '700 15px Inter, Arial, sans-serif';
+    ctx.fillText(item.value, lx, pad + 96);
+    lx += Math.max(ctx.measureText(item.value).width, 60) + 26;
+  }
   ctx.drawImage(img, pad, pad + headH, box.width, box.height);
   ctx.fillStyle = '#6B7C75';
   ctx.font = '500 11px Inter, Arial, sans-serif';

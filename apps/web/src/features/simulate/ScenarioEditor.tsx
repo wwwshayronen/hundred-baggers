@@ -1,7 +1,14 @@
-import { OUTCOMES, STOCKS, adjustMix, portfolioMultiple, type Scenario } from '../../lib/simulation.ts';
+import { money } from '../../lib/format.ts';
+import { HORIZON_YEARS, OUTCOMES, STOCKS, adjustMix, bucketMultiple, portfolioMultiple, type Scenario } from '../../lib/simulation.ts';
 
 /** Steppers for how the 10 stocks end up; "went nowhere" absorbs the rest so the total stays 10. */
-export function ScenarioEditor({ scenario, onChange }: { scenario: Scenario; onChange: (s: Scenario) => void }) {
+export function ScenarioEditor({ scenario, onChange, perStock, years }: {
+  scenario: Scenario;
+  onChange: (s: Scenario) => void;
+  /** Your starting amount split across the 10 stocks. */
+  perStock: number;
+  years: number;
+}) {
   const m20 = portfolioMultiple(scenario.mix, 20);
   return (
     <div className="stack" style={{ gap: 4 }}>
@@ -15,7 +22,11 @@ export function ScenarioEditor({ scenario, onChange }: { scenario: Scenario; onC
           <div key={o.key} className="spread" style={{ minHeight: 48, borderBottom: '1px solid var(--line)' }}>
             <div>
               <div style={{ fontWeight: 600 }}>{o.label}</div>
-              <div className="faint" style={{ fontSize: 12 }}>{auto ? 'Fills the rest automatically' : `$1,000 → $${(1000 * o.multiple).toLocaleString('en-US')}`}</div>
+              <div className="faint num" style={{ fontSize: 12 }}>
+                {money(perStock)} → {money(perStock * bucketMultiple(o.multiple, years))}
+                {years < HORIZON_YEARS && o.multiple > 1 ? ` by yr ${years} (${money(perStock * o.multiple)} by yr ${HORIZON_YEARS})` : ` by yr ${years}`}
+                {auto ? ' · fills the rest' : ''}
+              </div>
             </div>
             <div className="stepper">
               {!auto && (

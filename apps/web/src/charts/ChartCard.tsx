@@ -17,7 +17,10 @@ export function ChartCard({ title, subtitle, children, footnote }: {
     const svg = ref.current?.querySelector<SVGSVGElement>('svg.chart');
     if (!svg) return;
     try {
-      const how = await shareChart(svg, title, subtitle);
+      const legend = [...(ref.current?.querySelectorAll<HTMLElement>('[data-legend-name]') ?? [])].map((el) => ({
+        name: el.dataset.legendName!, value: el.dataset.legendValue!, color: el.dataset.legendColor!,
+      }));
+      const how = await shareChart(svg, title, subtitle, legend);
       if (how === 'downloaded') toast('Chart saved as image');
     } catch (e) {
       if ((e as Error).name !== 'AbortError') toast('Couldn’t share the chart');
