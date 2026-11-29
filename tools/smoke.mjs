@@ -54,6 +54,14 @@ await page.getByRole('dialog', { name: 'Where this comes from' }).waitFor();
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${out}/report-sources.png` });
 
+// Setup filter explainer (ⓘ next to each research filter)
+await page.goto(`${url}/#/setup`);
+await page.waitForTimeout(800);
+await page.getByRole('button', { name: /What does “Earns at least this on its money” mean/ }).click();
+await page.getByRole('dialog', { name: 'Earns at least this on its money' }).waitFor();
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/setup-filter-info.png` });
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);
