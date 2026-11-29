@@ -11,6 +11,7 @@ import { useToast } from '../../ui/Toast.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { DeepDivesTab } from './DeepDivesTab.tsx';
 import { NumbersTab } from './NumbersTab.tsx';
+import { ResearchTrust } from './ResearchTrust.tsx';
 import { RisksTab } from './RisksTab.tsx';
 import { StoryTab } from './StoryTab.tsx';
 
@@ -55,6 +56,7 @@ export function ReportScreen({ id }: { id: string }) {
       </section>
       <WhatTheyDo text={report.whatTheyDo} />
       <p style={{ fontSize: 17, fontWeight: 500 }}>{report.oneLiner}</p>
+      <ResearchTrust report={report} />
 
       <Segmented label="Report sections" value={tab} onChange={setTab} options={[
         { value: 'story', label: 'Story' },

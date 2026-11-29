@@ -46,6 +46,13 @@ for (const tab of ['Numbers', 'Risks']) {
   await page.waitForTimeout(700);
   await page.screenshot({ path: `${out}/report-${tab.toLowerCase()}.png`, fullPage: true });
 }
+// "Where this comes from" sheet (research freshness + sources)
+await page.goto(`${url}/#/report/demo-nwnd`);
+await page.waitForTimeout(800);
+await page.getByRole('button', { name: /Researched|Updated/ }).click();
+await page.getByRole('dialog', { name: 'Where this comes from' }).waitFor();
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/report-sources.png` });
 
 await browser.close();
 if (errors.length) {

@@ -5,9 +5,9 @@ import type { PortfolioItem, ReportSummary } from './types.ts';
 const years = ['2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025'];
 const s = (vals: number[]) => vals.map((value, i) => ({ label: years[i]!, value }));
 
-const m = (key: MetricKey, value: number | null, grade: Metric['grade'], explain: string, series?: number[]): Metric => ({
+const m = (key: MetricKey, value: number | null, grade: Metric['grade'], explain: string, series?: number[], source: Metric['source'] = 'data-provider'): Metric => ({
   key, label: METRIC_META[key].label, unit: METRIC_META[key].unit, value, grade, explain,
-  series: series ? s(series) : undefined, source: 'data-provider',
+  series: series ? s(series) : undefined, source,
 });
 
 const metrics: Metric[] = [
@@ -17,7 +17,7 @@ const metrics: Metric[] = [
   m('grossMargin', 71.2, 'good', 'Its software costs little to deliver, so $71 of each $100 sale is left after direct costs.', [62, 64, 66, 67, 68, 69, 70, 71.2]),
   m('netCash', 61e6, 'good', '$61M more cash than debt — about 2.5 years of free cash flow in the bank. It can survive a bad recession.', [12e6, 8e6, 30e6, 28e6, 35e6, 44e6, 52e6, 61e6]),
   m('shareCount', 2.1, 'ok', 'Shares grow ~2% a year, mostly stock pay for engineers. Acceptable, but watch it.', [38, 39, 40, 41, 42, 42.8, 43.6, 44.5]),
-  m('insiderOwnership', 22, 'good', 'The two founders still own 22% and have not sold a share since the IPO.'),
+  m('insiderOwnership', 22, 'good', 'The two founders still own 22% and have not sold a share since the IPO.', undefined, 'web-research'),
   m('marketCap', 640e6, 'good', 'At $640M, a 100× outcome would mean a $64B company — big, but companies in this space have reached that.'),
   m('priceToFcf', 26.7, 'ok', 'You pay about 27 years of today’s free cash flow. Not cheap, but cash flow is growing ~35% a year.'),
   m('peRatio', 38.1, 'ok', 'Profit is still small versus sales, so P/E looks high. Free cash flow is the better yardstick here.'),
@@ -71,7 +71,12 @@ export const demoReport: Report = {
   bear: ['A large vendor could launch a cheap “lite” product', 'Trucking recessions slow new sign-ups', 'Only one analyst covers it — less scrutiny of the numbers'],
   mustGoRight: ['Keep growing 25%+ for 10 years', 'Fuel cards reach 20% of sales by 2030', 'Founders stay in charge'],
   killSwitches: ['Customers leaving rises above 10% a year', 'Founders sell large stakes', 'Growth drops below 15% for two years'],
-  sources: [{ title: 'Demo data — fictional company', url: 'https://example.com' }],
+  sources: [
+    { title: 'Demo data — Northwind Labs is a fictional company', url: 'https://example.com' },
+    { title: 'FY2025 annual report (fictional)', url: 'https://investors.example.com/annual-report-2025' },
+    { title: 'Q3 2026 results press release (fictional)', url: 'https://news.example.org/northwind-q3-2026' },
+    { title: 'Ownership and insider trades (fictional)', url: 'https://www.example.net/nwnd/ownership' },
+  ],
   chapters: [
     { day: 1, date: new Date().toISOString().slice(0, 10), title: 'Why Claude picked it', body: 'High returns on capital, founder-led, and still under $1B.', findings: [], scoreChange: 0 },
   ],

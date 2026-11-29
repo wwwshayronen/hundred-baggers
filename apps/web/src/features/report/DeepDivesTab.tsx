@@ -1,4 +1,5 @@
 import type { Report } from '@hb/shared';
+import { SourceList } from './ResearchTrust.tsx';
 import { Paragraphs } from './StoryTab.tsx';
 
 export function DeepDivesTab({ report }: { report: Report }) {
@@ -29,14 +30,8 @@ export function DeepDivesTab({ report }: { report: Report }) {
         ))}
       </ol>
       <section className="card">
-        <h3 className="title-m" style={{ marginBottom: 8 }}>Sources</h3>
-        <ul style={{ margin: 0, paddingLeft: 18 }}>
-          {report.sources.map((s) => (
-            <li key={s.url} style={{ marginBottom: 6 }}>
-              <a href={s.url} target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>{s.title}</a>
-            </li>
-          ))}
-        </ul>
+        <h3 className="title-m" style={{ marginBottom: 2 }}>Sources · {report.sources.length}</h3>
+        <SourceList sources={report.sources} />
       </section>
     </>
   );
