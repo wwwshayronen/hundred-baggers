@@ -54,7 +54,13 @@ export const firestoreApi: Api = {
       decisions(db, uid),
       getDocs(collection(db, `users/${uid}/holdings`)),
     ]);
-    const pickId = dailySnap.docs[0]?.get('pickId') as string | null | undefined;
+    let pickId = dailySnap.docs[0]?.get('pickId') as string | null | undefined;
+    // Brand-new users have no personal feed until the next morning: show the latest shared pick.
+    if (dailySnap.empty) {
+      const global = await getDocs(query(collection(db, 'daily'), orderBy('date', 'desc'), limit(1)));
+      const picks = (global.docs[0]?.get('picks') as { reportId: string; groups: string[] }[] | undefined) ?? [];
+      pickId = (picks.find((p) => p.groups.includes('default')) ?? picks[0])?.reportId;
+    }
     const pick = pickId ? await getReport(db, pickId) : null;
     // Every stock you're still researching (newest chapters arrive via your daily feed).
     const researching = [...mine].filter(([, s]) => s === 'researching').map(([id]) => id);
