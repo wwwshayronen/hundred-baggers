@@ -1,13 +1,32 @@
 import path from 'node:path';
 
+/**
+ * Parses a JSON env var, tolerating the usual copy-paste damage:
+ * wrapping quotes, base64, a JSON string containing JSON, real line breaks
+ * inside string values (e.g. the private key). Never throws: a bad value is
+ * logged (without its contents) and treated as missing so the app keeps serving.
+ */
 function json<T>(name: string): T | null {
-  const raw = process.env[name];
+  const raw = process.env[name]?.trim();
   if (!raw) return null;
-  try {
-    return JSON.parse(raw) as T;
-  } catch {
-    throw new Error(`${name} is not valid JSON`);
+  const attempts: (() => unknown)[] = [
+    () => JSON.parse(raw),
+    () => JSON.parse(raw.replace(/^['"`]|['"`]$/g, '')),
+    () => JSON.parse(Buffer.from(raw, 'base64').toString('utf8')),
+    // Literal newlines inside "..." values → \n
+    () => JSON.parse(raw.replace(/"(?:[^"\\]|\\.)*"/gs, (str) => str.replace(/\r?\n/g, '\\n'))),
+  ];
+  for (const attempt of attempts) {
+    try {
+      let v = attempt();
+      if (typeof v === 'string') v = JSON.parse(v); // JSON-encoded JSON
+      if (v && typeof v === 'object') return v as T;
+    } catch {
+      /* try the next shape */
+    }
   }
+  console.error(`[config] ${name} is set but isn't valid JSON (length ${raw.length}, starts with ${JSON.stringify(raw.slice(0, 1))}) — ignoring it`);
+  return null;
 }
 
 export interface FirebaseWebConfig {
