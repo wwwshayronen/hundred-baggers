@@ -11,6 +11,7 @@ import { SimulateScreen } from '../features/simulate/SimulateScreen.tsx';
 import { TodayScreen } from '../features/today/TodayScreen.tsx';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import { ToastProvider } from '../ui/Toast.tsx';
+import { InstallBanner } from '../ui/InstallBanner.tsx';
 import { href, useRoute, type Route } from './router.ts';
 
 const TABS: { route: Route; label: string; icon: IconName }[] = [
@@ -52,6 +53,7 @@ export function App() {
         ) : (
           <Screen route={route} />
         )}
+        <InstallBanner aboveTabs={demo || auth.status === 'signed-in'} />
         {(demo || auth.status === 'signed-in') && <nav className="tabbar" aria-label="Main">
           {TABS.map((t) => (
             <a key={t.label} href={href(t.route)} aria-current={route.name === t.route.name ? 'page' : undefined}>
