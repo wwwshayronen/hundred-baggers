@@ -1,0 +1,371 @@
+{
+  "date": "2026-11-29",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-11-29-OTCM",
+        "createdAt": "2026-11-29T06:00:00.000Z",
+        "ticker": "OTCM",
+        "name": "OTC Markets Group Inc.",
+        "exchange": "OTCQX",
+        "sector": "Financial market infrastructure (trading venues, market data, listings)",
+        "oneLiner": "The toll booth for about 12,000 stocks that don't trade on the NYSE or Nasdaq, run by a founder who still owns over a quarter of it.",
+        "story": "OTC Markets runs the 'other' stock market in America. If you want to buy shares of Nestlé, Roche or a small US company that isn't on the NYSE or Nasdaq, the trade very often goes through OTC Markets. It earns money three ways. Brokers pay to trade on its systems (OTC Link, about a quarter of sales). Banks, brokers and data firms pay for its price data (Market Data Licensing). And about 2,700 companies pay a yearly fee to be listed on its OTCQX, OTCQB and OTCID markets (Corporate Services).\n\nWhy do customers keep paying? It is the main venue for these stocks, so brokers need its prices and its trading screens, and companies pay for the 'quality' badge of the OTCQX and OTCQB tiers. Many customers pay a year in advance. That is why the company runs with very little capital: at the end of September 2026 it had $58M of cash and short-term investments, no borrowings, and $24M of customer prepayments on its books.\n\nWhy it could get bigger: trading on its systems is rising fast. Average daily trades on its ECN and NQB systems were about 87,000 in Q3 2026, up from about 59,000 a year earlier, and total OTC dollar volume topped $670B in the first nine months, up more than 27%. The SEC has proposed letting OTCQX and OTCQB companies use 'at-the-market' share sales (a cheap way to raise money), which the CEO called 'a very large change' that could bring many more companies to its markets. It is also working with BitGo on trading tokenized stocks.\n\nWhy the market may be missing it: it isn't listed on a big exchange itself, it is worth only about $590M, and just 5.8% of the shares are owned by funds. Few analysts follow it. Yet it turns about 28 cents of every sales dollar into profit and earned about 64% on shareholders' money over the last year.\n\nThe biggest worry: growth is slow. Revenue went from about $91M in 2021 to $112M in 2025 (about 5% a year), and costs rose faster than sales last quarter, so the profit margin slipped. Trading volume can drop fast in a bad market. Regulators (the SEC and FINRA) shape its whole business, and rivals like Global OTC (owned by the NYSE's parent) want its trades. And because it pays out most of its cash, there is little reinvestment to fuel a 100-bagger.",
+        "fitScore": 5.3,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About $592M at the Nov 27, 2026 close of $50.36 (StockAnalysis)."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "About 64% return on shareholders' money over the last year; the ROIC figure (about 400%) is inflated because customers prepay, but either way it needs very little capital."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "Trading volumes and an SEC rule change are real tailwinds, but total sales grew only about 5% a year from 2021 to 2025 and its niche is limited."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "CEO Cromwell Coulson, in charge for about 29 years, owned 27.1% at the end of 2025; directors and officers together hold about 4.2 million shares (roughly a third)."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 18× profit and 12.6× free cash flow, with $47M of net cash."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "pass",
+            "note": "It is the default venue and data source for about 12,000 non-exchange stocks, and its systems are registered with the SEC and FINRA, which takes years to replicate."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "pass",
+            "note": "A debt-free, steadily profitable business run by its owner, with dividends; the main risk is a regulator or rival changing the rules of its niche."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Slow and steady: about 5% a year from 2021 to 2025, faster in 2026 (+12% in the first nine months, +7% in Q3).",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 12,
+                "grade": "ok",
+                "explain": "Gross revenue in the first nine months of 2026 was up 12% (CEO on the Q3 call); Q3 alone was $33.8M, up 7%. The yearly series below is revenue after rebates and trading costs (StockAnalysis), which grew about 5% a year from 2021 to 2025.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 90640000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 96200000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 101130000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 101230000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 112090000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Excellent: about 60% gross margin, 33–35% operating margin, and very little capital needed.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 47220000,
+                "grade": "ok",
+                "explain": "About $47M of spare cash over the last 12 months (StockAnalysis), roughly 39 cents of every revenue dollar, because the business needs almost no equipment.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 45060000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 32240000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 31470000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 31570000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 48420000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 64.1,
+                "grade": "good",
+                "explain": "We use return on equity here: about $64 of profit a year for every $100 shareholders have in the company (StockAnalysis, last 12 months). StockAnalysis' ROIC is about 400% because customer prepayments mean almost no capital is tied up; the series shows its yearly ROIC.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 143.28
+                  },
+                  {
+                    "label": "2022",
+                    "value": 129.26
+                  },
+                  {
+                    "label": "2023",
+                    "value": 333.73
+                  },
+                  {
+                    "label": "2024",
+                    "value": 302.19
+                  },
+                  {
+                    "label": "2025",
+                    "value": 102.27
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 59.82,
+                "grade": "good",
+                "explain": "About $60 of every $100 of revenue is left after the direct costs of running its markets (StockAnalysis, last 12 months to June 2026).",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 62.43
+                  },
+                  {
+                    "label": "2022",
+                    "value": 60.93
+                  },
+                  {
+                    "label": "2023",
+                    "value": 58.01
+                  },
+                  {
+                    "label": "2024",
+                    "value": 56.41
+                  },
+                  {
+                    "label": "2025",
+                    "value": 58.57
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "No borrowings, $58M of cash and short-term investments, and customers who pay in advance.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": 47360000,
+                "grade": "good",
+                "explain": "$58.2M of cash and short-term investments minus $10.9M of 'debt' that StockAnalysis counts (the company has no borrowings, so this is likely lease obligations). We couldn't verify earlier years, so there is no series.",
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": 0.09,
+                "grade": "good",
+                "explain": "Shares outstanding are flat: about 11.76M, up 0.09% in a year (StockAnalysis). Small buybacks roughly cancel out stock given to staff. Diluted shares in Q3 were 11.84M vs 11.87M a year earlier.",
+                "series": [
+                  {
+                    "label": "Q3 2025",
+                    "value": 11.87
+                  },
+                  {
+                    "label": "Q3 2026",
+                    "value": 11.84
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "About 18× profit and 12.6× free cash flow, fair for this quality but priced for slow growth.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 592410000,
+                "grade": "good",
+                "explain": "About $592M at the Nov 27, 2026 close of $50.36 (StockAnalysis).",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 12.55,
+                "grade": "good",
+                "explain": "You pay about $12.55 for each $1 of yearly spare cash, roughly an 8% cash yield.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 18.03,
+                "grade": "good",
+                "explain": "About 18× last year's profit of $2.79 per share (StockAnalysis).",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "The founder-CEO owns about 27% and insiders roughly a third; there were no insider trades in the last 12 months.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 27.1,
+                "grade": "good",
+                "explain": "CEO Cromwell Coulson beneficially owned 27.1% at the end of 2025 (annual report), plus a family trust with 7.4%. Directors and officers hold about 4.2 million shares, roughly a third of the company (our math).",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 8,
+          "multipleNow": 18,
+          "multipleFair": 22,
+          "explain": "Rough math: if profit grows about 8% a year for 20 years it rises about 4.7×; a move from 18× to 22× profit adds about 1.2×, so roughly 6× in 20 years, plus dividends. A 100-bagger would need something much bigger, such as the SEC rule change turning OTCQX into a real home for thousands of new public companies, or tokenized trading taking off."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Trading on its systems is booming: about 87,000 trades a day in Q3 2026 vs about 59,000 a year earlier, and OTC Link revenue rose 17%.",
+          "If the SEC lets OTCQX and OTCQB companies do at-the-market share sales, its premium markets become far more attractive to listing companies.",
+          "Founder-run for about 29 years, no borrowings, very little capital needed, and an 8% free-cash-flow yield at today's price."
+        ],
+        "bear": [
+          "Growth is slow: revenue rose only about 5% a year from 2021 to 2025, and Q3 2026 operating margin fell to 32.9% from 34.6% as costs rose 8%.",
+          "Trading volumes are 'inherently unpredictable' (the company's words) and can drop sharply in a weak market; MOON ATS volume already fell in Q3.",
+          "Most cash is paid out (a $1.75 special dividend plus $0.30 a quarter), so there is little reinvestment, and its own shares trade on OTCQX with only 5.8% fund ownership, which can mean thin trading."
+        ],
+        "mustGoRight": [
+          "Trading volume and new premium listings keep growing, so sales grow faster than the 5% a year of 2021–2025.",
+          "The SEC finalizes the at-the-market rule (and states recognize its markets), making OTCQX and OTCQB a real alternative to a Nasdaq listing."
+        ],
+        "killSwitches": [
+          "The number of OTCQX/OTCQB companies or OTC Link subscribers starts falling for several quarters in a row.",
+          "A regulator change or a rival (such as Global OTC) takes a big share of its trading or data business.",
+          "Operating margin keeps sliding below 30% while revenue growth stays in single digits."
+        ],
+        "sources": [
+          {
+            "title": "OTC Markets Group Reports Third Quarter 2026 Financial Results (GlobeNewswire, Nov 11, 2026)",
+            "url": "https://www.globenewswire.com/news-release/2026/11/11/3401155/0/en/otc-markets-group-reports-third-quarter-2026-financial-results.html"
+          },
+          {
+            "title": "Earnings call transcript: OTC Markets Group Q3 2026 (Investing.com)",
+            "url": "https://www.investing.com/news/transcripts/earnings-call-transcript-otc-markets-group-tops-q3-2026-profit-view-93CH-5022379"
+          },
+          {
+            "title": "OTC Markets Group 2025 Annual Report",
+            "url": "https://www.otcmarkets.com/file/company/financial-report/530624/content"
+          },
+          {
+            "title": "OTCM statistics (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/otc/OTCM/statistics/"
+          },
+          {
+            "title": "OTCM ratios (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/otc/OTCM/financials/ratios/"
+          },
+          {
+            "title": "OTCM income statement (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/otc/OTCM/financials/income-statement/"
+          },
+          {
+            "title": "OTCM revenue by segment (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/otc/OTCM/financials/metrics/"
+          },
+          {
+            "title": "OTC Markets Group ownership (Simply Wall St)",
+            "url": "https://simplywall.st/stocks/us/diversified-financials/otc-otcm/otc-markets-group/ownership"
+          },
+          {
+            "title": "OTC Markets Group management (Simply Wall St)",
+            "url": "https://simplywall.st/stocks/us/diversified-financials/otc-otcm/otc-markets-group/management"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-11-29",
+            "title": "Why Claude picked it",
+            "body": "OTC Markets runs the marketplaces where about 12,000 smaller and foreign stocks trade outside the big exchanges. Its trading business grew 17% last quarter, the founder-CEO owns about 27% of the shares, it has no borrowings, and it needs almost no money to grow. The price is about 18× profit. The catch: overall sales grow only 5–12% a year, and most of the cash goes out as dividends, so this is a quiet compounder, not a rocket.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
