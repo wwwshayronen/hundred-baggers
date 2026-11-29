@@ -14,6 +14,7 @@ export function buildOverview(r: Report): string {
     `# ${r.name} (${r.ticker}) — 100-bagger research brief`,
     `_${r.exchange}${r.sector ? ` · ${r.sector}` : ''} · researched ${r.createdAt.slice(0, 10)} · fit score ${r.fitScore}/10_`,
     '',
+    ...(r.whatTheyDo ? [`**What they do:** ${r.whatTheyDo}`, ''] : []),
     `**The idea:** ${r.oneLiner}`,
     '',
     '## The story',

@@ -5,6 +5,7 @@ import { navigate } from '../../app/router.ts';
 import { buildOverview } from '../../lib/overview.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { ScoreRing } from '../../ui/ScoreRing.tsx';
+import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
@@ -52,6 +53,7 @@ export function ReportScreen({ id }: { id: string }) {
         </div>
         <ScoreRing score={report.fitScore} />
       </section>
+      <WhatTheyDo text={report.whatTheyDo} />
       <p style={{ fontSize: 17, fontWeight: 500 }}>{report.oneLiner}</p>
 
       <Segmented label="Report sections" value={tab} onChange={setTab} options={[

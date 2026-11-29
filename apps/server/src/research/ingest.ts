@@ -27,7 +27,10 @@ export async function ingestResearch(db: Firestore): Promise<string[]> {
   const loaded: string[] = [];
 
   for (const file of files) {
-    if (done.has(file)) continue;
+    if (done.has(file)) {
+      await backfill(db, file);
+      continue;
+    }
     const drop = JSON.parse(await fs.readFile(path.join(config.researchDir, file), 'utf8')) as ResearchDrop;
 
     const pickForGroup = new Map<string, Report>();
@@ -64,6 +67,23 @@ export async function ingestResearch(db: Firestore): Promise<string[]> {
     console.log(`[ingest] ${file}: ${(drop.picks ?? []).map((e) => e.pick.ticker).join(', ') || 'no picks'}, ${dived.size} deep dive(s), ${users} user feed(s)`);
   }
   return loaded;
+}
+
+/**
+ * Already-loaded drops can gain new descriptive fields later (e.g. whatTheyDo).
+ * Copy those onto the stored report without touching chapters or scores.
+ */
+async function backfill(db: Firestore, file: string) {
+  const drop = JSON.parse(await fs.readFile(path.join(config.researchDir, file), 'utf8')) as ResearchDrop;
+  for (const { pick } of drop.picks ?? []) {
+    if (!pick.whatTheyDo) continue;
+    const ref = db.doc(paths.report(pick.id));
+    const snap = await ref.get();
+    if (snap.exists && snap.get('whatTheyDo') !== pick.whatTheyDo) {
+      await ref.update({ whatTheyDo: pick.whatTheyDo });
+      console.log(`[ingest] backfilled whatTheyDo for ${pick.ticker}`);
+    }
+  }
 }
 
 async function appendChapter(db: Firestore, date: string, dive: ResearchDrop['deepDives'][number]) {

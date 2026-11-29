@@ -38,6 +38,7 @@ export const demoReport: Report = {
   name: 'Northwind Labs',
   exchange: 'DEMO',
   sector: 'Software for logistics',
+  whatTheyDo: 'Makes an app that tells small trucking companies which roads each truck should take, and charges them a monthly fee per truck.',
   oneLiner: 'Small software company that helps regional trucking firms plan routes — loved by customers, cash-rich, and still tiny versus its market.',
   story:
     'Northwind sells route-planning software to small and mid-size trucking companies — the 90% of the industry that the big vendors ignore.\n\n' +

@@ -79,6 +79,8 @@ export interface Report {
   name: string;
   exchange: string;
   sector: string;
+  /** What the company actually does and sells, in everyday words (no industry jargon). */
+  whatTheyDo?: string;
   /** The idea in one sentence a non-investor understands. */
   oneLiner: string;
   /** 3–5 short paragraphs: what the company does and why it could grow 100x. */

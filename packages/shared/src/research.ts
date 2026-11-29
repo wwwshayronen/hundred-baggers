@@ -25,6 +25,8 @@ export interface PickDraft {
   exchange: string;
   sector: string;
   why: string;
+  /** 1–2 plain sentences: what they make or do, who pays them, for what. No jargon. */
+  whatTheyDo: string;
   oneLiner: string;
   story: string;
   fitScore: number;
@@ -120,6 +122,8 @@ function validatePick(p: PickDraft | undefined, at: string, e: string[]) {
   {
     for (const k of ['ticker', 'name', 'why', 'oneLiner', 'sector'] as const) str(p[k], `${at}.${k}`);
     str(p.story, `${at}.story`, 400);
+    str(p.whatTheyDo, `${at}.whatTheyDo`, 30);
+    if (typeof p.whatTheyDo === 'string' && p.whatTheyDo.length > 260) e.push(`${at}.whatTheyDo must be under 260 characters`);
     if (typeof p.fitScore !== 'number' || p.fitScore < 0 || p.fitScore > 10) e.push(`${at}.fitScore must be 0–10`);
     for (const k of CHECK_KEYS) {
       const c = p.checklist?.find((x) => x.key === k);
@@ -166,6 +170,7 @@ export function buildPick(date: string, p: PickDraft): Report {
     name: p.name,
     exchange: p.exchange,
     sector: p.sector,
+    whatTheyDo: p.whatTheyDo,
     oneLiner: p.oneLiner,
     story: p.story,
     fitScore: Math.round(p.fitScore * 10) / 10,

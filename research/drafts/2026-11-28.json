@@ -12,7 +12,7 @@
         "sector": "Vehicle telematics (car tracking & connected-car services)",
         "why": "Ituran just reported its best quarter: sales up 15%, profit up 23%, and money coming in from monthly subscriptions up 19%. It earns a very high return on its money, has no debt, and the founding Sheratzky family still runs it. The catch: it's worth about $1B, right on our size limit, and it pays out almost all its profit as dividends instead of reinvesting it, so it fits a patient dividend compounder better than a classic 100-bagger.",
         "oneLiner": "An Israeli family-run company that 2.7 million drivers pay every month to track and recover their cars, now selling the same service to carmakers in Latin America.",
-        "story": "Ituran puts a small tracking box in a car and charges a monthly fee. If the car is stolen, Ituran's own recovery teams find it. The service started in Israel, where insurers often require it. It is now big in Brazil, Argentina and Mexico, and it has started in the US. At the end of September 2026 it had about 2.68 million paying subscribers.\n\nWhy do people keep paying? In Israel and Brazil, insurers give discounts, or demand a tracker, for cars that thieves like. A subscription costs little next to a stolen car. About 76% of sales are these repeat monthly fees, and about 60 cents of every subscription dollar is gross profit (money left after the direct cost of the service).\n\nThe growth idea: carmakers want cars that are 'connected' from the factory. Ituran now builds and runs that for Stellantis (the Connect Fiat program on the Fiat Strada), Renault in Latin America, plus Yamaha and BMW programs. Each deal adds subscribers without Ituran paying to find customers one by one. It also won its first multi-year 'Big Data' contract from bodies under Israel's Ministry of Transport. In the US, it is starting with tracking for small car-rental firms.\n\nWhy the market may be missing it: it's a quiet Israeli company that analysts file under 'stolen car tracking', a business people assume is dying. Yet it earned about 50% on its capital in 2025, and sales growth sped up from 5–7% a year to 15–18% in 2026.\n\nThe biggest worry: this looks more like a cash machine than a rocket. Ituran paid out about 100% of its 2025 profit as dividends, so it isn't reinvesting much to grow. Carmakers could build their own connected systems and cut Ituran out. Most of the business is in Israel and Latin America, so wars, currency swings and Brazil's economy hit it directly.",
+        "story": "Ituran puts a small tracking box in a car and charges a monthly fee. If the car is stolen, Ituran's own recovery teams find it. The service started in Israel, where insurers often require it. It is now big in Brazil, Argentina and Mexico, and it has started in the US. At the end of September 2026 it had about 2.68 million paying subscribers.\n\nWhy do people keep paying? In Israel and Brazil, insurers give discounts, or demand a tracker, for cars that thieves like. A subscription costs little next to a stolen car. About 76% of sales are these repeat monthly fees, and about 60 cents of every subscription dollar is gross profit (money left after the direct cost of the service).\n\nThe growth idea: carmakers want cars that are 'connected' from the factory. Ituran now builds and runs that for Stellantis (the Connect Fiat program on the Fiat Strada), Renault in Latin America, plus Yamaha and BMW programs. Each deal adds subscribers without Ituran paying to find customers one by one. It also won its first multi-year 'Big Data' contract from bodies under Israel's Ministry of Transport. In the US, it is starting with tracking for small car-rental firms.\n\nWhy the market may be missing it: it's a quiet Israeli company that analysts file under 'stolen car tracking', a business people assume is dying. Yet it earned about 50% on its capital in 2025, and sales growth sped up from 5\u20137% a year to 15\u201318% in 2026.\n\nThe biggest worry: this looks more like a cash machine than a rocket. Ituran paid out about 100% of its 2025 profit as dividends, so it isn't reinvesting much to grow. Carmakers could build their own connected systems and cut Ituran out. Most of the business is in Israel and Latin America, so wars, currency swings and Brazil's economy hit it directly.",
         "fitScore": 5.4,
         "checklist": [
           {
@@ -43,7 +43,7 @@
             "key": "valuation",
             "label": "Reasonable price",
             "status": "pass",
-            "note": "About 15× profit and 12.6× free cash flow, cheap for a debt-free company growing 15%+."
+            "note": "About 15\u00d7 profit and 12.6\u00d7 free cash flow, cheap for a debt-free company growing 15%+."
           },
           {
             "key": "moat",
@@ -61,7 +61,7 @@
         "sections": [
           {
             "id": "growth",
-            "verdict": "Sales grew a slow 5–10% a year until 2025, then sped up to 15–18% in 2026.",
+            "verdict": "Sales grew a slow 5\u201310% a year until 2025, then sped up to 15\u201318% in 2026.",
             "grade": "ok"
           },
           {
@@ -76,7 +76,7 @@
           },
           {
             "id": "price",
-            "verdict": "About 15× profit, a modest price for this quality.",
+            "verdict": "About 15\u00d7 profit, a modest price for this quality.",
             "grade": "good"
           },
           {
@@ -151,7 +151,7 @@
           {
             "key": "roic",
             "value": 57.3,
-            "explain": "For every $100 tied up in the business, it earns about $50–57 a year (StockAnalysis's calculation). Part of the reason the number is so high is that it runs with very little capital, because it pays most profit out.",
+            "explain": "For every $100 tied up in the business, it earns about $50\u201357 a year (StockAnalysis's calculation). Part of the reason the number is so high is that it runs with very little capital, because it pays most profit out.",
             "series": [
               {
                 "label": "2021",
@@ -228,7 +228,7 @@
           {
             "key": "shareCount",
             "value": -0.33,
-            "explain": "The share count is shrinking slightly (−0.3% a year) because of small buybacks. That's good: your slice of the company grows a little. Yearly counts are rounded in the source; 9M-2026 diluted shares were 19.767M.",
+            "explain": "The share count is shrinking slightly (\u22120.3% a year) because of small buybacks. That's good: your slice of the company grows a little. Yearly counts are rounded in the source; 9M-2026 diluted shares were 19.767M.",
             "series": [
               {
                 "label": "2021",
@@ -274,14 +274,14 @@
           {
             "key": "peRatio",
             "value": 14.8,
-            "explain": "Our math: profit over the last 12 months was about $67.4M (FY2025 $58.0M + 9M-2026 $52.1M − 9M-2025 $42.7M), and $995M ÷ $67.4M is about 14.8×. StockAnalysis showed 15.6× before Q3."
+            "explain": "Our math: profit over the last 12 months was about $67.4M (FY2025 $58.0M + 9M-2026 $52.1M \u2212 9M-2025 $42.7M), and $995M \u00f7 $67.4M is about 14.8\u00d7. StockAnalysis showed 15.6\u00d7 before Q3."
           }
         ],
         "twinEngines": {
           "earningsGrowthPct": 10,
           "multipleNow": 14.8,
           "multipleFair": 18,
-          "explain": "Profit grew from $34M (2021) to about $67M (last 12 months), roughly 15% a year. If it grows 10% a year for 20 years, profit rises about 6.7×. If the market then pays 18× instead of ~15×, that's 1.2× more: about 8× in total, plus a ~4% yearly dividend. Reaching 100× would need about 25% a year for 20 years, only possible if the carmaker and data businesses become far bigger than today. Most of the return here is likely to come from dividends, not a 100-bagger."
+          "explain": "Profit grew from $34M (2021) to about $67M (last 12 months), roughly 15% a year. If it grows 10% a year for 20 years, profit rises about 6.7\u00d7. If the market then pays 18\u00d7 instead of ~15\u00d7, that's 1.2\u00d7 more: about 8\u00d7 in total, plus a ~4% yearly dividend. Reaching 100\u00d7 would need about 25% a year for 20 years, only possible if the carmaker and data businesses become far bigger than today. Most of the return here is likely to come from dividends, not a 100-bagger."
         },
         "bull": [
           "About 76% of sales are repeat monthly subscriptions, and that part grew 19% in Q3 2026.",
@@ -301,7 +301,7 @@
           "The US expansion must start to add real numbers."
         ],
         "killSwitches": [
-          "Net subscriber adds fall well below the 160,000–188,000 target for 2026.",
+          "Net subscriber adds fall well below the 160,000\u2013188,000 target for 2026.",
           "A big carmaker deal is cancelled or not renewed after its three-year term.",
           "Subscription gross margin falls well below about 60%.",
           "The Sheratzky family starts selling large amounts of its stake."
@@ -343,7 +343,8 @@
             "title": "Ituran signs OEM agreement with Renault in Latin America (Nov 2025)",
             "url": "https://www.prnewswire.com/il/news-releases/ituran-signs-new-oem-agreement-with-renault-in-latin-america-302624412.html"
           }
-        ]
+        ],
+        "whatTheyDo": "Puts a small tracking box in cars and charges drivers a monthly fee. If the car is stolen, its own teams find it and bring it back."
       }
     }
   ],

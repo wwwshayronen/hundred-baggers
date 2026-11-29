@@ -4,6 +4,7 @@ import { href } from '../../app/router.ts';
 import { formatValue } from '../../lib/format.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { ScoreRing } from '../../ui/ScoreRing.tsx';
+import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { CopyOverviewButton } from '../report/ReportScreen.tsx';
 import { Paragraphs } from '../report/StoryTab.tsx';
@@ -79,6 +80,7 @@ export function TodayScreen() {
               </div>
               <ScoreRing score={report.fitScore} />
             </div>
+            {report.whatTheyDo && <div style={{ marginTop: 14 }}><WhatTheyDo text={report.whatTheyDo} /></div>}
             <p style={{ fontSize: 17, fontWeight: 500, margin: '14px 0 6px' }}>{report.oneLiner}</p>
             <PriceSpark report={report} />
             <div className="metric-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', marginTop: 8 }}>

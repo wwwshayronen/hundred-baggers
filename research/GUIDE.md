@@ -51,6 +51,7 @@ researching** a stock get a new chapter on it that day **instead of** a new pick
   "picks": [ { "groups": ["g_24a99cfa5e"], "pick": {
     "ticker": "XXXX", "name": "Company Inc.", "exchange": "NASDAQ", "sector": "Industrial software",
     "why": "2–3 sentences: why this one, today",
+    "whatTheyDo": "1–2 short sentences a 12-year-old understands: what they make or do, and who pays them for it. No industry words (no 'solutions', 'platform', 'telematics', 'infrastructure', 'B2B', 'SaaS'). E.g. 'Puts a small tracking box in cars and charges drivers a monthly fee; if the car is stolen, its own teams find it.'",
     "oneLiner": "The whole idea in one plain sentence",
     "story": "4–5 short paragraphs separated by \n\n: what they do, why customers pay, why it could get much bigger, why the market may be missing it, the biggest worry",
     "fitScore": 6.8,                       // 0–10, honest; 8+ is rare
