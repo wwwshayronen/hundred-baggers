@@ -13,6 +13,8 @@ import { TodayScreen } from '../features/today/TodayScreen.tsx';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import { ToastProvider } from '../ui/Toast.tsx';
 import { InstallBanner } from '../ui/InstallBanner.tsx';
+import { IntroTour } from '../features/intro/IntroTour.tsx';
+import { useIntroOpen } from '../lib/intro.ts';
 import { href, useRoute, type Route } from './router.ts';
 
 const TABS: { route: Route; label: string; icon: IconName }[] = [
@@ -39,6 +41,7 @@ export function App() {
   const route = useRoute();
   const demo = useDemo();
   const auth = useAuth();
+  const introOpen = useIntroOpen();
   const uid = auth.status === 'signed-in' ? auth.user.uid : null;
   useEffect(() => {
     resetCache();
@@ -46,7 +49,7 @@ export function App() {
   }, [uid]);
   return (
     <ToastProvider>
-      <div className="app">
+      <div className={`app${demo ? ' is-demo' : ''}`}>
         {demo && <a href={href({ name: 'setup' })} className="chip ok demo-pill">Demo data</a>}
         {!demo && auth.status === 'loading' ? (
           <main className="screen"><div className="skeleton" style={{ height: 60 }} /><div className="skeleton" style={{ height: 420 }} /></main>
@@ -55,7 +58,8 @@ export function App() {
         ) : (
           <Screen route={route} />
         )}
-        <InstallBanner aboveTabs={demo || auth.status === 'signed-in'} />
+        {(demo || auth.status === 'signed-in') && introOpen && <IntroTour />}
+        {!introOpen && <InstallBanner aboveTabs={demo || auth.status === 'signed-in'} />}
         {(demo || auth.status === 'signed-in') && <nav className="tabbar" aria-label="Main">
           {TABS.map((t) => (
             <a key={t.label} href={href(t.route)} aria-current={route.name === t.route.name ? 'page' : undefined}>

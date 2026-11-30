@@ -1,5 +1,7 @@
 import { api, resetCache, setDemo, useDemo } from '../../api/index.ts';
 import { signOut, useAuth } from '../../firebase/auth.ts';
+import { reopenIntro } from '../../lib/intro.ts';
+import { Icon } from '../../ui/Icon.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { NotifyPrompt } from '../today/NotifyPrompt.tsx';
 import { ResearchFilters } from './ResearchFilters.tsx';
@@ -39,6 +41,14 @@ export function SetupScreen() {
       )}
 
       <ResearchFilters />
+
+      <section className="card stack" style={{ gap: 10 }}>
+        <h2 className="title-m">New to investing?</h2>
+        <p className="muted" style={{ fontSize: 13 }}>
+          A one-minute tour: what a 100-bagger is, how the daily research works, and the risks to keep in mind.
+        </p>
+        <button className="btn" onClick={reopenIntro}><Icon name="sparkle" size={18} />How this app works</button>
+      </section>
 
       <section className="card stack" style={{ gap: 10 }}>
         <h2 className="title-m">Demo</h2>

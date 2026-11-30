@@ -25,6 +25,25 @@ await page.evaluate(() => {
   localStorage.setItem('hb.installDismissedAt', String(Date.now()));
 });
 
+// First-run intro tour: shown once, step through it, then it stays closed.
+await page.goto(`${url}/#/today`);
+await page.getByRole('dialog', { name: 'What’s a 100-bagger?' }).waitFor();
+await page.waitForTimeout(600);
+await page.screenshot({ path: `${out}/intro-1.png` });
+await page.getByRole('button', { name: 'Next' }).click();
+await page.getByRole('heading', { name: 'One company a day, researched for you' }).waitFor();
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/intro-2.png` });
+await page.getByRole('button', { name: 'Next' }).click();
+await page.getByRole('button', { name: 'Next' }).click();
+await page.getByRole('heading', { name: 'Most picks won’t make it' }).waitFor();
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/intro-4.png` });
+await page.getByRole('button', { name: 'Start exploring' }).click();
+await page.reload();
+await page.waitForTimeout(800);
+if (await page.locator('.intro').count()) errors.push('intro tour shown again after finishing it');
+
 const routes = [
   ['today', '#/today'],
   ['report-story', '#/report/demo-nwnd'],
@@ -61,6 +80,15 @@ await page.getByRole('button', { name: /What does “Earns at least this on its 
 await page.getByRole('dialog', { name: 'Earns at least this on its money' }).waitFor();
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${out}/setup-filter-info.png` });
+
+// Setup → "How this app works" reopens the tour; Skip closes it.
+await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
+await page.getByRole('button', { name: 'How this app works' }).click();
+await page.getByRole('dialog', { name: 'What’s a 100-bagger?' }).waitFor();
+await page.getByRole('button', { name: 'Skip', exact: true }).click();
+await page.waitForTimeout(300);
+if (await page.locator('.intro').count()) errors.push('intro tour did not close on Skip');
 
 // Compare side by side: picker, comparison, and the ⓘ on a compared number
 await page.goto(`${url}/#/report/demo-nwnd`);
