@@ -51,6 +51,10 @@ export const demoApi: Api = {
     state.portfolio = state.portfolio.filter((p) => p.slot !== slot);
     await wait(null);
   },
+  async updateHoldingNote(slot, note) {
+    state.portfolio = state.portfolio.map((p) => (p.slot === slot ? { ...p, note } : p));
+    await wait(null);
+  },
   settings: () => wait(state.settings),
   saveSettings: async (s) => { state.settings = s; await wait(null); },
   savePushSubscription: () => wait(undefined),

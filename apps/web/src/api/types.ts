@@ -35,6 +35,8 @@ export interface Api {
   decide(id: string, d: Decision): Promise<void>;
   portfolio(): Promise<PortfolioItem[]>;
   removeHolding(slot: number): Promise<void>;
+  /** Rewrite "why I bought it" for a holding (your own thesis). */
+  updateHoldingNote(slot: number, note: string): Promise<void>;
   settings(): Promise<ResearchSettings>;
   saveSettings(s: ResearchSettings): Promise<void>;
   savePushSubscription(sub: PushSubscriptionJSON): Promise<void>;

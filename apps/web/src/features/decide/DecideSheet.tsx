@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { PORTFOLIO_SIZE, type Report } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
+import { ThesisField } from './ThesisField.tsx';
 import { navigate } from '../../app/router.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
@@ -70,11 +71,7 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
           </div>
         )}
 
-        <div className="field">
-          <label htmlFor="why-note">Why I’m buying (you’ll thank yourself in 5 years)</label>
-          <textarea id="why-note" className="input" value={note} onChange={(e) => setNote(e.target.value)}
-            placeholder="e.g. Founders own 22%, sales +31%/yr, I’d hold through a 50% drop" />
-        </div>
+        <ThesisField id="why-note" label="Why I’m buying (you’ll thank yourself in 5 years)" report={report} value={note} onChange={setNote} />
 
         <button className="btn primary block" onClick={confirm} disabled={busy}>
           <Icon name={effectiveMode === 'replace' ? 'swap' : 'plus'} />

@@ -5,8 +5,8 @@ import type { PortfolioItem } from '../../api/types.ts';
 import { href } from '../../app/router.ts';
 import { relativeDay } from '../../lib/format.ts';
 import { Icon } from '../../ui/Icon.tsx';
-import { Sheet } from '../../ui/Sheet.tsx';
 import { useToast } from '../../ui/Toast.tsx';
+import { HoldingSheet } from './HoldingSheet.tsx';
 
 const fitClass = (f: number | null) => (f === null ? '' : f >= 7 ? 'good' : f >= 5 ? 'ok' : 'bad');
 
@@ -71,16 +71,7 @@ export function PortfolioScreen() {
         </div>
       </section>
 
-      <Sheet open={!!open} onClose={() => setOpen(null)} title={open ? `${open.ticker} · ${open.name}` : ''}>
-        {open && (
-          <div className="stack" style={{ gap: 14 }}>
-            <p className="body">{open.oneLiner}</p>
-            {open.note && <div className="card tight"><div className="eyebrow" style={{ marginBottom: 4 }}>Why you bought it</div><p>{open.note}</p></div>}
-            <a className="btn block" href={href({ name: 'report', id: open.reportId })} onClick={() => setOpen(null)}>Open the research</a>
-            <button className="btn ghost block bad" onClick={() => remove(open)}><Icon name="trash" size={18} /> Remove from my 10</button>
-          </div>
-        )}
-      </Sheet>
+      <HoldingSheet holding={open} onClose={() => setOpen(null)} onRemove={remove} />
     </main>
   );
 }

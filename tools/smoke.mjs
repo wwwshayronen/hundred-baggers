@@ -80,6 +80,33 @@ await page.getByRole('dialog', { name: 'Cash minus debt' }).waitFor();
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${out}/compare-info.png` });
 
+// My 10 check-up: your reasons + "is the story still true?", editing with research ideas
+await page.goto(`${url}/#/portfolio`);
+await page.waitForTimeout(1000);
+await page.getByRole('button', { name: /TIDE/ }).first().click();
+await page.getByRole('heading', { name: 'Is the story still true?' }).waitFor();
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/holding-checkup.png` });
+await page.getByRole('button', { name: 'Edit why you bought it' }).click();
+await page.getByRole('button', { name: /Return on capital ~19%/ }).click();
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${out}/holding-edit.png` });
+await page.getByRole('button', { name: 'Save', exact: true }).click();
+await page.getByText(/Return on capital ~19%\./).waitFor();
+// Empty note → prompt to write reasons
+await page.getByRole('button', { name: 'Close' }).click();
+await page.getByRole('button', { name: /MRLN/ }).first().click();
+await page.getByRole('button', { name: 'Write down my reasons' }).waitFor();
+await page.waitForTimeout(3000); // let the "saved" toast go
+// Add sheet: one-tap reasons from the research
+await page.goto(`${url}/#/today`);
+await page.waitForTimeout(1000);
+await page.getByRole('button', { name: 'Add to my 10' }).first().click();
+await page.getByRole('dialog', { name: 'Add NWND' }).waitFor();
+await page.getByRole('button', { name: /Return on capital ~27%/ }).click();
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${out}/add-reasons.png` });
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

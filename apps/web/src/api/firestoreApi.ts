@@ -146,6 +146,11 @@ export const firestoreApi: Api = {
     if (h) await setDecision(db, uid, h.reportId, 'watchlist');
   },
 
+  async updateHoldingNote(slot, note) {
+    const { db, uid } = await ctx();
+    await setDoc(doc(db, `users/${uid}/holdings/${slot}`), { note: note.trim().slice(0, 2000) }, { merge: true });
+  },
+
   async settings() {
     const { db, uid } = await ctx();
     const snap = await getDoc(doc(db, 'users', uid));

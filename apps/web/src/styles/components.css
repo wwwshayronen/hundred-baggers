@@ -45,6 +45,9 @@
 .chip.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
 .chip.select { min-height: 36px; padding: 0 14px; font-size: 13px; }
 .chip.select[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.idea-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip.idea { min-height: 44px; padding: 8px 14px; text-align: left; line-height: 1.3; font-weight: 500; color: var(--text); cursor: pointer; }
+.chip.idea[aria-pressed='true'] { background: var(--good-soft); color: var(--good); border-color: transparent; cursor: default; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
 
 /* Segmented control */

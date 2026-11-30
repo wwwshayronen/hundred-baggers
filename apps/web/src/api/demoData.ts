@@ -131,6 +131,8 @@ export const demoTide: Report = {
     id, title: SECTION_TITLES[id], verdict: tideVerdicts[id][0], grade: tideVerdicts[id][1],
     metrics: tideMetrics.filter((x) => METRIC_META[x.key].section === id),
   })),
+  mustGoRight: ['Growth climbs back above 20% a year', 'Pays down the acquisition debt by 2028', 'Wins airports and rail yards, not just ports'],
+  killSwitches: ['Growth stays under 15% for two years', 'Takes on new debt for another big purchase', 'A large shipping line builds its own tracker'],
   bull: ['Network effect: each new port improves the data', 'Very little share dilution', 'Strong, growing cash flow'],
   bear: ['Growth is slowing', 'Debt from the 2023 acquisition', 'Founder has stepped back'],
   sources: [{ title: 'Demo data — Tidewater Analytics is a fictional company', url: 'https://example.com' }],
@@ -154,6 +156,6 @@ export const demoPortfolio: PortfolioItem[] = [
   ['OKRA', 'Okra Foods', 5.9], ['VELA', 'Vela Robotics', 7.6], ['PNTR', 'Pointer Security', 4.7],
 ].map(([ticker, name, fit], i) => ({
   slot: i + 1, ticker: ticker as string, name: name as string, reportId: i === 0 ? 'd4' : `p${i}`,
-  addedAt: ago(30 * (6 - i)), note: '', fitScore: fit as number, oneLiner: 'Fictional demo company.',
+  addedAt: ago(30 * (6 - i)), note: i === 0 ? 'Every new port makes its data better, so rivals can’t catch up. Strong cash flow. I’d hold through a 50% drop.' : '', fitScore: fit as number, oneLiner: 'Fictional demo company.',
 }));
 
