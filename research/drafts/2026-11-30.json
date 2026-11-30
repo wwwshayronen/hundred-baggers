@@ -1,0 +1,156 @@
+{
+  "date": "2026-11-30",
+  "picks": [
+    {
+      "groups": ["default"],
+      "pick": {
+        "ticker": "KRT",
+        "name": "Karat Packaging Inc.",
+        "exchange": "NASDAQ",
+        "sector": "Restaurant packaging (takeout containers, cups, bags) distribution and manufacturing",
+        "why": "Karat sells the cups, lids, bags and takeout boxes that restaurant chains go through every day. The two founders still own well over half the company, it has grown sales about 7% a year since 2021, and its online shop grew 38% last quarter. After a bad third quarter the stock fell from about $51 to about $33, putting the whole company near $660M. The catch: most products are imported, so tariffs, shipping prices and plastic costs swing its profits, and this year's earnings are flattered by a one-time tariff refund.",
+        "whatTheyDo": "Buys and makes the throwaway cups, lids, straws, bags and takeout boxes that restaurants hand you, stores them in big warehouses, and ships them to restaurant chains, food distributors and small shops that order online.",
+        "oneLiner": "A founder-run supplier of the cups, lids and takeout boxes restaurants use up every day, now on sale after a rough quarter.",
+        "story": "Karat Packaging, based in Chino, California and founded in 2000, sells disposable foodservice products: cups, lids, straws, cutlery, bags, trays and takeout containers, including an eco-friendly 'Karat Earth' line made from paper and plant fibre. Most of it is made by factories in Taiwan, Vietnam, Malaysia, China and now Indonesia and South America; some it makes itself in the US. Customers are mostly national and regional restaurant chains and the food distributors that serve them ($371M of its $468M of 2025 sales), plus a fast-growing online shop for small restaurants ($75M in 2025).\n\nWhy customers pay: a restaurant chain runs out of cups and it can't sell coffee. Karat keeps a big stock in its warehouses, can print a chain's own logo, and delivers reliably across the US. Once a chain has its branded cups and lids set up with Karat, switching is a hassle. It keeps winning chains: four new chain accounts began shipping in October 2026 and four more were won in Q3 for the first half of 2027.\n\nWhy it could get bigger: sales grew from $364M in 2021 to $468M in 2025 and are guided up 9-11% in 2026. Online sales jumped about 38% last quarter. Cities and states keep banning plastic foam and some plastics, which pushes restaurants toward paper and fibre products; management expects its compostable and fibre products to roughly double next year. It just opened a new distribution centre in Florida to serve the Southeast.\n\nWhy the market may be missing it: after the third-quarter miss on November 5, 2026 the stock fell from about $51 to about $33. The founders, CEO Alan Yu and Marvin Cheng, owned about 35% and 31% of the shares in April 2025, so only a minority of the stock trades freely, and few analysts cover it. At about $33 it yields about 5.5% from its dividend.\n\nThe biggest worry: Karat is mostly a middleman for imported goods. Its profit depends on tariffs, ocean freight rates and plastic resin prices it can't control. In Q3 2026 freight and resin costs pushed operating profit down 43% even though sales rose 8%. Its 2026 profit looks great only because of about $26M of refunded tariffs, a one-time boost. Products are easy for rivals to copy, so its edge is service and scale, not anything unique. And it pays out about as much cash in dividends as it makes, leaving little to reinvest.",
+        "fitScore": 4.6,
+        "checklist": [
+          { "key": "smallCap", "label": "Small company (under $1B)", "status": "pass", "note": "About $659M at roughly $33 a share in late November 2026 (Robinhood)." },
+          { "key": "highRoic", "label": "Earns a lot on its money", "status": "unclear", "note": "Return on invested capital was 15.8% in 2025 and 16-18% in 2023-24, but only 12-13% in 2021-22, and the latest 14.5% includes one-time tariff refunds." },
+          { "key": "runway", "label": "Long runway to grow", "status": "unclear", "note": "New chain accounts, a 38%-growing online shop and the shift to paper products help, but sales have grown about 7% a year since 2021 in a crowded market." },
+          { "key": "ownerOperator", "label": "Founders/insiders own a lot", "status": "pass", "note": "CEO Alan Yu owned 34.7% and co-founder Marvin Cheng 30.5% in April 2025; StockAnalysis now shows insiders at about 57%." },
+          { "key": "valuation", "label": "Reasonable price", "status": "unclear", "note": "About 14x reported profit, but about 24x if you strip out the one-time tariff refunds, with a 5.5% dividend yield." },
+          { "key": "moat", "label": "Hard to copy", "status": "fail", "note": "The products are commodities; the edge is warehouses, sourcing and service, which bigger distributors can match." },
+          { "key": "coffeeCan", "label": "Could you hold it 10+ years?", "status": "unclear", "note": "Restaurants will always need cups and boxes, but tariff and freight swings make profits bumpy and hard to predict." }
+        ],
+        "sections": [
+          { "id": "growth", "verdict": "Steady, not fast: sales up about 7% a year from 2021 to 2025, up 8% in Q3 2026, with online sales up 38%.", "grade": "ok" },
+          { "id": "profitability", "verdict": "Decent but swingy: gross margin 30-39% depending on tariffs and freight, and operating profit fell 43% in Q3 2026.", "grade": "ok" },
+          { "id": "safety", "verdict": "About $43M of cash and short-term investments, modest debt and leases, and a dividend that eats most of the spare cash.", "grade": "ok" },
+          { "id": "price", "verdict": "Cheap on reported profit (about 14x) but about 24x on profit without the one-time tariff refunds.", "grade": "ok" },
+          { "id": "owners", "verdict": "The two founders own most of the company and the CEO is paid modestly (about $1M in 2024).", "grade": "good" }
+        ],
+        "metrics": [
+          {
+            "key": "revenueGrowth", "value": 8.2,
+            "explain": "Q3 2026 sales were $134.7M, up 8.2% from a year earlier; the company guides 9-11% growth for all of 2026. The series shows yearly sales (StockAnalysis).",
+            "series": [
+              { "label": "2021", "value": 364240000 },
+              { "label": "2022", "value": 422960000 },
+              { "label": "2023", "value": 405650000 },
+              { "label": "2024", "value": 422630000 },
+              { "label": "2025", "value": 467740000 }
+            ]
+          },
+          {
+            "key": "freeCashFlow", "value": 29310000,
+            "explain": "About $29M of spare cash in 2025, roughly $6 of every $100 of sales. The last 12 months to June 2026 show $51M, but about $25M of that is one-time tariff refunds, so we use the clean 2025 figure.",
+            "series": [
+              { "label": "2021", "value": -3700000 },
+              { "label": "2022", "value": 14730000 },
+              { "label": "2023", "value": 44240000 },
+              { "label": "2024", "value": 43910000 },
+              { "label": "2025", "value": 29310000 }
+            ]
+          },
+          {
+            "key": "roic", "value": 15.77,
+            "explain": "In 2025 Karat earned about $16 a year for every $100 invested in the business (StockAnalysis). The latest 12-month figure, 14.5%, includes one-time tariff refunds, so the 2025 number is the cleaner one.",
+            "series": [
+              { "label": "2021", "value": 12.4 },
+              { "label": "2022", "value": 13.31 },
+              { "label": "2023", "value": 18.18 },
+              { "label": "2024", "value": 16.18 },
+              { "label": "2025", "value": 15.77 }
+            ]
+          },
+          {
+            "key": "grossMargin", "value": 33.5,
+            "explain": "In Q3 2026 about $33.50 of every $100 of sales was left after paying for the products and shipping them in; it was 34.5% a year earlier. Higher freight and plastic costs did the damage. The series shows full years (StockAnalysis).",
+            "series": [
+              { "label": "2021", "value": 29.6 },
+              { "label": "2022", "value": 31.23 },
+              { "label": "2023", "value": 37.73 },
+              { "label": "2024", "value": 38.88 },
+              { "label": "2025", "value": 36.8 }
+            ]
+          },
+          {
+            "key": "netCash", "value": -18570000,
+            "explain": "At June 30, 2026, StockAnalysis counts $54M of cash against $73M of debt including leases, so about $19M more owed than held. At Sept 30 it had $33.4M of cash plus $10.0M of short-term investments. We couldn't verify earlier years, so there is no series."
+          },
+          {
+            "key": "shareCount", "value": -0.23,
+            "explain": "Shares outstanding are flat at about 20M, down 0.23% in a year (StockAnalysis); small buybacks ($2M in 2026 so far) offset stock pay. The series is our arithmetic from yearly profit divided by profit per share (millions of shares).",
+            "series": [
+              { "label": "2021", "value": 18.6 },
+              { "label": "2022", "value": 19.9 },
+              { "label": "2023", "value": 19.9 },
+              { "label": "2024", "value": 20.1 },
+              { "label": "2025", "value": 20.2 }
+            ]
+          },
+          {
+            "key": "insiderOwnership", "value": 57.38,
+            "explain": "Insiders own about 57% (StockAnalysis). In the April 2025 proxy, CEO Alan Yu held 34.7% and co-founder Marvin Cheng 30.5%, and all directors and officers 66.2%."
+          },
+          {
+            "key": "marketCap", "value": 659340000,
+            "explain": "The whole company is valued at about $659M at roughly $33 a share in late November 2026 (Robinhood), down from about $1.07B in October before the Q3 miss."
+          },
+          {
+            "key": "priceToFcf", "value": 22.5,
+            "explain": "Our arithmetic: $659M company value divided by $29.3M of 2025 spare cash is about 22.5x. On the refund-boosted last 12 months it would look like about 13x."
+          },
+          {
+            "key": "peRatio", "value": 24.4,
+            "explain": "Reported profit per share over the last 12 months is about $2.35, so the stock is about 14x profit (Robinhood shows 14.0). But about $1.00 of that came from one-time tariff refunds; without it, $33 buys about $1.35 of profit, or about 24x. That second number is the honest one."
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 10,
+          "multipleNow": 24,
+          "multipleFair": 20,
+          "explain": "Rough math: if underlying profit grows about 10% a year it doubles in about 7 years and grows about 6.7x in 20 years. If investors then pay 20x instead of today's ~24x, the stock rises about 5-6x, plus the dividends. To get near 100x, profit would need to grow over 25% a year for 20 years, which would mean Karat becoming a far bigger national supplier with much better margins. Possible on paper, unlikely in practice."
+        },
+        "bull": [
+          "The founders own most of the company and have run it since 2000, so management eats its own cooking.",
+          "It keeps winning restaurant chains (four started shipping in October 2026, four more due in early 2027) and its online shop grew about 38% last quarter.",
+          "Bans on plastic foam and some plastics push restaurants toward paper and fibre products, where Karat expects sales to roughly double next year with better margins.",
+          "After falling from about $51 to about $33, the stock pays about a 5.5% dividend while you wait."
+        ],
+        "bear": [
+          "Most products are imported, so tariffs, ocean freight and plastic resin prices can wipe out profit growth, as in Q3 2026 when operating profit fell 43% on 8% higher sales.",
+          "2026 profit is flattered by about $26M of one-time tariff refunds; without them the stock is about 24x profit, not 14x.",
+          "The products are easy to copy and big distributors compete hard, so there is no strong moat.",
+          "It pays out roughly all of its spare cash as dividends ($36M paid in 2025 vs $29M of free cash flow), leaving little to reinvest for fast growth.",
+          "Its CEO's brother owns companies that act as suppliers and buying agents for Karat ($35M of purchases in 2024), which needs watching."
+        ],
+        "mustGoRight": [
+          "Price increases planned for October-November 2026 and January 2027 must stick so gross margin climbs back toward the mid-to-high 30s.",
+          "New chain accounts and the online shop must keep growing sales around 10% a year or more.",
+          "Moving buying to Indonesia, Malaysia and South America (19.4% of purchases in Q3 2026) must lower tariff and freight costs."
+        ],
+        "killSwitches": [
+          "Gross margin stays near or below 33% through 2027 even after the price increases.",
+          "A big restaurant chain customer leaves, or sales growth falls below about 5% a year.",
+          "The dividend is cut because cash flow can't cover it, or debt rises to pay it.",
+          "Founders sell large amounts of stock, or dealings with family-owned suppliers grow."
+        ],
+        "sources": [
+          { "title": "Karat Packaging Q3 2026 results press release (SEC, Nov 5, 2026)", "url": "https://www.sec.gov/Archives/edgar/data/0001758021/000175802126000033/krt-20261105xpressrelease.htm" },
+          { "title": "Karat Packaging Q4 and full year 2025 results (GlobeNewswire via Finviz, Mar 12, 2026)", "url": "https://finviz.com/news/337021/karat-packaging-reports-fourth-quarter-and-full-year-2025-financial-results" },
+          { "title": "Karat Packaging 2025 proxy statement (SEC DEF 14A)", "url": "https://www.sec.gov/Archives/edgar/data/1758021/000162828025019932/krt-20250425.htm" },
+          { "title": "Karat broadens sourcing to South America (GlobeNewswire via Finviz, Feb 18, 2026)", "url": "https://finviz.com/news/314081/karat-packaging-broadens-global-sourcing-strategy-with-new-sourcing-arrangements-in-south-america" },
+          { "title": "StockAnalysis: KRT income statement", "url": "https://stockanalysis.com/stocks/krt/financials/" },
+          { "title": "StockAnalysis: KRT cash flow statement", "url": "https://stockanalysis.com/stocks/krt/financials/cash-flow-statement/" },
+          { "title": "StockAnalysis: KRT ratios", "url": "https://stockanalysis.com/stocks/krt/financials/ratios" },
+          { "title": "StockAnalysis: KRT statistics", "url": "https://stockanalysis.com/stocks/krt/statistics/" },
+          { "title": "StockStory: Karat misses Q3 2026 expectations, stock drops", "url": "https://stockstory.org/us/stocks/nasdaq/krt/news/earnings/karat-packaging-nasdaqkrt-misses-q3-2026-sales-expectations-stock-drops" },
+          { "title": "StockStory: KRT Q3 2026 earnings call deep dive", "url": "https://stockstory.org/us/stocks/nasdaq/krt/news/earnings-call/krt-q3-2026-deep-dive-margin-pressures-persist-as-new-accounts-and-supply-chain-actions-take-center-stage" },
+          { "title": "Robinhood: KRT quote", "url": "https://robinhood.com/us/en/stocks/KRT/" }
+        ]
+      }
+    }
+  ],
+  "deepDives": []
+}
