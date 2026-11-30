@@ -152,9 +152,10 @@ export const demoHistory: ReportSummary[] = [
 ];
 
 export const demoPortfolio: PortfolioItem[] = [
-  ['TIDE', 'Tidewater Analytics', 8.2], ['MRLN', 'Marlin Health', 7.1], ['BRSK', 'Brisk Logistics', 6.8],
-  ['OKRA', 'Okra Foods', 5.9], ['VELA', 'Vela Robotics', 7.6], ['PNTR', 'Pointer Security', 4.7],
-].map(([ticker, name, fit], i) => ({
+  ['TIDE', 'Tidewater Analytics', 8.2, demoTide.sector], ['MRLN', 'Marlin Health', 7.1, 'Scheduling software for clinics'],
+  ['BRSK', 'Brisk Logistics', 6.8, 'Logistics software for warehouses'], ['OKRA', 'Okra Foods', 5.9, 'Plant-based packaged foods'],
+  ['VELA', 'Vela Robotics', 7.6, 'Warehouse robots'], ['PNTR', 'Pointer Security', 4.7, 'Security software for small businesses'],
+].map(([ticker, name, fit, sector], i) => ({ sector: sector as string,
   slot: i + 1, ticker: ticker as string, name: name as string, reportId: i === 0 ? 'd4' : `p${i}`,
   addedAt: ago(30 * (6 - i)), note: i === 0 ? 'Every new port makes its data better, so rivals can’t catch up. Strong cash flow. I’d hold through a 50% drop.' : '', fitScore: fit as number, oneLiner: 'Fictional demo company.',
 }));

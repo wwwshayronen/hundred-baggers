@@ -11,7 +11,8 @@ export interface ReportSummary {
   days: number;
 }
 
-export type PortfolioItem = Holding & { fitScore: number | null; oneLiner: string };
+/** A holding plus what its research says (score, one-liner, sector — read from the report, not stored). */
+export type PortfolioItem = Holding & { fitScore: number | null; oneLiner: string; sector: string };
 
 export interface TodayData {
   /** Today's new pick (shared by everyone). */

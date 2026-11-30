@@ -7,6 +7,7 @@ import { relativeDay } from '../../lib/format.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { HoldingSheet } from './HoldingSheet.tsx';
+import { PortfolioHealth } from './PortfolioHealth.tsx';
 
 const fitClass = (f: number | null) => (f === null ? '' : f >= 7 ? 'good' : f >= 5 ? 'ok' : 'bad');
 
@@ -70,6 +71,8 @@ export function PortfolioScreen() {
           )}
         </div>
       </section>
+
+      {!loading && <PortfolioHealth items={items} onOpen={setOpen} />}
 
       <HoldingSheet holding={open} onClose={() => setOpen(null)} onRemove={remove} />
     </main>

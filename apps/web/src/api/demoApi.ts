@@ -35,7 +35,7 @@ export const demoApi: Api = {
       if (d.replaceSlot) state.portfolio = state.portfolio.filter((p) => p.slot !== d.replaceSlot);
       const used = new Set(state.portfolio.map((p) => p.slot));
       const slot = d.replaceSlot ?? [...Array(10).keys()].map((i) => i + 1).find((n) => !used.has(n))!;
-      state.portfolio.push({ slot, ticker: r.ticker, name: r.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', fitScore: r.fitScore, oneLiner: r.oneLiner });
+      state.portfolio.push({ slot, ticker: r.ticker, name: r.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', fitScore: r.fitScore, oneLiner: r.oneLiner, sector: r.sector });
       state.portfolio.sort((a, b) => a.slot - b.slot);
       r.status = 'added';
       state.focus = null;

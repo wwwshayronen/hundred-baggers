@@ -126,6 +126,20 @@ await page.getByRole('button', { name: 'Close' }).click();
 await page.getByRole('button', { name: /MRLN/ }).first().click();
 await page.getByRole('button', { name: 'Write down my reasons' }).waitFor();
 await page.waitForTimeout(3000); // let the "saved" toast go
+// "How your 10 look": whole-portfolio check-up; its action opens the holding
+await page.getByRole('button', { name: 'Close' }).click();
+await page.waitForTimeout(400);
+const health = page.locator('section[aria-labelledby="health-head"]');
+await health.getByText('3 of 6 are tied to software').waitFor();
+await health.scrollIntoViewIfNeeded();
+await page.waitForTimeout(400);
+const hideChrome = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+await health.screenshot({ path: `${out}/portfolio-health.png` });
+await hideChrome.evaluate((el) => el.remove());
+await page.getByRole('button', { name: 'Check up on PNTR' }).click();
+await page.getByRole('dialog', { name: /PNTR/ }).waitFor();
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/portfolio-health-open.png` });
 // Add sheet: one-tap reasons from the research
 await page.goto(`${url}/#/today`);
 await page.waitForTimeout(1000);

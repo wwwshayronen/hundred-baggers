@@ -49,6 +49,7 @@ function HoldingBody({ holding: h, onClose, onRemove }: { holding: PortfolioItem
       <div className="muted" style={{ fontSize: 13 }}>
         Held for <b className="num">{heldFor(h.addedAt)}</b>{h.fitScore !== null && <> · 100× fit <b className="num">{h.fitScore.toFixed(1)}</b></>}
       </div>
+      {h.sector && <div className="faint" style={{ fontSize: 12, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{h.sector}</div>}
       {h.oneLiner && <p className="body">{h.oneLiner}</p>}
 
       <section className="card tight" aria-labelledby="why-head">
