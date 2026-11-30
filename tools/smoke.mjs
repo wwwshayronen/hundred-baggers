@@ -62,6 +62,24 @@ await page.getByRole('dialog', { name: 'Earns at least this on its money' }).wai
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${out}/setup-filter-info.png` });
 
+// Compare side by side: picker, comparison, and the ⓘ on a compared number
+await page.goto(`${url}/#/report/demo-nwnd`);
+await page.waitForTimeout(800);
+await page.getByRole('link', { name: 'Compare with another stock' }).click();
+await page.getByRole('button', { name: /TIDE/ }).first().click();
+await page.getByRole('heading', { name: 'NWND vs TIDE' }).waitFor();
+await page.waitForTimeout(700);
+await page.screenshot({ path: `${out}/compare.png`, fullPage: true });
+await page.goto(`${url}/#/compare/demo-nwnd`);
+await page.waitForTimeout(1000);
+await page.screenshot({ path: `${out}/compare-pick.png` });
+await page.goto(`${url}/#/compare/demo-nwnd/d4`);
+await page.waitForTimeout(1000);
+await page.getByRole('button', { name: /What does “Cash minus debt” mean/ }).click();
+await page.getByRole('dialog', { name: 'Cash minus debt' }).waitFor();
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/compare-info.png` });
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

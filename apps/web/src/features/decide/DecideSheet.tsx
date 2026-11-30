@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { PORTFOLIO_SIZE, type Report } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
+import { navigate } from '../../app/router.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -18,6 +19,7 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
   const toast = useToast();
   const effectiveMode = full ? 'replace' : mode;
   const target = replace ?? byWeakest[0]?.slot ?? null;
+  const targetHolding = holdings.find((h) => h.slot === target);
 
   const confirm = async () => {
     setBusy(true);
@@ -48,6 +50,11 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
             <p className="muted" style={{ fontSize: 13 }}>
               {full ? 'Your 10 slots are full. ' : ''}Suggested: swap out the holding with the weakest 100× fit.
             </p>
+            {targetHolding && (
+              <button className="btn ghost block" onClick={() => { onClose(); navigate({ name: 'compare', a: report.id, b: targetHolding.reportId }); }}>
+                <Icon name="swap" size={18} /> Compare {report.ticker} vs {targetHolding.ticker} side by side
+              </button>
+            )}
             {byWeakest.map((h, i) => (
               <button key={h.slot} className="metric" onClick={() => setReplace(h.slot)}
                 style={{ minHeight: 0, flexDirection: 'row', alignItems: 'center', borderColor: target === h.slot ? 'var(--accent)' : undefined }}

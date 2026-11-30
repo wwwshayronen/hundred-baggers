@@ -212,3 +212,38 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .filter-hint.good::before { background: var(--good); }
 .filter-hint.ok::before { background: var(--ok); }
 .filter-hint.bad::before { background: var(--bad); }
+
+/* Compare side by side */
+.cmp-heads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cmp-head {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 4px 10px; align-items: center;
+  padding: 12px; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--line);
+  color: var(--text); text-decoration: none; min-height: 44px;
+}
+.cmp-head:hover { border-color: var(--line-strong); }
+.cmp-name { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmp-fit { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 6px; }
+.cmp-fit .num { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.cmp-fit small { font-size: 11px; }
+.cmp-tally { display: flex; gap: 3px; height: 8px; border-radius: 4px; overflow: hidden; }
+.cmp-bar.a { background: var(--accent); }
+.cmp-bar.b { background: var(--muted); }
+.cmp-bar.even { background: var(--surface-3); }
+.cmp-row { padding: 10px 0 12px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.cmp-row:last-child { border-bottom: 0; }
+.cmp-cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cmp-cell {
+  position: relative; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.cmp-cell.won { border-color: var(--accent); background: var(--accent-soft); }
+.cmp-value { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.cmp-grade { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--faint); }
+.cmp-grade .dot { background: var(--faint); }
+.cmp-grade.good { color: var(--good); } .cmp-grade.good .dot { background: var(--good); }
+.cmp-grade.ok { color: var(--ok); } .cmp-grade.ok .dot { background: var(--ok); }
+.cmp-grade.bad { color: var(--bad); } .cmp-grade.bad .dot { background: var(--bad); }
+.cmp-won {
+  position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent); color: var(--accent-ink, #04110B);
+}

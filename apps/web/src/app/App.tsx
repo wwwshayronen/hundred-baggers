@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { SignInScreen } from '../features/auth/SignInScreen.tsx';
 import { useAuth } from '../firebase/auth.ts';
 import { ensureUserDoc } from '../api/firestoreApi.ts';
+import { CompareScreen } from '../features/compare/CompareScreen.tsx';
 import { HistoryScreen } from '../features/history/HistoryScreen.tsx';
 import { PortfolioScreen } from '../features/portfolio/PortfolioScreen.tsx';
 import { ReportScreen } from '../features/report/ReportScreen.tsx';
@@ -26,6 +27,7 @@ function Screen({ route }: { route: Route }) {
   switch (route.name) {
     case 'today': return <TodayScreen />;
     case 'report': return <ReportScreen id={route.id} key={route.id} />;
+    case 'compare': return <CompareScreen a={route.a} b={route.b} key={`${route.a}/${route.b ?? ''}`} />;
     case 'portfolio': return <PortfolioScreen />;
     case 'simulate': return <SimulateScreen />;
     case 'history': return <HistoryScreen />;

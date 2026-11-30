@@ -83,6 +83,63 @@ export const demoReport: Report = {
   status: 'new',
 };
 
+/** A second fictional company with full research, so "Compare" has something to compare against. */
+const tideMetrics: Metric[] = [
+  m('revenueGrowth', 18.2, 'ok', 'Sales grew from $48M to $155M in seven years — steady, but slower than it used to be.', [48e6, 57e6, 69e6, 82e6, 98e6, 116e6, 136e6, 155e6]),
+  m('freeCashFlow', 31e6, 'good', 'Keeps about $20 of every $100 of sales as spare cash, and that has grown every year since 2019.', [2e6, 5e6, 9e6, 13e6, 17e6, 22e6, 27e6, 31e6]),
+  m('roic', 19.4, 'good', 'Every $100 reinvested earns about $19 a year — good, a notch below Northwind.', [6, 9, 12, 14, 16, 17, 18.5, 19.4]),
+  m('grossMargin', 64.8, 'good', 'About $65 of each $100 sale is left after the cost of serving customers.', [58, 60, 61, 62, 63, 64, 64.5, 64.8]),
+  m('netCash', -42e6, 'ok', 'It owes $42M more than it holds in cash, from buying a competitor in 2023. Manageable: under 1.5 years of cash flow.', [20e6, 25e6, 31e6, 38e6, 44e6, -70e6, -55e6, -42e6]),
+  m('shareCount', 0.6, 'good', 'Barely issues new shares — your slice of the company stays the same size.', [30, 30.2, 30.3, 30.5, 30.6, 30.8, 31, 31.2]),
+  m('insiderOwnership', 9, 'ok', 'Managers own 9%. The founder retired in 2022 and sold part of his stake.', undefined, 'web-research'),
+  m('marketCap', 910e6, 'good', 'At $910M it is still small, but a 100× outcome would need a $91B company.'),
+  m('priceToFcf', 29.4, 'ok', 'You pay about 29 years of today’s free cash flow — similar to Northwind, for slower growth.'),
+  m('peRatio', 34.5, 'ok', 'Profit is solid, so the P/E is fairer than it looks for most small software firms.'),
+];
+const tideVerdicts: Record<SectionId, [string, Metric['grade']]> = {
+  growth: ['Steady — sales grow ~18% a year, slowing a little.', 'ok'],
+  profitability: ['Yes — high margins and rising cash flow.', 'good'],
+  safety: ['Some debt from an acquisition, but cash flow covers it.', 'ok'],
+  price: ['Fair, not cheap.', 'ok'],
+  owners: ['Managers own 9%; the founder has stepped back.', 'ok'],
+};
+
+export const demoTide: Report = {
+  ...demoReport,
+  id: 'd4',
+  createdAt: new Date(Date.now() - 3 * 864e5).toISOString(),
+  ticker: 'TIDE',
+  name: 'Tidewater Analytics',
+  sector: 'Data for ports and shipping',
+  whatTheyDo: 'Sells software that shows ports and shipping companies where every container is and when it will arrive, for a yearly subscription.',
+  oneLiner: 'Profitable data company for ports — steady growth and strong cash flow, but slower and a bit more indebted than it used to be.',
+  story:
+    'Tidewater tracks containers across 400 ports and sells that view to the ports, shipping lines and freight forwarders that need it.\n\n' +
+    'Its data gets better as more ports join, which makes it hard for a newcomer to catch up. In 2023 it borrowed to buy its closest rival.\n\n' +
+    'Growth has slowed from 25% to about 18% a year. Reaching 100× would need both a return to faster growth and a much larger market.',
+  fitScore: 8.2,
+  checklist: [
+    { key: 'smallCap', label: 'Small company (under $1B)', status: 'pass', note: 'Worth $910M today.' },
+    { key: 'highRoic', label: 'Earns a lot on its money', status: 'pass', note: 'Return on capital ~19%.' },
+    { key: 'runway', label: 'Long runway to grow', status: 'unclear', note: 'Already in most large ports.' },
+    { key: 'ownerOperator', label: 'Founders run it and own a lot', status: 'fail', note: 'Founder retired; managers own 9%.' },
+    { key: 'valuation', label: 'Reasonable price', status: 'unclear', note: '29× free cash flow.' },
+    { key: 'moat', label: 'Hard to copy', status: 'pass', note: 'More ports → better data → more ports.' },
+    { key: 'coffeeCan', label: 'Could you hold it 10+ years?', status: 'pass', note: 'Subscriptions and essential data.' },
+  ],
+  sections: (Object.keys(SECTION_TITLES) as SectionId[]).map((id) => ({
+    id, title: SECTION_TITLES[id], verdict: tideVerdicts[id][0], grade: tideVerdicts[id][1],
+    metrics: tideMetrics.filter((x) => METRIC_META[x.key].section === id),
+  })),
+  bull: ['Network effect: each new port improves the data', 'Very little share dilution', 'Strong, growing cash flow'],
+  bear: ['Growth is slowing', 'Debt from the 2023 acquisition', 'Founder has stepped back'],
+  sources: [{ title: 'Demo data — Tidewater Analytics is a fictional company', url: 'https://example.com' }],
+  chapters: [
+    { day: 1, date: new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10), title: 'Why Claude picked it', body: 'Strong cash flow and a data network that is hard to copy.', findings: [], scoreChange: 0 },
+  ],
+  status: 'added',
+};
+
 const ago = (d: number) => new Date(Date.now() - d * 864e5).toISOString();
 export const demoHistory: ReportSummary[] = [
   { id: demoReport.id, createdAt: ago(0), ticker: 'NWND', name: 'Northwind Labs', oneLiner: demoReport.oneLiner, fitScore: 7.4, status: 'new', days: 1 },
@@ -96,7 +153,7 @@ export const demoPortfolio: PortfolioItem[] = [
   ['TIDE', 'Tidewater Analytics', 8.2], ['MRLN', 'Marlin Health', 7.1], ['BRSK', 'Brisk Logistics', 6.8],
   ['OKRA', 'Okra Foods', 5.9], ['VELA', 'Vela Robotics', 7.6], ['PNTR', 'Pointer Security', 4.7],
 ].map(([ticker, name, fit], i) => ({
-  slot: i + 1, ticker: ticker as string, name: name as string, reportId: `p${i}`,
+  slot: i + 1, ticker: ticker as string, name: name as string, reportId: i === 0 ? 'd4' : `p${i}`,
   addedAt: ago(30 * (6 - i)), note: '', fitScore: fit as number, oneLiner: 'Fictional demo company.',
 }));
 

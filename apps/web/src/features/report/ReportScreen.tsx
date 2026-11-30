@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
-import { navigate } from '../../app/router.ts';
+import { href, navigate } from '../../app/router.ts';
 import { buildOverview } from '../../lib/overview.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { ScoreRing } from '../../ui/ScoreRing.tsx';
@@ -73,6 +73,9 @@ export function ReportScreen({ id }: { id: string }) {
       <section className="card">
         <h3 className="title-m" style={{ marginBottom: 12 }}>Your call</h3>
         <DecisionBar report={report} />
+        <a className="btn ghost block" style={{ marginTop: 10 }} href={href({ name: 'compare', a: report.id })}>
+          <Icon name="swap" size={18} /> Compare with another stock
+        </a>
       </section>
       <p className="faint" style={{ fontSize: 12 }}>Research written by Claude to help you think — not financial advice. Small companies can lose most of their value.</p>
     </main>

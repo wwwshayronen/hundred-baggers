@@ -5,15 +5,17 @@ import { flushSync } from 'react-dom';
 export type Route =
   | { name: 'today' }
   | { name: 'report'; id: string }
+  | { name: 'compare'; a: string; b?: string }
   | { name: 'portfolio' }
   | { name: 'simulate' }
   | { name: 'history' }
   | { name: 'setup' };
 
 export function parse(hash: string): Route {
-  const [, name = 'today', id] = hash.replace(/^#/, '').split('/');
+  const [, name = 'today', id, id2] = hash.replace(/^#/, '').split('/');
   switch (name) {
     case 'report': return id ? { name: 'report', id: decodeURIComponent(id) } : { name: 'today' };
+    case 'compare': return id ? { name: 'compare', a: decodeURIComponent(id), b: id2 ? decodeURIComponent(id2) : undefined } : { name: 'history' };
     case 'portfolio':
     case 'simulate':
     case 'history':
@@ -23,7 +25,11 @@ export function parse(hash: string): Route {
   }
 }
 
-export const href = (r: Route) => (r.name === 'report' ? `#/report/${encodeURIComponent(r.id)}` : `#/${r.name}`);
+export function href(r: Route): string {
+  if (r.name === 'report') return `#/report/${encodeURIComponent(r.id)}`;
+  if (r.name === 'compare') return `#/compare/${encodeURIComponent(r.a)}${r.b ? `/${encodeURIComponent(r.b)}` : ''}`;
+  return `#/${r.name}`;
+}
 
 let current = location.hash;
 const subs = new Set<() => void>();

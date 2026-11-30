@@ -1,5 +1,5 @@
 import { DEFAULT_RESEARCH_SETTINGS, type Report, type ResearchSettings } from '@hb/shared';
-import { demoHistory, demoPortfolio, demoReport } from './demoData.ts';
+import { demoHistory, demoPortfolio, demoReport, demoTide } from './demoData.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /** In-memory backend so the app is explorable before a server is connected. */
@@ -20,7 +20,10 @@ export const demoApi: Api = {
     portfolioCount: state.portfolio.length,
   }),
   reports: () => wait(state.history),
-  report: (id) => (id === state.report.id ? wait(state.report) : Promise.reject(new Error('Demo: only today’s report has full research'))),
+  report: (id) =>
+    id === state.report.id ? wait(state.report)
+    : id === demoTide.id ? wait(demoTide)
+    : Promise.reject(new Error('Demo: only NWND and TIDE have full research')),
   async decide(id, d) {
     const r = state.report;
     if (id !== r.id) return;
