@@ -1,0 +1,396 @@
+{
+  "date": "2026-12-01",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-12-01-PDEX",
+        "createdAt": "2026-12-01T06:00:00.000Z",
+        "ticker": "PDEX",
+        "name": "Pro-Dex, Inc.",
+        "exchange": "NASDAQ",
+        "sector": "Medical device manufacturing",
+        "whatTheyDo": "Builds the battery-powered drills and screwdrivers that surgeons use to fix bones, and sells them to big medical companies who put their own name on them. It also repairs those tools and, since 2026, machines precise metal parts in its own small shop.",
+        "oneLiner": "A small, shareholder-run workshop that quietly builds the surgical drills a giant medical company sells, cheap enough but leaning hard on that one customer.",
+        "story": "Pro-Dex is a factory in Irvine, California, with about 200 people. It designs and builds the powered handpieces surgeons use in orthopedic, chest and face surgery: think a very precise, sterilizable cordless drill that knows how hard to twist a screw. Big medical device companies buy them and sell them under their own brands, so you have never heard of Pro-Dex even if your knee surgeon used its tool.\n\nCustomers pay because building these tools is fiddly and heavily regulated. A tool has to survive being cooked in a steam sterilizer again and again and still work perfectly in an operating room. Once a big company has tested and approved a supplier's handpiece, switching to another maker is slow and risky. In fiscal 2026 (the year to June) sales rose 16% to $77.5M and operating profit rose 22% to $13.0M, mostly because the largest customer moved to a new-generation handpiece that Pro-Dex builds.\n\nWhy it could get bigger: sales have gone from $22M in 2017 to $77.5M in 2026. The company bought a local machine shop (APM) in February 2026 so it makes more of its own parts and can win aerospace and defense work too. It also works with Monogram, a surgical-robot company now owned by Zimmer Biomet, and expects to ship test units later this fiscal year. Each new customer or new tool would make the company less lopsided.\n\nWhy the market may be missing it: it is worth about $190M, only about 1.5M shares trade freely, and almost no analysts follow it. The board owns about 48%: chairman Nicholas Swenson's fund alone holds about 32% and calls the stock undervalued in its filings. Management buys back stock every year (about $3.4M in fiscal 2026), so each remaining share owns a bit more of the business.\n\nThe biggest worry: one customer bought 78% of everything in fiscal 2026, and the top three bought 92%. That customer has agreed to keep buying through calendar 2028, but if it ever moves production elsewhere or builds the tool itself, most of Pro-Dex's sales would vanish. Backlog (orders not yet shipped) also fell from $50.4M to $32.9M over the year, and repair revenue is shrinking as the old tool is retired.",
+        "fitScore": 4.9,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About $190M at $59.40 a share on Oct 20, 2026 (StockAnalysis); tiny and lightly traded."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "About 17.7% return on invested capital over the last 12 months (StockAnalysis), above the 15% bar."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "Sales grew about 13% a year for 10 years, but most growth came from one customer and backlog fell 35% in fiscal 2026."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Directors and officers own 48% (Sept 2026 proxy); the chairman's fund owns about 32% and the CEO about 3.8%."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 14x reported profit, or roughly 21x once one-off investment gains are removed (our arithmetic)."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Approved medical suppliers are sticky and it holds torque-control patents, but it has little pricing power over a customer that buys 78% of its output."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "Only if it keeps winning new customers; today one contract decision could halve the business."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Strong long-run growth: sales went from $22M in fiscal 2017 to $77.5M in fiscal 2026, and rose 11% in the latest quarter, but the order book shrank.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 16.45,
+                "grade": "ok",
+                "explain": "Fiscal 2026 (year to June) sales were $77.5M, up 16%; the latest quarter (to Sept 2026) was up 11% to $20.6M. The series shows yearly sales (StockAnalysis, company releases).",
+                "series": [
+                  {
+                    "label": "FY2017",
+                    "value": 21940000
+                  },
+                  {
+                    "label": "FY2018",
+                    "value": 22470000
+                  },
+                  {
+                    "label": "FY2019",
+                    "value": 27170000
+                  },
+                  {
+                    "label": "FY2020",
+                    "value": 34830000
+                  },
+                  {
+                    "label": "FY2021",
+                    "value": 38030000
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 42040000
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 46090000
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 53840000
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 66590000
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 77550000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Thin product margins for a medical company (about 31-33% gross) but a solid 17% operating margin and about 18% return on capital.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 6760000,
+                "grade": "good",
+                "explain": "About $6.8M of spare cash in fiscal 2026, roughly $9 of every $100 of sales. It swings a lot because the company builds up inventory for its big customer: fiscal 2025 was negative. Earlier years weren't available to us.",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": -2490000
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 4490000
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 5240000
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": -2930000
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 6760000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 17.65,
+                "grade": "good",
+                "explain": "Over the last 12 months Pro-Dex earned about $18 a year for every $100 invested in the business (StockAnalysis, Oct 2026). We couldn't verify a year-by-year history, so there is no series.",
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 31.38,
+                "grade": "ok",
+                "explain": "In fiscal 2026 about $31 of every $100 of sales was left after making the tools; the latest quarter was better at 33%. That is low for medical devices because Pro-Dex is the builder, not the brand. The series shows full fiscal years (StockAnalysis).",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 31.24
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 27.66
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 27.02
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 29.3
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 31.38
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "About $13M of cash and investments against about $16M of mostly low-rate bank debt, plus an unused $11M credit line; the real risk is customer concentration, not debt.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": -2955000,
+                "grade": "ok",
+                "explain": "At Sept 30, 2026: about $11.8M of cash plus $1.7M of investments, minus $16.4M of bank and seller notes, so about $3M more owed than held (our arithmetic from the Q1 release; leases not counted). Most of the debt is at fixed rates under 4%.",
+                "series": [
+                  {
+                    "label": "FY2025",
+                    "value": -8087000
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": -7625000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": -1.31,
+                "grade": "good",
+                "explain": "Diluted shares fell 1.3% in fiscal 2026 to about 3.32M as the company bought back about 80,000 shares for $3.4M. FY2022-24 are our arithmetic from profit divided by profit per share (millions of shares).",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 3.78
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 3.63
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 3.55
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 3.36
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 3.32
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "About 21x clean profit and 28x spare cash: fair, not a bargain, for a company this dependent on one buyer.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 190260000,
+                "grade": "good",
+                "explain": "The whole company was valued at about $190M at $59.40 a share on Oct 20, 2026 (StockAnalysis). We couldn't confirm a late-November price, so check today's quote.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 28.15,
+                "grade": "ok",
+                "explain": "You pay about $28 for every $1 of yearly spare cash (StockAnalysis, Oct 2026). Spare cash is low because so much money sits in inventory for the big customer.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 21.2,
+                "grade": "ok",
+                "explain": "Reported profit makes the stock look like 14x, but $5.7M of fiscal 2026 profit was a one-off gain on selling its Monogram shares. Using only operating profit after interest and a ~24% tax, profit is about $2.80 a share, so $59.40 is about 21x (our arithmetic).",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "The board owns 48%, led by an activist chairman with about 32%, and the company buys back stock every year; CEO pay is modest (about $0.7M).",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 48,
+                "grade": "good",
+                "explain": "Directors and officers own 48% (Sept 2026 proxy). Chairman Nicholas Swenson and his fund AO Partners hold 31.9% (mostly pledged against a bank loan), director Raymond Cabillot's group 8.7%, CEO Rick Van Kirk 3.8%.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 12,
+          "multipleNow": 21,
+          "multipleFair": 18,
+          "explain": "Rough math: if clean profit grows about 12% a year (close to the last decade's sales growth), it rises about 10x in 20 years. If investors then pay 18x instead of ~21x, the stock rises about 8-9x. Reaching 100x would need profit growing over 25% a year for 20 years, which only happens if Pro-Dex wins many new big customers and becomes far less dependent on one. Possible on paper, unlikely in practice."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Sales rose from $22M to $77.5M in ten years and operating profit rose 22% in fiscal 2026.",
+          "The largest customer extended its supply deal through calendar 2028 and has placed orders for 2027 deliveries.",
+          "The board owns 48% and buys back stock every year, so management wins only if shareholders do.",
+          "The APM machine-shop purchase and the Monogram/Zimmer Biomet work are first steps toward new customers and defense/aerospace parts."
+        ],
+        "bear": [
+          "One customer is 78% of sales and the top three are 92%; losing or shrinking that one account would be devastating.",
+          "Backlog fell from $50.4M to $32.9M in fiscal 2026, and repair revenue dropped by a third as the old tool is retired.",
+          "Gross margins around 31% show a supplier with limited pricing power, not a brand.",
+          "The chairman's shares are pledged for a bank loan, and only about 1.5M shares trade freely, so the stock can swing 10-20% in a day."
+        ],
+        "mustGoRight": [
+          "The largest customer keeps buying the new handpiece beyond 2028.",
+          "Pro-Dex lands at least one or two meaningful new customers so no single buyer is more than half of sales.",
+          "Gross margin holds at 30% or better as APM brings more parts in-house."
+        ],
+        "killSwitches": [
+          "The largest customer signals it will move production in-house or to another supplier.",
+          "Backlog keeps shrinking for another year without new customers filling the gap.",
+          "Gross margin falls back below 27% or the company takes on much more debt for acquisitions.",
+          "Big insider selling, or the pledged chairman shares being sold by the lender."
+        ],
+        "sources": [
+          {
+            "title": "Pro-Dex 10-K for fiscal year ended June 30, 2026 (SEC)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000788920/000107997326001215/pdex_10k-063026.htm"
+          },
+          {
+            "title": "Pro-Dex fiscal 2026 fourth quarter and full year results (SEC 8-K exhibit)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000788920/000107997326001216/ex99x1.htm"
+          },
+          {
+            "title": "Pro-Dex fiscal 2027 first quarter results (SEC 8-K exhibit)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000788920/000107997326001411/ex99x1.htm"
+          },
+          {
+            "title": "Pro-Dex 2026 proxy statement (DEF 14A)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000788920/000107997326001325/pdex_def14a.htm"
+          },
+          {
+            "title": "AO Partners / Nicholas Swenson Schedule 13D/A, June 2026",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000788920/000089706926001456/primary_doc.xml"
+          },
+          {
+            "title": "StockAnalysis: Pro-Dex statistics",
+            "url": "https://stockanalysis.com/stocks/pdex/statistics"
+          },
+          {
+            "title": "StockAnalysis: Pro-Dex financials",
+            "url": "https://stockanalysis.com/stocks/pdex/financials"
+          },
+          {
+            "title": "StockAnalysis: Pro-Dex revenue history",
+            "url": "https://stockanalysis.com/stocks/pdex/revenue/"
+          },
+          {
+            "title": "OCBJ: Pro-Dex shares drop 17% following Q4 miss (Sept 2025)",
+            "url": "https://www.ocbj.com/healthcare/pro-dex-shares-drop-17-following-q4-miss/"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-01",
+            "title": "Why Claude picked it",
+            "body": "A tiny ($190M) California maker of surgical power tools that has grown sales about 13% a year for a decade, earns about $18 on every $100 it has invested, and is run by a board that owns almost half the shares. The catch is big and plain: one unnamed customer buys 78% of everything it makes, so this is a pick with a seatbelt on.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
