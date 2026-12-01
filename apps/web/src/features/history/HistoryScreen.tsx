@@ -3,27 +3,26 @@ import type { ReportStatus } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { relativeDay } from '../../lib/format.ts';
+import {
+  FILTER_HELP, HISTORY_FILTERS, countByFilter, fitBand, visibleReports, waitingOnYou,
+  type HistoryFilter, type HistorySort,
+} from '../../lib/history.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { Segmented } from '../../ui/Segmented.tsx';
 
-type Filter = 'all' | 'added' | 'watchlist' | 'researching' | 'passed';
-const FILTERS: { value: Filter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'added', label: 'Bought' },
-  { value: 'watchlist', label: 'Watchlist' },
-  { value: 'researching', label: 'Researching' },
-  { value: 'passed', label: 'Passed' },
-];
 const STATUS_CHIP: Record<ReportStatus, [string, string]> = {
-  new: ['New', 'good'], researching: ['Researching', 'ok'], added: ['Bought', 'good'], watchlist: ['Watchlist', ''], passed: ['Passed', ''],
+  new: ['Undecided', 'ok'], researching: ['Researching', 'ok'], added: ['Bought', 'good'], watchlist: ['Watchlist', ''], passed: ['Passed', ''],
 };
 
 export function HistoryScreen() {
   const { data = [], loading } = useResource('reports', api.reports);
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<HistoryFilter>('all');
+  const [sort, setSort] = useState<HistorySort>('newest');
   const [q, setQ] = useState('');
-  const list = useMemo(() => data.filter((r) =>
-    (filter === 'all' || r.status === filter) &&
-    (!q || `${r.ticker} ${r.name}`.toLowerCase().includes(q.toLowerCase()))), [data, filter, q]);
+  const counts = useMemo(() => countByFilter(data), [data]);
+  const waiting = useMemo(() => waitingOnYou(data), [data]);
+  const list = useMemo(() => visibleReports(data, filter, q, sort), [data, filter, q, sort]);
+  const help = FILTER_HELP[filter];
 
   return (
     <main className="screen">
@@ -32,31 +31,63 @@ export function HistoryScreen() {
         <h1 className="title-xl">History</h1>
       </header>
 
+      {filter === 'all' && waiting > 0 && (
+        <button className="card history-waiting" onClick={() => setFilter('new')}>
+          <span className="history-waiting-icon" aria-hidden><Icon name="bell" size={18} /></span>
+          <span style={{ flex: 1 }}>
+            <b>{waiting} earlier pick{waiting > 1 ? 's' : ''} still waiting on your call</b>
+            <span className="muted" style={{ display: 'block', fontSize: 13 }}>Buy, watch, dig deeper or pass — so nothing good slips by.</span>
+          </span>
+          <Icon name="chevron" size={16} />
+        </button>
+      )}
+
       <div className="field" style={{ position: 'relative' }}>
         <label htmlFor="search" className="sr-only">Search</label>
         <span style={{ position: 'absolute', left: 14, top: 14, color: 'var(--faint)' }}><Icon name="search" size={18} /></span>
-        <input id="search" className="input" style={{ paddingLeft: 42 }} placeholder="Search ticker or name" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input id="search" type="search" className="input" style={{ paddingLeft: 42 }} placeholder="Search name, ticker or what they do" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
-        {FILTERS.map((f) => (
-          <button key={f.value} className="chip select" aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>{f.label}</button>
+      <div className="row" style={{ flexWrap: 'wrap', gap: 8 }} role="group" aria-label="Show">
+        {HISTORY_FILTERS.map((f) => (
+          <button key={f.value} className="chip select" aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>
+            {f.label}<span className="chip-count num"><span className="sr-only">, </span>{counts[f.value]}</span>
+          </button>
         ))}
       </div>
 
-      <section className="card" style={{ paddingTop: 4, paddingBottom: 4 }}>
+      <div className="history-bar">
+        <p className="muted" style={{ fontSize: 13, margin: 0, flex: 1 }}>{help.help}</p>
+        <Segmented label="Sort by" value={sort} onChange={setSort} options={[
+          { value: 'newest', label: 'Newest' },
+          { value: 'fit', label: 'Best fit' },
+        ]} />
+      </div>
+
+      <section className="card" style={{ paddingTop: 4, paddingBottom: 4 }} aria-live="polite">
         {loading && <div className="skeleton" style={{ height: 240, margin: '12px 0' }} />}
-        {!loading && list.length === 0 && <p className="muted" style={{ padding: '18px 0' }}>Nothing here yet.</p>}
+        {!loading && list.length === 0 && (
+          <p className="muted" style={{ padding: '18px 0' }}>{q ? `No companies match “${q}”.` : help.empty}</p>
+        )}
         <div className="list">
           {list.map((r) => {
-            const [label, tone] = STATUS_CHIP[r.status];
+            const [label, tone] = r.status === 'new' && relativeDay(r.createdAt) === 'Today' ? ['New', 'good'] : STATUS_CHIP[r.status];
+            const band = fitBand(r.fitScore);
+            const dives = r.days > 1 ? ` · ${r.days - 1} deep dive${r.days > 2 ? 's' : ''}` : '';
             return (
-              <a key={r.id} className="list-item" href={href({ name: 'report', id: r.id })}>
+              <a key={r.id} className="list-item history-item" href={href({ name: 'report', id: r.id })}>
                 <span className="avatar">{r.ticker.slice(0, 4)}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
-                  <span className="row" style={{ gap: 8 }}><b>{r.ticker}</b><span className={`chip ${tone}`} style={{ padding: '2px 8px', fontSize: 11 }}>{label}</span></span>
-                  <span className="muted" style={{ display: 'block', fontSize: 13 }}>
-                    {relativeDay(r.createdAt)} · fit {r.fitScore.toFixed(1)}{r.days > 1 ? ` · ${r.days - 1} deep dive${r.days > 2 ? 's' : ''}` : ''}
+                  <span className="row" style={{ gap: 8 }}>
+                    <b>{r.ticker}</b>
+                    <span className={`chip ${tone}`} style={{ padding: '2px 8px', fontSize: 11 }}>{label}</span>
                   </span>
+                  <span className="history-name">{r.name}</span>
+                  {r.oneLiner && <span className="history-line muted">{r.oneLiner}</span>}
+                  <span className="faint" style={{ display: 'block', fontSize: 12, marginTop: 4 }}>{relativeDay(r.createdAt)}{dives}</span>
+                </span>
+                <span className="history-fit" aria-label={`100× fit ${r.fitScore.toFixed(1)} out of 10, ${band.word.toLowerCase()}`}>
+                  <b className={`num ${band.tone}`}>{r.fitScore.toFixed(1)}</b>
+                  <span className="faint">{band.word}</span>
                 </span>
                 <Icon name="chevron" size={16} />
               </a>

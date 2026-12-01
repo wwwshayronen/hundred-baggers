@@ -176,6 +176,24 @@ if (await page.getByRole('dialog').count()) errors.push('metric sheet stayed ope
 await page.waitForTimeout(800);
 await page.screenshot({ path: `${out}/learn-deeplink.png` });
 
+// History: waiting nudge → Undecided list, sort by fit, search what they do
+await page.goto(`${url}/#/history`);
+await page.getByRole('button', { name: /still waiting on your call/ }).click();
+await page.getByText('Researched, but you haven’t made a call').waitFor();
+if (await page.locator('.history-item').count() !== 2) errors.push('history: Undecided list should show 2 demo picks');
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}/history-undecided.png` });
+await page.getByRole('button', { name: /^All/ }).click();
+await page.getByRole('tab', { name: 'Best fit' }).click();
+const firstTicker = await page.locator('.history-item b').first().textContent();
+if (firstTicker !== 'TIDE') errors.push(`history: best fit should start with TIDE, got ${firstTicker}`);
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}/history-best-fit.png` });
+await page.getByLabel('Search').fill('salon');
+if (await page.locator('.history-item').count() !== 1) errors.push('history: search by what they do should find QUIL');
+await page.getByLabel('Search').fill('zzzz');
+await page.getByText('No companies match').waitFor();
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);
