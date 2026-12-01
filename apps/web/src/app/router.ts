@@ -9,13 +9,15 @@ export type Route =
   | { name: 'portfolio' }
   | { name: 'simulate' }
   | { name: 'history' }
-  | { name: 'setup' };
+  | { name: 'setup' }
+  | { name: 'learn'; term?: string };
 
 export function parse(hash: string): Route {
   const [, name = 'today', id, id2] = hash.replace(/^#/, '').split('/');
   switch (name) {
     case 'report': return id ? { name: 'report', id: decodeURIComponent(id) } : { name: 'today' };
     case 'compare': return id ? { name: 'compare', a: decodeURIComponent(id), b: id2 ? decodeURIComponent(id2) : undefined } : { name: 'history' };
+    case 'learn': return id ? { name: 'learn', term: decodeURIComponent(id) } : { name: 'learn' };
     case 'portfolio':
     case 'simulate':
     case 'history':
@@ -28,6 +30,7 @@ export function parse(hash: string): Route {
 export function href(r: Route): string {
   if (r.name === 'report') return `#/report/${encodeURIComponent(r.id)}`;
   if (r.name === 'compare') return `#/compare/${encodeURIComponent(r.a)}${r.b ? `/${encodeURIComponent(r.b)}` : ''}`;
+  if (r.name === 'learn') return `#/learn${r.term ? `/${encodeURIComponent(r.term)}` : ''}`;
   return `#/${r.name}`;
 }
 

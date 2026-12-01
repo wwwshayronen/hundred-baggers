@@ -309,3 +309,16 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .tone-ok { background: var(--ok-soft); color: var(--ok); }
 .tone-bad { background: var(--bad-soft); color: var(--bad); }
 .health-action { min-height: 44px; margin-top: 10px; gap: 4px; }
+
+/* Investing words (Learn) */
+.learn-term { border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--safe-t) + 72px); }
+.learn-term:last-child { border-bottom: 0; }
+.learn-head {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 0;
+  background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.learn-chevron { color: var(--faint); display: grid; transition: transform 0.2s ease; }
+.learn-head[aria-expanded='true'] .learn-chevron { transform: rotate(90deg); color: var(--accent); }
+.learn-body { padding: 0 0 16px; }
+.label-s { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+@media (prefers-reduced-motion: reduce) { .learn-chevron { transition: none; } }

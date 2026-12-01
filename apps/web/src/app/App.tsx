@@ -4,6 +4,7 @@ import { SignInScreen } from '../features/auth/SignInScreen.tsx';
 import { useAuth } from '../firebase/auth.ts';
 import { ensureUserDoc } from '../api/firestoreApi.ts';
 import { CompareScreen } from '../features/compare/CompareScreen.tsx';
+import { LearnScreen } from '../features/learn/LearnScreen.tsx';
 import { HistoryScreen } from '../features/history/HistoryScreen.tsx';
 import { PortfolioScreen } from '../features/portfolio/PortfolioScreen.tsx';
 import { ReportScreen } from '../features/report/ReportScreen.tsx';
@@ -34,6 +35,7 @@ function Screen({ route }: { route: Route }) {
     case 'simulate': return <SimulateScreen />;
     case 'history': return <HistoryScreen />;
     case 'setup': return <SetupScreen />;
+    case 'learn': return <LearnScreen term={route.term} key={route.term ?? ''} />;
   }
 }
 

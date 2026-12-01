@@ -149,6 +149,33 @@ await page.getByRole('button', { name: /Return on capital ~27%/ }).click();
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${out}/add-reasons.png` });
 
+// Investing words: from Setup, search, open a word; and straight from a number's ⓘ
+await page.goto(`${url}/#/setup`);
+await page.waitForTimeout(800);
+await page.getByRole('link', { name: 'Investing words, explained' }).click();
+await page.getByRole('heading', { name: 'Investing words' }).waitFor();
+await page.getByRole('button', { name: /^Compounding/ }).click();
+await page.getByText(/Growth on top of growth/).waitFor();
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${out}/learn.png` });
+await page.getByLabel('Search investing words').fill('debt');
+await page.getByRole('button', { name: /^Cash minus debt/ }).waitFor();
+if (await page.getByRole('button', { name: /^Compounding/ }).count()) errors.push('learn search did not filter');
+await page.goto(`${url}/#/report/demo-nwnd`);
+await page.waitForTimeout(800);
+await page.getByRole('tab', { name: 'Numbers' }).click();
+await page.getByRole('button', { name: /^Return on capital: .*What does this mean/ }).first().click();
+await page.getByRole('dialog', { name: 'Return on capital' }).waitFor();
+await page.waitForTimeout(400);
+await page.getByRole('link', { name: 'More investing words' }).scrollIntoViewIfNeeded();
+await page.screenshot({ path: `${out}/learn-from-info.png` });
+await page.getByRole('link', { name: 'More investing words' }).click();
+await page.getByRole('heading', { name: 'Investing words' }).waitFor();
+await page.getByRole('button', { name: /^Return on capital/, expanded: true }).waitFor();
+if (await page.getByRole('dialog').count()) errors.push('metric sheet stayed open after opening investing words');
+await page.waitForTimeout(800);
+await page.screenshot({ path: `${out}/learn-deeplink.png` });
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);
