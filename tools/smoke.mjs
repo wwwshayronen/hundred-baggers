@@ -57,6 +57,26 @@ for (const [name, hash] of routes) {
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
 }
+// Simulator: the bumpy road to 100× — try selling in a crash / at 2×
+await page.goto(`${url}/#/simulate`);
+await page.waitForTimeout(800);
+const road = page.locator('section.road');
+// Element shots: hide the fixed tab bar and demo badge so they don't cover the card.
+const hideFixed = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+await road.scrollIntoViewIfNeeded();
+await page.waitForTimeout(900);
+await road.screenshot({ path: `${out}/simulate-road.png` });
+await road.getByRole('tab', { name: 'Sold in a crash' }).click();
+await road.getByText('right at the bottom').waitFor();
+await page.waitForTimeout(500);
+await road.screenshot({ path: `${out}/simulate-road-panic.png` });
+await hideFixed.evaluate((el) => el.remove());
+await road.getByRole('tab', { name: 'Sold at 2×' }).click();
+await road.getByText('100-baggers make most of their gain late').waitFor();
+await road.getByRole('link', { name: 'What’s a drawdown?' }).click();
+await page.waitForURL(/#\/learn\/drawdown/);
+await page.waitForTimeout(800);
+
 // Report tabs
 await page.goto(`${url}/#/report/demo-nwnd`);
 await page.waitForTimeout(800);
