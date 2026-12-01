@@ -2,13 +2,13 @@ import type { Report } from '@hb/shared';
 import { ChartCard } from '../../charts/ChartCard.tsx';
 import { LineChart } from '../../charts/LineChart.tsx';
 import { StatusIcon } from '../../ui/GradeChip.tsx';
+import { TwoEngines } from './TwoEngines.tsx';
 
 export function Paragraphs({ text }: { text: string }) {
   return <div className="prose body">{text.split(/\n\s*\n/).map((p, i) => <p key={i}>{p}</p>)}</div>;
 }
 
 export function StoryTab({ report }: { report: Report }) {
-  const t = report.twinEngines;
   const prices = report.priceHistory;
   const change = prices.length > 1 ? (prices[prices.length - 1]!.value / prices[0]!.value - 1) * 100 : null;
 
@@ -30,23 +30,7 @@ export function StoryTab({ report }: { report: Report }) {
         ))}
       </section>
 
-      <section className="card rise">
-        <h3 className="title-m" style={{ marginBottom: 4 }}>How it could get to 100×</h3>
-        <p className="muted" style={{ fontSize: 13, marginBottom: 12 }}>
-          Two engines multiply each other: the business grows, and investors pay more for each dollar it earns.
-        </p>
-        <div className="metric-grid" style={{ marginBottom: 12 }}>
-          <div className="metric" style={{ minHeight: 0 }}>
-            <span className="metric-label">Engine 1 · profit growth</span>
-            <span className="metric-value num">{t.earningsGrowthPct ?? '—'}%<small className="muted" style={{ fontSize: 13 }}> /yr</small></span>
-          </div>
-          <div className="metric" style={{ minHeight: 0 }}>
-            <span className="metric-label">Engine 2 · valuation</span>
-            <span className="metric-value num">{t.multipleNow ?? '—'}× → {t.multipleFair ?? '—'}×</span>
-          </div>
-        </div>
-        <p className="body">{t.explain}</p>
-      </section>
+      <TwoEngines report={report} />
 
       {prices.length > 1 && (
         <ChartCard title={`${report.ticker} share price`} subtitle={change === null ? '' : `${change >= 0 ? '+' : ''}${change.toFixed(0)}% over the period shown`}

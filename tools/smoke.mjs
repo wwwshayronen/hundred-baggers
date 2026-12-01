@@ -77,6 +77,30 @@ await road.getByRole('link', { name: 'What’s a drawdown?' }).click();
 await page.waitForURL(/#\/learn\/drawdown/);
 await page.waitForTimeout(800);
 
+// Report story: the two-engines dials — research default, then move to a 100-bagger and back
+await page.goto(`${url}/#/report/demo-nwnd`);
+await page.waitForTimeout(800);
+const engines = page.locator('section.engines');
+const hideFixed2 = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+await engines.scrollIntoViewIfNeeded();
+await engines.getByText('short of 100×').waitFor();
+await page.waitForTimeout(400);
+await engines.screenshot({ path: `${out}/engines.png` });
+await engines.getByLabel('For how long').fill('20');
+await engines.getByText('That’s a 100-bagger').waitFor();
+await page.waitForTimeout(400);
+await engines.screenshot({ path: `${out}/engines-100x.png` });
+await engines.getByText('What the research estimated').click();
+await engines.getByText('fuel-card business').waitFor();
+await page.waitForTimeout(300);
+await engines.screenshot({ path: `${out}/engines-research.png` });
+await engines.getByRole('button', { name: 'Back to the research’s numbers' }).click();
+await engines.getByText('short of 100×').waitFor();
+await hideFixed2.evaluate((el) => el.remove());
+await engines.getByRole('link', { name: 'The two engines, explained' }).click();
+await page.waitForURL(/#\/learn\/twin-engines/);
+await page.waitForTimeout(500);
+
 // Report tabs
 await page.goto(`${url}/#/report/demo-nwnd`);
 await page.waitForTimeout(800);
