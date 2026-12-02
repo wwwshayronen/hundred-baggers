@@ -1,0 +1,286 @@
+{
+  "date": "2026-12-02",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "ticker": "PAYS",
+        "name": "Paysign, Inc.",
+        "exchange": "NASDAQ",
+        "sector": "Payment processing (prepaid cards and drug copay help)",
+        "why": "A $650M Nevada company growing sales about 40% a year, earning roughly $35 on every $100 of capital, and still about a quarter owned by its insiders, with the founder-CEO holding 16%. Its drug-copay business more than doubled last quarter. The stock fell hard in November after a big plasma customer said it will leave, and the share count is rising fast, so this is a fast grower with real cracks.",
+        "whatTheyDo": "Runs the prepaid cards that plasma centers use to pay donors, and runs programs that help drug companies pay part of a patient's medicine bill at the pharmacy. Drug makers and plasma companies pay it a fee for every program, card and claim.",
+        "oneLiner": "A small, founder-led payments company whose drug-copay business is doubling, now trading lower after losing a big plasma customer.",
+        "story": "Paysign started out as a prepaid-card company. When you donate plasma in the US, the center usually pays you on a reloadable card, and Paysign runs those cards for about 560 centers. It also built a second business: when a drug maker offers \"you pay only $10 for this medicine\", someone has to check each pharmacy claim and pay the difference. Paysign does that work for 167 drug programs.\n\nCustomers pay because both jobs are fiddly and regulated. A plasma center wants donors paid instantly and correctly. A drug maker wants its copay money to reach real patients and not get soaked up by insurers' tricks; Paysign says its rules saved its drug clients about $82.5M in the third quarter alone. Once a program is set up and running, switching is a hassle.\n\nThe drug side is why this could get much bigger. In Q3 2026 it brought in $16.6M, up 110% in a year, and is now larger than the plasma side. Revenue per drug program rose about 32%. Total sales went from $29M in 2021 to $82M in 2025, and the company guides to $114-117M for 2026. Profits are finally showing up: operating margin was 23.8% last quarter versus 7.3% a year earlier.\n\nThe market may be missing it because Paysign is tiny, was barely profitable until 2024, and still looks like a \"prepaid card company\". The stock more than doubled over the past year but then fell sharply after the Q3 report, so the price now reflects some fear.\n\nThe biggest worry: a plasma customer with 113 centers (about $11.3M of yearly sales) is moving to its own bank's processor, and plasma centers are expected to drop to about 450 by year-end. Shares outstanding also rose about 11% in a year as staff and executives were paid in stock, and a new donor-software product is waiting on a regulator with no timeline.",
+        "fitScore": 6.0,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About $650M at $11.44 a share on Dec 1, 2026 (StockAnalysis)."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "About 35% return on invested capital over the last 12 months (StockAnalysis), though profits only became meaningful in 2025."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "pass",
+            "note": "Drug-copay revenue doubled in a year and programs grew from 105 to 167; plasma is shrinking."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Directors and officers own about 24.5%, CEO Mark Newcomer 16.3% (March 2026 proxy)."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "unclear",
+            "note": "About 35x last year's profit and about 30x the company's 2026 profit guidance: not cheap, fair only if growth lasts."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Sticky programs and know-how, but a plasma client just left for a bank-owned rival, so switching is clearly possible."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "Promising, but too young as a profitable business and too exposed to copay rules and dilution to be sure."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "verdict": "Very fast: sales grew from $29M in 2021 to $82M in 2025 and rose 43% last quarter, led by the drug-copay business.",
+            "grade": "good"
+          },
+          {
+            "id": "profitability",
+            "verdict": "Gross margin about 65% and operating margin about 24% last quarter, a big jump from near break-even two years ago.",
+            "grade": "good"
+          },
+          {
+            "id": "safety",
+            "verdict": "No bank debt and $34.5M of its own cash at Sept 30, 2026; the $202M of restricted cash is customers' card money, not Paysign's.",
+            "grade": "good"
+          },
+          {
+            "id": "price",
+            "verdict": "About 30-35x profit: a growth price that leaves little room for another lost customer.",
+            "grade": "ok"
+          },
+          {
+            "id": "owners",
+            "verdict": "Insiders own about a quarter and the CEO 16%, but heavy stock pay grew the share count about 11% in a year.",
+            "grade": "ok"
+          }
+        ],
+        "metrics": [
+          {
+            "key": "revenueGrowth",
+            "value": 46.84,
+            "explain": "Sales for the 12 months to June 2026 were $100.6M, up 47%; Q3 2026 was up 43% to $30.8M. The chart shows yearly sales (StockAnalysis).",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 29460000
+              },
+              {
+                "label": "FY2022",
+                "value": 38030000
+              },
+              {
+                "label": "FY2023",
+                "value": 47270000
+              },
+              {
+                "label": "FY2024",
+                "value": 58380000
+              },
+              {
+                "label": "FY2025",
+                "value": 82030000
+              },
+              {
+                "label": "TTM Jun-26",
+                "value": 100640000
+              }
+            ]
+          },
+          {
+            "key": "freeCashFlow",
+            "value": null,
+            "explain": "Left blank on purpose. Data sites show about $73.5M of 'free cash flow', but most of that is customers' card money flowing through Paysign's accounts, not cash it can keep. We couldn't find a clean figure for the company's own spare cash."
+          },
+          {
+            "key": "roic",
+            "value": 35.26,
+            "explain": "About $35 of profit for every $100 invested in the business over the last 12 months (StockAnalysis). It is high partly because Paysign needs very little equipment. We couldn't load a year-by-year history."
+          },
+          {
+            "key": "grossMargin",
+            "value": 60.99,
+            "explain": "About $61 of every $100 of sales was left after direct costs over the 12 months to June 2026, and 64.7% in Q3 2026, up from about 50% in 2021 (StockAnalysis, company release).",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 49.93
+              },
+              {
+                "label": "FY2022",
+                "value": 55.1
+              },
+              {
+                "label": "FY2023",
+                "value": 51.06
+              },
+              {
+                "label": "FY2024",
+                "value": 55.15
+              },
+              {
+                "label": "FY2025",
+                "value": 59.39
+              },
+              {
+                "label": "TTM Jun-26",
+                "value": 60.99
+              }
+            ]
+          },
+          {
+            "key": "netCash",
+            "value": 21660000,
+            "explain": "Cash minus all debt (mostly leases) at June 30, 2026, per StockAnalysis. By Sept 30 Paysign had $34.5M of its own cash and no bank debt; customer card money is excluded.",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 3370000
+              },
+              {
+                "label": "FY2022",
+                "value": 6040000
+              },
+              {
+                "label": "FY2023",
+                "value": 13680000
+              },
+              {
+                "label": "FY2024",
+                "value": 7840000
+              },
+              {
+                "label": "FY2025",
+                "value": 15040000
+              },
+              {
+                "label": "TTM Jun-26",
+                "value": 21660000
+              }
+            ]
+          },
+          {
+            "key": "shareCount",
+            "value": 10.93,
+            "explain": "Shares outstanding grew about 11% in a year (StockAnalysis), much of it from stock paid to executives and staff. That slowly shrinks each owner's slice."
+          },
+          {
+            "key": "insiderOwnership",
+            "value": 24.5,
+            "explain": "Directors and officers own about 24.5% including options; founder-CEO Mark Newcomer alone owns 16.3% (March 2026 proxy). StockAnalysis shows a higher 30.9%."
+          },
+          {
+            "key": "marketCap",
+            "value": 650410000,
+            "explain": "The whole company was valued at about $650M at $11.44 a share on Dec 1, 2026 (StockAnalysis), down from about $842M in late October."
+          },
+          {
+            "key": "priceToFcf",
+            "value": null,
+            "explain": "Left blank: the reported free cash flow mixes in customers' card money, so the usual ratio would make Paysign look far cheaper than it is."
+          },
+          {
+            "key": "peRatio",
+            "value": 34.6,
+            "explain": "You pay about $35 for every $1 of profit from the last 12 months (StockAnalysis, Dec 1, 2026); on the company's 2026 guidance of $0.37-0.38 a share it is about 30x."
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 25,
+          "multipleNow": 31,
+          "multipleFair": 20,
+          "explain": "Rough math: if profit per share grows about 25% a year for 20 years, it rises about 85x. If investors then pay 20x profit instead of about 31x today, the stock would rise roughly 55x. Reaching 100x needs faster growth for longer, plus far less dilution, which means the drug-copay business must keep compounding long after the plasma side stops growing."
+        },
+        "bull": [
+          "Drug-copay revenue rose 110% to $16.6M in Q3 2026 and is now the bigger business, with 167 programs and revenue per program up about 32%.",
+          "Profits are scaling: operating margin went from 7.3% to 23.8% in a year, and 2026 net income is guided to $23-24M.",
+          "No bank debt, $34.5M of its own cash, and a founder-CEO who owns 16%.",
+          "Management raised profit guidance again in November even after announcing the plasma customer loss."
+        ],
+        "bear": [
+          "A plasma customer with 113 centers and about $11.3M of yearly sales is leaving; plasma centers are guided to fall from 562 to about 450 by year-end.",
+          "Shares outstanding grew about 11% in a year from generous stock pay; CEO pay roughly doubled to $2.75M in 2025.",
+          "Copay help programs depend on drug makers' budgets and on rules around insurers' copay 'accumulator' programs, which could change.",
+          "The new donor-software product (Apherion) is waiting on a regulator with no timeline, and the stock is volatile: it went from $14.92 on Oct 23 to $11.44 on Dec 1, 2026."
+        ],
+        "mustGoRight": [
+          "Drug-copay programs keep growing well past 200 and revenue per program holds up.",
+          "Paysign replaces the lost plasma revenue within a few quarters, as management says it will.",
+          "Share-count growth slows to a few percent a year or less."
+        ],
+        "killSwitches": [
+          "Drug-copay revenue growth falls below about 20% a year, or big pharma clients leave.",
+          "More plasma customers move to bank-owned processors.",
+          "Share count keeps rising 8-10% a year with no buybacks to offset it.",
+          "A rule change that bans or sharply limits drug-maker copay help."
+        ],
+        "sources": [
+          {
+            "title": "Paysign Q3 2026 results press release (SEC 8-K exhibit 99.1)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0001496443/000168316826008440/paysign_ex9901.htm"
+          },
+          {
+            "title": "Paysign statistics (StockAnalysis)",
+            "url": "https://stockanalysis.com/stocks/pays/statistics"
+          },
+          {
+            "title": "Paysign financials overview (StockAnalysis)",
+            "url": "https://stockanalysis.com/stocks/pays/financials/"
+          },
+          {
+            "title": "Paysign quote page, Dec 1, 2026 close (StockAnalysis)",
+            "url": "https://stockanalysis.com/stocks/PAYS"
+          },
+          {
+            "title": "Paysign 2026 proxy statement summary (StockTitan)",
+            "url": "https://stocktitan.net/sec-filings/PAYS/def-14a-paysign-inc-definitive-proxy-statement-4ce37fa78d71.html"
+          },
+          {
+            "title": "Paysign beats and raises profit guidance but a 113-center plasma defection caps the revenue outlook (Finviz / Earnings Whispers)",
+            "url": "https://finviz.com/news/419685/paysign-beats-and-raises-profit-guidance-as-pharma-surges-but-a-113-center-plasma-defection-caps-the-revenue-outlook"
+          },
+          {
+            "title": "Paysign: 3 key takeaways for long-term investors (Motley Fool via Mitrade)",
+            "url": "https://www.mitrade.com/insights/news/live-news/article-8-2254892-20261115"
+          },
+          {
+            "title": "Paysign Q3 2026 earnings call highlights (MarketBeat)",
+            "url": "https://www.marketbeat.com/instant-alerts/transcript-paysign-q3-earnings-call-highlights-2026-11-09/"
+          }
+        ]
+      }
+    }
+  ],
+  "deepDives": []
+}
