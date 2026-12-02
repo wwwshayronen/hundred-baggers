@@ -382,3 +382,27 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 @media (prefers-reduced-motion: reduce) { .engine-fill { transition: none; } }
 .engine-take summary::-webkit-details-marker { display: none; }
 .engine-take[open] .learn-chevron { transform: rotate(90deg); color: var(--accent); }
+
+/* Add sheet: "Before you add" honest questions */
+.prebuy { display: flex; flex-direction: column; gap: 8px; }
+.title-s { font-size: 15px; font-weight: 700; margin: 0; }
+.prebuy-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.prebuy-item { padding: 4px 14px 12px; border-radius: 14px; background: var(--surface-3); border: 1px solid transparent;
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease); }
+.prebuy-item.on { border-color: rgba(46, 229, 157, 0.35); background: var(--good-soft); }
+.prebuy-toggle { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 0 4px;
+  background: none; border: 0; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.prebuy-box { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center;
+  border: 1.5px solid var(--line-strong); color: var(--accent-ink); transition: background 0.2s var(--ease); }
+.prebuy-item.on .prebuy-box { background: var(--accent); border-color: var(--accent); }
+.prebuy-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.prebuy-detail { margin: 0 0 0 34px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.prebuy-points { margin: 8px 0 0 34px; }
+.prebuy-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
+.prebuy-points ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.45; color: var(--text); }
+.prebuy-points li + li { margin-top: 3px; }
+.prebuy-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: 34px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.prebuy-summary { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.prebuy-summary.good { color: var(--good); }
+.prebuy-summary.ok { color: var(--ok); }
+@media (prefers-reduced-motion: reduce) { .prebuy-item, .prebuy-box { transition: none; } }

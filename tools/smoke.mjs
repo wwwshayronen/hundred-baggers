@@ -192,6 +192,21 @@ await page.getByRole('dialog', { name: 'Add NWND' }).waitFor();
 await page.getByRole('button', { name: /Return on capital ~27%/ }).click();
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${out}/add-reasons.png` });
+// "Before you add": three honest questions with the bear case and sell signals in view
+const prebuy = page.locator('section[aria-labelledby="prebuy-head"]');
+await prebuy.getByText('Still unproven').waitFor();
+await page.locator('#prebuy-head').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}/prebuy.png` });
+await prebuy.getByRole('button', { name: /I’ve read why it could fail/ }).click();
+await prebuy.getByText(/^2 to go/).waitFor();
+await prebuy.getByRole('button', { name: /explain what Northwind Labs does/ }).click();
+await prebuy.getByRole('button', { name: /hold through a 50% drop/ }).click();
+await prebuy.getByText(/^Eyes open/).waitFor();
+if ((await prebuy.locator('button[aria-pressed="true"]').count()) !== 3) errors.push('prebuy ticks did not register');
+await page.getByText(/^Eyes open/).evaluate((el) => el.scrollIntoView({ block: 'end' }));
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}/prebuy-done.png` });
 
 // Investing words: from Setup, search, open a word; and straight from a number's ⓘ
 await page.goto(`${url}/#/setup`);

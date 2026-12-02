@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { PORTFOLIO_SIZE, type Report } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
 import { ThesisField } from './ThesisField.tsx';
+import { PreBuyCheck } from './PreBuyCheck.tsx';
+import type { PreBuyId } from '../../lib/preBuy.ts';
 import { navigate } from '../../app/router.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
@@ -17,6 +19,12 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
   const [replace, setReplace] = useState<number | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [ticked, setTicked] = useState<Set<PreBuyId>>(() => new Set());
+  const toggle = (id: PreBuyId) => setTicked((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
   const toast = useToast();
   const effectiveMode = full ? 'replace' : mode;
   const target = replace ?? byWeakest[0]?.slot ?? null;
@@ -70,6 +78,8 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
             ))}
           </div>
         )}
+
+        <PreBuyCheck report={report} ticked={ticked} onToggle={toggle} />
 
         <ThesisField id="why-note" label="Why I’m buying (you’ll thank yourself in 5 years)" report={report} value={note} onChange={setNote} />
 
