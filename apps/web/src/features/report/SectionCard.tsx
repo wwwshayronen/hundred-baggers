@@ -1,4 +1,5 @@
 import type { Metric, Section } from '@hb/shared';
+import { BENCHMARKS } from '../../lib/benchmark.ts';
 import { formatValue } from '../../lib/format.ts';
 import { GradeChip } from '../../ui/GradeChip.tsx';
 import { Icon } from '../../ui/Icon.tsx';
@@ -14,13 +15,14 @@ export function SectionCard({ section, onInfo }: { section: Section; onInfo: (m:
       <p className="body" style={{ marginBottom: 14 }}>{section.verdict}</p>
       <div className="metric-grid">
         {section.metrics.map((m) => (
-          <button key={m.key} className="metric" onClick={() => onInfo(m)} aria-label={`${m.label}: ${formatValue(m.value, m.unit)}. What does this mean?`}>
+          <button key={m.key} className="metric" onClick={() => onInfo(m)} aria-label={`${m.label}: ${formatValue(m.value, m.unit)} (${BENCHMARKS[m.key].short.toLowerCase()}). What does this mean?`}>
             <span className="metric-label">
               {m.label}
               <span style={{ color: 'var(--faint)' }}><Icon name="info" size={16} /></span>
             </span>
             <span className={`metric-value num ${m.grade}`}>{formatValue(m.value, m.unit)}</span>
             {m.series && m.series.length > 1 && <Spark values={m.series.map((p) => p.value)} grade={m.grade} />}
+            <span className="metric-bench">{BENCHMARKS[m.key].short}</span>
           </button>
         ))}
       </div>

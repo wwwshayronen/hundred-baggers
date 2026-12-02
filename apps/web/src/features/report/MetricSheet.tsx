@@ -5,6 +5,7 @@ import { formatValue } from '../../lib/format.ts';
 import { GLOSSARY } from '../../lib/glossary.ts';
 import { GradeChip } from '../../ui/GradeChip.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
+import { Benchmark } from './Benchmark.tsx';
 import { MetricChart } from './MetricChart.tsx';
 
 /** The ⓘ explanation: what it means in general, then what it means for this company. */
@@ -28,6 +29,8 @@ export function MetricSheet({ metric, ticker, onClose }: { metric: Metric | null
               <p>{metric.explain}</p>
             </div>
           )}
+
+          <Benchmark metric={metric} ticker={ticker} />
 
           <MetricChart metric={metric} />
 

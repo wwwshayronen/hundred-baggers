@@ -233,9 +233,35 @@ if (await page.getByRole('button', { name: /^Compounding/ }).count()) errors.pus
 await page.goto(`${url}/#/report/demo-nwnd`);
 await page.waitForTimeout(800);
 await page.getByRole('tab', { name: 'Numbers' }).click();
+await page.getByText('Strong at 15%+').first().waitFor();
+await page.getByText('Does it make real money?').first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
+await page.evaluate(() => window.scrollBy(0, -40));
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${out}/benchmark-tiles.png` });
+// Lower-is-better ruler (price): okay zone, flipped scale
+await page.getByRole('button', { name: /^Price \/ free cash flow: .*What does this mean/ }).first().click();
+{
+  const sheet = page.getByRole('dialog', { name: 'Price / free cash flow' });
+  await sheet.getByRole('img', { name: /NWND is at 26\.7×, in the Okay zone/ }).waitFor();
+  await sheet.getByText('How it measures up').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/benchmark-price.png` });
+  await page.keyboard.press('Escape');
+  await sheet.waitFor({ state: 'hidden' });
+}
 await page.getByRole('button', { name: /^Return on capital: .*What does this mean/ }).first().click();
 await page.getByRole('dialog', { name: 'Return on capital' }).waitFor();
 await page.waitForTimeout(400);
+// Benchmark: the ruler and Strong/Okay/Weak rules, with this company's zone marked
+{
+  const sheet = page.getByRole('dialog', { name: 'Return on capital' });
+  await sheet.getByText('How it measures up').waitFor();
+  await sheet.getByRole('img', { name: /NWND is at 27\.5%, in the Strong zone/ }).waitFor();
+  if ((await sheet.locator('.bench-bands li.here').count()) !== 1) errors.push('benchmark did not mark exactly one zone');
+  await sheet.getByText('How it measures up').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/benchmark-sheet.png` });
+}
 await page.getByRole('link', { name: 'More investing words' }).scrollIntoViewIfNeeded();
 await page.screenshot({ path: `${out}/learn-from-info.png` });
 await page.getByRole('link', { name: 'More investing words' }).click();
