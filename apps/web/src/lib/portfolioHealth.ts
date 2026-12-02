@@ -1,4 +1,5 @@
-import { PORTFOLIO_SIZE } from '@hb/shared';
+import { PORTFOLIO_SIZE, type StoryCheck } from '@hb/shared';
+import { dueHoldings } from './storyCheck.ts';
 
 /**
  * A plain-words check-up of the whole "My 10": is it spread out, have you written
@@ -14,10 +15,13 @@ export interface HealthHolding {
   sector: string;
   note: string;
   fitScore: number | null;
+  /** When bought — with storyCheck, decides whether a story check-up is due. */
+  addedAt?: string;
+  storyCheck?: StoryCheck;
 }
 
 export interface HealthRow {
-  id: 'spread' | 'reasons' | 'weakest' | 'room';
+  id: 'spread' | 'reasons' | 'story' | 'weakest' | 'room';
   tone: Tone;
   title: string;
   body: string;
@@ -101,7 +105,24 @@ export function portfolioHealth(holdings: HealthHolding[], size = PORTFOLIO_SIZE
     rows.push({ id: 'reasons', tone: 'good', title: `Reasons written for all ${n}`, body: 'Re-read them every few months and check the story is still true.' });
   }
 
-  // 3. Weakest link — only worth flagging when it's genuinely weak.
+  // 3. Story check-ups — every few months, look at the story, not the price.
+  const dated = holdings.filter((h): h is HealthHolding & { addedAt: string } => !!h.addedAt);
+  if (dated.length) {
+    const due = dueHoldings(dated);
+    if (due.length) {
+      const first = due[0]!;
+      rows.push({
+        id: 'story', tone: 'ok',
+        title: due.length === 1 ? `${first.ticker} is due a story check` : `${due.length} holdings are due a story check`,
+        body: `${first.storyCheck ? 'It’s been 3 months since you last checked' : 'You haven’t checked it since you bought it'}${due.length > 1 ? ` (${list(due.map((h) => h.ticker))})` : ''}. Two minutes: is what you bought it for still happening?`,
+        slot: first.slot, action: `Check the story of ${first.ticker}`,
+      });
+    } else {
+      rows.push({ id: 'story', tone: 'good', title: 'Story checks up to date', body: 'You’ve looked at every holding in the last 3 months. We’ll flag the next one when it’s due.' });
+    }
+  }
+
+  // 4. Weakest link — only worth flagging when it's genuinely weak.
   const scored = holdings.filter((h): h is HealthHolding & { fitScore: number } => h.fitScore !== null);
   const weakest = scored.reduce<(typeof scored)[number] | null>((w, h) => (!w || h.fitScore < w.fitScore ? h : w), null);
   if (weakest && weakest.fitScore < 5) {
@@ -113,7 +134,7 @@ export function portfolioHealth(holdings: HealthHolding[], size = PORTFOLIO_SIZE
     });
   }
 
-  // 4. Room left.
+  // 5. Room left.
   const free = size - n;
   rows.push(free > 0
     ? { id: 'room', tone: 'good', title: `${free} slot${free > 1 ? 's' : ''} still open`, body: 'No rush to fill them. Wait for a pick you truly understand and believe in.' }

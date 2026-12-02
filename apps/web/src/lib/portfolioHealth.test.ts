@@ -22,11 +22,11 @@ describe('portfolio health', () => {
 
   it('builds plain-words rows for the demo portfolio', () => {
     const rows = portfolioHealth(demoPortfolio);
-    expect(rows.map((r) => r.id)).toEqual(['spread', 'reasons', 'weakest', 'room']);
+    expect(rows.map((r) => r.id)).toEqual(['spread', 'reasons', 'story', 'weakest', 'room']);
     expect(rows[0]!.title).toBe('3 of 6 are tied to software');
     expect(rows[1]).toMatchObject({ title: 'Reasons written for 1 of 6', tone: 'bad', slot: 2 });
-    expect(rows[2]).toMatchObject({ title: 'PNTR is your weakest fit (4.7)', slot: 6 });
-    expect(rows[3]!.title).toBe('4 slots still open');
+    expect(rows[3]).toMatchObject({ title: 'PNTR is your weakest fit (4.7)', slot: 6 });
+    expect(rows[4]!.title).toBe('4 slots still open');
   });
 
   it('says so when everything looks good', () => {

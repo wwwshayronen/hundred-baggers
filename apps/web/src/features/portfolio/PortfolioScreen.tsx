@@ -4,6 +4,7 @@ import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import { href } from '../../app/router.ts';
 import { relativeDay } from '../../lib/format.ts';
+import { checkTiming } from '../../lib/storyCheck.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { HoldingSheet } from './HoldingSheet.tsx';
@@ -15,6 +16,8 @@ export function PortfolioScreen() {
   const { data: items = [], loading } = useResource('portfolio', api.portfolio);
   const [open, setOpen] = useState<PortfolioItem | null>(null);
   const toast = useToast();
+  // Follow the live item, so a saved note or check-up shows straight away in the open sheet.
+  const openItem = open ? items.find((h) => h.slot === open.slot) ?? open : null;
   const scores = items.map((i) => i.fitScore).filter((x): x is number => x !== null);
   const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
   const slots = Array.from({ length: PORTFOLIO_SIZE }, (_, i) => items.find((h) => h.slot === i + 1) ?? null);
@@ -56,7 +59,11 @@ export function PortfolioScreen() {
                 <span className="avatar">{h.ticker.slice(0, 4)}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <b>{h.ticker}</b>
-                  <span className="muted" style={{ display: 'block', fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{h.name} · since {relativeDay(h.addedAt)}</span>
+                  <span className="muted" style={{ display: 'block', fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {checkTiming(h).due
+                      ? <><span className="story-due-dot" aria-hidden="true" /><span className="ok">Story check due</span> · {h.name}</>
+                      : <>{h.name} · since {relativeDay(h.addedAt)}</>}
+                  </span>
                 </span>
                 <span className={`num ${fitClass(h.fitScore)}`} style={{ fontWeight: 700 }}>{h.fitScore?.toFixed(1) ?? '—'}</span>
                 <Icon name="chevron" size={16} />
@@ -74,7 +81,7 @@ export function PortfolioScreen() {
 
       {!loading && <PortfolioHealth items={items} onOpen={setOpen} />}
 
-      <HoldingSheet holding={open} onClose={() => setOpen(null)} onRemove={remove} />
+      <HoldingSheet holding={openItem} onClose={() => setOpen(null)} onRemove={remove} />
     </main>
   );
 }

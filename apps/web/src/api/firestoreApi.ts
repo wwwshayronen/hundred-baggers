@@ -151,6 +151,12 @@ export const firestoreApi: Api = {
     await setDoc(doc(db, `users/${uid}/holdings/${slot}`), { note: note.trim().slice(0, 2000) }, { merge: true });
   },
 
+  async saveStoryCheck(slot, c) {
+    const { db, uid } = await ctx();
+    const clean = (xs: string[]) => xs.slice(0, 20).map((a) => (a === 'good' || a === 'bad' ? a : 'unsure'));
+    await setDoc(doc(db, `users/${uid}/holdings/${slot}`), { storyCheck: { at: c.at, keep: clean(c.keep), rethink: clean(c.rethink) } }, { merge: true });
+  },
+
   async settings() {
     const { db, uid } = await ctx();
     const snap = await getDoc(doc(db, 'users', uid));

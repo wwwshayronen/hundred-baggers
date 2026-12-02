@@ -55,6 +55,10 @@ export const demoApi: Api = {
     state.portfolio = state.portfolio.map((p) => (p.slot === slot ? { ...p, note } : p));
     await wait(null);
   },
+  async saveStoryCheck(slot, storyCheck) {
+    state.portfolio = state.portfolio.map((p) => (p.slot === slot ? { ...p, storyCheck } : p));
+    await wait(null);
+  },
   settings: () => wait(state.settings),
   saveSettings: async (s) => { state.settings = s; await wait(null); },
   savePushSubscription: () => wait(undefined),

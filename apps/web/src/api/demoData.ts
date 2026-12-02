@@ -158,5 +158,7 @@ export const demoPortfolio: PortfolioItem[] = [
 ].map(([ticker, name, fit, sector], i) => ({ sector: sector as string,
   slot: i + 1, ticker: ticker as string, name: name as string, reportId: i === 0 ? 'd4' : `p${i}`,
   addedAt: ago(30 * (6 - i)), note: i === 0 ? 'Every new port makes its data better, so rivals can’t catch up. Strong cash flow. I’d hold through a 50% drop.' : '', fitScore: fit as number, oneLiner: 'Fictional demo company.',
+  // TIDE (bought 6 months ago) has never had a story check, so it's due; the rest were checked recently.
+  ...(i === 0 ? {} : { storyCheck: { at: ago(8 * i + 5), keep: [], rethink: [] } }),
 }));
 

@@ -2,7 +2,7 @@ import type { PortfolioItem } from '../../api/types.ts';
 import { portfolioHealth, type HealthRow } from '../../lib/portfolioHealth.ts';
 import { Icon, type IconName } from '../../ui/Icon.tsx';
 
-const ICON: Record<HealthRow['id'], IconName> = { spread: 'layers', reasons: 'question', weakest: 'shield', room: 'plus' };
+const ICON: Record<HealthRow['id'], IconName> = { spread: 'layers', reasons: 'question', story: 'calendar', weakest: 'shield', room: 'plus' };
 const TONE_LABEL = { good: 'Looks good', ok: 'Worth a look', bad: 'Needs attention' } as const;
 
 /** "How your 10 look" — a whole-portfolio check-up in plain words, under the My 10 summary. */

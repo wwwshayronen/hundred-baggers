@@ -3,14 +3,15 @@ import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import { href } from '../../app/router.ts';
 import { heldFor } from '../../lib/thesis.ts';
-import { Icon, type IconName } from '../../ui/Icon.tsx';
+import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { ThesisField } from '../decide/ThesisField.tsx';
+import { StoryCheckCard } from './StoryCheckCard.tsx';
 
 /**
  * Check-up for one holding: your own reasons for buying (editable at any time),
- * and the research's "must go right" / "rethink if" lists to hold them against.
+ * and a quarterly "is the story still true?" check-up against the research's lists.
  */
 export function HoldingSheet({ holding, onClose, onRemove }: {
   holding: PortfolioItem | null; onClose: () => void; onRemove: (h: PortfolioItem) => void;
@@ -80,31 +81,11 @@ function HoldingBody({ holding: h, onClose, onRemove }: { holding: PortfolioItem
       </section>
 
       {report && (report.mustGoRight.length > 0 || report.killSwitches.length > 0) && (
-        <section className="card tight">
-          <h3 className="title-m">Is the story still true?</h3>
-          <p className="muted" style={{ fontSize: 13, marginBottom: 4 }}>Check these every few months — not the price every day.</p>
-          <CheckList title="Needs to keep happening" items={report.mustGoRight} tone="ok" icon="question" />
-          <CheckList title="Rethink if this happens" items={report.killSwitches} tone="bad" icon="bell" />
-        </section>
+        <StoryCheckCard holding={h} report={report} />
       )}
 
       <a className="btn block" href={href({ name: 'report', id: h.reportId })} onClick={onClose}>Open the research</a>
       <button className="btn ghost block bad" onClick={() => onRemove(h)}><Icon name="trash" size={18} /> Remove from my 10</button>
-    </div>
-  );
-}
-
-function CheckList({ title, items, tone, icon }: { title: string; items: string[]; tone: 'ok' | 'bad'; icon: IconName }) {
-  if (!items.length) return null;
-  return (
-    <div style={{ marginTop: 10 }}>
-      <div className="faint" style={{ fontSize: 12, fontWeight: 600 }}>{title}</div>
-      {items.map((t, i) => (
-        <div key={i} className="check" style={{ padding: '10px 0' }}>
-          <span className="check-icon" style={{ background: `var(--${tone}-soft)`, color: `var(--${tone})` }}><Icon name={icon} size={15} strokeWidth={2.2} /></span>
-          <p style={{ fontSize: 14 }}>{t}</p>
-        </div>
-      ))}
     </div>
   );
 }

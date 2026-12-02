@@ -155,6 +155,8 @@ await page.screenshot({ path: `${out}/compare-info.png` });
 // My 10 check-up: your reasons + "is the story still true?", editing with research ideas
 await page.goto(`${url}/#/portfolio`);
 await page.waitForTimeout(1000);
+await page.getByRole('button', { name: /TIDE.*Story check due/ }).waitFor();
+await page.getByText('TIDE is due a story check').waitFor();
 await page.getByRole('button', { name: /TIDE/ }).first().click();
 await page.getByRole('heading', { name: 'Is the story still true?' }).waitFor();
 await page.waitForTimeout(500);
@@ -165,6 +167,31 @@ await page.waitForTimeout(400);
 await page.screenshot({ path: `${out}/holding-edit.png` });
 await page.getByRole('button', { name: 'Save', exact: true }).click();
 await page.getByText(/Return on capital ~19%\./).waitFor();
+// Story check-up: TIDE was bought 6 months ago and never checked, so it's due
+{
+  const story = page.locator('section[aria-labelledby="story-head"]');
+  await story.getByText('Not checked since you bought it · due now').waitFor();
+  await story.getByRole('button', { name: 'Answer all 6 to save · 0 done' }).waitFor();
+  const pick = (item, answer) => story.getByRole('radiogroup', { name: item }).getByRole('radio', { name: answer }).click();
+  await pick('Growth climbs back above 20% a year', 'Not sure');
+  await pick('Pays down the acquisition debt by 2028', 'Still true');
+  await story.getByRole('heading', { name: 'Is the story still true?' }).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.waitForTimeout(3000); // let the "reasons saved" toast go
+  await page.screenshot({ path: `${out}/story-check.png` });
+  await pick('Wins airports and rail yards, not just ports', 'Still true');
+  await pick('Growth stays under 15% for two years', 'Hasn’t happened');
+  await pick('Takes on new debt for another big purchase', 'Hasn’t happened');
+  await pick('A large shipping line builds its own tracker', 'Hasn’t happened');
+  await story.getByText('Story mostly holds — 1 thing to find out').waitFor();
+  await story.getByRole('button', { name: 'Save check-up' }).click();
+  await story.getByText(/Checked .* · next check in 3 months/).waitFor();
+  await story.getByText('Not sure', { exact: true }).waitFor(); // saved answers shown as chips
+  await story.getByRole('button', { name: 'Check again now' }).evaluate((el) => el.scrollIntoView({ block: 'end' }));
+  await page.waitForTimeout(3000); // let the toast go
+  await page.screenshot({ path: `${out}/story-check-saved.png` });
+  await story.getByRole('button', { name: 'Check again now' }).click();
+  await story.getByRole('radio', { name: 'Not sure', checked: true }).waitFor(); // answers carried over
+}
 // Empty note → prompt to write reasons
 await page.getByRole('button', { name: 'Close' }).click();
 await page.getByRole('button', { name: /MRLN/ }).first().click();
@@ -175,6 +202,7 @@ await page.getByRole('button', { name: 'Close' }).click();
 await page.waitForTimeout(400);
 const health = page.locator('section[aria-labelledby="health-head"]');
 await health.getByText('3 of 6 are tied to software').waitFor();
+await health.getByText('Story checks up to date').waitFor(); // TIDE was just checked
 await health.scrollIntoViewIfNeeded();
 await page.waitForTimeout(400);
 const hideChrome = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });

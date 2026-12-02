@@ -1,4 +1,4 @@
-import type { Holding, Report, ReportStatus, ResearchSettings } from '@hb/shared';
+import type { Holding, Report, ReportStatus, ResearchSettings, StoryCheck } from '@hb/shared';
 
 export interface ReportSummary {
   id: string;
@@ -38,6 +38,8 @@ export interface Api {
   removeHolding(slot: number): Promise<void>;
   /** Rewrite "why I bought it" for a holding (your own thesis). */
   updateHoldingNote(slot: number, note: string): Promise<void>;
+  /** Save an "is the story still true?" check-up for a holding (replaces the previous one). */
+  saveStoryCheck(slot: number, check: StoryCheck): Promise<void>;
   settings(): Promise<ResearchSettings>;
   saveSettings(s: ResearchSettings): Promise<void>;
   savePushSubscription(sub: PushSubscriptionJSON): Promise<void>;
