@@ -406,3 +406,17 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .prebuy-summary.good { color: var(--good); }
 .prebuy-summary.ok { color: var(--ok); }
 @media (prefers-reduced-motion: reduce) { .prebuy-item, .prebuy-box { transition: none; } }
+
+/* Today: label for the price line, and the five-question glance + first risk */
+.today-price-cap { font-size: 12px; margin: 2px 0 0; }
+.glance { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.glance-head { font-size: 14px; font-weight: 600; margin: 4px 0 8px; }
+.glance-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.glance-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 28px; font-size: 14px; color: var(--muted); }
+.glance-list .cmp-grade { font-size: 13px; font-weight: 600; flex-shrink: 0; }
+.glance-risk {
+  display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border-radius: 12px;
+  background: var(--bad-soft); font-size: 14px; line-height: 1.4;
+}
+.glance-risk-icon { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: var(--bad); background: var(--surface-2); margin-top: 1px; }
+.glance-risk-label { font-size: 12px; font-weight: 600; color: var(--bad); margin-bottom: 2px; }

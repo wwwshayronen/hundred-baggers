@@ -187,6 +187,16 @@ await page.screenshot({ path: `${out}/portfolio-health-open.png` });
 // Add sheet: one-tap reasons from the research
 await page.goto(`${url}/#/today`);
 await page.waitForTimeout(1000);
+// Today: the five questions at a glance, the first risk, and a labelled price line
+{
+  const hero = page.locator('a.card.hero');
+  await hero.getByText('Strong on 4 of 5 — only okay on fair price.').waitFor();
+  await hero.getByText('A large vendor could launch a cheap “lite” product').waitFor();
+  await hero.getByText(/Share price since Jan 2021: \+\d+%/).waitFor();
+  const chrome = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+  await hero.screenshot({ path: `${out}/today-glance.png` });
+  await chrome.evaluate((el) => el.remove());
+}
 await page.getByRole('button', { name: 'Add to my 10' }).first().click();
 await page.getByRole('dialog', { name: 'Add NWND' }).waitFor();
 await page.getByRole('button', { name: /Return on capital ~27%/ }).click();
