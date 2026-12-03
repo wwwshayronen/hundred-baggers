@@ -1,0 +1,399 @@
+{
+  "date": "2026-12-03",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-12-03-RCMT",
+        "createdAt": "2026-12-03T06:00:00.000Z",
+        "ticker": "RCMT",
+        "name": "RCM Technologies, Inc.",
+        "exchange": "NASDAQ",
+        "sector": "Engineering and specialist staffing services",
+        "whatTheyDo": "Sends nurses and therapists into schools and hospitals, and engineers into power companies and factories to design grid and plant upgrades. School districts, utilities and manufacturers pay it by the hour or by the project.",
+        "oneLiner": "A cheap, insider-run supplier of school nurses and power-grid engineers that keeps buying back its own shares.",
+        "story": "RCM rents out skilled people. About half of its sales come from placing school nurses, speech and physical therapists and behavior specialists in school districts and hospitals; New York City's Department of Education is a key customer. About 38% comes from engineering: designing upgrades for power plants and electric grids, plus work for aerospace and chemical companies. The last 11% is consulting and IT for drug and medical-device makers.\n\nCustomers pay because these people are hard to find and harder to keep. A school district legally has to provide nurses and therapy to students who need them, and a utility rebuilding its grid needs engineers it can't hire fast enough itself. RCM fills that gap and keeps about $27 of every $100 of sales as gross profit.\n\nWhy it could get bigger: sales went from $204M in 2021 to $319M in 2025, and the first nine months of 2026 were up another 7%. School revenue rose 17% last quarter, and America's grid needs years of rebuilding for new power demand. Meanwhile management uses spare cash to buy back stock: the share count fell from roughly 11.6M in 2021 to about 7.3M now, so each remaining share owns a bigger slice.\n\nWhy the market may be missing it: 'staffing company' is a boring label, the stock is tiny and thinly covered, and it fell sharply after a weak first quarter in 2026. At $32 it trades around 14x the last year's profit, while it has earned 20-47% on its capital every year since 2021.\n\nThe biggest worry: it depends on a few customers. Three customers made up 48% of sales in the first nine months of 2026. School margins fell last quarter (25.5% vs 30.0%), engineering sales slipped 2% after a project in Germany was paused, cash on hand is under $2M against about $23M of bank borrowing, and the company itself reported that its financial-reporting controls were 'not effective' at year-end 2025.",
+        "fitScore": 5.1,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About $230M at $32.23 a share on Dec 2, 2026 (StockAnalysis)."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "Return on invested capital of about 26% over the last 12 months and 19-47% every year since 2021 (StockAnalysis)."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "School health and grid work are growing markets, but a staffing business grows mostly by hiring more people, which is slow."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Executive chairman Bradley Vizi owned 18.9% and all directors and officers 28.0% in the November 2025 proxy."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 14x profit and about 10x free cash flow: cheap for a business earning these returns."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "fail",
+            "note": "Many staffing and engineering firms do similar work; relationships help, but customers can switch."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "Owner-run and buying back stock, but customer concentration and thin cash make it hard to ignore for a decade."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Steady, not explosive: sales grew from $204M in 2021 to $319M in 2025 and about 7% in the first nine months of 2026.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 7.4,
+                "grade": "bad",
+                "explain": "Sales in the first 39 weeks of 2026 were $250.3M, up 7.4% on a year earlier; the latest quarter grew only 4.4%. The chart shows yearly sales in USD.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 203880000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 284680000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 263240000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 278380000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 319400000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Thin margins on each dollar of sales (about 27% gross, about 8% operating) but very high returns on the little capital it needs.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 22830000,
+                "grade": "good",
+                "explain": "About $23M of spare cash in the 12 months to July 2026, roughly $7 of every $100 of sales. It swings a lot year to year because schools and utilities often pay late; it was negative ($-4.0M) in Q3 2026.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 350000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 27390000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 9550000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 3600000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 17370000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 25.9,
+                "grade": "good",
+                "explain": "RCM earns about $26 a year on every $100 tied up in the business, because renting out people needs little equipment.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 19.21
+                  },
+                  {
+                    "label": "2022",
+                    "value": 46.78
+                  },
+                  {
+                    "label": "2023",
+                    "value": 35.73
+                  },
+                  {
+                    "label": "2024",
+                    "value": 22.74
+                  },
+                  {
+                    "label": "2025",
+                    "value": 25.63
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 26.9,
+                "grade": "bad",
+                "explain": "Out of every $100 a customer pays, about $27 is left after paying the nurses and engineers themselves. That's normal for staffing and leaves little room for mistakes.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 26.06
+                  },
+                  {
+                    "label": "2022",
+                    "value": 29.13
+                  },
+                  {
+                    "label": "2023",
+                    "value": 29.14
+                  },
+                  {
+                    "label": "2024",
+                    "value": 28.66
+                  },
+                  {
+                    "label": "2025",
+                    "value": 27.53
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "About $21M of net bank debt, under $2M of cash, three customers near half of sales, and weak internal controls flagged.",
+            "grade": "bad",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": -20800000,
+                "grade": "ok",
+                "explain": "RCM owes more than it holds: about $1.9M of cash against about $22.7M borrowed on its bank credit line at Oct 3, 2026 (small lease debts left out).",
+                "series": [
+                  {
+                    "label": "2025",
+                    "value": -21751000
+                  },
+                  {
+                    "label": "Q3 2026",
+                    "value": -20798000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": -4.1,
+                "grade": "good",
+                "explain": "Diluted shares fell about 4% in a year (7.30M in Q3 2026 vs 7.61M) thanks to buybacks. Yearly counts in the chart are approximate: net income divided by earnings per share.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 11.57
+                  },
+                  {
+                    "label": "2022",
+                    "value": 10.45
+                  },
+                  {
+                    "label": "2023",
+                    "value": 8.59
+                  },
+                  {
+                    "label": "2024",
+                    "value": 7.93
+                  },
+                  {
+                    "label": "2025",
+                    "value": 7.63
+                  },
+                  {
+                    "label": "Q3 2026",
+                    "value": 7.3
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "Cheap: about 14x profit and about 10x free cash flow.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 229840000,
+                "grade": "good",
+                "explain": "The whole company is valued at about $230M at $32.23 a share (Dec 2, 2026).",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 10.1,
+                "grade": "good",
+                "explain": "You pay about $10 for each $1 of yearly spare cash (using free cash flow for the 12 months to July 2026).",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 13.6,
+                "grade": "good",
+                "explain": "The stock costs about 14 years of current profit, low for a company earning over 20% on its capital.",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "Insiders own about 28% and the company keeps shrinking its share count, though executive pay is generous.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 28,
+                "grade": "good",
+                "explain": "Directors and officers owned 28.0% in the November 2025 proxy, led by executive chairman Bradley Vizi with 18.9% and CFO Kevin Miller with 6.1%.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 10,
+          "multipleNow": 13.6,
+          "multipleFair": 16,
+          "explain": "If profit per share grows about 10% a year (some sales growth plus buybacks) and the P/E drifts from about 14 to 16, the stock could roughly triple in 10 years. Reaching 100x would need about 30% growth a year for 15+ years, which a staffing and engineering firm has rarely done."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Returns on capital of 19-47% every year since 2021 with little equipment needed.",
+          "Management has cut the share count by over a third since 2021 and still has $28.3M of buyback room.",
+          "School health revenue grew 17% last quarter, and grid and power-plant upgrades are a multi-year job in the US."
+        ],
+        "bear": [
+          "Three customers were 48% of sales in the first nine months of 2026; losing one would hurt badly.",
+          "Margins in the school business fell to 25.5% from 30.0%, and engineering sales slipped after a German project was paused.",
+          "Under $2M of cash, about $23M of bank debt, and internal controls judged not effective at year-end 2025."
+        ],
+        "mustGoRight": [
+          "Keep and grow the big school-district and utility contracts.",
+          "Turn the grid and power-plant engineering backlog into steady profitable work.",
+          "Keep using spare cash for buybacks at sensible prices rather than costly deals."
+        ],
+        "killSwitches": [
+          "A top customer (such as NYC schools) cuts or rebids its contract and RCM loses it.",
+          "Gross margin falls below about 25% for a full year.",
+          "Insiders start selling heavily, or buybacks stop while debt rises."
+        ],
+        "sources": [
+          {
+            "title": "RCM Technologies Q3 2026 results press release (via Finviz)",
+            "url": "https://finviz.com/news/421547/rcm-technologies-inc-announces-third-quarter-2026-results"
+          },
+          {
+            "title": "RCM Technologies FY2025 Form 10-K (SEC)",
+            "url": "https://www.sec.gov/Archives/edgar/data/700841/000143774926011236/rcmt20260103_10k.htm"
+          },
+          {
+            "title": "RCM Technologies 2025 proxy statement (DEF 14A, Boardroom Alpha)",
+            "url": "https://www.boardroomalpha.com/sec/rcmt-def-14a-2025-11-13-0001437749-25-034838"
+          },
+          {
+            "title": "StockAnalysis: RCMT quote",
+            "url": "https://stockanalysis.com/stocks/RCMT"
+          },
+          {
+            "title": "StockAnalysis: RCMT statistics",
+            "url": "https://stockanalysis.com/stocks/rcmt/statistics"
+          },
+          {
+            "title": "StockAnalysis: RCMT financials",
+            "url": "https://stockanalysis.com/stocks/rcmt/financials/"
+          },
+          {
+            "title": "StockAnalysis: RCMT ratios",
+            "url": "https://stockanalysis.com/stocks/rcmt/financials/ratios/"
+          },
+          {
+            "title": "Finsee: RCMT Q3 2026 earnings review",
+            "url": "https://finsee.ai/earnings/rcmt/2026/q3/en/"
+          },
+          {
+            "title": "Panabee: RCM Q3 2026 earnings",
+            "url": "https://www.panabee.com/news/rcm-earnings-q3-2026"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-03",
+            "title": "Why Claude picked it",
+            "body": "A $230M New Jersey company that earns about $26 a year on every $100 of capital, trades at about 14x profit and 10x free cash, and keeps shrinking its share count by buying stock back. Its executive chairman owns about 19% and all insiders about 28%. It ticks every box on our filter, but it is a people business with big-customer risk, so the long-run upside is more 'steady compounder' than 'obvious 100-bagger'.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
