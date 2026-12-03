@@ -117,6 +117,28 @@ await page.getByRole('dialog', { name: 'Where this comes from' }).waitFor();
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${out}/report-sources.png` });
 
+// Deep dives: score journey, angles covered, and each dive's findings (TIDE has two dives in demo)
+await page.goto(`${url}/#/report/d4`);
+await page.waitForTimeout(800);
+await page.getByRole('tab', { name: 'Deep dives · 2' }).click();
+await page.getByRole('heading', { name: 'How the research has moved' }).waitFor();
+await page.getByText('Started at 7.8, now 8.2 after 2 deep dives — the case got stronger.').waitFor();
+await page.getByText('Angles looked at · 2 of 6').waitFor();
+await page.getByText('−0.2 · case a little weaker').waitFor();
+await page.getByRole('heading', { name: 'How the research has moved' }).evaluate((el) => { el.closest('section, li').scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); });
+await page.waitForTimeout(600);
+await page.screenshot({ path: `${out}/deep-dives.png` });
+await page.getByRole('heading', { name: 'The bear case, argued hard' }).evaluate((el) => { el.closest('section, li').scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); });
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${out}/deep-dives-chapter.png` });
+await page.goto(`${url}/#/report/demo-nwnd`);
+await page.waitForTimeout(800);
+await page.getByRole('tab', { name: 'Deep dives' }).click();
+await page.getByText('Angles a deep dive can take').waitFor();
+await page.getByText('Angles a deep dive can take').evaluate((el) => { el.closest('section, li').scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); });
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/deep-dives-empty.png` });
+
 // Setup filter explainer (ⓘ next to each research filter)
 await page.goto(`${url}/#/setup`);
 await page.waitForTimeout(800);

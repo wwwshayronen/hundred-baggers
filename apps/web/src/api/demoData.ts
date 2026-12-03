@@ -138,6 +138,12 @@ export const demoTide: Report = {
   sources: [{ title: 'Demo data — Tidewater Analytics is a fictional company', url: 'https://example.com' }],
   chapters: [
     { day: 1, date: new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10), title: 'Why Claude picked it', body: 'Strong cash flow and a data network that is hard to copy.', findings: [], scoreChange: 0 },
+    { day: 2, date: new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), title: 'Moat & competitors: can anyone copy the port data?',
+      body: 'Tidewater’s edge is its data: every port that joins adds ship and container movements that make its arrival predictions sharper for every other customer. A rival starting today would need years of history to match it.\n\nThe two big shipping software firms both sell tracking, but as an add-on. Port managers interviewed in trade press say they switch only when a contract ends — and Tidewater’s contracts run 3–5 years.',
+      findings: ['Covers 41 ports, up from 12 in 2021 — no rival covers more than 15', 'Customers renew 96 of every 100 dollars of contracts', 'Biggest risk to the moat: a shipping line building its own tracker'], scoreChange: 0.6 },
+    { day: 3, date: new Date(Date.now() - 1 * 864e5).toISOString().slice(0, 10), title: 'The bear case, argued hard',
+      body: 'Growth has slowed from 25% to 18% a year, and part of recent growth came from the 2023 acquisition, not new customers. Strip that out and the core business grew about 14% last year.\n\nSo what: the moat looks real, but the price assumes growth picks up again. If it stays in the low teens, the stock could go nowhere for years.',
+      findings: ['Organic growth (without the acquisition) was ~14% last year', 'Debt is paid down on schedule: $42M left, from $70M', 'The founder still chairs the board but sold a third of his shares in 2022'], scoreChange: -0.2 },
   ],
   status: 'added',
 };
@@ -147,7 +153,7 @@ export const demoHistory: ReportSummary[] = [
   { id: demoReport.id, createdAt: ago(0), ticker: 'NWND', name: 'Northwind Labs', oneLiner: demoReport.oneLiner, fitScore: 7.4, status: 'new', days: 1 },
   { id: 'd2', createdAt: ago(1), ticker: 'ALPN', name: 'Alpine Grid', oneLiner: 'Builds small solar farms and sells the power — growing fast, but borrows heavily and barely profits.', fitScore: 3.8, status: 'passed', days: 1, decisionNote: 'Too much debt for a company that barely makes money.' },
   { id: 'd3', createdAt: ago(2), ticker: 'KORA', name: 'Kora Biofoods', oneLiner: 'Makes high-protein snacks for gyms and grocery chains — popular brand, thin margins, founder-run.', fitScore: 6.1, status: 'watchlist', days: 3, decisionNote: 'Good business, but the price feels high. Wait for next results.' },
-  { id: 'd4', createdAt: ago(3), ticker: 'TIDE', name: 'Tidewater Analytics', oneLiner: demoTide.oneLiner, fitScore: 8.2, status: 'added', days: 2 },
+  { id: 'd4', createdAt: ago(3), ticker: 'TIDE', name: 'Tidewater Analytics', oneLiner: demoTide.oneLiner, fitScore: 8.2, status: 'added', days: 3 },
   { id: 'd5', createdAt: ago(4), ticker: 'QUIL', name: 'Quill Payments', oneLiner: 'Card readers and invoicing for hair salons — sticky customers, but big rivals are cutting prices.', fitScore: 5.6, status: 'new', days: 1 },
 ];
 

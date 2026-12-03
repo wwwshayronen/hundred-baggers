@@ -70,7 +70,7 @@ export function ReportScreen({ id }: { id: string }) {
       {tab === 'risks' && <RisksTab report={report} />}
       {tab === 'dives' && <DeepDivesTab report={report} />}
 
-      <section className="card">
+      <section className="card" id="your-call">
         <h3 className="title-m" style={{ marginBottom: 12 }}>Your call</h3>
         <DecisionBar report={report} />
         <a className="btn ghost block" style={{ marginTop: 10 }} href={href({ name: 'compare', a: report.id })}>
