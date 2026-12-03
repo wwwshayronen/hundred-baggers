@@ -245,6 +245,22 @@ if ((await prebuy.locator('button[aria-pressed="true"]').count()) !== 3) errors.
 await page.getByText(/^Eyes open/).evaluate((el) => el.scrollIntoView({ block: 'end' }));
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${out}/prebuy-done.png` });
+// "Never bought a stock?": collapsed guide opens to the listing, 4 steps and the spread example
+const howbuy = page.locator('details.howbuy');
+await howbuy.locator('summary').click();
+await howbuy.getByText('Where it trades').waitFor();
+if ((await howbuy.locator('.howbuy-steps > li').count()) !== 4) errors.push('how-to-buy should show 4 steps');
+await howbuy.getByText('4% gap').waitFor();
+await howbuy.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}/howbuy.png` });
+await howbuy.getByText('4% gap').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}/howbuy-limit.png` });
+await howbuy.getByRole('link', { name: /What’s a limit order/ }).click();
+await page.getByText(/says the most you’ll pay per share/).waitFor();
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${out}/howbuy-word.png` });
 
 // Investing words: from Setup, search, open a word; and straight from a number's ⓘ
 await page.goto(`${url}/#/setup`);
