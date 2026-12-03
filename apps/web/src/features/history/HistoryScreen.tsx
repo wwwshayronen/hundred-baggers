@@ -83,6 +83,9 @@ export function HistoryScreen() {
                   </span>
                   <span className="history-name">{r.name}</span>
                   {r.oneLiner && <span className="history-line muted">{r.oneLiner}</span>}
+                  {r.decisionNote && (r.status === 'watchlist' || r.status === 'passed') && (
+                    <span className="history-reason"><span className="sr-only">Your reason: </span>{r.decisionNote}</span>
+                  )}
                   <span className="faint" style={{ display: 'block', fontSize: 12, marginTop: 4 }}>{relativeDay(r.createdAt)}{dives}</span>
                 </span>
                 <span className="history-fit" aria-label={`100× fit ${r.fitScore.toFixed(1)} out of 10, ${band.word.toLowerCase()}`}>

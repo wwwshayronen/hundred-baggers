@@ -1,6 +1,6 @@
 import {
   arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query,
-  serverTimestamp, setDoc, writeBatch, type Firestore,
+  serverTimestamp, setDoc, writeBatch, type DocumentSnapshot, type Firestore,
 } from 'firebase/firestore';
 import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, normalizeSettings, type Holding, type Report, type ReportStatus, type ResearchSettings } from '@hb/shared';
 import { currentUser } from '../firebase/auth.ts';
@@ -13,7 +13,7 @@ import type { Api, PortfolioItem } from './types.ts';
  *   users/{uid}                      { settings, seenTickers } — settings decide which pick you get
  *   users/{uid}/daily/{date}         { pickId, deepDiveIds } — your own day, written by the server
  *   deepDiveRequests/{reportId}      { ticker, requestedBy: uid[] } — read by the daily research run
- *   users/{uid}/decisions/{reportId} { status }
+ *   users/{uid}/decisions/{reportId} { status, at, note? } — note: your reason for watching / passing
  *   users/{uid}/holdings/{slot}      Holding
  *   users/{uid}/pushSubs/{id}        PushSubscription
  */
@@ -26,20 +26,29 @@ async function ctx(): Promise<{ db: Firestore; uid: string }> {
   return { db: fb.db, uid: (await currentUser()).uid };
 }
 
-async function decisions(db: Firestore, uid: string): Promise<Map<string, UserStatus>> {
-  const snap = await getDocs(collection(db, `users/${uid}/decisions`));
-  return new Map(snap.docs.map((d) => [d.id, d.get('status') as UserStatus]));
+interface Mine { status: UserStatus; note?: string; at?: string }
+
+function readDecision(d: DocumentSnapshot): Mine | undefined {
+  if (!d.exists()) return undefined;
+  const at = d.get('at') as { toDate?: () => Date } | undefined;
+  const note = d.get('note');
+  return { status: d.get('status') as UserStatus, note: typeof note === 'string' && note ? note : undefined, at: at?.toDate?.().toISOString() };
 }
 
-const withStatus = (r: Report, s: UserStatus | undefined): Report => ({ ...r, status: s ?? 'new' });
+async function decisions(db: Firestore, uid: string): Promise<Map<string, Mine>> {
+  const snap = await getDocs(collection(db, `users/${uid}/decisions`));
+  return new Map(snap.docs.map((d) => [d.id, readDecision(d)!]));
+}
+
+const withStatus = (r: Report, m: Mine | undefined): Report => ({ ...r, status: m?.status ?? 'new', decisionNote: m?.note, decidedAt: m?.at });
 
 async function getReport(db: Firestore, id: string): Promise<Report | null> {
   const snap = await getDoc(doc(db, 'reports', id));
   return snap.exists() ? (snap.data() as Report) : null;
 }
 
-const setDecision = (db: Firestore, uid: string, id: string, status: UserStatus) =>
-  setDoc(doc(db, `users/${uid}/decisions/${id}`), { status, at: serverTimestamp() });
+const setDecision = (db: Firestore, uid: string, id: string, status: UserStatus, note?: string) =>
+  setDoc(doc(db, `users/${uid}/decisions/${id}`), { status, at: serverTimestamp(), ...(note ? { note: note.trim().slice(0, 300) } : {}) });
 
 /** Users stop counting as "wants more research" once they decide. */
 async function withdrawDeepDive(db: Firestore, uid: string, id: string) {
@@ -63,11 +72,11 @@ export const firestoreApi: Api = {
     }
     const pick = pickId ? await getReport(db, pickId) : null;
     // Every stock you're still researching (newest chapters arrive via your daily feed).
-    const researching = [...mine].filter(([, s]) => s === 'researching').map(([id]) => id);
+    const researching = [...mine].filter(([, m]) => m.status === 'researching').map(([id]) => id);
     const dives = (await Promise.all(researching.map((id) => getReport(db, id)))).filter((r): r is Report => !!r);
     return {
       report: pick ? withStatus(pick, mine.get(pick.id)) : null,
-      deepDives: dives.map((r) => withStatus(r, 'researching')),
+      deepDives: dives.map((r) => withStatus(r, mine.get(r.id))),
       portfolioCount: holdings.size,
     };
   },
@@ -80,7 +89,7 @@ export const firestoreApi: Api = {
     ]);
     return snap.docs.map((d) => {
       const r = d.data() as Report;
-      return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id) ?? 'new', days: r.chapters.length };
+      return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id)?.status ?? 'new', decisionNote: mine.get(r.id)?.note, days: r.chapters.length };
     });
   },
 
@@ -88,7 +97,7 @@ export const firestoreApi: Api = {
     const { db, uid } = await ctx();
     const [r, d] = await Promise.all([getReport(db, id), getDoc(doc(db, `users/${uid}/decisions/${id}`))]);
     if (!r) throw new Error('Report not found');
-    return withStatus(r, d.exists() ? (d.get('status') as UserStatus) : undefined);
+    return withStatus(r, readDecision(d));
   },
 
   async decide(id, d) {
@@ -102,7 +111,7 @@ export const firestoreApi: Api = {
       return;
     }
     if (d.action === 'watchlist' || d.action === 'pass') {
-      await setDecision(db, uid, id, d.action === 'pass' ? 'passed' : 'watchlist');
+      await setDecision(db, uid, id, d.action === 'pass' ? 'passed' : 'watchlist', d.note);
       await withdrawDeepDive(db, uid, id);
       return;
     }

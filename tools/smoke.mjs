@@ -317,6 +317,41 @@ if (await page.locator('.history-item').count() !== 1) errors.push('history: sea
 await page.getByLabel('Search').fill('zzzz');
 await page.getByText('No companies match').waitFor();
 
+// Watchlist / Pass with a reason, then change your mind
+await page.goto(`${url}/#/today`);
+await page.reload();
+await page.getByRole('button', { name: 'Watchlist', exact: true }).click();
+{
+  const sheet = page.getByRole('dialog', { name: 'Watch NWND' });
+  await sheet.waitFor();
+  await sheet.getByRole('button', { name: /I want to see the next results first/ }).click();
+  const v = await sheet.getByLabel('In your own words').inputValue();
+  if (v !== 'I want to see the next results first.') errors.push(`call reason chip did not fill the note: "${v}"`);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/call-why.png` });
+  await sheet.getByRole('button', { name: 'Save to watchlist' }).click();
+}
+await page.getByText('On your watchlist today').waitFor();
+await page.locator('.decided-note').getByText('I want to see the next results first.').waitFor();
+await page.locator('.decided').evaluate((el) => el.closest('section').scrollIntoView({ block: 'center' }));
+await page.waitForTimeout(3500);
+await page.screenshot({ path: `${out}/call-decided.png` });
+await page.getByRole('button', { name: 'Pass instead' }).click();
+await page.getByRole('dialog', { name: 'Pass on NWND' }).getByRole('button', { name: 'Pass on it' }).click();
+await page.getByText('You passed today').waitFor();
+await page.getByText('No reason written down.').waitFor();
+await page.locator('.decided').getByRole('button', { name: 'Add to my 10' }).click();
+await page.getByRole('dialog', { name: 'Add NWND' }).waitFor();
+await page.keyboard.press('Escape');
+await page.goto(`${url}/#/history`);
+await page.getByRole('button', { name: /^Watchlist/ }).click();
+await page.getByText('Good business, but the price feels high. Wait for next results.').waitFor();
+await page.getByRole('button', { name: /^All/ }).click();
+await page.locator('.history-reason').first().waitFor();
+await page.locator('.history-item').nth(1).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+await page.waitForTimeout(3500);
+await page.screenshot({ path: `${out}/history-reasons.png` });
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

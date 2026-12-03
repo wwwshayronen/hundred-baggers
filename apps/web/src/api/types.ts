@@ -9,6 +9,8 @@ export interface ReportSummary {
   fitScore: number;
   status: ReportStatus;
   days: number;
+  /** Your reason for watching or passing, if you wrote one. */
+  decisionNote?: string;
 }
 
 /** A holding plus what its research says (score, one-liner, sector — read from the report, not stored). */
@@ -25,8 +27,8 @@ export interface TodayData {
 export type Decision =
   | { action: 'add'; replaceSlot?: number; note?: string }
   | { action: 'keep-researching' }
-  | { action: 'watchlist' }
-  | { action: 'pass' };
+  | { action: 'watchlist'; note?: string }
+  | { action: 'pass'; note?: string };
 
 /** Everything the UI needs; implemented by Firestore and by the demo. */
 export interface Api {

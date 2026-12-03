@@ -43,7 +43,9 @@ export const demoApi: Api = {
       r.status = d.action === 'pass' ? 'passed' : 'watchlist';
       state.focus = null;
     }
-    if (summary) summary.status = r.status;
+    r.decisionNote = d.action === 'watchlist' || d.action === 'pass' ? d.note?.trim() || undefined : undefined;
+    r.decidedAt = new Date().toISOString();
+    if (summary) { summary.status = r.status; summary.decisionNote = r.decisionNote; }
     await wait(null);
   },
   portfolio: () => wait(state.portfolio),

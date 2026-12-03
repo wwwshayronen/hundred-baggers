@@ -145,8 +145,8 @@ export const demoTide: Report = {
 const ago = (d: number) => new Date(Date.now() - d * 864e5).toISOString();
 export const demoHistory: ReportSummary[] = [
   { id: demoReport.id, createdAt: ago(0), ticker: 'NWND', name: 'Northwind Labs', oneLiner: demoReport.oneLiner, fitScore: 7.4, status: 'new', days: 1 },
-  { id: 'd2', createdAt: ago(1), ticker: 'ALPN', name: 'Alpine Grid', oneLiner: 'Builds small solar farms and sells the power — growing fast, but borrows heavily and barely profits.', fitScore: 3.8, status: 'passed', days: 1 },
-  { id: 'd3', createdAt: ago(2), ticker: 'KORA', name: 'Kora Biofoods', oneLiner: 'Makes high-protein snacks for gyms and grocery chains — popular brand, thin margins, founder-run.', fitScore: 6.1, status: 'watchlist', days: 3 },
+  { id: 'd2', createdAt: ago(1), ticker: 'ALPN', name: 'Alpine Grid', oneLiner: 'Builds small solar farms and sells the power — growing fast, but borrows heavily and barely profits.', fitScore: 3.8, status: 'passed', days: 1, decisionNote: 'Too much debt for a company that barely makes money.' },
+  { id: 'd3', createdAt: ago(2), ticker: 'KORA', name: 'Kora Biofoods', oneLiner: 'Makes high-protein snacks for gyms and grocery chains — popular brand, thin margins, founder-run.', fitScore: 6.1, status: 'watchlist', days: 3, decisionNote: 'Good business, but the price feels high. Wait for next results.' },
   { id: 'd4', createdAt: ago(3), ticker: 'TIDE', name: 'Tidewater Analytics', oneLiner: demoTide.oneLiner, fitScore: 8.2, status: 'added', days: 2 },
   { id: 'd5', createdAt: ago(4), ticker: 'QUIL', name: 'Quill Payments', oneLiner: 'Card readers and invoicing for hair salons — sticky customers, but big rivals are cutting prices.', fitScore: 5.6, status: 'new', days: 1 },
 ];

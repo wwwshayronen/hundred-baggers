@@ -103,6 +103,10 @@ export interface Report {
   sources: { title: string; url: string }[];
   chapters: Chapter[];
   status: ReportStatus;
+  /** Your own reason for watching or passing (per user, not part of the research). */
+  decisionNote?: string;
+  /** When you made your current call (ISO). */
+  decidedAt?: string;
 }
 
 export interface Holding {
