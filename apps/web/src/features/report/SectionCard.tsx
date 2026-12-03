@@ -1,8 +1,10 @@
 import type { Metric, Section } from '@hb/shared';
 import { BENCHMARKS } from '../../lib/benchmark.ts';
 import { formatValue } from '../../lib/format.ts';
+import { describeTrend } from '../../lib/trend.ts';
 import { GradeChip } from '../../ui/GradeChip.tsx';
 import { Icon } from '../../ui/Icon.tsx';
+import { TrendTag } from './Trend.tsx';
 
 /** One question ("Is it growing?") with its verdict and metric tiles. */
 export function SectionCard({ section, onInfo }: { section: Section; onInfo: (m: Metric) => void }) {
@@ -14,17 +16,21 @@ export function SectionCard({ section, onInfo }: { section: Section; onInfo: (m:
       </div>
       <p className="body" style={{ marginBottom: 14 }}>{section.verdict}</p>
       <div className="metric-grid">
-        {section.metrics.map((m) => (
-          <button key={m.key} className="metric" onClick={() => onInfo(m)} aria-label={`${m.label}: ${formatValue(m.value, m.unit)} (${BENCHMARKS[m.key].short.toLowerCase()}). What does this mean?`}>
+        {section.metrics.map((m) => {
+          const trend = describeTrend(m);
+          return (
+          <button key={m.key} className="metric" onClick={() => onInfo(m)} aria-label={`${m.label}: ${formatValue(m.value, m.unit)}${trend ? `, ${trend.short.toLowerCase()}` : ''} (${BENCHMARKS[m.key].short.toLowerCase()}). What does this mean?`}>
             <span className="metric-label">
               {m.label}
               <span style={{ color: 'var(--faint)' }}><Icon name="info" size={16} /></span>
             </span>
             <span className={`metric-value num ${m.grade}`}>{formatValue(m.value, m.unit)}</span>
             {m.series && m.series.length > 1 && <Spark values={m.series.map((p) => p.value)} grade={m.grade} />}
+            {trend && <TrendTag trend={trend} />}
             <span className="metric-bench">{BENCHMARKS[m.key].short}</span>
           </button>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

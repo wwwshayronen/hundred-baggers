@@ -304,6 +304,31 @@ await page.getByText('Does it make real money?').first().evaluate((el) => el.scr
 await page.evaluate(() => window.scrollBy(0, -40));
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${out}/benchmark-tiles.png` });
+// Trend in words: tiles say which way each number is heading; the ⓘ sheet explains it; charts get a sentence
+{
+  await page.getByText('Turned positive in 2021').first().waitFor();
+  if ((await page.locator('.metric .trend-tag').count()) !== 6) errors.push('trend: expected 6 trend tags on NWND tiles');
+  if ((await page.locator('.metric .trend-tag[data-tone="bad"]').count()) !== 1) errors.push('trend: only share count should read as bad news');
+  await page.screenshot({ path: `${out}/trend-tiles.png` });
+  await page.getByRole('button', { name: /^Share dilution \/ yr: .*up every year.*What does this mean/ }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Share dilution / yr' });
+  await sheet.getByText('Which way is it heading?').waitFor();
+  await sheet.getByText('Worth watching').waitFor();
+  await sheet.getByText(/The number of shares rose every year, from 38\.0M in 2018 to 44\.5M in 2025/).waitFor();
+  await sheet.getByText(/smaller slice of the company/).waitFor();
+  await sheet.getByText('Which way is it heading?').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/trend-sheet.png` });
+  await page.keyboard.press('Escape');
+  await sheet.waitFor({ state: 'hidden' });
+  const summary = page.locator('.chart-summary', { hasText: 'Sales rose every year, from $21M in 2018 to $142M in 2025 — about 31% a year.' });
+  await summary.waitFor();
+  await summary.evaluate((el) => el.closest('.card').scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/trend-chart.png` });
+  await page.getByText('Does it make real money?').first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -40));
+}
 // Lower-is-better ruler (price): okay zone, flipped scale
 await page.getByRole('button', { name: /^Price \/ free cash flow: .*What does this mean/ }).first().click();
 {

@@ -7,6 +7,8 @@ import { GradeChip } from '../../ui/GradeChip.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { Benchmark } from './Benchmark.tsx';
 import { MetricChart } from './MetricChart.tsx';
+import { TrendCard } from './Trend.tsx';
+import { describeTrend } from '../../lib/trend.ts';
 
 /** The ⓘ explanation: what it means in general, then what it means for this company. */
 export function MetricSheet({ metric, ticker, onClose }: { metric: Metric | null; ticker: string; onClose: () => void }) {
@@ -32,6 +34,7 @@ export function MetricSheet({ metric, ticker, onClose }: { metric: Metric | null
 
           <Benchmark metric={metric} ticker={ticker} />
 
+          {(() => { const t = describeTrend(metric); return t && <TrendCard trend={t} />; })()}
           <MetricChart metric={metric} />
 
           <div className="stack" style={{ gap: 14 }}>
