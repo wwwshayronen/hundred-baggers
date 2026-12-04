@@ -1,0 +1,418 @@
+{
+  "date": "2026-12-04",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-12-04-LWAY",
+        "createdAt": "2026-12-04T06:00:00.000Z",
+        "ticker": "LWAY",
+        "name": "Lifeway Foods, Inc.",
+        "exchange": "NASDAQ",
+        "sector": "Packaged foods (cultured dairy)",
+        "whatTheyDo": "Makes kefir, a drinkable yogurt full of live 'good bacteria', plus farmer cheese and similar foods in its Illinois and Wisconsin plants. Supermarkets like Kroger, Target and Costco buy the bottles and shoppers pick them off the dairy shelf.",
+        "oneLiner": "A family-controlled kefir maker growing fast, now cheap-looking only because milk costs wrecked this year's profit.",
+        "story": "Lifeway was started in 1986 by a family that came to Chicago from the Soviet Union, and it made kefir (a tangy, drinkable fermented milk) a normal American grocery item. Today it sells kefir, farmer cheese and a few spin-offs to big grocers and warehouse clubs, and has a new TV ad and frozen-kefir soft serve in a handful of cities.\n\nPeople pay because 'gut health' has gone mainstream, and Lifeway is the brand most shoppers recognise in a small, fast-growing aisle. Sales rose every year from $119M in 2021 to $212.5M in 2025, and the first nine months of 2026 were up another 25.8% to $197.7M. On the November call management said it is 'on allocation', meaning stores want more bottles than it can make.\n\nWhy it could get much bigger: it is spending heavily (about $23M in nine months) to more than double the speed of its Waukesha, Wisconsin bottling line, which starts running at the higher speed in early 2027. It is in only a handful of Costco warehouses so far and talking about all of them, and it has not raised prices since 2022, with increases rolling out now.\n\nWhy the market may be missing it: this year looks ugly on paper. Milk prices jumped about 26% in the second quarter, so gross margin fell from 28.7% to 18.0% and third-quarter profit nearly disappeared ($0.02 a share vs $0.23). Spending on the new plant turned free cash flow negative. Danone, which once offered $27 a share to buy the company, gave up and sold its 23% stake at $19.50 in May 2026, removing the takeover hopes.\n\nThe biggest worry: the family is split. CEO Julie Smolyansky owns about 17.5%; her brother Edward and mother Ludmila own about 19% and in November 2026 got Lifeway to register about 2.4M of their shares so they can sell them, which could weigh on the price. CEO pay is high (about $3.4M in 2025) and only 53% of votes backed it. And if milk stays expensive or stores resist price rises, the margin recovery promised for 2027 may not come.",
+        "fitScore": 4.8,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About $290M at roughly $19.28 a share (about 15.1M shares)."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "fail",
+            "note": "About 11.5% now, below our 15% bar; it was 17-23% in 2023-2025 before milk costs and the plant build hit."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "pass",
+            "note": "Demand exceeds supply, a faster plant arrives in early 2027, and national Costco and new stores are still ahead."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "The founding family owns about a third, but it is split into two camps and one side is preparing to sell."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "unclear",
+            "note": "About 40x this year's depressed profit and negative free cash flow; cheap only if margins really return to 25%+."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "A trusted brand and leader in a niche aisle, but big dairy firms and store brands can make kefir too."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "The product trend is long-lived, but family conflict and milk-price swings make it a bumpy hold."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Excellent: sales up every year since 2021 and about 26% so far in 2026.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 25.8,
+                "grade": "good",
+                "explain": "Sales in the first nine months of 2026 were $197.7M, up 25.8% on a year earlier; the latest quarter grew 18.6%. The chart shows yearly sales in USD.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 119070000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 141570000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 160120000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 186820000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 212500000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Hurt this year: milk costs cut gross margin from about 29% to 18% in the latest quarter.",
+            "grade": "bad",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": -31120000,
+                "grade": "bad",
+                "explain": "Lifeway spent about $31M more than it brought in over the 12 months to June 2026, mostly on new bottling equipment ($42M of capex). Before the build it made a small positive amount each year.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 3640000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 540000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 12590000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 6270000
+                  },
+                  {
+                    "label": "2025",
+                    "value": -16410000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 11.5,
+                "grade": "ok",
+                "explain": "Lifeway now earns about $11.50 a year on every $100 tied up in the business, down from about $17-23 in 2023-2025 because milk costs squeezed profit while money went into the new plant.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 7.75
+                  },
+                  {
+                    "label": "2022",
+                    "value": 2.43
+                  },
+                  {
+                    "label": "2023",
+                    "value": 23.21
+                  },
+                  {
+                    "label": "2024",
+                    "value": 16.97
+                  },
+                  {
+                    "label": "2025",
+                    "value": 16.74
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 21.5,
+                "grade": "bad",
+                "explain": "Of every $100 of kefir sold in the first nine months of 2026, about $21.50 was left after milk, bottles and making it, down from $27.30 a year earlier; it was only $18 in the latest quarter. Management aims for 25%+ in 2027.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 26.42
+                  },
+                  {
+                    "label": "2022",
+                    "value": 20.64
+                  },
+                  {
+                    "label": "2023",
+                    "value": 28.14
+                  },
+                  {
+                    "label": "2024",
+                    "value": 27.52
+                  },
+                  {
+                    "label": "2025",
+                    "value": 29.01
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "Small debt of about $17M net, taken on to build the plant; manageable but new.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": -17007000,
+                "grade": "bad",
+                "explain": "At Sep 30, 2026 Lifeway had about $7.0M of cash against about $24.0M borrowed (credit line plus a loan), mostly to pay for the plant upgrade. A year earlier it had more cash than debt.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 1770000
+                  },
+                  {
+                    "label": "2022",
+                    "value": -2230000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 10270000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 16610000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 5110000
+                  },
+                  {
+                    "label": "Q3 2026",
+                    "value": -17007000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": -0.8,
+                "grade": "good",
+                "explain": "Shares outstanding fell slightly, from about 15.23M at end-2025 to about 15.11M, helped by $4.9M of buybacks this year. Chart shows shares outstanding (StockAnalysis), not strictly diluted counts.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 15.44
+                  },
+                  {
+                    "label": "2022",
+                    "value": 14.65
+                  },
+                  {
+                    "label": "2023",
+                    "value": 14.69
+                  },
+                  {
+                    "label": "2024",
+                    "value": 15.1
+                  },
+                  {
+                    "label": "2025",
+                    "value": 15.23
+                  },
+                  {
+                    "label": "Q3 2026",
+                    "value": 15.11
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "Expensive on today's thin profit, reasonable only if 2027 margins recover as promised.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 291000000,
+                "grade": "good",
+                "explain": "The whole company is valued at about $290M (about 15.1M shares at roughly $19.28, Earnings Whispers quote seen Dec 4, 2026).",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": null,
+                "grade": "ok",
+                "explain": "Not meaningful: free cash flow is negative while Lifeway pays for its plant upgrade.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 40,
+                "grade": "ok",
+                "explain": "Roughly 40 years of the last 12 months' profit (about $0.48 a share, our estimate from reported quarters), because this year's profit was squeezed. On 2023-2025 profit levels it would look far cheaper.",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "The family owns about a third, but it is feuding, one side is selling, and CEO pay is high.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 31.8,
+                "grade": "good",
+                "explain": "Insiders own about 32% (StockAnalysis). In the April 2026 proxy CEO Julie Smolyansky held 17.5% and her brother Edward 19.6%; Edward's side has sold some shares since and is registering more for sale.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 18,
+          "multipleNow": 40,
+          "multipleFair": 25,
+          "explain": "Today's P/E of about 40 sits on unusually thin profit. If margins return to 25%+ and sales keep growing in the teens, profit per share could compound near 18% a year, enough for roughly 5x in 10 years even if the P/E settles at 25. A 100x outcome would need kefir to become a mainstream national drink and Lifeway to stay the leader for 20 years: possible, but far from the base case."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Sales up 28 quarters in a row, from $119M in 2021 to $212.5M in 2025, and up about 26% again in 2026, and stores are asking for more than it can make.",
+          "A faster Waukesha bottling line (more than double the speed) starts in early 2027, and the first price rise since 2022 is rolling out.",
+          "Danone's overhanging stake is gone, and the stock trades near the $19.50 Danone accepted, well below its own $27 offer in 2024."
+        ],
+        "bear": [
+          "Milk prices can swing wildly and Lifeway has little control; Q4 2026 margins are guided at only about 18-19.5%.",
+          "The founding family is split: Edward and Ludmila Smolyansky are registering about 2.4M shares for resale, which could pressure the price for years.",
+          "CEO pay is generous (about $3.4M in 2025) and only 53% of shareholder votes approved it."
+        ],
+        "mustGoRight": [
+          "Gross margin climbs back to 25% or more in 2027 as price rises stick and the new line runs.",
+          "Kefir keeps winning shelf space nationally, including a full Costco rollout."
+        ],
+        "killSwitches": [
+          "Gross margin still below about 22% by the second half of 2027.",
+          "Sales growth falls to low single digits once the new capacity is running.",
+          "Debt keeps rising or the company issues lots of new shares to fund growth."
+        ],
+        "sources": [
+          {
+            "title": "Lifeway Foods Q3 2026 results press release (SEC 8-K Ex. 99.1)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000814586/000168316826008612/lifeway_ex9901.htm"
+          },
+          {
+            "title": "Lifeway Foods 2026 proxy statement (DEF 14A)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000814586/000168316826003375/lifeway_idef14a.htm"
+          },
+          {
+            "title": "Schedule 13D/A by Edward and Ludmila Smolyansky, Nov 2026",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000814586/000168316826008523/primary_doc.xml"
+          },
+          {
+            "title": "Lifeway Q3 2026 earnings call transcript (Earnings Whispers)",
+            "url": "https://www.earningswhispers.com/transcript/LWAY/Q32026"
+          },
+          {
+            "title": "Food Dive: Danone sells stake in Lifeway",
+            "url": "https://www.fooddive.com/news/danone-sells-stake-lifeway-kefir/820590/?.tsrc=rss"
+          },
+          {
+            "title": "FoodNavigator: Danone walks away from Lifeway with $67.4m stake sale",
+            "url": "https://www.foodnavigator.com/Article/2026/05/19/danone-exits-lifeway-with-674m-stake-sale-after-failed-takeover/"
+          },
+          {
+            "title": "StockAnalysis: LWAY financials",
+            "url": "https://stockanalysis.com/stocks/lway/financials/"
+          },
+          {
+            "title": "StockAnalysis: LWAY cash flow",
+            "url": "https://stockanalysis.com/stocks/lway/financials/cash-flow-statement/"
+          },
+          {
+            "title": "StockAnalysis: LWAY statistics",
+            "url": "https://stockanalysis.com/stocks/lway/statistics/"
+          },
+          {
+            "title": "StockAnalysis: LWAY ratios",
+            "url": "https://stockanalysis.com/stocks/lway/financials/ratios/"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-04",
+            "title": "Why Claude picked it",
+            "body": "America's best-known kefir maker has grown sales for 28 quarters in a row and is up about 26% this year, yet the stock sits near $19 after a milk-price spike crushed this year's profit. The founding Smolyansky family still owns about a third of the shares. It misses our 15% return-on-capital filter right now (about 11.5%), after earning 17-23% in 2023-2025, so this is a 'good business on a bad year' pick, with real family-feud and cost risk.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
