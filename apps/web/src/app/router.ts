@@ -10,13 +10,15 @@ export type Route =
   | { name: 'simulate' }
   | { name: 'history' }
   | { name: 'setup'; section?: 'notify' }
-  | { name: 'learn'; term?: string };
+  | { name: 'learn'; term?: string }
+  | { name: 'lesson'; id: string };
 
 export function parse(hash: string): Route {
   const [, name = 'today', id, id2] = hash.replace(/^#/, '').split('/');
   switch (name) {
     case 'report': return id ? { name: 'report', id: decodeURIComponent(id) } : { name: 'today' };
     case 'compare': return id ? { name: 'compare', a: decodeURIComponent(id), b: id2 ? decodeURIComponent(id2) : undefined } : { name: 'history' };
+    case 'lesson': return id ? { name: 'lesson', id: decodeURIComponent(id) } : { name: 'learn' };
     case 'learn': return id ? { name: 'learn', term: decodeURIComponent(id) } : { name: 'learn' };
     case 'portfolio':
     case 'simulate':
@@ -30,6 +32,7 @@ export function parse(hash: string): Route {
 export function href(r: Route): string {
   if (r.name === 'report') return `#/report/${encodeURIComponent(r.id)}`;
   if (r.name === 'compare') return `#/compare/${encodeURIComponent(r.a)}${r.b ? `/${encodeURIComponent(r.b)}` : ''}`;
+  if (r.name === 'lesson') return `#/lesson/${encodeURIComponent(r.id)}`;
   if (r.name === 'learn') return `#/learn${r.term ? `/${encodeURIComponent(r.term)}` : ''}`;
   if (r.name === 'setup' && r.section) return `#/setup/${r.section}`;
   return `#/${r.name}`;
