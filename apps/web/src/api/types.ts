@@ -11,6 +11,8 @@ export interface ReportSummary {
   days: number;
   /** Your reason for watching or passing, if you wrote one. */
   decisionNote?: string;
+  /** When you made your call (watchlist / pass / add), if you have. */
+  decidedAt?: string;
 }
 
 /** A holding plus what its research says (score, one-liner, sector — read from the report, not stored). */

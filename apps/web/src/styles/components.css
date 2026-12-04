@@ -554,3 +554,14 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .notify-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--faint); }
 .notify-state { padding-top: 14px; border-top: 1px solid var(--line); }
 #notify { scroll-margin-top: 24px; }
+
+/* My 10: your watchlist, where you'd fill an empty slot */
+.bench-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.bench-list li + li { border-top: 1px solid var(--line); }
+.bench-item { align-items: flex-start; border-bottom: 0; }
+.bench-since { display: block; font-size: 12px; margin-top: 4px; }
+.bench-nudge {
+  margin: -4px 0 12px 52px; padding: 8px 12px; border-radius: 10px;
+  background: var(--ok-soft); color: var(--text); font-size: 13px; line-height: 1.45;
+}
+.bench-all { min-height: 44px; margin-top: 8px; gap: 4px; }

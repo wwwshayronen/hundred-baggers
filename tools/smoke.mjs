@@ -234,6 +234,23 @@ await page.getByRole('button', { name: 'Check up on PNTR' }).click();
 await page.getByRole('dialog', { name: /PNTR/ }).waitFor();
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${out}/portfolio-health-open.png` });
+// "Your watchlist" on My 10: watched stocks with your reason, and a second-look nudge after 2 months
+await page.getByRole('button', { name: 'Close' }).click();
+await page.waitForTimeout(400);
+const bench = page.locator('section[aria-labelledby="bench-head"]');
+await bench.locator('b', { hasText: 'KORA' }).waitFor();
+await bench.getByText('You have 4 open slots').waitFor();
+await bench.getByText('1 for a second look').waitFor();
+await bench.getByText(/Watching for 2 months/).waitFor();
+await bench.getByText(/has what you were waiting for happened/).waitFor();
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.getByRole('button', { name: 'Empty slot — 1 on your watchlist' }).click();
+await page.waitForTimeout(800);
+if (!(await bench.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= -2 && r.top < innerHeight / 2; }))) errors.push('portfolio: the first empty slot should scroll to the watchlist');
+const hideChrome2 = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+await bench.screenshot({ path: `${out}/watch-bench.png` });
+await hideChrome2.evaluate((el) => el.remove());
+await page.screenshot({ path: `${out}/my10-bench.png`, fullPage: true });
 // Add sheet: one-tap reasons from the research
 await page.goto(`${url}/#/today`);
 await page.waitForTimeout(1000);
