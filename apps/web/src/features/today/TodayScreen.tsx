@@ -2,6 +2,8 @@ import type { MetricKey, Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { formatValue } from '../../lib/format.ts';
+import { biggestRisk, priceCaption, quickRead, quickReadHeadline } from '../../lib/todayGlance.ts';
+import { changeWords } from '../../lib/deepDives.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { ScoreRing } from '../../ui/ScoreRing.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
@@ -33,6 +35,50 @@ function PriceSpark({ report }: { report: Report }) {
       <path d={`${line} L300,74 L0,74 Z`} fill="url(#todayFill)" />
       <path d={line} fill="none" stroke="var(--accent)" strokeWidth="2" vectorEffect="non-scaling-stroke" className="draw" strokeDasharray="2000" />
     </svg>
+  );
+}
+
+function PriceCaption({ report }: { report: Report }) {
+  const c = priceCaption(report.priceHistory);
+  if (!c) return null;
+  return <p className="faint today-price-cap">{c.text}</p>;
+}
+
+/** The five questions and the first risk, so the upbeat one-liner never stands alone. */
+function QuickRead({ report }: { report: Report }) {
+  const rows = quickRead(report);
+  const risk = biggestRisk(report);
+  const more = report.bear.filter((b) => b.trim()).length - 1;
+  if (!rows.length && !risk) return null;
+  return (
+    <div className="glance">
+      {rows.length > 0 && (
+        <>
+          <div className="spread" style={{ alignItems: 'baseline', gap: 8 }}>
+            <h3 id="glance-head" className="eyebrow" style={{ margin: 0 }}>At a glance</h3>
+            <span className="faint" style={{ fontSize: 12 }}>the 5 questions</span>
+          </div>
+          <p className="glance-head">{quickReadHeadline(rows)}</p>
+          <ul className="glance-list">
+            {rows.map((r) => (
+              <li key={r.id}>
+                <span>{r.label}</span>
+                <span className={`cmp-grade ${r.grade}`}><span className="dot" />{r.gradeText}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {risk && (
+        <div className="glance-risk">
+          <span className="glance-risk-icon" aria-hidden="true"><Icon name="x" size={14} strokeWidth={2.6} /></span>
+          <div>
+            <div className="glance-risk-label">Why it could fail</div>
+            <div>{risk}{more > 0 && <span className="faint"> · +{more} more in Risks</span>}</div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -83,6 +129,7 @@ export function TodayScreen() {
             {report.whatTheyDo && <div style={{ marginTop: 14 }}><WhatTheyDo text={report.whatTheyDo} /></div>}
             <p style={{ fontSize: 17, fontWeight: 500, margin: '14px 0 6px' }}>{report.oneLiner}</p>
             <PriceSpark report={report} />
+            <PriceCaption report={report} />
             <div className="metric-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', marginTop: 8 }}>
               {KEY_STATS.map((k) => {
                 const m = metric(report, k);
@@ -94,6 +141,7 @@ export function TodayScreen() {
                 );
               })}
             </div>
+            <QuickRead report={report} />
             <div className="spread" style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
               <span className="muted" style={{ fontSize: 13 }}>Passes {passes} of {report.checklist.length} 100-bagger checks</span>
               <span className="row" style={{ gap: 4, color: 'var(--accent)', fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap' }}>Full research <Icon name="chevron" size={16} /></span>
@@ -116,7 +164,10 @@ export function TodayScreen() {
           <section key={d.id} className="card rise">
             <div className="spread" style={{ marginBottom: 6 }}>
               <span className="eyebrow" style={{ color: 'var(--accent)' }}>{fresh ? `Deep dive · day ${last.day}` : 'Researching'} · {d.ticker}</span>
-              <span className="num muted" style={{ fontSize: 13 }}>fit {d.fitScore.toFixed(1)}</span>
+              <span className="row" style={{ gap: 6 }}>
+                {fresh && last.scoreChange !== 0 && <span className={`chip ${last.scoreChange > 0 ? 'good' : 'bad'}`}>{changeWords(last.scoreChange).text}</span>}
+                <span className="num muted" style={{ fontSize: 13 }}>fit {d.fitScore.toFixed(1)}</span>
+              </span>
             </div>
             <h2 className="title-m" style={{ marginBottom: 8 }}>{fresh ? last.title : `Claude is digging deeper into ${d.name}`}</h2>
             {fresh

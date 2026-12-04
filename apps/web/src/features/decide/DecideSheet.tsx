@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react';
 import { PORTFOLIO_SIZE, type Report } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
+import { ThesisField } from './ThesisField.tsx';
+import { PreBuyCheck } from './PreBuyCheck.tsx';
+import { HowToBuy } from './HowToBuy.tsx';
+import type { PreBuyId } from '../../lib/preBuy.ts';
+import { navigate } from '../../app/router.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -15,9 +20,16 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
   const [replace, setReplace] = useState<number | null>(null);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [ticked, setTicked] = useState<Set<PreBuyId>>(() => new Set());
+  const toggle = (id: PreBuyId) => setTicked((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
   const toast = useToast();
   const effectiveMode = full ? 'replace' : mode;
   const target = replace ?? byWeakest[0]?.slot ?? null;
+  const targetHolding = holdings.find((h) => h.slot === target);
 
   const confirm = async () => {
     setBusy(true);
@@ -48,6 +60,11 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
             <p className="muted" style={{ fontSize: 13 }}>
               {full ? 'Your 10 slots are full. ' : ''}Suggested: swap out the holding with the weakest 100× fit.
             </p>
+            {targetHolding && (
+              <button className="btn ghost block" onClick={() => { onClose(); navigate({ name: 'compare', a: report.id, b: targetHolding.reportId }); }}>
+                <Icon name="swap" size={18} /> Compare {report.ticker} vs {targetHolding.ticker} side by side
+              </button>
+            )}
             {byWeakest.map((h, i) => (
               <button key={h.slot} className="metric" onClick={() => setReplace(h.slot)}
                 style={{ minHeight: 0, flexDirection: 'row', alignItems: 'center', borderColor: target === h.slot ? 'var(--accent)' : undefined }}
@@ -63,11 +80,11 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
           </div>
         )}
 
-        <div className="field">
-          <label htmlFor="why-note">Why I’m buying (you’ll thank yourself in 5 years)</label>
-          <textarea id="why-note" className="input" value={note} onChange={(e) => setNote(e.target.value)}
-            placeholder="e.g. Founders own 22%, sales +31%/yr, I’d hold through a 50% drop" />
-        </div>
+        <PreBuyCheck report={report} ticked={ticked} onToggle={toggle} />
+
+        <ThesisField id="why-note" label="Why I’m buying (you’ll thank yourself in 5 years)" report={report} value={note} onChange={setNote} />
+
+        <HowToBuy report={report} />
 
         <button className="btn primary block" onClick={confirm} disabled={busy}>
           <Icon name={effectiveMode === 'replace' ? 'swap' : 'plus'} />

@@ -1,0 +1,46 @@
+import type { PortfolioItem } from '../../api/types.ts';
+import { portfolioHealth, type HealthRow } from '../../lib/portfolioHealth.ts';
+import { Icon, type IconName } from '../../ui/Icon.tsx';
+
+const ICON: Record<HealthRow['id'], IconName> = { spread: 'layers', reasons: 'question', story: 'calendar', weakest: 'shield', room: 'plus' };
+const TONE_LABEL = { good: 'Looks good', ok: 'Worth a look', bad: 'Needs attention' } as const;
+
+/** "How your 10 look" — a whole-portfolio check-up in plain words, under the My 10 summary. */
+export function PortfolioHealth({ items, onOpen }: { items: PortfolioItem[]; onOpen: (h: PortfolioItem) => void }) {
+  const rows = portfolioHealth(items);
+  if (!rows.length) return null;
+  const attention = rows.filter((r) => r.tone !== 'good').length;
+
+  return (
+    <section className="card" aria-labelledby="health-head">
+      <div className="spread">
+        <h2 id="health-head" className="title-m">How your 10 look</h2>
+        <span className={`health-badge ${attention ? 'ok' : 'good'}`}>
+          {attention ? `${attention} to look at` : 'All good'}
+        </span>
+      </div>
+      <p className="muted" style={{ fontSize: 13, marginTop: 4 }}>A quick check of the whole group — not today’s prices.</p>
+      <ul className="health-list">
+        {rows.map((r) => {
+          const target = r.slot !== undefined ? items.find((h) => h.slot === r.slot) : undefined;
+          return (
+            <li key={r.id} className="check">
+              <span className={`check-icon tone-${r.tone}`} role="img" aria-label={TONE_LABEL[r.tone]}>
+                <Icon name={r.tone === 'good' ? 'check' : ICON[r.id]} size={15} strokeWidth={2.2} />
+              </span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <b className="health-title">{r.title}</b>
+                <p className="muted" style={{ fontSize: 13, marginTop: 2 }}>{r.body}</p>
+                {target && r.action && (
+                  <button className="btn small health-action" onClick={() => onOpen(target)}>
+                    {r.action} <Icon name="chevron" size={14} />
+                  </button>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

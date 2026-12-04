@@ -4,11 +4,13 @@ import { Icon } from '../ui/Icon.tsx';
 import { useToast } from '../ui/Toast.tsx';
 
 /** Card around a chart with a one-tap share-as-image button. */
-export function ChartCard({ title, subtitle, children, footnote }: {
+export function ChartCard({ title, subtitle, children, footnote, summary }: {
   title: string;
   subtitle: string;
   children: ReactNode;
   footnote?: string;
+  /** One plain sentence above the chart saying what it shows ("Sales rose every year…"). */
+  summary?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const toast = useToast();
@@ -36,6 +38,7 @@ export function ChartCard({ title, subtitle, children, footnote }: {
         </div>
         <button className="icon-btn" onClick={share} aria-label={`Share chart: ${title}`}><Icon name="share" size={18} /></button>
       </div>
+      {summary && <p className="chart-summary">{summary}</p>}
       {children}
       {footnote && <p className="chart-tip" style={{ marginTop: 10 }}>{footnote}</p>}
     </section>

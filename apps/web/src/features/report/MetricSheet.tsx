@@ -1,9 +1,14 @@
 import type { Metric } from '@hb/shared';
+import { href } from '../../app/router.ts';
+import { Icon } from '../../ui/Icon.tsx';
 import { formatValue } from '../../lib/format.ts';
 import { GLOSSARY } from '../../lib/glossary.ts';
 import { GradeChip } from '../../ui/GradeChip.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
+import { Benchmark } from './Benchmark.tsx';
 import { MetricChart } from './MetricChart.tsx';
+import { TrendCard } from './Trend.tsx';
+import { describeTrend } from '../../lib/trend.ts';
 
 /** The ⓘ explanation: what it means in general, then what it means for this company. */
 export function MetricSheet({ metric, ticker, onClose }: { metric: Metric | null; ticker: string; onClose: () => void }) {
@@ -27,6 +32,9 @@ export function MetricSheet({ metric, ticker, onClose }: { metric: Metric | null
             </div>
           )}
 
+          <Benchmark metric={metric} ticker={ticker} />
+
+          {(() => { const t = describeTrend(metric); return t && <TrendCard trend={t} />; })()}
           <MetricChart metric={metric} />
 
           <div className="stack" style={{ gap: 14 }}>
@@ -34,6 +42,9 @@ export function MetricSheet({ metric, ticker, onClose }: { metric: Metric | null
             <div><div className="title-m">What good looks like</div><p className="body">{g.good}</p></div>
             <div><div className="title-m">Why it matters for a 100-bagger</div><p className="body">{g.why100x}</p></div>
           </div>
+          <a className="btn ghost" href={href({ name: 'learn', term: metric.key })} style={{ alignSelf: 'flex-start' }}>
+            <Icon name="book" size={18} />More investing words
+          </a>
           <p className="faint" style={{ fontSize: 12 }}>
             Source: {metric.source === 'data-provider' ? 'company filings via data provider' : 'Claude’s web research — double-check before acting'}
           </p>

@@ -3,6 +3,8 @@ import { useEffect } from 'react';
 import { SignInScreen } from '../features/auth/SignInScreen.tsx';
 import { useAuth } from '../firebase/auth.ts';
 import { ensureUserDoc } from '../api/firestoreApi.ts';
+import { CompareScreen } from '../features/compare/CompareScreen.tsx';
+import { LearnScreen } from '../features/learn/LearnScreen.tsx';
 import { HistoryScreen } from '../features/history/HistoryScreen.tsx';
 import { PortfolioScreen } from '../features/portfolio/PortfolioScreen.tsx';
 import { ReportScreen } from '../features/report/ReportScreen.tsx';
@@ -12,6 +14,8 @@ import { TodayScreen } from '../features/today/TodayScreen.tsx';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import { ToastProvider } from '../ui/Toast.tsx';
 import { InstallBanner } from '../ui/InstallBanner.tsx';
+import { IntroTour } from '../features/intro/IntroTour.tsx';
+import { useIntroOpen } from '../lib/intro.ts';
 import { href, useRoute, type Route } from './router.ts';
 
 const TABS: { route: Route; label: string; icon: IconName }[] = [
@@ -26,10 +30,12 @@ function Screen({ route }: { route: Route }) {
   switch (route.name) {
     case 'today': return <TodayScreen />;
     case 'report': return <ReportScreen id={route.id} key={route.id} />;
+    case 'compare': return <CompareScreen a={route.a} b={route.b} key={`${route.a}/${route.b ?? ''}`} />;
     case 'portfolio': return <PortfolioScreen />;
     case 'simulate': return <SimulateScreen />;
     case 'history': return <HistoryScreen />;
-    case 'setup': return <SetupScreen />;
+    case 'setup': return <SetupScreen section={route.section} />;
+    case 'learn': return <LearnScreen term={route.term} key={route.term ?? ''} />;
   }
 }
 
@@ -37,6 +43,7 @@ export function App() {
   const route = useRoute();
   const demo = useDemo();
   const auth = useAuth();
+  const introOpen = useIntroOpen();
   const uid = auth.status === 'signed-in' ? auth.user.uid : null;
   useEffect(() => {
     resetCache();
@@ -44,7 +51,7 @@ export function App() {
   }, [uid]);
   return (
     <ToastProvider>
-      <div className="app">
+      <div className={`app${demo ? ' is-demo' : ''}`}>
         {demo && <a href={href({ name: 'setup' })} className="chip ok demo-pill">Demo data</a>}
         {!demo && auth.status === 'loading' ? (
           <main className="screen"><div className="skeleton" style={{ height: 60 }} /><div className="skeleton" style={{ height: 420 }} /></main>
@@ -53,7 +60,8 @@ export function App() {
         ) : (
           <Screen route={route} />
         )}
-        <InstallBanner aboveTabs={demo || auth.status === 'signed-in'} />
+        {(demo || auth.status === 'signed-in') && introOpen && <IntroTour />}
+        {!introOpen && <InstallBanner aboveTabs={demo || auth.status === 'signed-in'} />}
         {(demo || auth.status === 'signed-in') && <nav className="tabbar" aria-label="Main">
           {TABS.map((t) => (
             <a key={t.label} href={href(t.route)} aria-current={route.name === t.route.name ? 'page' : undefined}>

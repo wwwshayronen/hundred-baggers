@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
-import { navigate } from '../../app/router.ts';
+import { href, navigate } from '../../app/router.ts';
 import { buildOverview } from '../../lib/overview.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { ScoreRing } from '../../ui/ScoreRing.tsx';
@@ -11,6 +11,7 @@ import { useToast } from '../../ui/Toast.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { DeepDivesTab } from './DeepDivesTab.tsx';
 import { NumbersTab } from './NumbersTab.tsx';
+import { ResearchTrust } from './ResearchTrust.tsx';
 import { RisksTab } from './RisksTab.tsx';
 import { StoryTab } from './StoryTab.tsx';
 
@@ -55,6 +56,7 @@ export function ReportScreen({ id }: { id: string }) {
       </section>
       <WhatTheyDo text={report.whatTheyDo} />
       <p style={{ fontSize: 17, fontWeight: 500 }}>{report.oneLiner}</p>
+      <ResearchTrust report={report} />
 
       <Segmented label="Report sections" value={tab} onChange={setTab} options={[
         { value: 'story', label: 'Story' },
@@ -68,9 +70,12 @@ export function ReportScreen({ id }: { id: string }) {
       {tab === 'risks' && <RisksTab report={report} />}
       {tab === 'dives' && <DeepDivesTab report={report} />}
 
-      <section className="card">
+      <section className="card" id="your-call">
         <h3 className="title-m" style={{ marginBottom: 12 }}>Your call</h3>
         <DecisionBar report={report} />
+        <a className="btn ghost block" style={{ marginTop: 10 }} href={href({ name: 'compare', a: report.id })}>
+          <Icon name="swap" size={18} /> Compare with another stock
+        </a>
       </section>
       <p className="faint" style={{ fontSize: 12 }}>Research written by Claude to help you think — not financial advice. Small companies can lose most of their value.</p>
     </main>

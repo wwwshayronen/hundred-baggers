@@ -1,5 +1,5 @@
 import { DEFAULT_RESEARCH_SETTINGS, type Report, type ResearchSettings } from '@hb/shared';
-import { demoHistory, demoPortfolio, demoReport } from './demoData.ts';
+import { demoHistory, demoPortfolio, demoReport, demoTide } from './demoData.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /** In-memory backend so the app is explorable before a server is connected. */
@@ -20,7 +20,10 @@ export const demoApi: Api = {
     portfolioCount: state.portfolio.length,
   }),
   reports: () => wait(state.history),
-  report: (id) => (id === state.report.id ? wait(state.report) : Promise.reject(new Error('Demo: only today’s report has full research'))),
+  report: (id) =>
+    id === state.report.id ? wait(state.report)
+    : id === demoTide.id ? wait(demoTide)
+    : Promise.reject(new Error('Demo: only NWND and TIDE have full research')),
   async decide(id, d) {
     const r = state.report;
     if (id !== r.id) return;
@@ -32,7 +35,7 @@ export const demoApi: Api = {
       if (d.replaceSlot) state.portfolio = state.portfolio.filter((p) => p.slot !== d.replaceSlot);
       const used = new Set(state.portfolio.map((p) => p.slot));
       const slot = d.replaceSlot ?? [...Array(10).keys()].map((i) => i + 1).find((n) => !used.has(n))!;
-      state.portfolio.push({ slot, ticker: r.ticker, name: r.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', fitScore: r.fitScore, oneLiner: r.oneLiner });
+      state.portfolio.push({ slot, ticker: r.ticker, name: r.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', fitScore: r.fitScore, oneLiner: r.oneLiner, sector: r.sector });
       state.portfolio.sort((a, b) => a.slot - b.slot);
       r.status = 'added';
       state.focus = null;
@@ -40,7 +43,9 @@ export const demoApi: Api = {
       r.status = d.action === 'pass' ? 'passed' : 'watchlist';
       state.focus = null;
     }
-    if (summary) summary.status = r.status;
+    r.decisionNote = d.action === 'watchlist' || d.action === 'pass' ? d.note?.trim() || undefined : undefined;
+    r.decidedAt = new Date().toISOString();
+    if (summary) { summary.status = r.status; summary.decisionNote = r.decisionNote; summary.decidedAt = r.decidedAt; }
     await wait(null);
   },
   portfolio: () => wait(state.portfolio),
@@ -48,8 +53,17 @@ export const demoApi: Api = {
     state.portfolio = state.portfolio.filter((p) => p.slot !== slot);
     await wait(null);
   },
+  async updateHoldingNote(slot, note) {
+    state.portfolio = state.portfolio.map((p) => (p.slot === slot ? { ...p, note } : p));
+    await wait(null);
+  },
+  async saveStoryCheck(slot, storyCheck) {
+    state.portfolio = state.portfolio.map((p) => (p.slot === slot ? { ...p, storyCheck } : p));
+    await wait(null);
+  },
   settings: () => wait(state.settings),
   saveSettings: async (s) => { state.settings = s; await wait(null); },
   savePushSubscription: () => wait(undefined),
+  removePushSubscription: () => wait(undefined),
   testPush: () => wait(undefined),
 };

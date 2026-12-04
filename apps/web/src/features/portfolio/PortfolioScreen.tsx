@@ -4,18 +4,32 @@ import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import { href } from '../../app/router.ts';
 import { relativeDay } from '../../lib/format.ts';
+import { checkTiming } from '../../lib/storyCheck.ts';
+import { benchItems, emptySlotLabel } from '../../lib/watchBench.ts';
 import { Icon } from '../../ui/Icon.tsx';
-import { Sheet } from '../../ui/Sheet.tsx';
 import { useToast } from '../../ui/Toast.tsx';
+import { HoldingSheet } from './HoldingSheet.tsx';
+import { PortfolioHealth } from './PortfolioHealth.tsx';
+import { WatchBench } from './WatchBench.tsx';
 
 const fitClass = (f: number | null) => (f === null ? '' : f >= 7 ? 'good' : f >= 5 ? 'ok' : 'bad');
 
 export function PortfolioScreen() {
   const { data: items = [], loading } = useResource('portfolio', api.portfolio);
+  const { data: reports } = useResource('reports', api.reports);
+  const benchCount = reports ? benchItems(reports).length : 0;
   const [open, setOpen] = useState<PortfolioItem | null>(null);
   const toast = useToast();
+  // Follow the live item, so a saved note or check-up shows straight away in the open sheet.
+  const openItem = open ? items.find((h) => h.slot === open.slot) ?? open : null;
   const scores = items.map((i) => i.fitScore).filter((x): x is number => x !== null);
   const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
+  const firstEmpty = Array.from({ length: PORTFOLIO_SIZE }, (_, i) => i + 1).findIndex((n) => !items.some((h) => h.slot === n));
+  const toBench = () => {
+    const el = document.getElementById('watchlist');
+    el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    el?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
+  };
   const slots = Array.from({ length: PORTFOLIO_SIZE }, (_, i) => items.find((h) => h.slot === i + 1) ?? null);
 
   const remove = async (h: PortfolioItem) => {
@@ -55,10 +69,21 @@ export function PortfolioScreen() {
                 <span className="avatar">{h.ticker.slice(0, 4)}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <b>{h.ticker}</b>
-                  <span className="muted" style={{ display: 'block', fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{h.name} · since {relativeDay(h.addedAt)}</span>
+                  <span className="muted" style={{ display: 'block', fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {checkTiming(h).due
+                      ? <><span className="story-due-dot" aria-hidden="true" /><span className="ok">Story check due</span> · {h.name}</>
+                      : <>{h.name} · since {relativeDay(h.addedAt)}</>}
+                  </span>
                 </span>
                 <span className={`num ${fitClass(h.fitScore)}`} style={{ fontWeight: 700 }}>{h.fitScore?.toFixed(1) ?? '—'}</span>
                 <Icon name="chevron" size={16} />
+              </button>
+            ) : benchCount > 0 && i === firstEmpty ? (
+              // The first open slot points down to your watchlist: stocks you already liked.
+              <button key={i} className="list-item" onClick={toBench} style={{ color: 'var(--faint)' }}>
+                <span className="avatar" style={{ background: 'transparent', border: '1.5px dashed var(--line-strong)', color: 'var(--faint)' }}>{i + 1}</span>
+                <span style={{ flex: 1 }}>{emptySlotLabel(benchCount)}</span>
+                <span aria-hidden="true" style={{ display: 'inline-flex', transform: 'rotate(90deg)' }}><Icon name="chevron" size={16} /></span>
               </button>
             ) : (
               <a key={i} className="list-item" href={href({ name: 'today' })} style={{ color: 'var(--faint)' }}>
@@ -71,16 +96,12 @@ export function PortfolioScreen() {
         </div>
       </section>
 
-      <Sheet open={!!open} onClose={() => setOpen(null)} title={open ? `${open.ticker} · ${open.name}` : ''}>
-        {open && (
-          <div className="stack" style={{ gap: 14 }}>
-            <p className="body">{open.oneLiner}</p>
-            {open.note && <div className="card tight"><div className="eyebrow" style={{ marginBottom: 4 }}>Why you bought it</div><p>{open.note}</p></div>}
-            <a className="btn block" href={href({ name: 'report', id: open.reportId })} onClick={() => setOpen(null)}>Open the research</a>
-            <button className="btn ghost block bad" onClick={() => remove(open)}><Icon name="trash" size={18} /> Remove from my 10</button>
-          </div>
-        )}
-      </Sheet>
+      {!loading && reports && <WatchBench reports={reports} openSlots={PORTFOLIO_SIZE - items.length} />}
+
+      {!loading && <PortfolioHealth items={items} onOpen={setOpen} />}
+
+
+      <HoldingSheet holding={openItem} onClose={() => setOpen(null)} onRemove={remove} />
     </main>
   );
 }

@@ -1,0 +1,141 @@
+import type { PushState } from './push.ts';
+
+/*
+ * Plain-words help for the 9:00 notification: when it really arrives where you live,
+ * what it will say, what state this device is in and how to fix it.
+ * Pure — no browser APIs — so it can be tested.
+ */
+
+/** Mirrors the server defaults (apps/server/src/config.ts → notifyAt / timezone). */
+export const NOTIFY_AT = { hour: 9, minute: 0 };
+export const NOTIFY_TZ = 'Asia/Jerusalem';
+
+export type Platform = 'ios' | 'android' | 'desktop';
+
+export function platformOf(ua: string, maxTouchPoints = 0, platform = ''): Platform {
+  if (/iphone|ipad|ipod/i.test(ua) || (platform === 'MacIntel' && maxTouchPoints > 1)) return 'ios';
+  if (/android/i.test(ua)) return 'android';
+  return 'desktop';
+}
+
+/** Minutes the zone is ahead of UTC at that instant. */
+function offsetMinutes(tz: string, at: Date): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
+  }).formatToParts(at);
+  const n = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return Math.round((Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute')) - at.getTime()) / 60000);
+}
+
+function ymd(tz: string, at: Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(at);
+}
+
+/** The instant of today's 9:00 notification (today = the day in Israel at `now`). */
+export function notifyInstant(now: Date): Date {
+  const [y, m, d] = ymd(NOTIFY_TZ, now).split('-').map(Number) as [number, number, number];
+  const wall = Date.UTC(y, m - 1, d, NOTIFY_AT.hour, NOTIFY_AT.minute);
+  let t = wall - offsetMinutes(NOTIFY_TZ, new Date(wall)) * 60000;
+  t = wall - offsetMinutes(NOTIFY_TZ, new Date(t)) * 60000; // settle across a clock change
+  return new Date(t);
+}
+
+export interface LocalTime {
+  /** "9:00", "11:00 PM"-free 24h style: "23:00". */
+  time: string;
+  /** −1 = the evening before, 0 = same day, +1 = the next day. */
+  dayShift: number;
+  /** True when the user's clock already shows 9:00 (no conversion needed). */
+  same: boolean;
+  /** One plain line: "9:00 Israel time — that’s 8:00 where you are". */
+  line: string;
+}
+
+const hm = (tz: string, at: Date) => {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', hour: 'numeric', minute: '2-digit' }).formatToParts(at);
+  const v = (t: string) => parts.find((p) => p.type === t)?.value ?? '0';
+  return `${Number(v('hour'))}:${v('minute')}`;
+};
+
+export function localNotifyTime(now: Date, userTz: string): LocalTime {
+  const at = notifyInstant(now);
+  const time = hm(userTz, at);
+  const dayShift = Math.round((Date.parse(ymd(userTz, at)) - Date.parse(ymd(NOTIFY_TZ, at))) / 864e5);
+  const same = dayShift === 0 && time === hm(NOTIFY_TZ, at);
+  const when = dayShift < 0 ? ' the evening before' : dayShift > 0 ? ' the next day' : '';
+  const line = same
+    ? 'Every morning at 9:00, when the day’s research is ready.'
+    : `Every day at 9:00 Israel time — that’s ${time}${when} where you are.`;
+  return { time, dayShift, same, line };
+}
+
+export type Tone = 'good' | 'ok' | 'bad' | 'muted';
+
+export interface NotifyStatus {
+  label: string;
+  tone: Tone;
+  text: string;
+  /** Numbered steps that get this device to "on" (empty when there's nothing to fix by hand). */
+  steps: string[];
+}
+
+const DENIED_STEPS: Record<Platform, string[]> = {
+  ios: [
+    'Open your iPhone’s Settings app.',
+    'Scroll down to Notifications and tap 100 Baggers.',
+    'Turn on Allow Notifications, then come back and tap “Check again”.',
+  ],
+  android: [
+    'Long-press the 100 Baggers icon and tap App info (or ⓘ).',
+    'Tap Notifications and turn them on.',
+    'Come back here and tap “Check again”.',
+  ],
+  desktop: [
+    'Click the icon just left of the web address (a lock or sliders).',
+    'Set Notifications to Allow.',
+    'Reload the page, then tap “Check again”.',
+  ],
+};
+
+const INSTALL_STEPS = [
+  'In Safari, tap the Share button (the square with an arrow).',
+  'Choose “Add to Home Screen”, then Add.',
+  'Open 100 Baggers from your home screen and come back to Setup.',
+];
+
+export function notifyStatus(state: PushState, platform: Platform, signedIn: boolean): NotifyStatus {
+  switch (state) {
+    case 'on':
+      return { label: 'On', tone: 'good', steps: [], text: 'On for this device. Your phone will buzz once a day — nothing else.' };
+    case 'off':
+      return {
+        label: 'Off', tone: 'muted', steps: [],
+        text: signedIn
+          ? 'Off for this device. Turn it on and you won’t need to remember to open the app.'
+          : 'Sign in to get the morning notification on this device.',
+      };
+    case 'denied':
+      return {
+        label: 'Blocked', tone: 'bad', steps: DENIED_STEPS[platform],
+        text: 'This device is blocking notifications from the app, so the app can’t ask again by itself. You can undo it in a few taps:',
+      };
+    case 'needs-install':
+      return {
+        label: 'One step first', tone: 'ok', steps: INSTALL_STEPS,
+        text: 'On iPhone, notifications only work once the app is on your home screen:',
+      };
+    case 'unsupported':
+      return {
+        label: 'Not available here', tone: 'muted', steps: [],
+        text: platform === 'ios'
+          ? 'This iPhone can’t show web app notifications. They need iOS 16.4 or newer, with the app added to the home screen from Safari.'
+          : 'This browser can’t show notifications. Chrome, Edge, Firefox or Safari can — or check Today each morning instead.',
+      };
+  }
+}
+
+/** What the 9:00 notification says — same wording as the server's messageFor(). */
+export function previewMessage(pick: { ticker: string; fitScore: number; oneLiner: string } | null): { title: string; body: string } {
+  if (!pick) return { title: 'Today’s pick: ABCD · fit 7.5/10', body: 'One line on what the company does and why it could grow.' };
+  return { title: `Today’s pick: ${pick.ticker} · fit ${pick.fitScore}/10`, body: pick.oneLiner };
+}

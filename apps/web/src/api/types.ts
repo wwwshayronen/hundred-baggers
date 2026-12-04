@@ -1,4 +1,4 @@
-import type { Holding, Report, ReportStatus, ResearchSettings } from '@hb/shared';
+import type { Holding, Report, ReportStatus, ResearchSettings, StoryCheck } from '@hb/shared';
 
 export interface ReportSummary {
   id: string;
@@ -9,9 +9,14 @@ export interface ReportSummary {
   fitScore: number;
   status: ReportStatus;
   days: number;
+  /** Your reason for watching or passing, if you wrote one. */
+  decisionNote?: string;
+  /** When you made your call (watchlist / pass / add), if you have. */
+  decidedAt?: string;
 }
 
-export type PortfolioItem = Holding & { fitScore: number | null; oneLiner: string };
+/** A holding plus what its research says (score, one-liner, sector — read from the report, not stored). */
+export type PortfolioItem = Holding & { fitScore: number | null; oneLiner: string; sector: string };
 
 export interface TodayData {
   /** Today's new pick (shared by everyone). */
@@ -24,8 +29,8 @@ export interface TodayData {
 export type Decision =
   | { action: 'add'; replaceSlot?: number; note?: string }
   | { action: 'keep-researching' }
-  | { action: 'watchlist' }
-  | { action: 'pass' };
+  | { action: 'watchlist'; note?: string }
+  | { action: 'pass'; note?: string };
 
 /** Everything the UI needs; implemented by Firestore and by the demo. */
 export interface Api {
@@ -35,8 +40,14 @@ export interface Api {
   decide(id: string, d: Decision): Promise<void>;
   portfolio(): Promise<PortfolioItem[]>;
   removeHolding(slot: number): Promise<void>;
+  /** Rewrite "why I bought it" for a holding (your own thesis). */
+  updateHoldingNote(slot: number, note: string): Promise<void>;
+  /** Save an "is the story still true?" check-up for a holding (replaces the previous one). */
+  saveStoryCheck(slot: number, check: StoryCheck): Promise<void>;
   settings(): Promise<ResearchSettings>;
   saveSettings(s: ResearchSettings): Promise<void>;
   savePushSubscription(sub: PushSubscriptionJSON): Promise<void>;
+  /** Forget this device so the 9:00 notification stops coming to it. */
+  removePushSubscription(endpoint: string): Promise<void>;
   testPush(): Promise<void>;
 }

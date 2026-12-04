@@ -6,6 +6,7 @@ import { DEFAULT_INPUTS, isOrdered, runSimulation, sortScenarios, tryUpdateScena
 import { useToast } from '../../ui/Toast.tsx';
 import { storage } from '../../lib/storage.ts';
 import { Segmented } from '../../ui/Segmented.tsx';
+import { BumpyRoad } from './BumpyRoad.tsx';
 import { ScenarioEditor } from './ScenarioEditor.tsx';
 
 const COLORS: Record<ScenarioId, string> = { worst: 'var(--bad)', mediocre: 'var(--ok)', best: 'var(--good)' };
@@ -125,6 +126,8 @@ export function SimulateScreen() {
           }} />
         <button className="btn ghost small" onClick={() => setInputs(DEFAULT_INPUTS)}>Reset to defaults</button>
       </section>
+
+      <BumpyRoad stake={inputs.start >= 100 ? inputs.start / 10 : 1000} />
 
       <section className="card tight">
         <p className="muted" style={{ fontSize: 13 }}>

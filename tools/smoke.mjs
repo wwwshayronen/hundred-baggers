@@ -25,6 +25,25 @@ await page.evaluate(() => {
   localStorage.setItem('hb.installDismissedAt', String(Date.now()));
 });
 
+// First-run intro tour: shown once, step through it, then it stays closed.
+await page.goto(`${url}/#/today`);
+await page.getByRole('dialog', { name: 'What’s a 100-bagger?' }).waitFor();
+await page.waitForTimeout(600);
+await page.screenshot({ path: `${out}/intro-1.png` });
+await page.getByRole('button', { name: 'Next' }).click();
+await page.getByRole('heading', { name: 'One company a day, researched for you' }).waitFor();
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/intro-2.png` });
+await page.getByRole('button', { name: 'Next' }).click();
+await page.getByRole('button', { name: 'Next' }).click();
+await page.getByRole('heading', { name: 'Most picks won’t make it' }).waitFor();
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/intro-4.png` });
+await page.getByRole('button', { name: 'Start exploring' }).click();
+await page.reload();
+await page.waitForTimeout(800);
+if (await page.locator('.intro').count()) errors.push('intro tour shown again after finishing it');
+
 const routes = [
   ['today', '#/today'],
   ['report-story', '#/report/demo-nwnd'],
@@ -38,6 +57,50 @@ for (const [name, hash] of routes) {
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
 }
+// Simulator: the bumpy road to 100× — try selling in a crash / at 2×
+await page.goto(`${url}/#/simulate`);
+await page.waitForTimeout(800);
+const road = page.locator('section.road');
+// Element shots: hide the fixed tab bar and demo badge so they don't cover the card.
+const hideFixed = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+await road.scrollIntoViewIfNeeded();
+await page.waitForTimeout(900);
+await road.screenshot({ path: `${out}/simulate-road.png` });
+await road.getByRole('tab', { name: 'Sold in a crash' }).click();
+await road.getByText('right at the bottom').waitFor();
+await page.waitForTimeout(500);
+await road.screenshot({ path: `${out}/simulate-road-panic.png` });
+await hideFixed.evaluate((el) => el.remove());
+await road.getByRole('tab', { name: 'Sold at 2×' }).click();
+await road.getByText('100-baggers make most of their gain late').waitFor();
+await road.getByRole('link', { name: 'What’s a drawdown?' }).click();
+await page.waitForURL(/#\/learn\/drawdown/);
+await page.waitForTimeout(800);
+
+// Report story: the two-engines dials — research default, then move to a 100-bagger and back
+await page.goto(`${url}/#/report/demo-nwnd`);
+await page.waitForTimeout(800);
+const engines = page.locator('section.engines');
+const hideFixed2 = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+await engines.scrollIntoViewIfNeeded();
+await engines.getByText('short of 100×').waitFor();
+await page.waitForTimeout(400);
+await engines.screenshot({ path: `${out}/engines.png` });
+await engines.getByLabel('For how long').fill('20');
+await engines.getByText('That’s a 100-bagger').waitFor();
+await page.waitForTimeout(400);
+await engines.screenshot({ path: `${out}/engines-100x.png` });
+await engines.getByText('What the research estimated').click();
+await engines.getByText('fuel-card business').waitFor();
+await page.waitForTimeout(300);
+await engines.screenshot({ path: `${out}/engines-research.png` });
+await engines.getByRole('button', { name: 'Back to the research’s numbers' }).click();
+await engines.getByText('short of 100×').waitFor();
+await hideFixed2.evaluate((el) => el.remove());
+await engines.getByRole('link', { name: 'The two engines, explained' }).click();
+await page.waitForURL(/#\/learn\/twin-engines/);
+await page.waitForTimeout(500);
+
 // Report tabs
 await page.goto(`${url}/#/report/demo-nwnd`);
 await page.waitForTimeout(800);
@@ -45,6 +108,356 @@ for (const tab of ['Numbers', 'Risks']) {
   await page.getByRole('tab', { name: tab }).click();
   await page.waitForTimeout(700);
   await page.screenshot({ path: `${out}/report-${tab.toLowerCase()}.png`, fullPage: true });
+}
+// "Where this comes from" sheet (research freshness + sources)
+await page.goto(`${url}/#/report/demo-nwnd`);
+await page.waitForTimeout(800);
+await page.getByRole('button', { name: /Researched|Updated/ }).click();
+await page.getByRole('dialog', { name: 'Where this comes from' }).waitFor();
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/report-sources.png` });
+
+// Deep dives: score journey, angles covered, and each dive's findings (TIDE has two dives in demo)
+await page.goto(`${url}/#/report/d4`);
+await page.waitForTimeout(800);
+await page.getByRole('tab', { name: 'Deep dives · 2' }).click();
+await page.getByRole('heading', { name: 'How the research has moved' }).waitFor();
+await page.getByText('Started at 7.8, now 8.2 after 2 deep dives — the case got stronger.').waitFor();
+await page.getByText('Angles looked at · 2 of 6').waitFor();
+await page.getByText('−0.2 · case a little weaker').waitFor();
+await page.getByRole('heading', { name: 'How the research has moved' }).evaluate((el) => { el.closest('section, li').scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); });
+await page.waitForTimeout(600);
+await page.screenshot({ path: `${out}/deep-dives.png` });
+await page.getByRole('heading', { name: 'The bear case, argued hard' }).evaluate((el) => { el.closest('section, li').scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); });
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${out}/deep-dives-chapter.png` });
+await page.goto(`${url}/#/report/demo-nwnd`);
+await page.waitForTimeout(800);
+await page.getByRole('tab', { name: 'Deep dives' }).click();
+await page.getByText('Angles a deep dive can take').waitFor();
+await page.getByText('Angles a deep dive can take').evaluate((el) => { el.closest('section, li').scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); });
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/deep-dives-empty.png` });
+
+// Setup filter explainer (ⓘ next to each research filter)
+await page.goto(`${url}/#/setup`);
+await page.waitForTimeout(800);
+await page.getByRole('button', { name: /What does “Earns at least this on its money” mean/ }).click();
+await page.getByRole('dialog', { name: 'Earns at least this on its money' }).waitFor();
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/setup-filter-info.png` });
+
+// Setup → "How this app works" reopens the tour; Skip closes it.
+await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
+await page.getByRole('button', { name: 'How this app works' }).click();
+await page.getByRole('dialog', { name: 'What’s a 100-bagger?' }).waitFor();
+await page.getByRole('button', { name: 'Skip', exact: true }).click();
+await page.waitForTimeout(300);
+if (await page.locator('.intro').count()) errors.push('intro tour did not close on Skip');
+
+// Compare side by side: picker, comparison, and the ⓘ on a compared number
+await page.goto(`${url}/#/report/demo-nwnd`);
+await page.waitForTimeout(800);
+await page.getByRole('link', { name: 'Compare with another stock' }).click();
+await page.getByRole('button', { name: /TIDE/ }).first().click();
+await page.getByRole('heading', { name: 'NWND vs TIDE' }).waitFor();
+await page.waitForTimeout(700);
+await page.screenshot({ path: `${out}/compare.png`, fullPage: true });
+await page.goto(`${url}/#/compare/demo-nwnd`);
+await page.waitForTimeout(1000);
+await page.screenshot({ path: `${out}/compare-pick.png` });
+await page.goto(`${url}/#/compare/demo-nwnd/d4`);
+await page.waitForTimeout(1000);
+await page.getByRole('button', { name: /What does “Cash minus debt” mean/ }).click();
+await page.getByRole('dialog', { name: 'Cash minus debt' }).waitFor();
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/compare-info.png` });
+
+// My 10 check-up: your reasons + "is the story still true?", editing with research ideas
+await page.goto(`${url}/#/portfolio`);
+await page.waitForTimeout(1000);
+await page.getByRole('button', { name: /TIDE.*Story check due/ }).waitFor();
+await page.getByText('TIDE is due a story check').waitFor();
+await page.getByRole('button', { name: /TIDE/ }).first().click();
+await page.getByRole('heading', { name: 'Is the story still true?' }).waitFor();
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/holding-checkup.png` });
+await page.getByRole('button', { name: 'Edit why you bought it' }).click();
+await page.getByRole('button', { name: /Return on capital ~19%/ }).click();
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${out}/holding-edit.png` });
+await page.getByRole('button', { name: 'Save', exact: true }).click();
+await page.getByText(/Return on capital ~19%\./).waitFor();
+// Story check-up: TIDE was bought 6 months ago and never checked, so it's due
+{
+  const story = page.locator('section[aria-labelledby="story-head"]');
+  await story.getByText('Not checked since you bought it · due now').waitFor();
+  await story.getByRole('button', { name: 'Answer all 6 to save · 0 done' }).waitFor();
+  const pick = (item, answer) => story.getByRole('radiogroup', { name: item }).getByRole('radio', { name: answer }).click();
+  await pick('Growth climbs back above 20% a year', 'Not sure');
+  await pick('Pays down the acquisition debt by 2028', 'Still true');
+  await story.getByRole('heading', { name: 'Is the story still true?' }).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.waitForTimeout(3000); // let the "reasons saved" toast go
+  await page.screenshot({ path: `${out}/story-check.png` });
+  await pick('Wins airports and rail yards, not just ports', 'Still true');
+  await pick('Growth stays under 15% for two years', 'Hasn’t happened');
+  await pick('Takes on new debt for another big purchase', 'Hasn’t happened');
+  await pick('A large shipping line builds its own tracker', 'Hasn’t happened');
+  await story.getByText('Story mostly holds — 1 thing to find out').waitFor();
+  await story.getByRole('button', { name: 'Save check-up' }).click();
+  await story.getByText(/Checked .* · next check in 3 months/).waitFor();
+  await story.getByText('Not sure', { exact: true }).waitFor(); // saved answers shown as chips
+  await story.getByRole('button', { name: 'Check again now' }).evaluate((el) => el.scrollIntoView({ block: 'end' }));
+  await page.waitForTimeout(3000); // let the toast go
+  await page.screenshot({ path: `${out}/story-check-saved.png` });
+  await story.getByRole('button', { name: 'Check again now' }).click();
+  await story.getByRole('radio', { name: 'Not sure', checked: true }).waitFor(); // answers carried over
+}
+// Empty note → prompt to write reasons
+await page.getByRole('button', { name: 'Close' }).click();
+await page.getByRole('button', { name: /MRLN/ }).first().click();
+await page.getByRole('button', { name: 'Write down my reasons' }).waitFor();
+await page.waitForTimeout(3000); // let the "saved" toast go
+// "How your 10 look": whole-portfolio check-up; its action opens the holding
+await page.getByRole('button', { name: 'Close' }).click();
+await page.waitForTimeout(400);
+const health = page.locator('section[aria-labelledby="health-head"]');
+await health.getByText('3 of 6 are tied to software').waitFor();
+await health.getByText('Story checks up to date').waitFor(); // TIDE was just checked
+await health.scrollIntoViewIfNeeded();
+await page.waitForTimeout(400);
+const hideChrome = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+await health.screenshot({ path: `${out}/portfolio-health.png` });
+await hideChrome.evaluate((el) => el.remove());
+await page.getByRole('button', { name: 'Check up on PNTR' }).click();
+await page.getByRole('dialog', { name: /PNTR/ }).waitFor();
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${out}/portfolio-health-open.png` });
+// "Your watchlist" on My 10: watched stocks with your reason, and a second-look nudge after 2 months
+await page.getByRole('button', { name: 'Close' }).click();
+await page.waitForTimeout(400);
+const bench = page.locator('section[aria-labelledby="bench-head"]');
+await bench.locator('b', { hasText: 'KORA' }).waitFor();
+await bench.getByText('You have 4 open slots').waitFor();
+await bench.getByText('1 for a second look').waitFor();
+await bench.getByText(/Watching for 2 months/).waitFor();
+await bench.getByText(/has what you were waiting for happened/).waitFor();
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.getByRole('button', { name: 'Empty slot — 1 on your watchlist' }).click();
+await page.waitForTimeout(800);
+if (!(await bench.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= -2 && r.top < innerHeight / 2; }))) errors.push('portfolio: the first empty slot should scroll to the watchlist');
+const hideChrome2 = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+await bench.screenshot({ path: `${out}/watch-bench.png` });
+await hideChrome2.evaluate((el) => el.remove());
+await page.screenshot({ path: `${out}/my10-bench.png`, fullPage: true });
+// Add sheet: one-tap reasons from the research
+await page.goto(`${url}/#/today`);
+await page.waitForTimeout(1000);
+// Today: the five questions at a glance, the first risk, and a labelled price line
+{
+  const hero = page.locator('a.card.hero');
+  await hero.getByText('Strong on 4 of 5 — only okay on fair price.').waitFor();
+  await hero.getByText('A large vendor could launch a cheap “lite” product').waitFor();
+  await hero.getByText(/Share price since Jan 2021: \+\d+%/).waitFor();
+  const chrome = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+  await hero.screenshot({ path: `${out}/today-glance.png` });
+  await chrome.evaluate((el) => el.remove());
+}
+await page.getByRole('button', { name: 'Add to my 10' }).first().click();
+await page.getByRole('dialog', { name: 'Add NWND' }).waitFor();
+await page.getByRole('button', { name: /Return on capital ~27%/ }).click();
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${out}/add-reasons.png` });
+// "Before you add": three honest questions with the bear case and sell signals in view
+const prebuy = page.locator('section[aria-labelledby="prebuy-head"]');
+await prebuy.getByText('Still unproven').waitFor();
+await page.locator('#prebuy-head').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}/prebuy.png` });
+await prebuy.getByRole('button', { name: /I’ve read why it could fail/ }).click();
+await prebuy.getByText(/^2 to go/).waitFor();
+await prebuy.getByRole('button', { name: /explain what Northwind Labs does/ }).click();
+await prebuy.getByRole('button', { name: /hold through a 50% drop/ }).click();
+await prebuy.getByText(/^Eyes open/).waitFor();
+if ((await prebuy.locator('button[aria-pressed="true"]').count()) !== 3) errors.push('prebuy ticks did not register');
+await page.getByText(/^Eyes open/).evaluate((el) => el.scrollIntoView({ block: 'end' }));
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}/prebuy-done.png` });
+// "Never bought a stock?": collapsed guide opens to the listing, 4 steps and the spread example
+const howbuy = page.locator('details.howbuy');
+await howbuy.locator('summary').click();
+await howbuy.getByText('Where it trades').waitFor();
+if ((await howbuy.locator('.howbuy-steps > li').count()) !== 4) errors.push('how-to-buy should show 4 steps');
+await howbuy.getByText('4% gap').waitFor();
+await howbuy.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}/howbuy.png` });
+await howbuy.getByText('4% gap').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}/howbuy-limit.png` });
+await howbuy.getByRole('link', { name: /What’s a limit order/ }).click();
+await page.getByText(/says the most you’ll pay per share/).waitFor();
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${out}/howbuy-word.png` });
+
+// Investing words: from Setup, search, open a word; and straight from a number's ⓘ
+await page.goto(`${url}/#/setup`);
+await page.waitForTimeout(800);
+await page.getByRole('link', { name: 'Investing words, explained' }).click();
+await page.getByRole('heading', { name: 'Investing words' }).waitFor();
+await page.getByRole('button', { name: /^Compounding/ }).click();
+await page.getByText(/Growth on top of growth/).waitFor();
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${out}/learn.png` });
+await page.getByLabel('Search investing words').fill('debt');
+await page.getByRole('button', { name: /^Cash minus debt/ }).waitFor();
+if (await page.getByRole('button', { name: /^Compounding/ }).count()) errors.push('learn search did not filter');
+await page.goto(`${url}/#/report/demo-nwnd`);
+await page.waitForTimeout(800);
+await page.getByRole('tab', { name: 'Numbers' }).click();
+await page.getByText('Strong at 15%+').first().waitFor();
+await page.getByText('Does it make real money?').first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
+await page.evaluate(() => window.scrollBy(0, -40));
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${out}/benchmark-tiles.png` });
+// Trend in words: tiles say which way each number is heading; the ⓘ sheet explains it; charts get a sentence
+{
+  await page.getByText('Turned positive in 2021').first().waitFor();
+  if ((await page.locator('.metric .trend-tag').count()) !== 6) errors.push('trend: expected 6 trend tags on NWND tiles');
+  if ((await page.locator('.metric .trend-tag[data-tone="bad"]').count()) !== 1) errors.push('trend: only share count should read as bad news');
+  await page.screenshot({ path: `${out}/trend-tiles.png` });
+  await page.getByRole('button', { name: /^Share dilution \/ yr: .*up every year.*What does this mean/ }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Share dilution / yr' });
+  await sheet.getByText('Which way is it heading?').waitFor();
+  await sheet.getByText('Worth watching').waitFor();
+  await sheet.getByText(/The number of shares rose every year, from 38\.0M in 2018 to 44\.5M in 2025/).waitFor();
+  await sheet.getByText(/smaller slice of the company/).waitFor();
+  await sheet.getByText('Which way is it heading?').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/trend-sheet.png` });
+  await page.keyboard.press('Escape');
+  await sheet.waitFor({ state: 'hidden' });
+  const summary = page.locator('.chart-summary', { hasText: 'Sales rose every year, from $21M in 2018 to $142M in 2025 — about 31% a year.' });
+  await summary.waitFor();
+  await summary.evaluate((el) => el.closest('.card').scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/trend-chart.png` });
+  await page.getByText('Does it make real money?').first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -40));
+}
+// Lower-is-better ruler (price): okay zone, flipped scale
+await page.getByRole('button', { name: /^Price \/ free cash flow: .*What does this mean/ }).first().click();
+{
+  const sheet = page.getByRole('dialog', { name: 'Price / free cash flow' });
+  await sheet.getByRole('img', { name: /NWND is at 26\.7×, in the Okay zone/ }).waitFor();
+  await sheet.getByText('How it measures up').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/benchmark-price.png` });
+  await page.keyboard.press('Escape');
+  await sheet.waitFor({ state: 'hidden' });
+}
+await page.getByRole('button', { name: /^Return on capital: .*What does this mean/ }).first().click();
+await page.getByRole('dialog', { name: 'Return on capital' }).waitFor();
+await page.waitForTimeout(400);
+// Benchmark: the ruler and Strong/Okay/Weak rules, with this company's zone marked
+{
+  const sheet = page.getByRole('dialog', { name: 'Return on capital' });
+  await sheet.getByText('How it measures up').waitFor();
+  await sheet.getByRole('img', { name: /NWND is at 27\.5%, in the Strong zone/ }).waitFor();
+  if ((await sheet.locator('.bench-bands li.here').count()) !== 1) errors.push('benchmark did not mark exactly one zone');
+  await sheet.getByText('How it measures up').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/benchmark-sheet.png` });
+}
+await page.getByRole('link', { name: 'More investing words' }).scrollIntoViewIfNeeded();
+await page.screenshot({ path: `${out}/learn-from-info.png` });
+await page.getByRole('link', { name: 'More investing words' }).click();
+await page.getByRole('heading', { name: 'Investing words' }).waitFor();
+await page.getByRole('button', { name: /^Return on capital/, expanded: true }).waitFor();
+if (await page.getByRole('dialog').count()) errors.push('metric sheet stayed open after opening investing words');
+await page.waitForTimeout(800);
+await page.screenshot({ path: `${out}/learn-deeplink.png` });
+
+// History: waiting nudge → Undecided list, sort by fit, search what they do
+await page.goto(`${url}/#/history`);
+await page.getByRole('button', { name: /still waiting on your call/ }).click();
+await page.getByText('Researched, but you haven’t made a call').waitFor();
+if (await page.locator('.history-item').count() !== 2) errors.push('history: Undecided list should show 2 demo picks');
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}/history-undecided.png` });
+await page.getByRole('button', { name: /^All/ }).click();
+await page.getByRole('tab', { name: 'Best fit' }).click();
+const firstTicker = await page.locator('.history-item b').first().textContent();
+if (firstTicker !== 'TIDE') errors.push(`history: best fit should start with TIDE, got ${firstTicker}`);
+await page.waitForTimeout(300);
+await page.screenshot({ path: `${out}/history-best-fit.png` });
+await page.getByLabel('Search').fill('salon');
+if (await page.locator('.history-item').count() !== 1) errors.push('history: search by what they do should find QUIL');
+await page.getByLabel('Search').fill('zzzz');
+await page.getByText('No companies match').waitFor();
+
+// Watchlist / Pass with a reason, then change your mind
+await page.goto(`${url}/#/today`);
+await page.reload();
+await page.getByRole('button', { name: 'Watchlist', exact: true }).click();
+{
+  const sheet = page.getByRole('dialog', { name: 'Watch NWND' });
+  await sheet.waitFor();
+  await sheet.getByRole('button', { name: /I want to see the next results first/ }).click();
+  const v = await sheet.getByLabel('In your own words').inputValue();
+  if (v !== 'I want to see the next results first.') errors.push(`call reason chip did not fill the note: "${v}"`);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/call-why.png` });
+  await sheet.getByRole('button', { name: 'Save to watchlist' }).click();
+}
+await page.getByText('On your watchlist today').waitFor();
+await page.locator('.decided-note').getByText('I want to see the next results first.').waitFor();
+await page.locator('.decided').evaluate((el) => el.closest('section').scrollIntoView({ block: 'center' }));
+await page.waitForTimeout(3500);
+await page.screenshot({ path: `${out}/call-decided.png` });
+await page.getByRole('button', { name: 'Pass instead' }).click();
+await page.getByRole('dialog', { name: 'Pass on NWND' }).getByRole('button', { name: 'Pass on it' }).click();
+await page.getByText('You passed today').waitFor();
+await page.getByText('No reason written down.').waitFor();
+await page.locator('.decided').getByRole('button', { name: 'Add to my 10' }).click();
+await page.getByRole('dialog', { name: 'Add NWND' }).waitFor();
+await page.keyboard.press('Escape');
+await page.goto(`${url}/#/history`);
+await page.getByRole('button', { name: /^Watchlist/ }).click();
+await page.getByText('Good business, but the price feels high. Wait for next results.').waitFor();
+await page.getByRole('button', { name: /^All/ }).click();
+await page.locator('.history-reason').first().waitFor();
+await page.locator('.history-item').nth(1).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+await page.waitForTimeout(3500);
+await page.screenshot({ path: `${out}/history-reasons.png` });
+
+// Setup → Morning notification: status, preview of the real message, fix-it steps; Today links to it
+await page.goto(`${url}/#/setup`);
+const notify = page.locator('#notify');
+await notify.getByRole('heading', { name: 'Morning notification' }).waitFor();
+await notify.getByText('Today’s pick: NWND · fit 7.4/10').waitFor();
+await notify.locator('.notify-status').waitFor();
+const notifyLabel = (await notify.locator('.notify-status').innerText()).trim();
+const hideFixedNotify = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+await notify.scrollIntoViewIfNeeded();
+await page.waitForTimeout(600);
+await notify.screenshot({ path: `${out}/notify-card.png` });
+await hideFixedNotify.evaluate((el) => el.remove());
+if (notifyLabel === 'Blocked') {
+  if ((await notify.getByRole('list', { name: 'How to fix it' }).locator('li').count()) !== 3) errors.push('blocked notification card has no fix-it steps');
+  await page.goto(`${url}/#/today`);
+  const fix = page.getByRole('link', { name: 'How to turn them back on' });
+  await fix.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await fix.evaluate((el) => el.closest('.card').scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/notify-today.png` });
+  await fix.click();
+  await page.waitForURL(/#\/setup\/notify/);
+  await page.waitForTimeout(1200);
+  const top = await page.locator('#notify').evaluate((el) => el.getBoundingClientRect().top);
+  if (top < 0 || top > 200) errors.push(`Today's fix link didn't bring the notification card into view (top ${top})`);
 }
 
 await browser.close();

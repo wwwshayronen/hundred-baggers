@@ -5,9 +5,9 @@ import type { PortfolioItem, ReportSummary } from './types.ts';
 const years = ['2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025'];
 const s = (vals: number[]) => vals.map((value, i) => ({ label: years[i]!, value }));
 
-const m = (key: MetricKey, value: number | null, grade: Metric['grade'], explain: string, series?: number[]): Metric => ({
+const m = (key: MetricKey, value: number | null, grade: Metric['grade'], explain: string, series?: number[], source: Metric['source'] = 'data-provider'): Metric => ({
   key, label: METRIC_META[key].label, unit: METRIC_META[key].unit, value, grade, explain,
-  series: series ? s(series) : undefined, source: 'data-provider',
+  series: series ? s(series) : undefined, source,
 });
 
 const metrics: Metric[] = [
@@ -17,7 +17,7 @@ const metrics: Metric[] = [
   m('grossMargin', 71.2, 'good', 'Its software costs little to deliver, so $71 of each $100 sale is left after direct costs.', [62, 64, 66, 67, 68, 69, 70, 71.2]),
   m('netCash', 61e6, 'good', '$61M more cash than debt — about 2.5 years of free cash flow in the bank. It can survive a bad recession.', [12e6, 8e6, 30e6, 28e6, 35e6, 44e6, 52e6, 61e6]),
   m('shareCount', 2.1, 'ok', 'Shares grow ~2% a year, mostly stock pay for engineers. Acceptable, but watch it.', [38, 39, 40, 41, 42, 42.8, 43.6, 44.5]),
-  m('insiderOwnership', 22, 'good', 'The two founders still own 22% and have not sold a share since the IPO.'),
+  m('insiderOwnership', 22, 'good', 'The two founders still own 22% and have not sold a share since the IPO.', undefined, 'web-research'),
   m('marketCap', 640e6, 'good', 'At $640M, a 100× outcome would mean a $64B company — big, but companies in this space have reached that.'),
   m('priceToFcf', 26.7, 'ok', 'You pay about 27 years of today’s free cash flow. Not cheap, but cash flow is growing ~35% a year.'),
   m('peRatio', 38.1, 'ok', 'Profit is still small versus sales, so P/E looks high. Free cash flow is the better yardstick here.'),
@@ -71,27 +71,100 @@ export const demoReport: Report = {
   bear: ['A large vendor could launch a cheap “lite” product', 'Trucking recessions slow new sign-ups', 'Only one analyst covers it — less scrutiny of the numbers'],
   mustGoRight: ['Keep growing 25%+ for 10 years', 'Fuel cards reach 20% of sales by 2030', 'Founders stay in charge'],
   killSwitches: ['Customers leaving rises above 10% a year', 'Founders sell large stakes', 'Growth drops below 15% for two years'],
-  sources: [{ title: 'Demo data — fictional company', url: 'https://example.com' }],
+  sources: [
+    { title: 'Demo data — Northwind Labs is a fictional company', url: 'https://example.com' },
+    { title: 'FY2025 annual report (fictional)', url: 'https://investors.example.com/annual-report-2025' },
+    { title: 'Q3 2026 results press release (fictional)', url: 'https://news.example.org/northwind-q3-2026' },
+    { title: 'Ownership and insider trades (fictional)', url: 'https://www.example.net/nwnd/ownership' },
+  ],
   chapters: [
     { day: 1, date: new Date().toISOString().slice(0, 10), title: 'Why Claude picked it', body: 'High returns on capital, founder-led, and still under $1B.', findings: [], scoreChange: 0 },
   ],
   status: 'new',
 };
 
+/** A second fictional company with full research, so "Compare" has something to compare against. */
+const tideMetrics: Metric[] = [
+  m('revenueGrowth', 18.2, 'ok', 'Sales grew from $48M to $155M in seven years — steady, but slower than it used to be.', [48e6, 57e6, 69e6, 82e6, 98e6, 116e6, 136e6, 155e6]),
+  m('freeCashFlow', 31e6, 'good', 'Keeps about $20 of every $100 of sales as spare cash, and that has grown every year since 2019.', [2e6, 5e6, 9e6, 13e6, 17e6, 22e6, 27e6, 31e6]),
+  m('roic', 19.4, 'good', 'Every $100 reinvested earns about $19 a year — good, a notch below Northwind.', [6, 9, 12, 14, 16, 17, 18.5, 19.4]),
+  m('grossMargin', 64.8, 'good', 'About $65 of each $100 sale is left after the cost of serving customers.', [58, 60, 61, 62, 63, 64, 64.5, 64.8]),
+  m('netCash', -42e6, 'ok', 'It owes $42M more than it holds in cash, from buying a competitor in 2023. Manageable: under 1.5 years of cash flow.', [20e6, 25e6, 31e6, 38e6, 44e6, -70e6, -55e6, -42e6]),
+  m('shareCount', 0.6, 'good', 'Barely issues new shares — your slice of the company stays the same size.', [30, 30.2, 30.3, 30.5, 30.6, 30.8, 31, 31.2]),
+  m('insiderOwnership', 9, 'ok', 'Managers own 9%. The founder retired in 2022 and sold part of his stake.', undefined, 'web-research'),
+  m('marketCap', 910e6, 'good', 'At $910M it is still small, but a 100× outcome would need a $91B company.'),
+  m('priceToFcf', 29.4, 'ok', 'You pay about 29 years of today’s free cash flow — similar to Northwind, for slower growth.'),
+  m('peRatio', 34.5, 'ok', 'Profit is solid, so the P/E is fairer than it looks for most small software firms.'),
+];
+const tideVerdicts: Record<SectionId, [string, Metric['grade']]> = {
+  growth: ['Steady — sales grow ~18% a year, slowing a little.', 'ok'],
+  profitability: ['Yes — high margins and rising cash flow.', 'good'],
+  safety: ['Some debt from an acquisition, but cash flow covers it.', 'ok'],
+  price: ['Fair, not cheap.', 'ok'],
+  owners: ['Managers own 9%; the founder has stepped back.', 'ok'],
+};
+
+export const demoTide: Report = {
+  ...demoReport,
+  id: 'd4',
+  createdAt: new Date(Date.now() - 3 * 864e5).toISOString(),
+  ticker: 'TIDE',
+  name: 'Tidewater Analytics',
+  sector: 'Data for ports and shipping',
+  whatTheyDo: 'Sells software that shows ports and shipping companies where every container is and when it will arrive, for a yearly subscription.',
+  oneLiner: 'Profitable data company for ports — steady growth and strong cash flow, but slower and a bit more indebted than it used to be.',
+  story:
+    'Tidewater tracks containers across 400 ports and sells that view to the ports, shipping lines and freight forwarders that need it.\n\n' +
+    'Its data gets better as more ports join, which makes it hard for a newcomer to catch up. In 2023 it borrowed to buy its closest rival.\n\n' +
+    'Growth has slowed from 25% to about 18% a year. Reaching 100× would need both a return to faster growth and a much larger market.',
+  fitScore: 8.2,
+  checklist: [
+    { key: 'smallCap', label: 'Small company (under $1B)', status: 'pass', note: 'Worth $910M today.' },
+    { key: 'highRoic', label: 'Earns a lot on its money', status: 'pass', note: 'Return on capital ~19%.' },
+    { key: 'runway', label: 'Long runway to grow', status: 'unclear', note: 'Already in most large ports.' },
+    { key: 'ownerOperator', label: 'Founders run it and own a lot', status: 'fail', note: 'Founder retired; managers own 9%.' },
+    { key: 'valuation', label: 'Reasonable price', status: 'unclear', note: '29× free cash flow.' },
+    { key: 'moat', label: 'Hard to copy', status: 'pass', note: 'More ports → better data → more ports.' },
+    { key: 'coffeeCan', label: 'Could you hold it 10+ years?', status: 'pass', note: 'Subscriptions and essential data.' },
+  ],
+  sections: (Object.keys(SECTION_TITLES) as SectionId[]).map((id) => ({
+    id, title: SECTION_TITLES[id], verdict: tideVerdicts[id][0], grade: tideVerdicts[id][1],
+    metrics: tideMetrics.filter((x) => METRIC_META[x.key].section === id),
+  })),
+  mustGoRight: ['Growth climbs back above 20% a year', 'Pays down the acquisition debt by 2028', 'Wins airports and rail yards, not just ports'],
+  killSwitches: ['Growth stays under 15% for two years', 'Takes on new debt for another big purchase', 'A large shipping line builds its own tracker'],
+  bull: ['Network effect: each new port improves the data', 'Very little share dilution', 'Strong, growing cash flow'],
+  bear: ['Growth is slowing', 'Debt from the 2023 acquisition', 'Founder has stepped back'],
+  sources: [{ title: 'Demo data — Tidewater Analytics is a fictional company', url: 'https://example.com' }],
+  chapters: [
+    { day: 1, date: new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10), title: 'Why Claude picked it', body: 'Strong cash flow and a data network that is hard to copy.', findings: [], scoreChange: 0 },
+    { day: 2, date: new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), title: 'Moat & competitors: can anyone copy the port data?',
+      body: 'Tidewater’s edge is its data: every port that joins adds ship and container movements that make its arrival predictions sharper for every other customer. A rival starting today would need years of history to match it.\n\nThe two big shipping software firms both sell tracking, but as an add-on. Port managers interviewed in trade press say they switch only when a contract ends — and Tidewater’s contracts run 3–5 years.',
+      findings: ['Covers 41 ports, up from 12 in 2021 — no rival covers more than 15', 'Customers renew 96 of every 100 dollars of contracts', 'Biggest risk to the moat: a shipping line building its own tracker'], scoreChange: 0.6 },
+    { day: 3, date: new Date(Date.now() - 1 * 864e5).toISOString().slice(0, 10), title: 'The bear case, argued hard',
+      body: 'Growth has slowed from 25% to 18% a year, and part of recent growth came from the 2023 acquisition, not new customers. Strip that out and the core business grew about 14% last year.\n\nSo what: the moat looks real, but the price assumes growth picks up again. If it stays in the low teens, the stock could go nowhere for years.',
+      findings: ['Organic growth (without the acquisition) was ~14% last year', 'Debt is paid down on schedule: $42M left, from $70M', 'The founder still chairs the board but sold a third of his shares in 2022'], scoreChange: -0.2 },
+  ],
+  status: 'added',
+};
+
 const ago = (d: number) => new Date(Date.now() - d * 864e5).toISOString();
 export const demoHistory: ReportSummary[] = [
   { id: demoReport.id, createdAt: ago(0), ticker: 'NWND', name: 'Northwind Labs', oneLiner: demoReport.oneLiner, fitScore: 7.4, status: 'new', days: 1 },
-  { id: 'd2', createdAt: ago(1), ticker: 'ALPN', name: 'Alpine Grid', oneLiner: 'Fictional demo company.', fitScore: 3.8, status: 'passed', days: 1 },
-  { id: 'd3', createdAt: ago(2), ticker: 'KORA', name: 'Kora Biofoods', oneLiner: 'Fictional demo company.', fitScore: 6.1, status: 'watchlist', days: 3 },
-  { id: 'd4', createdAt: ago(3), ticker: 'TIDE', name: 'Tidewater Analytics', oneLiner: 'Fictional demo company.', fitScore: 8.2, status: 'added', days: 2 },
-  { id: 'd5', createdAt: ago(4), ticker: 'QUIL', name: 'Quill Payments', oneLiner: 'Fictional demo company.', fitScore: 4.4, status: 'passed', days: 1 },
+  { id: 'd2', createdAt: ago(1), ticker: 'ALPN', name: 'Alpine Grid', oneLiner: 'Builds small solar farms and sells the power — growing fast, but borrows heavily and barely profits.', fitScore: 3.8, status: 'passed', days: 1, decisionNote: 'Too much debt for a company that barely makes money.' },
+  { id: 'd3', createdAt: ago(74), decidedAt: ago(72), ticker: 'KORA', name: 'Kora Biofoods', oneLiner: 'Makes high-protein snacks for gyms and grocery chains — popular brand, thin margins, founder-run.', fitScore: 6.1, status: 'watchlist', days: 3, decisionNote: 'Good business, but the price feels high. Wait for next results.' },
+  { id: 'd4', createdAt: ago(3), ticker: 'TIDE', name: 'Tidewater Analytics', oneLiner: demoTide.oneLiner, fitScore: 8.2, status: 'added', days: 3 },
+  { id: 'd5', createdAt: ago(4), ticker: 'QUIL', name: 'Quill Payments', oneLiner: 'Card readers and invoicing for hair salons — sticky customers, but big rivals are cutting prices.', fitScore: 5.6, status: 'new', days: 1 },
 ];
 
 export const demoPortfolio: PortfolioItem[] = [
-  ['TIDE', 'Tidewater Analytics', 8.2], ['MRLN', 'Marlin Health', 7.1], ['BRSK', 'Brisk Logistics', 6.8],
-  ['OKRA', 'Okra Foods', 5.9], ['VELA', 'Vela Robotics', 7.6], ['PNTR', 'Pointer Security', 4.7],
-].map(([ticker, name, fit], i) => ({
-  slot: i + 1, ticker: ticker as string, name: name as string, reportId: `p${i}`,
-  addedAt: ago(30 * (6 - i)), note: '', fitScore: fit as number, oneLiner: 'Fictional demo company.',
+  ['TIDE', 'Tidewater Analytics', 8.2, demoTide.sector], ['MRLN', 'Marlin Health', 7.1, 'Scheduling software for clinics'],
+  ['BRSK', 'Brisk Logistics', 6.8, 'Logistics software for warehouses'], ['OKRA', 'Okra Foods', 5.9, 'Plant-based packaged foods'],
+  ['VELA', 'Vela Robotics', 7.6, 'Warehouse robots'], ['PNTR', 'Pointer Security', 4.7, 'Security software for small businesses'],
+].map(([ticker, name, fit, sector], i) => ({ sector: sector as string,
+  slot: i + 1, ticker: ticker as string, name: name as string, reportId: i === 0 ? 'd4' : `p${i}`,
+  addedAt: ago(30 * (6 - i)), note: i === 0 ? 'Every new port makes its data better, so rivals can’t catch up. Strong cash flow. I’d hold through a 50% drop.' : '', fitScore: fit as number, oneLiner: 'Fictional demo company.',
+  // TIDE (bought 6 months ago) has never had a story check, so it's due; the rest were checked recently.
+  ...(i === 0 ? {} : { storyCheck: { at: ago(8 * i + 5), keep: [], rethink: [] } }),
 }));
 

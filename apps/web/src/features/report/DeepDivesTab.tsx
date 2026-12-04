@@ -1,42 +1,102 @@
 import type { Report } from '@hb/shared';
+import { ANGLES, anglesCovered, changeWords, journeySummary, readyToDecide, scoreJourney, shortDate } from '../../lib/deepDives.ts';
+import { Icon } from '../../ui/Icon.tsx';
+import { SourceList } from './ResearchTrust.tsx';
 import { Paragraphs } from './StoryTab.tsx';
 
+function AngleChips({ report }: { report: Report }) {
+  const { covered, open } = anglesCovered(report.chapters);
+  return (
+    <div className="dive-angles">
+      {covered.map((a) => (
+        <span key={a.key} className="chip good"><Icon name="check" size={13} strokeWidth={2.4} /> {a.label}</span>
+      ))}
+      {open.map((a) => <span key={a.key} className="chip">{a.label}</span>)}
+    </div>
+  );
+}
+
+function Journey({ report }: { report: Report }) {
+  const steps = scoreJourney(report);
+  const covered = anglesCovered(report.chapters).covered.length;
+  return (
+    <section className="card rise" aria-labelledby="dive-journey-title">
+      <h3 id="dive-journey-title" className="title-m" style={{ marginBottom: 2 }}>How the research has moved</h3>
+      <p className="muted" style={{ fontSize: 13, marginBottom: 12 }}>{journeySummary(report)}</p>
+      <ol className="dive-journey" aria-label="100× fit score after each day">
+        {steps.map((s, i) => {
+          const w = changeWords(s.change);
+          return (
+            <li key={s.day} className="dive-step">
+              <span className={`dive-step-score num ${i === steps.length - 1 ? 'now' : ''}`}>{s.scoreAfter.toFixed(1)}</span>
+              <span className="dive-step-label">{i === 0 ? 'First pick' : `Day ${s.day}`}</span>
+              {i > 0 && <span className={`dive-step-change ${w.tone}`}>{s.change > 0 ? '+' : s.change < 0 ? '−' : '±'}{Math.abs(s.change).toFixed(1)}</span>}
+            </li>
+          );
+        })}
+      </ol>
+      <h4 className="eyebrow" style={{ margin: '16px 0 8px' }}>Angles looked at · {covered} of {ANGLES.length}</h4>
+      <AngleChips report={report} />
+    </section>
+  );
+}
+
 export function DeepDivesTab({ report }: { report: Report }) {
+  const dives = report.chapters.length - 1;
+  const ready = readyToDecide(report);
   return (
     <>
-      {report.chapters.length === 1 && (
-        <div className="card tight muted" style={{ fontSize: 14 }}>
-          Not sure yet? Tap <b style={{ color: 'var(--text)' }}>Keep researching</b> and tomorrow Claude digs into a new angle of {report.ticker} — management, competitors, the bear case, valuation — instead of picking a new stock.
-        </div>
+      {dives === 0 && (
+        <section className="card tight">
+          <p className="muted" style={{ fontSize: 14, marginBottom: 10 }}>
+            Not sure yet? Tap <b style={{ color: 'var(--text)' }}>Not sure yet — keep researching</b> and tomorrow Claude digs into a new angle of {report.ticker} instead of picking a new stock. Each deep dive can move the 100× fit score up or down.
+          </p>
+          <h4 className="eyebrow" style={{ marginBottom: 8 }}>Angles a deep dive can take</h4>
+          <AngleChips report={report} />
+        </section>
+      )}
+      {dives > 0 && <Journey report={report} />}
+      {ready && (
+        <section className="card tight dive-ready" aria-labelledby="dive-ready-title">
+          <h3 id="dive-ready-title" className="title-m" style={{ marginBottom: 4 }}>Ready to decide?</h3>
+          <p className="body" style={{ fontSize: 14 }}>
+            Claude has dug into {report.ticker} {dives} times. More research rarely removes every doubt — if your big questions are answered, make your call. <b>Watchlist</b> is a fine answer too.
+          </p>
+          <button className="btn small" style={{ marginTop: 10 }} onClick={() => document.getElementById('your-call')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })}>
+            Make your call <Icon name="chevron" size={16} />
+          </button>
+        </section>
       )}
       <ol style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {[...report.chapters].reverse().map((c) => (
-          <li key={c.day} className="card rise">
-            <div className="spread" style={{ marginBottom: 6 }}>
-              <span className="eyebrow">Day {c.day} · {c.date}</span>
-              {c.scoreChange !== 0 && (
-                <span className={`chip ${c.scoreChange > 0 ? 'good' : 'bad'}`}>Score {c.scoreChange > 0 ? '+' : ''}{c.scoreChange}</span>
+        {[...report.chapters].reverse().map((c) => {
+          const w = changeWords(c.scoreChange);
+          const first = c.day === 1;
+          return (
+            <li key={c.day} className="card rise">
+              <div className="spread" style={{ marginBottom: 6, gap: 8 }}>
+                <span className="eyebrow">{first ? 'The original pick' : `Deep dive · day ${c.day}`} · {shortDate(c.date)}</span>
+                {!first && <span className={`chip ${w.tone === 'neutral' ? '' : w.tone}`} style={{ whiteSpace: 'nowrap' }}>{w.text}</span>}
+              </div>
+              <h3 className="title-m" style={{ marginBottom: 8 }}>{c.title}</h3>
+              <Paragraphs text={c.body} />
+              {c.findings.length > 0 && (
+                <>
+                  <h4 className="eyebrow" style={{ margin: '14px 0 2px' }}>What Claude found</h4>
+                  {c.findings.map((f, i) => (
+                    <div key={i} className="check">
+                      <span className="check-icon" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}><Icon name="search" size={14} strokeWidth={2.2} /></span>
+                      <p>{f}</p>
+                    </div>
+                  ))}
+                </>
               )}
-            </div>
-            <h3 className="title-m" style={{ marginBottom: 8 }}>{c.title}</h3>
-            <Paragraphs text={c.body} />
-            {c.findings.length > 0 && (
-              <ul style={{ margin: '12px 0 0', paddingLeft: 18 }} className="body">
-                {c.findings.map((f, i) => <li key={i}>{f}</li>)}
-              </ul>
-            )}
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ol>
       <section className="card">
-        <h3 className="title-m" style={{ marginBottom: 8 }}>Sources</h3>
-        <ul style={{ margin: 0, paddingLeft: 18 }}>
-          {report.sources.map((s) => (
-            <li key={s.url} style={{ marginBottom: 6 }}>
-              <a href={s.url} target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>{s.title}</a>
-            </li>
-          ))}
-        </ul>
+        <h3 className="title-m" style={{ marginBottom: 2 }}>Sources · {report.sources.length}</h3>
+        <SourceList sources={report.sources} />
       </section>
     </>
   );

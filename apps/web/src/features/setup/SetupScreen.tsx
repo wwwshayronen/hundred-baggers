@@ -1,14 +1,22 @@
-import { api, resetCache, setDemo, useDemo } from '../../api/index.ts';
+import { useEffect } from 'react';
+import { resetCache, setDemo, useDemo } from '../../api/index.ts';
 import { signOut, useAuth } from '../../firebase/auth.ts';
-import { useToast } from '../../ui/Toast.tsx';
-import { NotifyPrompt } from '../today/NotifyPrompt.tsx';
+import { href } from '../../app/router.ts';
+import { reopenIntro } from '../../lib/intro.ts';
+import { Icon } from '../../ui/Icon.tsx';
+import { NotifyCard } from './NotifyCard.tsx';
 import { ResearchFilters } from './ResearchFilters.tsx';
 
 
-export function SetupScreen() {
+export function SetupScreen({ section }: { section?: 'notify' }) {
   const auth = useAuth();
   const demo = useDemo();
-  const toast = useToast();
+  // Arriving from Today's "how to fix it" link: bring the notification card into view.
+  useEffect(() => {
+    if (section !== 'notify') return;
+    const t = setTimeout(() => document.getElementById('notify')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 150);
+    return () => clearTimeout(t);
+  }, [section]);
   const user = auth.status === 'signed-in' ? auth.user : null;
 
   return (
@@ -31,14 +39,18 @@ export function SetupScreen() {
         </section>
       )}
 
-      {!demo && <NotifyPrompt />}
-      {!demo && user && (
-        <button className="btn ghost small" onClick={async () => {
-          try { await api.testPush(); toast('Test notification sent'); } catch (e) { toast((e as Error).message); }
-        }}>Send a test notification</button>
-      )}
-
       <ResearchFilters />
+
+      <NotifyCard />
+
+      <section className="card stack" style={{ gap: 10 }}>
+        <h2 className="title-m">New to investing?</h2>
+        <p className="muted" style={{ fontSize: 13 }}>
+          A one-minute tour of how the app works, and a plain-words guide to every number and idea in the research.
+        </p>
+        <button className="btn" onClick={reopenIntro}><Icon name="sparkle" size={18} />How this app works</button>
+        <a className="btn" href={href({ name: 'learn' })}><Icon name="book" size={18} />Investing words, explained</a>
+      </section>
 
       <section className="card stack" style={{ gap: 10 }}>
         <h2 className="title-m">Demo</h2>

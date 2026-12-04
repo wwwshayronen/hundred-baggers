@@ -1,0 +1,68 @@
+import type { ReportSummary } from '../api/types.ts';
+
+/**
+ * "Your watchlist" on My 10 — the stocks you liked but didn't buy, shown where you'd
+ * fill an empty slot. Pure logic; PortfolioScreen renders it.
+ */
+
+/** After about two months on the list, nudge for a second look: results have usually come out by then. */
+export const SECOND_LOOK_DAYS = 60;
+
+const DAY = 864e5;
+
+export interface BenchItem {
+  report: ReportSummary;
+  /** Whole days since you put it on the watchlist (or since it was researched, for older calls with no date). */
+  days: number;
+  /** "Watching since today" / "Watching for 3 weeks" / "Watching for 2 months". */
+  since: string;
+  /** True when it's been on the list long enough to look again. */
+  secondLook: boolean;
+}
+
+/** "today", "1 day", "3 weeks", "2 months". */
+export function durationWords(days: number): string {
+  if (days < 1) return 'today';
+  if (days < 14) return `${days} day${days > 1 ? 's' : ''}`;
+  if (days < 45) return `${Math.round(days / 7)} weeks`;
+  const m = Math.round(days / 30.44);
+  return `${m} month${m > 1 ? 's' : ''}`;
+}
+
+/** Watchlisted stocks, best fit first — the ones worth looking at first when a slot opens. */
+export function benchItems(list: ReportSummary[], now = Date.now()): BenchItem[] {
+  return list
+    .filter((r) => r.status === 'watchlist')
+    .map((report) => {
+      const from = new Date(report.decidedAt ?? report.createdAt).getTime();
+      const days = Number.isNaN(from) ? 0 : Math.max(0, Math.floor((now - from) / DAY));
+      const d = durationWords(days);
+      return { report, days, since: days < 1 ? 'Watching since today' : `Watching for ${d}`, secondLook: days >= SECOND_LOOK_DAYS };
+    })
+    .sort((a, b) => b.report.fitScore - a.report.fitScore || a.days - b.days);
+}
+
+/** The one plain line under the card's title, depending on open slots and what's on the list. */
+export function benchIntro(openSlots: number, count: number): string {
+  if (!count) {
+    return openSlots
+      ? 'Empty for now. When you like a pick but aren’t ready to buy, tap Watchlist — it waits here for a free slot.'
+      : 'Empty. Liked a pick but not ready? Tap Watchlist on it and it waits here.';
+  }
+  if (!openSlots) {
+    return 'Your 10 are full. If one of these looks better than a holding, you can swap — but only after its story check, not on a whim.';
+  }
+  return `You have ${openSlots} open slot${openSlots > 1 ? 's' : ''}. You already liked ${count > 1 ? 'these' : 'this one'} — re-read your reason before waiting for something new.`;
+}
+
+/** What to do with a stock that's been watched a while. Deciding either way is fine. */
+export function secondLookLine(item: BenchItem): string {
+  return item.report.decisionNote
+    ? 'Time for a second look: has what you were waiting for happened? Add it, or let it go — both are fine.'
+    : 'Time for a second look: is it still a company you’d want to own? Add it, or let it go — both are fine.';
+}
+
+/** Short words for the first empty slot on My 10 (the rest point at today's pick). */
+export function emptySlotLabel(benchCount: number): string {
+  return benchCount ? `Empty slot — ${benchCount} on your watchlist` : 'Empty slot — see today’s pick';
+}

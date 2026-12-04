@@ -3,6 +3,7 @@ import type { Metric, Report } from '@hb/shared';
 import { ChartCard } from '../../charts/ChartCard.tsx';
 import { MetricChart, chartTitle } from './MetricChart.tsx';
 import { MetricSheet } from './MetricSheet.tsx';
+import { describeTrend } from '../../lib/trend.ts';
 import { SectionCard } from './SectionCard.tsx';
 
 export function NumbersTab({ report }: { report: Report }) {
@@ -15,7 +16,7 @@ export function NumbersTab({ report }: { report: Report }) {
       {report.sections.map((s) => <SectionCard key={s.id} section={s} onInfo={setInfo} />)}
       {charted.map((m) => (
         <ChartCard key={m.key} title={chartTitle[m.key]!} subtitle={`${report.ticker} · ${m.series![0]!.label}–${m.series![m.series!.length - 1]!.label}`}
-          footnote={m.explain}>
+          footnote={m.explain} summary={describeTrend(m)?.sentence}>
           <MetricChart metric={m} />
         </ChartCard>
       ))}

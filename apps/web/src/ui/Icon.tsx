@@ -20,6 +20,10 @@ const PATHS = {
   layers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
   swap: 'M7 7h13l-3-3M17 17H4l3 3',
   trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
+  external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  book: 'M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6',
+  shield: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',
 } as const;
 
 export type IconName = keyof typeof PATHS;

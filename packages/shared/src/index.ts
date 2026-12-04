@@ -103,6 +103,10 @@ export interface Report {
   sources: { title: string; url: string }[];
   chapters: Chapter[];
   status: ReportStatus;
+  /** Your own reason for watching or passing (per user, not part of the research). */
+  decisionNote?: string;
+  /** When you made your current call (ISO). */
+  decidedAt?: string;
 }
 
 export interface Holding {
@@ -112,6 +116,20 @@ export interface Holding {
   reportId: string;
   addedAt: string;
   note: string;
+  /** Your latest "is the story still true?" check-up (optional; older holdings have none). */
+  storyCheck?: StoryCheck;
+}
+
+/** How a part of the story looks now: 'good' = the story holds, 'bad' = it broke. */
+export type StoryAnswer = 'good' | 'unsure' | 'bad';
+
+/** One check-up of a holding against its research — answers line up with the report's lists. */
+export interface StoryCheck {
+  at: string;
+  /** One per `mustGoRight` item: still happening? */
+  keep: StoryAnswer[];
+  /** One per `killSwitches` item: good = hasn't happened. */
+  rethink: StoryAnswer[];
 }
 
 /** Per-user research filters. Users with identical filters share the same daily pick. */
