@@ -415,6 +415,34 @@ await page.locator('.history-item').nth(1).evaluate((el) => el.scrollIntoView({ 
 await page.waitForTimeout(3500);
 await page.screenshot({ path: `${out}/history-reasons.png` });
 
+// Setup → Morning notification: status, preview of the real message, fix-it steps; Today links to it
+await page.goto(`${url}/#/setup`);
+const notify = page.locator('#notify');
+await notify.getByRole('heading', { name: 'Morning notification' }).waitFor();
+await notify.getByText('Today’s pick: NWND · fit 7.4/10').waitFor();
+await notify.locator('.notify-status').waitFor();
+const notifyLabel = (await notify.locator('.notify-status').innerText()).trim();
+const hideFixedNotify = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+await notify.scrollIntoViewIfNeeded();
+await page.waitForTimeout(600);
+await notify.screenshot({ path: `${out}/notify-card.png` });
+await hideFixedNotify.evaluate((el) => el.remove());
+if (notifyLabel === 'Blocked') {
+  if ((await notify.getByRole('list', { name: 'How to fix it' }).locator('li').count()) !== 3) errors.push('blocked notification card has no fix-it steps');
+  await page.goto(`${url}/#/today`);
+  const fix = page.getByRole('link', { name: 'How to turn them back on' });
+  await fix.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await fix.evaluate((el) => el.closest('.card').scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/notify-today.png` });
+  await fix.click();
+  await page.waitForURL(/#\/setup\/notify/);
+  await page.waitForTimeout(1200);
+  const top = await page.locator('#notify').evaluate((el) => el.getBoundingClientRect().top);
+  if (top < 0 || top > 200) errors.push(`Today's fix link didn't bring the notification card into view (top ${top})`);
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

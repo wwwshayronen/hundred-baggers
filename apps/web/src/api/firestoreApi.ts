@@ -179,10 +179,13 @@ export const firestoreApi: Api = {
 
   async savePushSubscription(sub) {
     const { db, uid } = await ctx();
-    // Stable id per device so re-subscribing doesn't duplicate.
-    const id = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sub.endpoint ?? ''))))
-      .slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+    const id = await deviceId(sub.endpoint ?? '');
     await setDoc(doc(db, `users/${uid}/pushSubs/${id}`), { endpoint: sub.endpoint, keys: sub.keys, createdAt: serverTimestamp() });
+  },
+
+  async removePushSubscription(endpoint) {
+    const { db, uid } = await ctx();
+    await deleteDoc(doc(db, `users/${uid}/pushSubs/${await deviceId(endpoint)}`));
   },
 
   async testPush() {
@@ -193,6 +196,12 @@ export const firestoreApi: Api = {
     if (!sent) throw new Error('No device registered — turn notifications on first');
   },
 };
+
+/** Stable id per device (from its push endpoint) so re-subscribing doesn't duplicate. */
+async function deviceId(endpoint: string) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint))))
+    .slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 /** Makes sure the server sees this user (and their default filters) from the first sign-in. */
 export async function ensureUserDoc(uid: string) {

@@ -45,5 +45,7 @@ export interface Api {
   settings(): Promise<ResearchSettings>;
   saveSettings(s: ResearchSettings): Promise<void>;
   savePushSubscription(sub: PushSubscriptionJSON): Promise<void>;
+  /** Forget this device so the 9:00 notification stops coming to it. */
+  removePushSubscription(endpoint: string): Promise<void>;
   testPush(): Promise<void>;
 }

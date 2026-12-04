@@ -39,6 +39,17 @@ export async function enablePush(): Promise<PushState> {
   return 'on';
 }
 
+/** Stops the 9:00 push on this device: forgets it on the server, then unsubscribes the browser. */
+export async function disablePush(): Promise<PushState> {
+  const reg = await navigator.serviceWorker.getRegistration();
+  const sub = await reg?.pushManager.getSubscription();
+  if (sub) {
+    await api.removePushSubscription(sub.endpoint);
+    await sub.unsubscribe();
+  }
+  return 'off';
+}
+
 export function registerServiceWorker() {
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js'));

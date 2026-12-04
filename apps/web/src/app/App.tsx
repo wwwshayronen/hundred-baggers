@@ -34,7 +34,7 @@ function Screen({ route }: { route: Route }) {
     case 'portfolio': return <PortfolioScreen />;
     case 'simulate': return <SimulateScreen />;
     case 'history': return <HistoryScreen />;
-    case 'setup': return <SetupScreen />;
+    case 'setup': return <SetupScreen section={route.section} />;
     case 'learn': return <LearnScreen term={route.term} key={route.term ?? ''} />;
   }
 }

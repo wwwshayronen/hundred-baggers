@@ -9,7 +9,7 @@ export type Route =
   | { name: 'portfolio' }
   | { name: 'simulate' }
   | { name: 'history' }
-  | { name: 'setup' }
+  | { name: 'setup'; section?: 'notify' }
   | { name: 'learn'; term?: string };
 
 export function parse(hash: string): Route {
@@ -21,8 +21,8 @@ export function parse(hash: string): Route {
     case 'portfolio':
     case 'simulate':
     case 'history':
-    case 'setup':
       return { name };
+    case 'setup': return id === 'notify' ? { name: 'setup', section: 'notify' } : { name: 'setup' };
     default: return { name: 'today' };
   }
 }
@@ -31,6 +31,7 @@ export function href(r: Route): string {
   if (r.name === 'report') return `#/report/${encodeURIComponent(r.id)}`;
   if (r.name === 'compare') return `#/compare/${encodeURIComponent(r.a)}${r.b ? `/${encodeURIComponent(r.b)}` : ''}`;
   if (r.name === 'learn') return `#/learn${r.term ? `/${encodeURIComponent(r.term)}` : ''}`;
+  if (r.name === 'setup' && r.section) return `#/setup/${r.section}`;
   return `#/${r.name}`;
 }
 

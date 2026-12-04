@@ -64,5 +64,6 @@ export const demoApi: Api = {
   settings: () => wait(state.settings),
   saveSettings: async (s) => { state.settings = s; await wait(null); },
   savePushSubscription: () => wait(undefined),
+  removePushSubscription: () => wait(undefined),
   testPush: () => wait(undefined),
 };
