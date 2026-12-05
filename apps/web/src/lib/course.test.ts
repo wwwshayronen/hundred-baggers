@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { METRIC_META } from '@hb/shared';
-import { EXTRA_SPOTS, findLesson, finishLesson, LESSONS, lessonAfter, lessonSteps, readProgress, resetProgressCache, summarize } from './course.ts';
+import { cleanProgress, EXTRA_SPOTS, findLesson, finishLesson, LESSONS, lessonAfter, lessonSteps, mergeProgress, nudgeSnoozed, readProgress, resetProgressCache, sameProgress, snoozeNudge, SNOOZE_DAYS, summarize } from './course.ts';
 import { findTerm } from './learn.ts';
 
 const mem = new Map<string, string>();
@@ -106,5 +106,33 @@ describe('lesson helpers', () => {
 
   it('counts reading pages + check + done', () => {
     expect(lessonSteps(LESSONS[0]!)).toBe(LESSONS[0]!.pages.length + 2);
+  });
+});
+
+describe('course progress across devices', () => {
+  beforeEach(() => { mem.clear(); resetProgressCache(); });
+  const [a, b, c] = LESSONS.map((l) => l.id) as [string, string, string];
+
+  it('merging keeps every lesson done anywhere, and the earlier finish wins', () => {
+    const phone = { [a]: { doneAt: 300, firstTry: false }, [b]: { doneAt: 100, firstTry: true } };
+    const laptop = { [a]: { doneAt: 200, firstTry: true }, [c]: { doneAt: 400, firstTry: false } };
+    expect(mergeProgress(phone, laptop)).toEqual({
+      [a]: { doneAt: 200, firstTry: true }, [b]: { doneAt: 100, firstTry: true }, [c]: { doneAt: 400, firstTry: false },
+    });
+    expect(mergeProgress(phone, laptop)).toEqual(mergeProgress(laptop, phone));
+    expect(sameProgress(mergeProgress(phone, {}), phone)).toBe(true);
+  });
+
+  it('drops unknown lessons and malformed results from the account or old storage', () => {
+    expect(cleanProgress({ [a]: { doneAt: 5, firstTry: true }, gone: { doneAt: 5 }, [b]: { doneAt: 'x' }, [c]: null })).toEqual({ [a]: { doneAt: 5, firstTry: true } });
+    expect(cleanProgress([1, 2])).toEqual({});
+    expect(cleanProgress(null)).toEqual({});
+  });
+
+  it('"Not now" hides the Today card for a few days, then it comes back', () => {
+    expect(nudgeSnoozed(1000)).toBe(false);
+    snoozeNudge(1000);
+    expect(nudgeSnoozed(1000 + 86_400_000)).toBe(true);
+    expect(nudgeSnoozed(1000 + SNOOZE_DAYS * 86_400_000 + 1)).toBe(false);
   });
 });

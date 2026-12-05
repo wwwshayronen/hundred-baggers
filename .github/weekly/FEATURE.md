@@ -44,7 +44,7 @@ handful of ideas the whole method rests on, so I can judge a pick myself instead
       does it make real money), progress saved on the device, tests, smoke test.
 - [x] M2 — Lessons 4–6 (bosses with skin in the game & surviving bad times; the price you pay; holding through the
       drops & when to actually sell). "Try it" opens the exact place (today's report → Numbers / Story tab).
-- [ ] M3 — Bring it to people: a "Next lesson · 2 min" card on Today for people who haven't finished; progress saved
+- [x] M3 — Bring it to people: a "Next lesson · 2 min" card on Today for people who haven't finished; progress saved
       to the account (`users/{uid}/…`, already allowed by the rules) so it follows them across devices.
 - [ ] M4 — Polish: copy review against the research guide, a11y pass (screen reader, keyboard, 200% zoom),
       motion, empty/complete states, final screenshots.
@@ -53,7 +53,7 @@ handful of ideas the whole method rests on, so I can judge a pick myself instead
 Streaks, points, leaderboards or anything that rewards time-in-app; advice on what to buy; video.
 
 ### References
-Mobbin was unavailable on both runs so far (the account needs a paid plan). Patterns drawn from well-known apps instead:
+Mobbin was unavailable on every run so far (the account needs a paid plan). Patterns drawn from well-known apps instead:
 Duolingo (one idea per page, segmented progress, instant right/wrong feedback, "continue" as the single primary
 action), Robinhood Learn & Public's "Learn" (short finance lessons in plain words), Coinbase Learn (a check question
 after each lesson). Adapted to the app's dark, calm style — no confetti, no gamified scores.
@@ -61,3 +61,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 ## Log
 - 2026-12-04 — M1: course engine, lesson player, course card on Learn, lessons 1–3, tests + smoke. Next: M2 lessons 4–6 and precise "try it" links.
 - 2026-12-05 — M2: lessons 4–6 (owners who last, the price you pay, holding through the drops); every "Try it" now opens the exact spot (today's pick → Numbers/Story with the numbers pointed out, or Simulate → bumpy road) via `#/report/<id>/<tab>/<focus>` and `#/simulate/road`; routes split into a pure, tested `routes.ts`. Next: M3 "Next lesson" card on Today + progress saved to the account.
+- 2026-12-06 — M3: "Next lesson" card on Today (Start here → Keep learning · n of 6, one primary action, "Not now" hides it 3 days, gone once the course is done); progress now syncs to the account at `users/{uid}/learn/course` (merge-only, earliest finish wins; a different account on the same device starts from its own progress; works offline) — no rules change needed. Tests for merge/sync/snooze + smoke steps. Next: M4 polish (copy review, a11y at 200% zoom/screen reader, final shots).

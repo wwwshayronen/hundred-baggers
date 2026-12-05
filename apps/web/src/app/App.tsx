@@ -1,4 +1,5 @@
-import { resetCache, useDemo } from '../api/index.ts';
+import { api, resetCache, useDemo } from '../api/index.ts';
+import { startCourseSync } from '../lib/courseSync.ts';
 import { useEffect } from 'react';
 import { SignInScreen } from '../features/auth/SignInScreen.tsx';
 import { useAuth } from '../firebase/auth.ts';
@@ -51,6 +52,8 @@ export function App() {
     resetCache();
     if (uid) void ensureUserDoc(uid);
   }, [uid]);
+  // Course progress follows the account across devices (not in demo mode).
+  useEffect(() => (uid && !demo ? startCourseSync(api, uid) : undefined), [uid, demo]);
   return (
     <ToastProvider>
       <div className={`app${demo ? ' is-demo' : ''}`}>

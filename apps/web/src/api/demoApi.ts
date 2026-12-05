@@ -1,5 +1,6 @@
 import { DEFAULT_RESEARCH_SETTINGS, type Report, type ResearchSettings } from '@hb/shared';
 import { demoHistory, demoPortfolio, demoReport, demoTide } from './demoData.ts';
+import type { CourseProgress } from '../lib/course.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /** In-memory backend so the app is explorable before a server is connected. */
@@ -9,6 +10,7 @@ const state = {
   portfolio: structuredClone(demoPortfolio) as PortfolioItem[],
   focus: null as null | { reportId: string; ticker: string; day: number },
   settings: { ...DEFAULT_RESEARCH_SETTINGS } as ResearchSettings,
+  course: {} as CourseProgress,
 };
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
@@ -66,4 +68,6 @@ export const demoApi: Api = {
   savePushSubscription: () => wait(undefined),
   removePushSubscription: () => wait(undefined),
   testPush: () => wait(undefined),
+  courseProgress: () => wait({ ...state.course }),
+  saveCourseProgress: async (p) => { state.course = { ...state.course, ...p }; await wait(null); },
 };

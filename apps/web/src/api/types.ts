@@ -1,3 +1,4 @@
+import type { CourseProgress } from '../lib/course.ts';
 import type { Holding, Report, ReportStatus, ResearchSettings, StoryCheck } from '@hb/shared';
 
 export interface ReportSummary {
@@ -50,4 +51,8 @@ export interface Api {
   /** Forget this device so the 9:00 notification stops coming to it. */
   removePushSubscription(endpoint: string): Promise<void>;
   testPush(): Promise<void>;
+  /** Lessons of "The 100-bagger course" finished on any device signed in to this account. */
+  courseProgress(): Promise<CourseProgress>;
+  /** Add finished lessons to the account (never removes any). */
+  saveCourseProgress(p: CourseProgress): Promise<void>;
 }

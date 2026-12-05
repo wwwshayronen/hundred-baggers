@@ -10,6 +10,7 @@ import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { CopyOverviewButton } from '../report/ReportScreen.tsx';
 import { Paragraphs } from '../report/StoryTab.tsx';
+import { NextLessonCard } from '../learn/NextLessonCard.tsx';
 import { NotifyPrompt } from './NotifyPrompt.tsx';
 
 const KEY_STATS: MetricKey[] = ['marketCap', 'revenueGrowth', 'roic'];
@@ -177,6 +178,8 @@ export function TodayScreen() {
           </section>
         );
       })}
+
+      <NextLessonCard />
 
       <NotifyPrompt compact />
     </main>

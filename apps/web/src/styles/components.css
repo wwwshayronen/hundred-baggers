@@ -590,6 +590,14 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .course-lesson.next .course-num { border-color: var(--accent); color: var(--accent); }
 .course-lesson.done .course-num { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
 
+/* The 100-bagger course — next lesson on Today */
+.next-lesson-icon {
+  flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent);
+}
+.next-lesson .btn.ghost { border-color: transparent; color: var(--muted); padding: 0 14px; }
+.next-lesson-meta { font-size: 12px; margin: 12px 0; font-variant-numeric: tabular-nums; }
+
 /* The 100-bagger course — one lesson (full screen, no tab bar) */
 .screen.lesson { min-height: 100dvh; padding-bottom: 0; gap: 0; }
 .lesson-top { display: flex; align-items: center; gap: 14px; }

@@ -264,6 +264,19 @@ await page.waitForTimeout(1000);
   await hero.screenshot({ path: `${out}/today-glance.png` });
   await chrome.evaluate((el) => el.remove());
 }
+// Today: the course's first lesson is offered to people who haven't started
+{
+  const card = page.locator('section.next-lesson');
+  await card.getByText('New to investing? Start here').waitFor();
+  await card.getByRole('link', { name: 'Start the first lesson' }).waitFor();
+  await card.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 120));
+  await page.waitForTimeout(400);
+  const pill = await page.addStyleTag({ content: '.demo-pill { visibility: hidden !important; }' });
+  await page.screenshot({ path: `${out}/today-next-lesson.png` });
+  await pill.evaluate((el) => el.remove());
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
 await page.getByRole('button', { name: 'Add to my 10' }).first().click();
 await page.getByRole('dialog', { name: 'Add NWND' }).waitFor();
 await page.getByRole('button', { name: /Return on capital ~27%/ }).click();
@@ -352,6 +365,27 @@ await page.screenshot({ path: `${out}/course.png` });
   await page.screenshot({ path: `${out}/course-progress.png` });
   await page.reload();
   await page.getByText('1/6').waitFor();
+  // Today now says where you are, links to lesson 2, and "Not now" hides it for a few days
+  await page.goto(`${url}/#/today`);
+  {
+    const card = page.locator('section.next-lesson');
+    await card.getByText('Keep learning · 1 of 6 done').waitFor();
+    await card.getByRole('heading', { name: 'The two engines' }).waitFor();
+    if ((await card.getByRole('link', { name: 'Continue' }).getAttribute('href')) !== '#/lesson/two-engines') errors.push('today: next lesson link is not lesson 2');
+    await card.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, 120));
+    await page.waitForTimeout(400);
+    const pill = await page.addStyleTag({ content: '.demo-pill { visibility: hidden !important; }' });
+    await page.screenshot({ path: `${out}/today-next-lesson-progress.png` });
+    await pill.evaluate((el) => el.remove());
+    await card.getByRole('button', { name: 'Not now' }).click();
+    await page.getByRole('status').getByText(/Hidden for 3 days/).waitFor();
+    await card.waitFor({ state: 'detached' });
+    await page.reload();
+    await page.waitForTimeout(800);
+    if (await page.locator('section.next-lesson').count()) errors.push('today: "Not now" did not survive a reload');
+    await page.evaluate(() => localStorage.removeItem('hb.course.snoozeUntil'));
+  }
   // Lesson 5's figure: engine 2 running backwards
   await page.goto(`${url}/#/lesson/price-you-pay`);
   await page.getByRole('heading', { name: 'Great company, bad buy' }).waitFor();

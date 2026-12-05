@@ -289,15 +289,53 @@ export interface LessonResult {
 export type CourseProgress = Record<string, LessonResult>;
 
 const KEY = 'hb.course';
+const SNOOZE_KEY = 'hb.course.snoozeUntil';
 const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
 let cache: CourseProgress | null = null;
 
-export function readProgress(): CourseProgress {
-  if (!cache) {
-    const raw = storage.get<unknown>(KEY, {});
-    cache = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as CourseProgress) : {};
+/** Keep only well-formed results for lessons that exist (remote data and old storage are untrusted). */
+export function cleanProgress(raw: unknown): CourseProgress {
+  const out: CourseProgress = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!findLesson(id) || !v || typeof v !== 'object') continue;
+    const { doneAt, firstTry } = v as Partial<LessonResult>;
+    if (typeof doneAt !== 'number' || !Number.isFinite(doneAt) || doneAt <= 0) continue;
+    out[id] = { doneAt, firstTry: firstTry === true };
   }
+  return out;
+}
+
+/**
+ * Progress from two places (this device and the account) as one: every lesson finished in
+ * either counts, and when both have it the earlier finish (and its first-try result) wins.
+ */
+export function mergeProgress(a: CourseProgress, b: CourseProgress): CourseProgress {
+  const out: CourseProgress = { ...a };
+  for (const [id, r] of Object.entries(b)) {
+    const mine = out[id];
+    if (!mine || r.doneAt < mine.doneAt) out[id] = r;
+  }
+  return out;
+}
+
+export function sameProgress(a: CourseProgress, b: CourseProgress): boolean {
+  const ka = Object.keys(a);
+  return ka.length === Object.keys(b).length
+    && ka.every((k) => b[k] && b[k].doneAt === a[k]!.doneAt && b[k].firstTry === a[k]!.firstTry);
+}
+
+export function readProgress(): CourseProgress {
+  if (!cache) cache = cleanProgress(storage.get<unknown>(KEY, {}));
   return cache;
+}
+
+/** Replace this device's progress (used when syncing with the account). */
+export function writeProgress(p: CourseProgress) {
+  cache = p;
+  storage.set(KEY, cache);
+  emit();
 }
 
 /** Record a finished lesson. A later retake keeps the first finish date. */
@@ -305,9 +343,7 @@ export function finishLesson(id: string, firstTry: boolean, now = Date.now()) {
   if (!findLesson(id)) return;
   const prev = readProgress();
   const was = prev[id];
-  cache = { ...prev, [id]: { doneAt: was?.doneAt ?? now, firstTry: was ? was.firstTry : firstTry } };
-  storage.set(KEY, cache);
-  listeners.forEach((l) => l());
+  writeProgress({ ...prev, [id]: { doneAt: was?.doneAt ?? now, firstTry: was ? was.firstTry : firstTry } });
 }
 
 /** For tests. */
@@ -315,8 +351,33 @@ export function resetProgressCache() {
   cache = null;
 }
 
+/** Listen for any change to progress or to the Today nudge. */
+export function onCourseChange(l: () => void): () => void {
+  listeners.add(l);
+  return () => void listeners.delete(l);
+}
+
 export function useCourseProgress(): CourseProgress {
-  return useSyncExternalStore((cb) => (listeners.add(cb), () => void listeners.delete(cb)), readProgress);
+  return useSyncExternalStore(onCourseChange, readProgress);
+}
+
+// ---------------------------------------------------------------- the nudge on Today
+
+/** "Not now" on Today hides the next-lesson card for this many days. */
+export const SNOOZE_DAYS = 3;
+
+export function snoozeNudge(now = Date.now()) {
+  storage.set(SNOOZE_KEY, now + SNOOZE_DAYS * 86_400_000);
+  emit();
+}
+
+export function nudgeSnoozed(now = Date.now()): boolean {
+  const until = storage.get<unknown>(SNOOZE_KEY, 0);
+  return typeof until === 'number' && until > now;
+}
+
+export function useNudgeSnoozed(): boolean {
+  return useSyncExternalStore(onCourseChange, () => nudgeSnoozed());
 }
 
 export function findLesson(id: string | undefined): Lesson | undefined {

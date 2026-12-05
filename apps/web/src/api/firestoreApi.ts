@@ -5,6 +5,7 @@ import {
 import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, normalizeSettings, type Holding, type Report, type ReportStatus, type ResearchSettings } from '@hb/shared';
 import { currentUser } from '../firebase/auth.ts';
 import { getFb } from '../firebase/client.ts';
+import type { CourseProgress } from '../lib/course.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /*
@@ -16,6 +17,7 @@ import type { Api, PortfolioItem } from './types.ts';
  *   users/{uid}/decisions/{reportId} { status, at, note? } — note: your reason for watching / passing
  *   users/{uid}/holdings/{slot}      Holding
  *   users/{uid}/pushSubs/{id}        PushSubscription
+ *   users/{uid}/learn/course         { lessons: { [lessonId]: { doneAt, firstTry } }, updatedAt } — course progress
  */
 
 type UserStatus = Exclude<ReportStatus, 'new'>;
@@ -194,6 +196,18 @@ export const firestoreApi: Api = {
     if (!res.ok) throw new Error('Test failed');
     const { sent } = (await res.json()) as { sent: number };
     if (!sent) throw new Error('No device registered — turn notifications on first');
+  },
+
+  async courseProgress() {
+    const { db, uid } = await ctx();
+    const snap = await getDoc(doc(db, `users/${uid}/learn/course`));
+    return (snap.get('lessons') as CourseProgress | undefined) ?? {};
+  },
+
+  async saveCourseProgress(lessons) {
+    const { db, uid } = await ctx();
+    // merge: lessons saved from another device in the meantime are kept, never wiped.
+    await setDoc(doc(db, `users/${uid}/learn/course`), { lessons, updatedAt: serverTimestamp() }, { merge: true });
   },
 };
 
