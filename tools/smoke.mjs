@@ -304,10 +304,73 @@ await page.screenshot({ path: `${out}/howbuy-word.png` });
 // Investing words: from Setup, search, open a word; and straight from a number's ⓘ
 await page.goto(`${url}/#/setup`);
 await page.waitForTimeout(800);
-await page.getByRole('link', { name: 'Investing words, explained' }).click();
-await page.getByRole('heading', { name: 'Investing words' }).waitFor();
+await page.getByRole('link', { name: 'Learn: a short course & investing words' }).click();
+await page.getByRole('heading', { name: 'The 100-bagger course' }).waitFor();
+await page.getByText('0/6').waitFor();
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${out}/course.png` });
+// The 100-bagger course: take lesson 1 — read, answer wrong then right, finish
+{
+  await page.getByRole('link', { name: /What makes a 100-bagger/ }).click();
+  await page.getByRole('heading', { name: '$100 becomes $10,000' }).waitFor();
+  if (await page.locator('.tabbar').count()) errors.push('course: tab bar shown inside a lesson');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/lesson-page.png` });
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'They start small' }).waitFor();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'Growth on top of growth' }).waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/lesson-figure.png` });
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: /easier road to becoming a 100-bagger/ }).waitFor();
+  if (!(await page.getByRole('button', { name: 'Pick an answer' }).isDisabled())) errors.push('course: could finish without answering');
+  await page.getByRole('button', { name: /famous company worth \$500 billion/ }).click();
+  await page.getByText('Not quite.').waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/lesson-wrong.png` });
+  await page.getByRole('button', { name: /small, profitable company/ }).click();
+  await page.getByText(/Right, first try\.|That’s it\./).waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/lesson-right.png` });
+  await page.getByRole('button', { name: 'Finish lesson' }).click();
+  await page.getByText('Lesson 1 of 6 done').waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/lesson-done.png` });
+  // "Try it" lands on today's pick → Numbers, with "Company size" pointed out
+  await page.getByRole('link', { name: /See how big today’s company is/ }).click();
+  await page.locator('.spotlight[data-spot="marketCap"]').waitFor({ timeout: 4000 }).catch(() => errors.push('course: try-it did not point out Company size'));
+  if ((await page.getByRole('tab', { name: 'Numbers' }).getAttribute('aria-selected')) !== 'true') errors.push('course: try-it did not open Numbers');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/lesson-try-numbers.png` });
+  await page.goto(`${url}/#/learn`);
+  await page.getByText('1/6').waitFor();
+  await page.getByRole('link', { name: /The two engines.*Next/ }).waitFor();
+  await page.getByRole('heading', { name: 'The 100-bagger course' }).evaluate((el) => el.closest('section').scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -56));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/course-progress.png` });
+  await page.reload();
+  await page.getByText('1/6').waitFor();
+  // Lesson 5's figure: engine 2 running backwards
+  await page.goto(`${url}/#/lesson/price-you-pay`);
+  await page.getByRole('heading', { name: 'Great company, bad buy' }).waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/lesson5-figure.png` });
+  // Lesson 6's "Try it" spot: Simulate → the bumpy road
+  await page.goto(`${url}/#/simulate/road`);
+  await page.locator('.spotlight[data-spot="road"]').waitFor({ timeout: 4000 }).catch(() => errors.push('course: simulate/road not pointed out'));
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${out}/lesson-try-road.png` });
+  await page.goto(`${url}/#/lesson/nope`);
+  await page.getByText('We couldn’t find that lesson').waitFor();
+  await page.goto(`${url}/#/learn`);
+  await page.getByRole('heading', { name: 'The 100-bagger course' }).waitFor();
+}
 await page.getByRole('button', { name: /^Compounding/ }).click();
 await page.getByText(/Growth on top of growth/).waitFor();
+await page.getByRole('heading', { name: 'Investing words' }).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+await page.evaluate(() => window.scrollBy(0, -56));
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${out}/learn.png` });
 await page.getByLabel('Search investing words').fill('debt');

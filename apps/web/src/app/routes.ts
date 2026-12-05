@@ -1,0 +1,61 @@
+/** Routes of the hash router (#/today, #/report/:id …). Pure: no window access, so it can be tested. */
+export type ReportTab = 'story' | 'numbers' | 'risks' | 'dives';
+export const REPORT_TABS: readonly ReportTab[] = ['story', 'numbers', 'risks', 'dives'];
+
+export type Route =
+  | { name: 'today' }
+  /** `tab` opens a section; `focus` lists things to point out on it (metric keys or "engines"), comma-separated in the URL. */
+  | { name: 'report'; id: string; tab?: ReportTab; focus?: string[] }
+  | { name: 'compare'; a: string; b?: string }
+  | { name: 'portfolio' }
+  | { name: 'simulate'; focus?: string[] }
+  | { name: 'history' }
+  | { name: 'setup'; section?: 'notify' }
+  | { name: 'learn'; term?: string }
+  | { name: 'lesson'; id: string };
+
+const dec = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
+const list = (s: string | undefined) => {
+  const items = (s ? dec(s) : '').split(',').map((x) => x.trim()).filter(Boolean);
+  return items.length ? items : undefined;
+};
+const isTab = (s: string | undefined): s is ReportTab => !!s && (REPORT_TABS as readonly string[]).includes(s);
+
+export function parse(hash: string): Route {
+  const [, name = 'today', id, id2, id3] = hash.replace(/^#/, '').split('/');
+  switch (name) {
+    case 'report': {
+      if (!id) return { name: 'today' };
+      const r: Route = { name: 'report', id: dec(id) };
+      if (isTab(id2)) {
+        r.tab = id2;
+        const focus = list(id3);
+        if (focus) r.focus = focus;
+      }
+      return r;
+    }
+    case 'compare': return id ? { name: 'compare', a: dec(id), b: id2 ? dec(id2) : undefined } : { name: 'history' };
+    case 'lesson': return id ? { name: 'lesson', id: dec(id) } : { name: 'learn' };
+    case 'learn': return id ? { name: 'learn', term: dec(id) } : { name: 'learn' };
+    case 'simulate': { const focus = list(id); return focus ? { name: 'simulate', focus } : { name: 'simulate' }; }
+    case 'portfolio':
+    case 'history':
+      return { name };
+    case 'setup': return id === 'notify' ? { name: 'setup', section: 'notify' } : { name: 'setup' };
+    default: return { name: 'today' };
+  }
+}
+
+const focusPart = (f?: string[]) => (f?.length ? `/${f.map(encodeURIComponent).join(',')}` : '');
+
+export function href(r: Route): string {
+  if (r.name === 'report') {
+    return `#/report/${encodeURIComponent(r.id)}${r.tab ? `/${r.tab}${focusPart(r.focus)}` : ''}`;
+  }
+  if (r.name === 'compare') return `#/compare/${encodeURIComponent(r.a)}${r.b ? `/${encodeURIComponent(r.b)}` : ''}`;
+  if (r.name === 'lesson') return `#/lesson/${encodeURIComponent(r.id)}`;
+  if (r.name === 'learn') return `#/learn${r.term ? `/${encodeURIComponent(r.term)}` : ''}`;
+  if (r.name === 'simulate') return `#/simulate${focusPart(r.focus)}`;
+  if (r.name === 'setup' && r.section) return `#/setup/${r.section}`;
+  return `#/${r.name}`;
+}

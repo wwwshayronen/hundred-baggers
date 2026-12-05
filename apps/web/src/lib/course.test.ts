@@ -1,0 +1,110 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { METRIC_META } from '@hb/shared';
+import { EXTRA_SPOTS, findLesson, finishLesson, LESSONS, lessonAfter, lessonSteps, readProgress, resetProgressCache, summarize } from './course.ts';
+import { findTerm } from './learn.ts';
+
+const mem = new Map<string, string>();
+(globalThis as { localStorage?: unknown }).localStorage = {
+  getItem: (k: string) => mem.get(k) ?? null,
+  setItem: (k: string, v: string) => void mem.set(k, v),
+  removeItem: (k: string) => void mem.delete(k),
+};
+
+describe('course content', () => {
+  it('has unique ids and exactly one right answer per check', () => {
+    expect(new Set(LESSONS.map((l) => l.id)).size).toBe(LESSONS.length);
+    for (const l of LESSONS) {
+      expect(l.check.options.filter((o) => o.correct)).toHaveLength(1);
+      expect(l.check.options.length).toBeGreaterThanOrEqual(2);
+      expect(l.pages.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('links only to words that exist in Investing words', () => {
+    for (const l of LESSONS) for (const p of l.pages) if (p.term) expect(findTerm(p.term), `${l.id} → ${p.term}`).toBeDefined();
+  });
+
+  it('figures have one symbol between each pair of numbers', () => {
+    for (const l of LESSONS) for (const p of l.pages) if (p.figure) expect(p.figure.ops).toHaveLength(p.figure.items.length - 1);
+  });
+
+  it('"Try it" points only at things the app marks (metric keys, engines, road)', () => {
+    const spots = new Set<string>([...Object.keys(METRIC_META), ...EXTRA_SPOTS]);
+    for (const l of LESSONS) {
+      const p = l.tryIt.place;
+      if ('focus' in p) for (const f of p.focus ?? []) expect(spots.has(f), `${l.id} → ${f}`).toBe(true);
+    }
+  });
+
+  it('the price-tag maths holds: 3× more profit at a third of the price tag is flat; −50% needs +100%', () => {
+    expect(3 * (20 / 60)).toBeCloseTo(1);
+    expect(0.5 * 2).toBe(1);
+    expect(1 - 100 / 150).toBeCloseTo(1 / 3);
+  });
+
+  it('the compounding claim holds: 26% a year for 20 years is about 100×', () => {
+    expect(1.26 ** 20).toBeGreaterThan(95);
+    expect(1.26 ** 20).toBeLessThan(110);
+  });
+});
+
+describe('course progress', () => {
+  beforeEach(() => { mem.clear(); resetProgressCache(); });
+
+  it('starts at the first lesson', () => {
+    const s = summarize(readProgress());
+    expect(s.done).toBe(0);
+    expect(s.next?.id).toBe(LESSONS[0]!.id);
+    expect(s.minutesLeft).toBe(LESSONS.reduce((n, l) => n + l.minutes, 0));
+    expect(s.states[LESSONS[1]!.id]).toBe('later');
+  });
+
+  it('saves a finished lesson and moves "next" on', () => {
+    finishLesson(LESSONS[0]!.id, true, 100);
+    resetProgressCache();
+    const s = summarize(readProgress());
+    expect(s.done).toBe(1);
+    expect(s.states[LESSONS[0]!.id]).toBe('done');
+    expect(s.next?.id).toBe(LESSONS[1]!.id);
+  });
+
+  it('"next" is the first lesson not done, even when taken out of order', () => {
+    finishLesson(LESSONS[1]!.id, false, 100);
+    expect(summarize(readProgress()).next?.id).toBe(LESSONS[0]!.id);
+  });
+
+  it('a retake keeps the first finish date and first-try result', () => {
+    finishLesson(LESSONS[0]!.id, false, 100);
+    finishLesson(LESSONS[0]!.id, true, 200);
+    expect(readProgress()[LESSONS[0]!.id]).toEqual({ doneAt: 100, firstTry: false });
+  });
+
+  it('ignores unknown lessons and broken storage', () => {
+    finishLesson('nope', true);
+    expect(readProgress()).toEqual({});
+    mem.set('hb.course', '[1,2]');
+    resetProgressCache();
+    expect(readProgress()).toEqual({});
+  });
+
+  it('is finished when every lesson is done', () => {
+    LESSONS.forEach((l) => finishLesson(l.id, true));
+    const s = summarize(readProgress());
+    expect(s.next).toBeUndefined();
+    expect(s.done).toBe(LESSONS.length);
+    expect(s.minutesLeft).toBe(0);
+  });
+});
+
+describe('lesson helpers', () => {
+  it('finds lessons and the one after', () => {
+    expect(findLesson(LESSONS[0]!.id)).toBe(LESSONS[0]);
+    expect(findLesson(undefined)).toBeUndefined();
+    expect(lessonAfter(LESSONS[0]!.id)).toBe(LESSONS[1]);
+    expect(lessonAfter(LESSONS[LESSONS.length - 1]!.id)).toBeUndefined();
+  });
+
+  it('counts reading pages + check + done', () => {
+    expect(lessonSteps(LESSONS[0]!)).toBe(LESSONS[0]!.pages.length + 2);
+  });
+});

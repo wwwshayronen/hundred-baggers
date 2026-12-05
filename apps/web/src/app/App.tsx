@@ -4,6 +4,7 @@ import { SignInScreen } from '../features/auth/SignInScreen.tsx';
 import { useAuth } from '../firebase/auth.ts';
 import { ensureUserDoc } from '../api/firestoreApi.ts';
 import { CompareScreen } from '../features/compare/CompareScreen.tsx';
+import { LessonScreen } from '../features/learn/LessonScreen.tsx';
 import { LearnScreen } from '../features/learn/LearnScreen.tsx';
 import { HistoryScreen } from '../features/history/HistoryScreen.tsx';
 import { PortfolioScreen } from '../features/portfolio/PortfolioScreen.tsx';
@@ -29,12 +30,13 @@ const TABS: { route: Route; label: string; icon: IconName }[] = [
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
     case 'today': return <TodayScreen />;
-    case 'report': return <ReportScreen id={route.id} key={route.id} />;
+    case 'report': return <ReportScreen id={route.id} tab={route.tab} focus={route.focus} key={`${route.id}/${route.tab ?? ''}/${route.focus?.join() ?? ''}`} />;
     case 'compare': return <CompareScreen a={route.a} b={route.b} key={`${route.a}/${route.b ?? ''}`} />;
     case 'portfolio': return <PortfolioScreen />;
-    case 'simulate': return <SimulateScreen />;
+    case 'simulate': return <SimulateScreen focus={route.focus} key={route.focus?.join() ?? ''} />;
     case 'history': return <HistoryScreen />;
     case 'setup': return <SetupScreen section={route.section} />;
+    case 'lesson': return <LessonScreen id={route.id} key={route.id} />;
     case 'learn': return <LearnScreen term={route.term} key={route.term ?? ''} />;
   }
 }
@@ -61,8 +63,8 @@ export function App() {
           <Screen route={route} />
         )}
         {(demo || auth.status === 'signed-in') && introOpen && <IntroTour />}
-        {!introOpen && <InstallBanner aboveTabs={demo || auth.status === 'signed-in'} />}
-        {(demo || auth.status === 'signed-in') && <nav className="tabbar" aria-label="Main">
+        {!introOpen && <InstallBanner aboveTabs={(demo || auth.status === 'signed-in') && route.name !== 'lesson'} />}
+        {(demo || auth.status === 'signed-in') && route.name !== 'lesson' && <nav className="tabbar" aria-label="Main">
           {TABS.map((t) => (
             <a key={t.label} href={href(t.route)} aria-current={route.name === t.route.name ? 'page' : undefined}>
               <Icon name={t.icon} size={21} />
