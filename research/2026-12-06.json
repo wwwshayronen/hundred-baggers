@@ -1,0 +1,609 @@
+{
+  "date": "2026-12-06",
+  "picks": [
+    {
+      "groups": [
+        "g_24a99cfa5e"
+      ],
+      "pick": {
+        "id": "2026-12-06-BKTI",
+        "createdAt": "2026-12-06T06:00:00.000Z",
+        "ticker": "BKTI",
+        "name": "BK Technologies Corporation",
+        "exchange": "NYSE American",
+        "sector": "Two-way radios for first responders",
+        "whatTheyDo": "Builds tough walkie-talkie radios that firefighters, forest rangers and police carry, plus apps that let different agencies' radios talk to each other. Mostly paid for by government agencies like the U.S. Forest Service.",
+        "oneLiner": "A small, debt-free maker of radios for wildfire crews and police that fixed its profits and now trades near its lows after a storm and a guidance cut.",
+        "story": "BK Technologies makes two-way radios, the rugged handheld and in-truck radios that emergency crews use when phones don't work. Its radios follow the 'P25' standard that U.S. public-safety agencies require, and it sells software (InteropONE, LocateONE) that links radios from different agencies. About 120 people work at its base in West Melbourne, Florida.\n\nWhy customers pay: in wildland firefighting BK is the default choice. The U.S. Forest Service, its largest customer, has about 80,000 radios in the field, mostly BK, and management says it holds about 90% of that niche. Its radios are usually cheaper than the market leader's, and a newer multi-band radio (the BKR 9000) lets one radio talk across several frequency bands, which raised the price and the margin of each sale.\n\nWhy it could get much bigger: BK has only about 3.6% of the overall land-mobile radio market and wants 10%. Its 'Vision 2030' plan targets $170M of revenue (from $86M in 2025), a 60% gross margin and about $13 of earnings per share, all without buying other companies. A network of 130+ dealers is pushing into roughly 870 smaller counties, and a new BKR 9500 radio is due in early 2027.\n\nWhy the market may be missing it: the turnaround is recent. BK lost money in 2021-2023 and only became solidly profitable in 2024 (net income $8.4M) and 2025 ($13.5M). It is tiny ($225M), has almost no analyst coverage, and the stock just fell from over $100 to about $60 after an October roof collapse slowed production and the company cut 2026 guidance to about $85M of revenue and $2.40 of GAAP earnings per share. Management says the delayed orders are 'deferred, not lost'.\n\nThe biggest worry: concentration and competition. Federal agencies were more than 60% of revenue last quarter, so one lost Forest Service contract would hurt badly, and Motorola Solutions holds well over half of the whole market. Growth slowed to 3.6% in the third quarter, backlog fell from $21.8M to $14.2M during 2025, and generous stock options keep adding about 2% more shares a year. Even the company's own 2030 plan is roughly a doubling of sales, so a 100-bagger needs much more than that plan.",
+        "fitScore": 5.4,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About $225M at $59.55 a share (about 3.77M shares)."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "Management puts it at about 39.5%; StockAnalysis's method gives about 60%. Before 2024 it was negative."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "Only about 3.6% of a big radio market, but its own 2030 plan is roughly a doubling of sales, and growth slowed to 3.6% last quarter."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "unclear",
+            "note": "Directors and officers own about 13.5% including options (about 11.4% without); no founder runs it, and the CEO owns about 2.8%."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 17x last year's profit and about 19x free cash flow, with $29M of cash and no debt."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Strong in wildfire radios and government approvals take years, but Motorola dominates the wider market."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "Radios for first responders will be needed for decades, but a single-product company leaning on one big customer is a bumpy hold."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Sales roughly doubled from 2020 to 2025, but growth slowed to 3.6% in the latest quarter and 2026 guidance was cut.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 8.3,
+                "grade": "bad",
+                "explain": "Sales in the first nine months of 2026 were $70.0M, up 8.3% on a year earlier, but the latest quarter grew only 3.6%. The chart shows yearly sales in USD.",
+                "series": [
+                  {
+                    "label": "2019",
+                    "value": 40100000
+                  },
+                  {
+                    "label": "2020",
+                    "value": 44100000
+                  },
+                  {
+                    "label": "2021",
+                    "value": 45400000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 51000000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 74100000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 76600000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 86100000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Much better now: about $51 of every $100 of sales is left after making the radios, up from about $20 in 2022.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 11760000,
+                "grade": "good",
+                "explain": "Over the 12 months to September 2026, BK kept about $11.8M of spare cash after paying for equipment (StockAnalysis). The company's own 'after-tax free cash flow' figure, which treats some items differently, is $18.9M.",
+                "series": [
+                  {
+                    "label": "2019",
+                    "value": -4900000
+                  },
+                  {
+                    "label": "2020",
+                    "value": 3500000
+                  },
+                  {
+                    "label": "2021",
+                    "value": -8700000
+                  },
+                  {
+                    "label": "2022",
+                    "value": -10800000
+                  },
+                  {
+                    "label": "2023",
+                    "value": -500000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 11500000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 18400000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 39.5,
+                "grade": "good",
+                "explain": "Management says BK earns about $39.50 a year for every $100 tied up in the business; StockAnalysis's method gives about $60. The chart (StockAnalysis) shows how new this is: it lost money on its capital in 2021-2023.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": -5
+                  },
+                  {
+                    "label": "2022",
+                    "value": -37.7
+                  },
+                  {
+                    "label": "2023",
+                    "value": -2.9
+                  },
+                  {
+                    "label": "2024",
+                    "value": 31.2
+                  },
+                  {
+                    "label": "2025",
+                    "value": 56.5
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 51.4,
+                "grade": "good",
+                "explain": "Of every $100 of radios sold in the first nine months of 2026, about $51.40 was left after parts and assembly, up from about $20 in 2022 thanks to pricier multi-band radios.",
+                "series": [
+                  {
+                    "label": "2019",
+                    "value": 39
+                  },
+                  {
+                    "label": "2020",
+                    "value": 41
+                  },
+                  {
+                    "label": "2021",
+                    "value": 35.9
+                  },
+                  {
+                    "label": "2022",
+                    "value": 19.8
+                  },
+                  {
+                    "label": "2023",
+                    "value": 30
+                  },
+                  {
+                    "label": "2024",
+                    "value": 37.9
+                  },
+                  {
+                    "label": "2025",
+                    "value": 48.8
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "$29M of cash and no borrowings at the end of September 2026.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": 29161000,
+                "grade": "good",
+                "explain": "At Sep 30, 2026 BK had $29.2M of cash and no borrowings (office leases not counted). Earlier years in the chart count leases as debt (StockAnalysis), so they are slightly lower.",
+                "series": [
+                  {
+                    "label": "2020",
+                    "value": 3300000
+                  },
+                  {
+                    "label": "2021",
+                    "value": 5500000
+                  },
+                  {
+                    "label": "2022",
+                    "value": -6800000
+                  },
+                  {
+                    "label": "2023",
+                    "value": -4900000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 5800000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 21200000
+                  },
+                  {
+                    "label": "Q3 2026",
+                    "value": 29200000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": 2.1,
+                "grade": "ok",
+                "explain": "Diluted shares rose from about 3.95M to 4.03M between Q3 2025 and Q3 2026, mostly from stock options for staff. Chart in millions, adjusted for the 2023 1-for-5 reverse split; 2022-2025 are estimated from profit divided by earnings per share.",
+                "series": [
+                  {
+                    "label": "2019",
+                    "value": 2.54
+                  },
+                  {
+                    "label": "2020",
+                    "value": 2.51
+                  },
+                  {
+                    "label": "2022",
+                    "value": 3.38
+                  },
+                  {
+                    "label": "2023",
+                    "value": 3.43
+                  },
+                  {
+                    "label": "2024",
+                    "value": 3.72
+                  },
+                  {
+                    "label": "2025",
+                    "value": 3.94
+                  },
+                  {
+                    "label": "Q3 2026",
+                    "value": 4.03
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "About 17x last year's profit and about 19x free cash flow, near its lowest price in a year.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 225000000,
+                "grade": "good",
+                "explain": "The whole company is valued at about $225M ($59.55 a share on Dec 4, 2026 × about 3.77M shares), and about $195M once its cash is subtracted.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 19.1,
+                "grade": "good",
+                "explain": "You pay about $19 for every $1 of yearly spare cash (StockAnalysis measure). On the company's own $18.9M figure it would be about 12x.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 17.3,
+                "grade": "good",
+                "explain": "You pay about $17 for every $1 of the last 12 months' profit (about $3.45 a share). On the cut 2026 guidance of $2.40 a share it is about 25x.",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "Insiders own just over 10%, no founder in charge, and stock options add about 2% more shares a year.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 11.4,
+                "grade": "ok",
+                "explain": "Insiders own about 11.4% (StockAnalysis); the 2026 proxy puts directors and officers at 13.5% counting options. Vice-chair R. Joseph Jackson holds 4.2%, chair Joshua Horowitz 3.1% and CEO John Suzuki 2.8%.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 15,
+          "multipleNow": 17,
+          "multipleFair": 20,
+          "explain": "If profit grew 15% a year for 20 years it would rise about 16x; going from 17x to 20x profit adds about 1.2x, so roughly 19x in total. A 100x outcome needs about 26% yearly profit growth for 20 years, far beyond the company's own plan, so think of this as a possible multi-bagger, not a likely 100-bagger."
+        },
+        "priceHistory": [
+          {
+            "label": "2023-12",
+            "value": 12.23
+          },
+          {
+            "label": "2024-01",
+            "value": 11.9
+          },
+          {
+            "label": "2024-02",
+            "value": 11.81
+          },
+          {
+            "label": "2024-03",
+            "value": 14.6
+          },
+          {
+            "label": "2024-04",
+            "value": 14.06
+          },
+          {
+            "label": "2024-05",
+            "value": 13.26
+          },
+          {
+            "label": "2024-06",
+            "value": 12.8
+          },
+          {
+            "label": "2024-07",
+            "value": 12.88
+          },
+          {
+            "label": "2024-08",
+            "value": 22.45
+          },
+          {
+            "label": "2024-09",
+            "value": 21.77
+          },
+          {
+            "label": "2024-10",
+            "value": 27.99
+          },
+          {
+            "label": "2024-11",
+            "value": 33.18
+          },
+          {
+            "label": "2024-12",
+            "value": 34.29
+          },
+          {
+            "label": "2025-01",
+            "value": 33.46
+          },
+          {
+            "label": "2025-02",
+            "value": 30.5
+          },
+          {
+            "label": "2025-03",
+            "value": 39.22
+          },
+          {
+            "label": "2025-04",
+            "value": 44.62
+          },
+          {
+            "label": "2025-05",
+            "value": 42.87
+          },
+          {
+            "label": "2025-06",
+            "value": 47.13
+          },
+          {
+            "label": "2025-07",
+            "value": 38.84
+          },
+          {
+            "label": "2025-08",
+            "value": 70.78
+          },
+          {
+            "label": "2025-09",
+            "value": 84.48
+          },
+          {
+            "label": "2025-10",
+            "value": 74.71
+          },
+          {
+            "label": "2025-11",
+            "value": 63.99
+          },
+          {
+            "label": "2025-12",
+            "value": 74.59
+          },
+          {
+            "label": "2026-01",
+            "value": 76.28
+          },
+          {
+            "label": "2026-02",
+            "value": 87.09
+          },
+          {
+            "label": "2026-03",
+            "value": 74.63
+          },
+          {
+            "label": "2026-04",
+            "value": 96.36
+          },
+          {
+            "label": "2026-05",
+            "value": 82.55
+          },
+          {
+            "label": "2026-06",
+            "value": 85.98
+          },
+          {
+            "label": "2026-07",
+            "value": 80
+          },
+          {
+            "label": "2026-08",
+            "value": 72.37
+          },
+          {
+            "label": "2026-09",
+            "value": 74.49
+          },
+          {
+            "label": "2026-10",
+            "value": 68.23
+          },
+          {
+            "label": "2026-11",
+            "value": 57.85
+          }
+        ],
+        "bull": [
+          "A real turnaround: gross margin from about 20% (2022) to about 51% (2026) and net income from a $11.6M loss to a $13.5M profit (2025).",
+          "Debt-free with $29M of cash, so it can fund new radios, buy back shares ($8.4M still authorised) and survive bad years.",
+          "About 90% of the wildfire-radio niche, the Forest Service's go-to supplier, with a dealer network now reaching smaller counties.",
+          "Cheap if the plan works: about 17x last year's profit, while the 2030 plan aims for about $13 of earnings per share."
+        ],
+        "bear": [
+          "Federal agencies were over 60% of last quarter's sales; losing or delaying a Forest Service order would hit hard.",
+          "Motorola Solutions holds well over half the market and has far more money, salespeople and products.",
+          "Growth slowed to 3.6%, backlog fell to $14.2M, and 2026 earnings guidance was cut after the October roof collapse.",
+          "Stock options add about 2% more shares a year, and insiders own only just over 10%; no founder has their fortune on the line."
+        ],
+        "mustGoRight": [
+          "The BKR 9500 radio gets approved and ships in volume in early 2027.",
+          "State and local agencies buy more, so BK depends less on federal orders.",
+          "Gross margin stays at 50% or above.",
+          "Software (like InteropONE) grows into steady, repeating revenue."
+        ],
+        "killSwitches": [
+          "The BKR 9500 slips past mid-2027.",
+          "Gross margin falls below 45%.",
+          "The Forest Service moves a big order to another supplier, or backlog falls again in 2026.",
+          "2027 guidance shows falling sales.",
+          "Diluted shares grow more than 3% a year, or insiders sell on the open market."
+        ],
+        "sources": [
+          {
+            "title": "BK Technologies Q3 2026 results (SEC exhibit 99.1, Nov 12, 2026)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000002186/000143774926036338/ex_1044104.htm"
+          },
+          {
+            "title": "BK Technologies FY2025 10-K summary (StockTitan)",
+            "url": "https://www.stocktitan.net/sec-filings/BKTI/10-k-bk-technologies-corp-files-annual-report-182c1e051bf7.html"
+          },
+          {
+            "title": "BK Technologies Q4 and full-year 2025 results",
+            "url": "https://finviz.com/news/336725/bk-technologies-reports-fourth-quarter-and-full-year-2025-results-above-guidance"
+          },
+          {
+            "title": "BK Technologies Vision 2030 Investor Day (Yahoo Finance)",
+            "url": "https://finance.yahoo.com/markets/stocks/articles/bk-technologies-vision-2030-investor-101617325.html"
+          },
+          {
+            "title": "BK Technologies 2026 proxy statement",
+            "url": "https://financialfilings.com/filings/bk-technologies-corp/proxy-solicitation-information-statement/2026/35698447/"
+          },
+          {
+            "title": "BKTI statistics (StockAnalysis)",
+            "url": "https://stockanalysis.com/stocks/bkti/statistics/"
+          },
+          {
+            "title": "BKTI financials (StockAnalysis)",
+            "url": "https://stockanalysis.com/stocks/bkti/financials/"
+          },
+          {
+            "title": "Partial roof collapse at headquarters (Panabee)",
+            "url": "https://www.panabee.com/news/bk-technologies-reports-partial-roof-collapse-at-florida-headquarters"
+          },
+          {
+            "title": "Q3 2026: record revenue but slowing growth and a guidance cut (Finviz)",
+            "url": "https://finviz.com/news/421892/bk-technologies-posts-record-q3-revenue-but-slowing-growth-and-a-roof-collapse-guidance-cut-overshadow-the-quarter"
+          },
+          {
+            "title": "BKTI price history (StockScan)",
+            "url": "https://stockscan.io/stocks/BKTI/price-history"
+          },
+          {
+            "title": "BKTI monthly prices (Digrin)",
+            "url": "https://www.digrin.com/stocks/detail/BKTI/price"
+          },
+          {
+            "title": "BK Technologies FY2020 10-K (SEC)",
+            "url": "https://sec.gov/Archives/edgar/data/2186/000165495421002287/bkti_10k.htm"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-06",
+            "title": "Why Claude picked it",
+            "body": "A tiny Florida radio maker that turned itself around: gross margin went from about 20% in 2022 to about 51% in 2026, it has no debt, and it now earns a high return on its money. The stock fell about 43% from its 2026 high to $59.55 after a storm damaged its headquarters and it cut this year's guidance, so it costs about 17x last year's profit. Insiders own just over our 10% bar (about 11-13.5%, counting options), and there is no founder in charge, so this is a 'cheap, profitable underdog' pick rather than a classic owner-operator.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
