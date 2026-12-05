@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { findLesson, finishLesson, LESSONS, lessonAfter, lessonSteps, readProgress, resetProgressCache, summarize } from './course.ts';
+import { METRIC_META } from '@hb/shared';
+import { EXTRA_SPOTS, findLesson, finishLesson, LESSONS, lessonAfter, lessonSteps, readProgress, resetProgressCache, summarize } from './course.ts';
 import { findTerm } from './learn.ts';
 
 const mem = new Map<string, string>();
@@ -25,6 +26,20 @@ describe('course content', () => {
 
   it('figures have one symbol between each pair of numbers', () => {
     for (const l of LESSONS) for (const p of l.pages) if (p.figure) expect(p.figure.ops).toHaveLength(p.figure.items.length - 1);
+  });
+
+  it('"Try it" points only at things the app marks (metric keys, engines, road)', () => {
+    const spots = new Set<string>([...Object.keys(METRIC_META), ...EXTRA_SPOTS]);
+    for (const l of LESSONS) {
+      const p = l.tryIt.place;
+      if ('focus' in p) for (const f of p.focus ?? []) expect(spots.has(f), `${l.id} → ${f}`).toBe(true);
+    }
+  });
+
+  it('the price-tag maths holds: 3× more profit at a third of the price tag is flat; −50% needs +100%', () => {
+    expect(3 * (20 / 60)).toBeCloseTo(1);
+    expect(0.5 * 2).toBe(1);
+    expect(1 - 100 / 150).toBeCloseTo(1 / 3);
   });
 
   it('the compounding claim holds: 26% a year for 20 years is about 100×', () => {

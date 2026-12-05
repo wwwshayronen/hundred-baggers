@@ -30,10 +30,10 @@ const TABS: { route: Route; label: string; icon: IconName }[] = [
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
     case 'today': return <TodayScreen />;
-    case 'report': return <ReportScreen id={route.id} key={route.id} />;
+    case 'report': return <ReportScreen id={route.id} tab={route.tab} focus={route.focus} key={`${route.id}/${route.tab ?? ''}/${route.focus?.join() ?? ''}`} />;
     case 'compare': return <CompareScreen a={route.a} b={route.b} key={`${route.a}/${route.b ?? ''}`} />;
     case 'portfolio': return <PortfolioScreen />;
-    case 'simulate': return <SimulateScreen />;
+    case 'simulate': return <SimulateScreen focus={route.focus} key={route.focus?.join() ?? ''} />;
     case 'history': return <HistoryScreen />;
     case 'setup': return <SetupScreen section={route.section} />;
     case 'lesson': return <LessonScreen id={route.id} key={route.id} />;

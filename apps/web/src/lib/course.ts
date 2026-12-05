@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import type { ReportTab } from '../app/routes.ts';
 import { storage } from './storage.ts';
 
 /**
@@ -43,8 +44,21 @@ export interface Lesson {
   /** The one thing to remember, shown when the lesson is done. */
   takeaway: string;
   /** Where to see the idea on a real company in the app. */
-  tryIt: { label: string; hint: string; to: 'today' | 'simulate' | 'portfolio' | 'history' };
+  tryIt: { label: string; hint: string; place: TryPlace };
 }
+
+/**
+ * The exact spot a lesson's "Try it" opens. `report` means today's pick (or the Today
+ * screen when there is none); `focus` names what to point out there — metric keys on
+ * Numbers, "engines" on Story, "road" on Simulate (elements marked `data-spot`).
+ */
+export type TryPlace =
+  | { screen: 'report'; tab: ReportTab; focus?: string[] }
+  | { screen: 'simulate'; focus?: string[] }
+  | { screen: 'portfolio' | 'history' };
+
+/** Spots a lesson may point at outside the metric keys. */
+export const EXTRA_SPOTS = ['engines', 'road'] as const;
 
 export const LESSONS: Lesson[] = [
   {
@@ -81,7 +95,7 @@ export const LESSONS: Lesson[] = [
       ],
     },
     takeaway: 'Small company + growth that lasts for many years + your patience. All three are needed.',
-    tryIt: { label: 'See today’s small company', hint: 'Check its size under Numbers → “Company size”.', to: 'today' },
+    tryIt: { label: 'See how big today’s company is', hint: 'Opens its numbers at “Company size”.', place: { screen: 'report', tab: 'numbers', focus: ['marketCap'] } },
   },
   {
     id: 'two-engines',
@@ -117,7 +131,7 @@ export const LESSONS: Lesson[] = [
       ],
     },
     takeaway: 'Share price ≈ profit × the price tag on each $1 of profit. Look for both to grow — and beware a price tag that’s already high.',
-    tryIt: { label: 'Try the two engines on today’s pick', hint: 'Full research → Story: move the dials and watch the result.', to: 'today' },
+    tryIt: { label: 'Try the two engines on today’s pick', hint: 'Opens “How it could get to 100×” — move the dials and watch.', place: { screen: 'report', tab: 'story', focus: ['engines'] } },
   },
   {
     id: 'real-money',
@@ -152,7 +166,114 @@ export const LESSONS: Lesson[] = [
       ],
     },
     takeaway: 'Look for companies that earn a lot on every dollar they invest — and turn that into real cash.',
-    tryIt: { label: 'Check these numbers on today’s pick', hint: 'Full research → Numbers → “Return on capital”.', to: 'today' },
+    tryIt: { label: 'Check these numbers on today’s pick', hint: 'Opens its numbers at “Return on capital” and “Free cash flow”.', place: { screen: 'report', tab: 'numbers', focus: ['roic', 'freeCashFlow'] } },
+  },
+  {
+    id: 'owners-and-survival',
+    title: 'Owners who last',
+    summary: 'Bosses with skin in the game, and surviving bad years',
+    minutes: 3,
+    pages: [
+      {
+        title: 'The boss owns a real piece',
+        body: 'When the people running a company own a big slice of it, their money goes up and down with yours. They tend to think in decades, spend carefully, and avoid risky bets that only look good for one year.',
+        figure: { items: [{ value: '15%', label: 'founder-led small company', tone: 'good' }, { value: 'under 1%', label: 'typical big-company boss', tone: 'muted' }], ops: ['vs'], caption: 'How much of the company the boss owns' },
+        term: 'insiderOwnership',
+      },
+      {
+        title: 'Your slice shouldn’t shrink',
+        body: 'Companies can print new shares to raise money or pay staff. Each new share makes your slice of the company smaller. A little is normal; a lot, year after year, quietly eats your return.',
+        figure: { items: [{ value: '100M', label: 'shares this year', tone: 'muted' }, { value: '150M', label: 'shares in 3 years', tone: 'bad' }], ops: ['→'], caption: 'Your slice is now a third smaller' },
+        term: 'shareCount',
+      },
+      {
+        title: 'Cash to survive a bad year',
+        body: 'Every company hits a bad year. One with more cash than debt can keep going and even buy rivals cheaply. One with heavy debt may have to sell new shares at a low price — or go under — just before things get better.',
+        points: ['More cash than debt: can wait out a storm', 'Lots of debt: a bad year can be the last one'],
+        term: 'netCash',
+      },
+    ],
+    check: {
+      prompt: 'Which boss is most likely to think like you, a shareholder?',
+      options: [
+        { text: 'A founder who owns 20% of the company and takes a modest salary', correct: true, why: 'Most of their wealth is the same shares you own, so they win only when you win.' },
+        { text: 'A hired boss with a huge salary who owns almost no shares', why: 'They get paid well whether the share price rises or falls, so their interests and yours can drift apart.' },
+        { text: 'It doesn’t matter, as long as the boss is famous', why: 'Fame doesn’t pay you. What the boss owns tells you more about how they’ll act.' },
+      ],
+    },
+    takeaway: 'Look for bosses who own a real piece, a share count that isn’t ballooning, and more cash than debt.',
+    tryIt: { label: 'Check who owns today’s pick', hint: 'Opens its numbers at “Owned by insiders”, “Share dilution” and “Cash minus debt”.', place: { screen: 'report', tab: 'numbers', focus: ['insiderOwnership', 'shareCount', 'netCash'] } },
+  },
+  {
+    id: 'price-you-pay',
+    title: 'The price you pay',
+    summary: 'Why a great company can still be a bad buy',
+    minutes: 3,
+    pages: [
+      {
+        title: 'Great company, bad buy',
+        body: 'Remember engine 2: the price tag on each $1 of profit. If you buy when that price tag is very high, it can shrink later — and wipe out years of real growth.',
+        figure: { items: [{ value: '3×', label: 'more profit', tone: 'good' }, { value: '⅓×', label: 'price tag', tone: 'bad' }, { value: '1×', label: 'share price', tone: 'muted' }], ops: ['×', '='], caption: 'Profit tripled, but the price tag fell from 60× to 20× profit. The share price went nowhere.' },
+        term: 'twin-engines',
+      },
+      {
+        title: 'Reading the price tag',
+        body: 'The app compares the company’s total price with the free cash it makes each year. “Price / free cash flow” of 15 means you pay $15 for every $1 of cash the business brings in a year. Lower is cheaper.',
+        figure: { items: [{ value: '$15', label: 'you pay', tone: 'muted' }, { value: '$1', label: 'free cash a year' }], ops: ['for'], caption: 'Price / free cash flow of 15' },
+        term: 'priceToFcf',
+      },
+      {
+        title: 'Cheap for a reason?',
+        body: 'A low price tag is only a bargain if the business is healthy. Sometimes a stock is cheap because sales are shrinking or debt is piling up. Price and quality go together.',
+        points: ['Cheap and growing, with strong numbers: what the research looks for', 'Cheap and shrinking: often a trap', 'Very expensive: everything has to go right'],
+      },
+    ],
+    check: {
+      prompt: 'A wonderful company costs 80× its profit. A good, fast-growing one costs 15×. Which gives engine 2 more room to help you?',
+      options: [
+        { text: 'The wonderful one — great companies always win', why: 'At 80× the price tag is far more likely to shrink than grow, so even strong growth can be eaten up.' },
+        { text: 'The good one at 15×', correct: true, why: 'At 15× there’s room for investors to pay more later as the company proves itself — both engines can run.' },
+        { text: 'Neither — price doesn’t matter if you hold for years', why: 'Over many years profit matters most, but the price you start from still decides a big part of your result.' },
+      ],
+    },
+    takeaway: 'A good business at a fair price beats a wonderful business at any price.',
+    tryIt: { label: 'See today’s pick’s price tag', hint: 'Opens its numbers at “Price / free cash flow” and “Price / earnings”.', place: { screen: 'report', tab: 'numbers', focus: ['priceToFcf', 'peRatio'] } },
+  },
+  {
+    id: 'holding-and-selling',
+    title: 'Holding through the drops',
+    summary: 'Big falls are normal — and when to actually sell',
+    minutes: 3,
+    pages: [
+      {
+        title: 'Every big winner fell hard',
+        body: 'Many of the biggest winners fell by half or more on the way up — some of them several times. Holding a future 100-bagger means sitting through falls that feel like the end.',
+        figure: { items: [{ value: '−50%', label: 'a fall on the way', tone: 'bad' }, { value: '+100%', label: 'needed just to get back', tone: 'muted' }], ops: ['→'] },
+        term: 'drawdown',
+      },
+      {
+        title: 'Sell the story, not the price',
+        body: 'When the price drops, the useful question isn’t “will it fall more?” but “is the reason I bought it still true?” Write that reason down when you buy, and check it every few months.',
+        points: ['Price down, story still true: the method says keep holding', 'Story broken (growth stopped, debt piling up, owners selling): time to rethink', 'Price up a lot: not by itself a reason to sell'],
+        term: 'thesis',
+      },
+      {
+        title: 'Never bet it all on one',
+        body: 'Small companies fail more often than big ones, and even good research is wrong a lot. Spreading your money over several companies means one failure hurts but doesn’t sink you. Only use money you can leave alone for years.',
+        points: ['About 10 small positions, like the app’s “My 10”', 'No borrowed money: a deep fall could wipe you out'],
+        term: 'diversification',
+      },
+    ],
+    check: {
+      prompt: 'A stock you own falls 40% in a month, but its sales and profits keep growing as planned. What does the 100-bagger method suggest?',
+      options: [
+        { text: 'Sell now, before it falls further', why: 'Selling on price alone is how most people miss their 100-baggers. The business itself hasn’t changed.' },
+        { text: 'Check the story — if it’s still true, keep holding', correct: true, why: 'Prices swing far more than businesses do. If the reason you bought it still holds, the drop is the bumpy road, not a broken story.' },
+        { text: 'Borrow money to buy much more', why: 'Never borrow to buy small, risky stocks. Another fall could force you to sell at the worst time.' },
+      ],
+    },
+    takeaway: 'Expect big drops. Sell when the story breaks, not when the price falls — and only invest money you can leave alone for years.',
+    tryIt: { label: 'Ride a 100-bagger’s bumpy road', hint: 'Opens Simulate at “The bumpy road to 100×” — would you have held on?', place: { screen: 'simulate', focus: ['road'] } },
   },
 ];
 

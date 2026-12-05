@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import type { Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
-import { href, navigate } from '../../app/router.ts';
+import { href, navigate, type ReportTab } from '../../app/router.ts';
 import { buildOverview } from '../../lib/overview.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { ScoreRing } from '../../ui/ScoreRing.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { useToast } from '../../ui/Toast.tsx';
+import { useSpotlight } from '../../ui/spotlight.ts';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { DeepDivesTab } from './DeepDivesTab.tsx';
 import { NumbersTab } from './NumbersTab.tsx';
@@ -15,7 +16,7 @@ import { ResearchTrust } from './ResearchTrust.tsx';
 import { RisksTab } from './RisksTab.tsx';
 import { StoryTab } from './StoryTab.tsx';
 
-type Tab = 'story' | 'numbers' | 'risks' | 'dives';
+type Tab = ReportTab;
 
 export function CopyOverviewButton({ report, label = false }: { report: Report; label?: boolean }) {
   const toast = useToast();
@@ -32,9 +33,10 @@ export function CopyOverviewButton({ report, label = false }: { report: Report; 
     : <button className="icon-btn" onClick={copy} aria-label="Copy overview for another AI agent"><Icon name="copy" size={18} /></button>;
 }
 
-export function ReportScreen({ id }: { id: string }) {
+export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?: Tab; focus?: string[] }) {
   const { data: report, error } = useResource(`report:${id}`, () => api.report(id));
-  const [tab, setTab] = useState<Tab>('story');
+  const [tab, setTab] = useState<Tab>(initialTab ?? 'story');
+  useSpotlight(focus, !!report);
 
   if (error) return <main className="screen"><p className="muted">{error.message}</p></main>;
   if (!report) return <main className="screen"><div className="skeleton" style={{ height: 120 }} /><div className="skeleton" style={{ height: 320 }} /></main>;

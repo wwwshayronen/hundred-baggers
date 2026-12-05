@@ -106,7 +106,7 @@
 .metric {
   text-align: left; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 12px; display: flex; flex-direction: column; gap: 6px; min-height: 96px;
-  transition: transform 160ms var(--ease), border-color 160ms;
+  transition: transform 160ms var(--ease), border-color 160ms, box-shadow 250ms var(--ease);
 }
 .metric:active { transform: scale(0.98); }
 .metric:hover { border-color: var(--line-strong); }
@@ -669,3 +669,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .course-meta { flex: none; font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .lesson-feedback { color: var(--text); }
 .btn.primary:disabled { background: var(--surface-2); color: var(--muted); border-color: var(--line-strong); opacity: 1; }
+
+/* Pointing something out after a "Try it" link (ui/spotlight.ts) */
+:where([data-spot]) { transition: box-shadow 250ms var(--ease); }
+.spotlight { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--accent-soft); border-color: transparent; }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { href, navigate } from '../../app/router.ts';
-import { findLesson, finishLesson, LESSONS, lessonAfter, lessonSteps, type Lesson, type LessonFigure, type LessonPage } from '../../lib/course.ts';
+import { api, useResource } from '../../api/index.ts';
+import { href, navigate, type Route } from '../../app/router.ts';
+import { findLesson, finishLesson, LESSONS, lessonAfter, lessonSteps, type Lesson, type LessonFigure, type LessonPage, type TryPlace } from '../../lib/course.ts';
 import { findTerm } from '../../lib/learn.ts';
 import { Icon } from '../../ui/Icon.tsx';
 
@@ -60,6 +61,9 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
   };
 
   const after = lessonAfter(lesson.id);
+  // "Try it" on today's pick: load it early so the link is exact by the time the lesson ends.
+  const { data: today } = useResource('today', api.today);
+  const todayId = today?.report?.id;
 
   return (
     <main className="screen lesson">
@@ -117,7 +121,7 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
               <div className="label-s">Remember</div>
               <p>{lesson.takeaway}</p>
             </div>
-            <a className="lesson-try" href={href({ name: lesson.tryIt.to })}>
+            <a className="lesson-try" href={href(tryRoute(lesson.tryIt.place, todayId))}>
               <span className="lesson-try-icon" aria-hidden="true"><Icon name="sparkle" size={18} /></span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <b>{lesson.tryIt.label}</b>
@@ -148,6 +152,15 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
       </footer>
     </main>
   );
+}
+
+/** Where a lesson's "Try it" goes. Without today's pick yet, the Today screen is the honest fallback. */
+function tryRoute(place: TryPlace, todayId: string | undefined): Route {
+  switch (place.screen) {
+    case 'report': return todayId ? { name: 'report', id: todayId, tab: place.tab, focus: place.focus } : { name: 'today' };
+    case 'simulate': return { name: 'simulate', focus: place.focus };
+    default: return { name: place.screen };
+  }
 }
 
 function ReadPage({ page, eyebrow, headingRef }: { page: LessonPage; eyebrow: string; headingRef: RefObject<HTMLHeadingElement | null> }) {

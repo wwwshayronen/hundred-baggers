@@ -6,6 +6,7 @@ import { DEFAULT_INPUTS, isOrdered, runSimulation, sortScenarios, tryUpdateScena
 import { useToast } from '../../ui/Toast.tsx';
 import { storage } from '../../lib/storage.ts';
 import { Segmented } from '../../ui/Segmented.tsx';
+import { useSpotlight } from '../../ui/spotlight.ts';
 import { BumpyRoad } from './BumpyRoad.tsx';
 import { ScenarioEditor } from './ScenarioEditor.tsx';
 
@@ -26,7 +27,8 @@ function Slider({ id, label, value, min, max, step, format, onChange }: {
   );
 }
 
-export function SimulateScreen() {
+export function SimulateScreen({ focus }: { focus?: string[] } = {}) {
+  useSpotlight(focus);
   const [inputs, setInputs] = useState<SimInputs>(() => {
     const saved = storage.get('hb.sim', DEFAULT_INPUTS);
     return isOrdered(saved.scenarios) ? saved : sortScenarios(saved);
