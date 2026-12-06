@@ -1,6 +1,69 @@
 # Week of 2026-12-04 — feature plan
 
-## Current feature: The 100-bagger course
+## Current feature: "Thinking of selling?" — a calm check before you sell
+
+### Problem & job to be done
+*"When a stock I own drops (or jumps), I want a quick, honest way to tell whether I have a real reason to sell,
+so I don't throw away a future winner in a panic — and if I do sell, I want to remember why."*
+
+### Evidence from the current app
+- In a holding's sheet, **"Remove from my 10" was one tap** — no pause, no question, no record of why. The only
+  thing the app kept was "watchlist".
+- The app already has every ingredient for a good decision, but scattered: "Why you bought it" (holding sheet),
+  "Is the story still true?" (quarterly check), the bumpy road (Simulate), lesson 6 (holding through drops).
+  Nothing brings them together at the one moment they matter: when the user is about to sell.
+- The method's core claim (lesson 6, research guide): the biggest way to miss a 100-bagger is selling during a drop
+  or right after a gain; the right reason to sell is a broken story.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **"Thinking of selling?" guided check** — reason → what the method says + your own reasons & story check → your call, with a "why I sold" record | 6 | 3 | 0.8 | 3 | **4.8** |
+| Decision journal timeline (every buy/watch/pass/sell with your words, revisit later) | 6 | 2 | 0.7 | 3 | 2.8 |
+| Portfolio performance in money (buy price, gain vs index) | 6 | 2 | 0.4 | 4 | 1.2 — no live price feed |
+| Weekly recap notification ("what changed in your 10") | 6 | 1 | 0.5 | 3 | 1.0 — needs pipeline changes |
+
+### The experience
+1. In a holding (My 10 → tap a stock), the destructive "Remove from my 10" becomes **"Thinking of selling?"**.
+2. **Why** (full screen, no tab bar, 3-step progress): "What's making you think about selling?" — 7 plain reasons
+   (price dropped · went up a lot · something about the company changed · a better idea · I need the money ·
+   not sure anymore · added by mistake). One tap, then Continue.
+3. **Think it through**: a calm label for how the method treats that reason (*Usually a reason to hold* / *A sound
+   reason to sell* / *It depends*), one short explanation, **your own words from when you bought it**, 2–3 honest
+   questions, the **story check-up right there** (or a one-line status when the research can't load), and links that
+   help for that reason (bumpy road, lesson 6, Numbers → price, Compare).
+4. **Your call**: Keep holding, or Sell and free the slot — with an optional "why, in a few words" that is kept on the
+   watchlist as "Sold — <reason>. <your words>". Clear note: *the app never trades; sell in your broker app*.
+   "Added by mistake" skips step 3.
+- States: loading skeleton; empty/unknown slot → "That slot is empty now" + back; can't load → retry message;
+  close (✕ / Esc) keeps everything as it is. Works the same in demo mode.
+
+### Success signal
+- Share of sell checks that end in **Keep**, by reason — target ≥ 50% for "price dropped" (the panic case).
+- ≥ 70% of sells carry a reason; users who kept after a drop are still holding 3 months later.
+- No rise in "how do I remove a stock" confusion (the flow stays ≤ 3 taps for "added by mistake").
+
+### Milestones (one run each)
+- [x] M1 — Pure `sellCheck` logic (reasons, guidance per reason with this holding's own story, steps, "why I sold"
+      note) + tests; full-screen flow at `#/sell/<slot>` (why → think → call), entry from the holding sheet, sell
+      saves the reason to the watchlist note, keep changes nothing; smoke test + 320px check.
+- [ ] M2 — Remember it: "Sold" shows as its own state on History / the report ("You sold after 5 months — reason"),
+      and "kept after a drop" moments are saved on the holding and shown in its sheet ("You thought about selling
+      on 3 Dec and kept it"); demo data for both.
+- [ ] M3 — Make each reason sharper: "something changed" lets you tick which "rethink if" item happened; "better
+      idea" lets you pick the other stock and opens Compare with both; "need the money" mentions selling part.
+- [ ] M4 — Polish: copy review against the research guide, a11y (screen reader, keyboard, 200% zoom), motion,
+      final screenshots.
+
+### Non-goals
+Trading or broker links; price alerts; telling anyone to buy or sell; scores for "good" decisions.
+
+### References
+Mobbin unavailable again (paid plan required). Patterns from well-known apps: Robinhood's and Public's sell order
+review (a dedicated full-screen confirm step with a clear, distinct sell button), Duolingo-style one-question-per-page
+with segmented progress, and the cooling-off pattern from Monzo's gambling block — gentle friction plus reflection, not a hard block. Adapted to the app's calm, dark style.
+
+## Feature 1 (done): The 100-bagger course
 
 ### Problem & job to be done
 *"When I open a company's research and see 'return on capital 27%' or 'two engines', I want to understand the
@@ -63,3 +126,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-05 — M2: lessons 4–6 (owners who last, the price you pay, holding through the drops); every "Try it" now opens the exact spot (today's pick → Numbers/Story with the numbers pointed out, or Simulate → bumpy road) via `#/report/<id>/<tab>/<focus>` and `#/simulate/road`; routes split into a pure, tested `routes.ts`. Next: M3 "Next lesson" card on Today + progress saved to the account.
 - 2026-12-06 — M3: "Next lesson" card on Today (Start here → Keep learning · n of 6, one primary action, "Not now" hides it 3 days, gone once the course is done); progress now syncs to the account at `users/{uid}/learn/course` (merge-only, earliest finish wins; a different account on the same device starts from its own progress; works offline) — no rules change needed. Tests for merge/sync/snooze + smoke steps. Next: M4 polish (copy review, a11y at 200% zoom/screen reader, final shots).
 - 2026-12-06 — M4 (feature complete): a real "course complete" moment — the last lesson's done page says so and shows the whole course in 6 lines, and the finished course card keeps it as "All 6 ideas on one page"; after a lesson, "Next lesson" skips ones already done; screen readers hear figures as sentences ("26% growth a year for 20 years becomes ≈100× bigger") and the lesson count as words; no sideways scrolling at 320px / 200% zoom (smoke-checked on every page of every lesson), smaller figures on narrow screens; copy fix (the compounding figure no longer reads as a multiplication); readable answers after a right pick, hover states, a quick check-mark pop and feedback fade (off with reduced motion); fixed a console error when tapping between screens quickly (skipped view transitions). Next: pick the week's next feature.
+- 2026-12-06 — Feature 2 "Thinking of selling?" M1: `lib/sellCheck.ts` + tests; full-screen check at `#/sell/<slot>` (why → think it through with your own reasons, the story check and the right links → keep or sell with a reason kept on the watchlist); replaces one-tap "Remove from my 10"; smoke steps incl. 320px. Next: M2 remember sells and "kept it" moments.

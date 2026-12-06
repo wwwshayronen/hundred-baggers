@@ -51,8 +51,12 @@ export const demoApi: Api = {
     await wait(null);
   },
   portfolio: () => wait(state.portfolio),
-  async removeHolding(slot) {
+  async removeHolding(slot, note) {
+    const h = state.portfolio.find((p) => p.slot === slot);
     state.portfolio = state.portfolio.filter((p) => p.slot !== slot);
+    const summary = h && state.history.find((x) => x.id === h.reportId);
+    if (summary) Object.assign(summary, { status: 'watchlist', decisionNote: note?.trim() || undefined, decidedAt: new Date().toISOString() });
+    if (h && state.report.id === h.reportId) Object.assign(state.report, { status: 'watchlist', decisionNote: note?.trim() || undefined });
     await wait(null);
   },
   async updateHoldingNote(slot, note) {

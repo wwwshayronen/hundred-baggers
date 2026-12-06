@@ -13,17 +13,17 @@ import { StoryCheckCard } from './StoryCheckCard.tsx';
  * Check-up for one holding: your own reasons for buying (editable at any time),
  * and a quarterly "is the story still true?" check-up against the research's lists.
  */
-export function HoldingSheet({ holding, onClose, onRemove }: {
-  holding: PortfolioItem | null; onClose: () => void; onRemove: (h: PortfolioItem) => void;
+export function HoldingSheet({ holding, onClose }: {
+  holding: PortfolioItem | null; onClose: () => void;
 }) {
   return (
     <Sheet open={!!holding} onClose={onClose} title={holding ? `${holding.ticker} · ${holding.name}` : ''}>
-      {holding && <HoldingBody key={holding.slot} holding={holding} onClose={onClose} onRemove={onRemove} />}
+      {holding && <HoldingBody key={holding.slot} holding={holding} onClose={onClose} />}
     </Sheet>
   );
 }
 
-function HoldingBody({ holding: h, onClose, onRemove }: { holding: PortfolioItem; onClose: () => void; onRemove: (h: PortfolioItem) => void }) {
+function HoldingBody({ holding: h, onClose }: { holding: PortfolioItem; onClose: () => void }) {
   const { data: report } = useResource(`report:${h.reportId}`, () => api.report(h.reportId));
   const [note, setNote] = useState(h.note);
   const [editing, setEditing] = useState(false);
@@ -85,7 +85,7 @@ function HoldingBody({ holding: h, onClose, onRemove }: { holding: PortfolioItem
       )}
 
       <a className="btn block" href={href({ name: 'report', id: h.reportId })} onClick={onClose}>Open the research</a>
-      <button className="btn ghost block bad" onClick={() => onRemove(h)}><Icon name="trash" size={18} /> Remove from my 10</button>
+      <a className="btn ghost block" href={href({ name: 'sell', slot: h.slot })} onClick={onClose}>Thinking of selling?</a>
     </div>
   );
 }

@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { PORTFOLIO_SIZE } from '@hb/shared';
-import { api, invalidate, useResource } from '../../api/index.ts';
+import { api, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import { href } from '../../app/router.ts';
 import { relativeDay } from '../../lib/format.ts';
 import { checkTiming } from '../../lib/storyCheck.ts';
 import { benchItems, emptySlotLabel } from '../../lib/watchBench.ts';
 import { Icon } from '../../ui/Icon.tsx';
-import { useToast } from '../../ui/Toast.tsx';
 import { HoldingSheet } from './HoldingSheet.tsx';
 import { PortfolioHealth } from './PortfolioHealth.tsx';
 import { WatchBench } from './WatchBench.tsx';
@@ -19,7 +18,6 @@ export function PortfolioScreen() {
   const { data: reports } = useResource('reports', api.reports);
   const benchCount = reports ? benchItems(reports).length : 0;
   const [open, setOpen] = useState<PortfolioItem | null>(null);
-  const toast = useToast();
   // Follow the live item, so a saved note or check-up shows straight away in the open sheet.
   const openItem = open ? items.find((h) => h.slot === open.slot) ?? open : null;
   const scores = items.map((i) => i.fitScore).filter((x): x is number => x !== null);
@@ -31,13 +29,6 @@ export function PortfolioScreen() {
     el?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
   };
   const slots = Array.from({ length: PORTFOLIO_SIZE }, (_, i) => items.find((h) => h.slot === i + 1) ?? null);
-
-  const remove = async (h: PortfolioItem) => {
-    await api.removeHolding(h.slot);
-    invalidate('portfolio', 'today', 'reports');
-    setOpen(null);
-    toast(`${h.ticker} moved to your watchlist`);
-  };
 
   return (
     <main className="screen">
@@ -101,7 +92,7 @@ export function PortfolioScreen() {
       {!loading && <PortfolioHealth items={items} onOpen={setOpen} />}
 
 
-      <HoldingSheet holding={openItem} onClose={() => setOpen(null)} onRemove={remove} />
+      <HoldingSheet holding={openItem} onClose={() => setOpen(null)} />
     </main>
   );
 }

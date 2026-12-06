@@ -40,7 +40,8 @@ export interface Api {
   report(id: string): Promise<Report>;
   decide(id: string, d: Decision): Promise<void>;
   portfolio(): Promise<PortfolioItem[]>;
-  removeHolding(slot: number): Promise<void>;
+  /** Take a holding out of your 10; it goes to your watchlist, with `note` (why you sold) kept as your reason. */
+  removeHolding(slot: number, note?: string): Promise<void>;
   /** Rewrite "why I bought it" for a holding (your own thesis). */
   updateHoldingNote(slot: number, note: string): Promise<void>;
   /** Save an "is the story still true?" check-up for a holding (replaces the previous one). */

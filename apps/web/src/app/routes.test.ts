@@ -14,6 +14,7 @@ describe('routes', () => {
       { name: 'learn', term: 'roic' },
       { name: 'lesson', id: 'two-engines' },
       { name: 'setup', section: 'notify' },
+      { name: 'sell', slot: 3 },
     ];
     for (const r of routes) expect(parse(href(r))).toEqual(r.name === 'compare' ? r : JSON.parse(JSON.stringify(r)));
   });
@@ -22,6 +23,12 @@ describe('routes', () => {
     expect(parse('#/report/r1/nope/roic')).toEqual({ name: 'report', id: 'r1' });
     expect(parse('#/report/r1/story/')).toEqual({ name: 'report', id: 'r1', tab: 'story' });
     expect(parse('#/simulate/')).toEqual({ name: 'simulate' });
+  });
+
+  it('sends a bad sell slot back to My 10', () => {
+    expect(parse('#/sell/0')).toEqual({ name: 'portfolio' });
+    expect(parse('#/sell/abc')).toEqual({ name: 'portfolio' });
+    expect(parse('#/sell')).toEqual({ name: 'portfolio' });
   });
 
   it('survives broken encoding', () => {

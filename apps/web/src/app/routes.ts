@@ -12,7 +12,9 @@ export type Route =
   | { name: 'history' }
   | { name: 'setup'; section?: 'notify' }
   | { name: 'learn'; term?: string }
-  | { name: 'lesson'; id: string };
+  | { name: 'lesson'; id: string }
+  /** "Thinking of selling?" for the holding in this slot of My 10. */
+  | { name: 'sell'; slot: number };
 
 const dec = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
 const list = (s: string | undefined) => {
@@ -36,6 +38,7 @@ export function parse(hash: string): Route {
     }
     case 'compare': return id ? { name: 'compare', a: dec(id), b: id2 ? dec(id2) : undefined } : { name: 'history' };
     case 'lesson': return id ? { name: 'lesson', id: dec(id) } : { name: 'learn' };
+    case 'sell': { const slot = Number(id); return Number.isInteger(slot) && slot > 0 ? { name: 'sell', slot } : { name: 'portfolio' }; }
     case 'learn': return id ? { name: 'learn', term: dec(id) } : { name: 'learn' };
     case 'simulate': { const focus = list(id); return focus ? { name: 'simulate', focus } : { name: 'simulate' }; }
     case 'portfolio':
@@ -54,6 +57,7 @@ export function href(r: Route): string {
   }
   if (r.name === 'compare') return `#/compare/${encodeURIComponent(r.a)}${r.b ? `/${encodeURIComponent(r.b)}` : ''}`;
   if (r.name === 'lesson') return `#/lesson/${encodeURIComponent(r.id)}`;
+  if (r.name === 'sell') return `#/sell/${r.slot}`;
   if (r.name === 'learn') return `#/learn${r.term ? `/${encodeURIComponent(r.term)}` : ''}`;
   if (r.name === 'simulate') return `#/simulate${focusPart(r.focus)}`;
   if (r.name === 'setup' && r.section) return `#/setup/${r.section}`;

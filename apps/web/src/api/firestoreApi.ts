@@ -149,12 +149,12 @@ export const firestoreApi: Api = {
       .sort((a, b) => a.slot - b.slot);
   },
 
-  async removeHolding(slot) {
+  async removeHolding(slot, note) {
     const { db, uid } = await ctx();
     const ref = doc(db, `users/${uid}/holdings/${slot}`);
     const h = (await getDoc(ref)).data() as Holding | undefined;
     await deleteDoc(ref);
-    if (h) await setDecision(db, uid, h.reportId, 'watchlist');
+    if (h) await setDecision(db, uid, h.reportId, 'watchlist', note);
   },
 
   async updateHoldingNote(slot, note) {

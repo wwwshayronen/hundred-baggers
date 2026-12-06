@@ -251,6 +251,70 @@ const hideChrome2 = await page.addStyleTag({ content: '.tabbar, .demo-pill { vis
 await bench.screenshot({ path: `${out}/watch-bench.png` });
 await hideChrome2.evaluate((el) => el.remove());
 await page.screenshot({ path: `${out}/my10-bench.png`, fullPage: true });
+// "Thinking of selling?": reason → what the method says (your reasons, your story check) → your call
+{
+  await page.goto(`${url}/#/portfolio`);
+  await page.getByRole('button', { name: /TIDE/ }).first().click();
+  await page.getByRole('link', { name: 'Thinking of selling?' }).click();
+  await page.getByRole('heading', { name: 'What’s making you think about selling?' }).waitFor();
+  if (await page.locator('.tabbar').count()) errors.push('sell: tab bar shown in the sell check');
+  if (!(await page.getByRole('button', { name: 'Pick a reason' }).isDisabled())) errors.push('sell: could continue without a reason');
+  await page.getByRole('radio', { name: /The price dropped a lot/ }).click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-why.png` });
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'A lower price alone isn’t a reason to sell' }).waitFor();
+  await page.getByText('Usually a reason to hold').waitFor();
+  await page.getByText(/Every new port makes its data better/).waitFor(); // your own reasons, quoted
+  await page.getByText('Story mostly holds — 1 thing to find out').waitFor(); // the check-up saved above
+  await page.getByRole('heading', { name: 'Is the story still true?' }).waitFor(); // check right here
+  if ((await page.getByRole('link', { name: /See the bumpy road/ }).getAttribute('href')) !== '#/simulate/road') errors.push('sell: bumpy road link is wrong');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-think.png` });
+  await page.screenshot({ path: `${out}/sell-think-full.png`, fullPage: true });
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  await page.getByRole('radio', { name: /Keep holding/ }).click();
+  await page.getByRole('button', { name: 'Keep TIDE' }).click();
+  await page.getByText('You kept TIDE — nothing changed').waitFor();
+  await page.getByRole('button', { name: /TIDE/ }).first().waitFor();
+  // Selling for a broken story: the note goes with it to the watchlist, and the slot frees up
+  await page.goto(`${url}/#/sell/4`);
+  await page.getByRole('radio', { name: /Something about the company changed/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByText('A sound reason to sell').waitFor();
+  await page.getByText(/You didn’t write it down/).waitFor();
+  await page.getByText(/You last checked the story on/).waitFor(); // no research in the demo → one-line story status
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  await page.getByRole('radio', { name: /Sell and free the slot/ }).click();
+  await page.getByLabel(/Why, in a few words/).fill('Lost their biggest grocery chain');
+  await page.getByText('Kept on your watchlist as “Sold — something about the company changed. Lost their biggest grocery chain”', { exact: false }).waitFor();
+  await page.getByText(/This app never trades/).waitFor();
+  await page.waitForTimeout(3000); // let the "kept" toast go
+  await page.screenshot({ path: `${out}/sell-decide.png` });
+  await page.getByRole('button', { name: 'Sell — free slot 4' }).click();
+  await page.getByText('OKRA moved to your watchlist — slot 4 is free').waitFor();
+  if (await page.getByRole('button', { name: /OKRA/ }).count()) errors.push('sell: OKRA still in My 10');
+  // Added by mistake: straight to the call, two steps
+  await page.goto(`${url}/#/sell/6`);
+  await page.getByRole('radio', { name: /added it by mistake/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'Take PNTR out of your 10?' }).waitFor();
+  await page.getByRole('progressbar', { name: 'Sell check progress' }).and(page.locator('[aria-valuemax="2"]')).waitFor();
+  await page.getByRole('button', { name: 'Close — keep everything as it is' }).click();
+  await page.getByRole('button', { name: /PNTR/ }).first().waitFor();
+  // A slot that's empty, and a narrow screen
+  await page.goto(`${url}/#/sell/9`);
+  await page.getByText('That slot is empty now').waitFor();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${url}/#/sell/1`);
+  await page.getByRole('radio', { name: /It went up a lot/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.locator('.lesson-title').waitFor();
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide > 321) errors.push(`sell: think page is ${wide}px wide at 320px`);
+  await page.setViewportSize({ width: 390, height: 844 });
+}
 // Add sheet: one-tap reasons from the research
 await page.goto(`${url}/#/today`);
 await page.waitForTimeout(1000);

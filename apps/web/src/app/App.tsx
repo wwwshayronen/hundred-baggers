@@ -9,6 +9,7 @@ import { LessonScreen } from '../features/learn/LessonScreen.tsx';
 import { LearnScreen } from '../features/learn/LearnScreen.tsx';
 import { HistoryScreen } from '../features/history/HistoryScreen.tsx';
 import { PortfolioScreen } from '../features/portfolio/PortfolioScreen.tsx';
+import { SellCheckScreen } from '../features/portfolio/SellCheckScreen.tsx';
 import { ReportScreen } from '../features/report/ReportScreen.tsx';
 import { SetupScreen } from '../features/setup/SetupScreen.tsx';
 import { SimulateScreen } from '../features/simulate/SimulateScreen.tsx';
@@ -28,6 +29,9 @@ const TABS: { route: Route; label: string; icon: IconName }[] = [
   { route: { name: 'setup' }, label: 'Setup', icon: 'setup' },
 ];
 
+/** Screens that take the whole page for one job (no tab bar). */
+const FULL_SCREEN = new Set<Route['name']>(['lesson', 'sell']);
+
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
     case 'today': return <TodayScreen />;
@@ -38,6 +42,7 @@ function Screen({ route }: { route: Route }) {
     case 'history': return <HistoryScreen />;
     case 'setup': return <SetupScreen section={route.section} />;
     case 'lesson': return <LessonScreen id={route.id} key={route.id} />;
+    case 'sell': return <SellCheckScreen slot={route.slot} key={route.slot} />;
     case 'learn': return <LearnScreen term={route.term} key={route.term ?? ''} />;
   }
 }
@@ -66,8 +71,8 @@ export function App() {
           <Screen route={route} />
         )}
         {(demo || auth.status === 'signed-in') && introOpen && <IntroTour />}
-        {!introOpen && <InstallBanner aboveTabs={(demo || auth.status === 'signed-in') && route.name !== 'lesson'} />}
-        {(demo || auth.status === 'signed-in') && route.name !== 'lesson' && <nav className="tabbar" aria-label="Main">
+        {!introOpen && <InstallBanner aboveTabs={(demo || auth.status === 'signed-in') && !FULL_SCREEN.has(route.name)} />}
+        {(demo || auth.status === 'signed-in') && !FULL_SCREEN.has(route.name) && <nav className="tabbar" aria-label="Main">
           {TABS.map((t) => (
             <a key={t.label} href={href(t.route)} aria-current={route.name === t.route.name ? 'page' : undefined}>
               <Icon name={t.icon} size={21} />
