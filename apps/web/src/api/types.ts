@@ -48,7 +48,7 @@ export interface Api {
    */
   removeHolding(slot: number, opts?: { note?: string; reason?: string }): Promise<void>;
   /** Remember that you went through the sell check for a holding and kept it. */
-  recordKept(slot: number, reason: string): Promise<void>;
+  recordKept(slot: number, reason: string, opts?: { part?: boolean }): Promise<void>;
   /** Rewrite "why I bought it" for a holding (your own thesis). */
   updateHoldingNote(slot: number, note: string): Promise<void>;
   /** Save an "is the story still true?" check-up for a holding (replaces the previous one). */

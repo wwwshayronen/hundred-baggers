@@ -70,8 +70,9 @@ export const demoApi: Api = {
     if (h.reportId === demoTide.id) Object.assign(demoTide, call);
     await wait(null);
   },
-  async recordKept(slot, reason) {
-    state.portfolio = state.portfolio.map((p) => (p.slot === slot ? { ...p, kept: addKept(p.kept, { at: new Date().toISOString(), reason }) } : p));
+  async recordKept(slot, reason, opts) {
+    const m = { at: new Date().toISOString(), reason, ...(opts?.part ? { part: true } : {}) };
+    state.portfolio = state.portfolio.map((p) => (p.slot === slot ? { ...p, kept: addKept(p.kept, m) } : p));
     await wait(null);
   },
   async updateHoldingNote(slot, note) {

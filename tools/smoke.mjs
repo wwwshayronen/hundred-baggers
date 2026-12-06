@@ -340,6 +340,92 @@ await page.screenshot({ path: `${out}/my10-bench.png`, fullPage: true });
   if (wide > 321) errors.push(`sell: think page is ${wide}px wide at 320px`);
   await page.setViewportSize({ width: 390, height: 844 });
 }
+// "Thinking of selling?" — sharper per reason (M3), and coming back to an unfinished check
+{
+  // The 320px check above was left on its "think" step: opening the check again resumes there.
+  await page.goto(`${url}/#/portfolio`);
+  await page.goto(`${url}/#/sell/1`);
+  await page.getByRole('heading', { name: 'Selling winners early is how 100-baggers are missed' }).waitFor();
+  await page.getByRole('button', { name: 'Previous step' }).click();
+  // Something changed → tick which "rethink if" item actually happened
+  await page.getByRole('radio', { name: /Something about the company changed/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'What happened?' }).waitFor();
+  if (await page.getByRole('heading', { name: 'Is the story still true?' }).count()) errors.push('sell: story-broke shows the full check-up next to the tick list');
+  if (await page.locator('.sell-changed .story-verdict').count()) errors.push('sell: verdict shown before anything was ticked');
+  await page.getByRole('checkbox', { name: /Takes on new debt/ }).click();
+  await page.getByText('That’s on your “rethink if” list').waitFor();
+  if ((await page.getByRole('checkbox', { name: /Takes on new debt/ }).getAttribute('aria-checked')) !== 'true') errors.push('sell: tick not announced as checked');
+  await page.locator('.sell-changed').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -70));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-changed.png` });
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  await page.getByRole('radio', { name: /Sell and free the slot/ }).click();
+  await page.getByText('Kept on your watchlist as “Sold — something about the company changed: takes on new debt for another big purchase.”', { exact: false }).waitFor();
+  await page.getByRole('button', { name: 'Close — keep everything as it is' }).click();
+  await page.getByRole('button', { name: /TIDE/ }).first().waitFor();
+  // Closing clears the draft: the next check starts fresh
+  await page.goto(`${url}/#/sell/1`);
+  await page.getByRole('heading', { name: 'What’s making you think about selling?' }).waitFor();
+  // A better idea → pick the other stock (only ones outside your 10), then Compare opens with both
+  await page.getByRole('radio', { name: /I found a better idea/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'Which stock would take its place?' }).waitFor();
+  if (await page.locator('.sell-changed').getByText('In your 10', { exact: true }).count()) errors.push('sell: swap picker lists stocks already in your 10');
+  await page.locator('.sell-changed').getByRole('button', { name: /QUIL/ }).click();
+  await page.getByText('QUIL instead of TIDE').waitFor();
+  const cmp = page.getByRole('link', { name: /Compare TIDE and QUIL/ });
+  if ((await cmp.getAttribute('href')) !== '#/compare/d4/d5') errors.push(`sell: compare link is ${await cmp.getAttribute('href')}`);
+  await page.locator('.sell-changed').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -70));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-swap.png` });
+  await cmp.click();
+  await page.waitForURL(/#\/compare\/d4\/d5/);
+  await page.goBack();
+  await page.getByText('QUIL instead of TIDE').waitFor(); // back from Compare: same step, same pick
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  await page.getByRole('radio', { name: /Sell and free the slot/ }).click();
+  await page.getByText('“Sold — I found a better idea: swapping to QUIL.”', { exact: false }).waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /TIDE/ }).first().waitFor();
+  // Need the money → "sell only part" keeps it in your 10 and is remembered
+  await page.goto(`${url}/#/sell/2`);
+  await page.getByRole('radio', { name: /I need the money/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByText(/selling only what you need lets the rest keep working/).waitFor();
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  await page.getByRole('radio', { name: /Sell only part/ }).click();
+  await page.getByText(/doesn’t track amounts/).waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-part.png` });
+  await page.getByRole('button', { name: 'Keep MRLN in my 10' }).click();
+  await page.getByText('MRLN stays in your 10 — sell the part you need in your broker app').waitFor();
+  await page.getByRole('button', { name: /MRLN/ }).first().click();
+  const partCard = page.locator('section', { has: page.getByRole('heading', { name: 'Times you thought about selling' }) });
+  await partCard.getByText('Needed money — sold only part').waitFor();
+  await partCard.getByText('Kept some').waitFor();
+  await page.keyboard.press('Escape');
+  // Only the money reason offers "sell part"
+  await page.goto(`${url}/#/sell/2`);
+  await page.getByText(/and sold only part\./).waitFor();
+  await page.getByRole('radio', { name: /The price dropped a lot/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  if (await page.getByRole('radio', { name: /Sell only part/ }).count()) errors.push('sell: "sell part" offered for a price drop');
+  await page.getByRole('button', { name: 'Close — keep everything as it is' }).click();
+  // 320px: the tick list fits
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${url}/#/sell/1`);
+  await page.getByRole('radio', { name: /Something about the company changed/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'What happened?' }).waitFor();
+  const wide2 = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide2 > 321) errors.push(`sell: tick list is ${wide2}px wide at 320px`);
+  await page.getByRole('button', { name: 'Close — keep everything as it is' }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+}
 // Add sheet: one-tap reasons from the research
 await page.goto(`${url}/#/today`);
 await page.waitForTimeout(1000);

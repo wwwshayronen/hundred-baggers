@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from './course.ts';
 import {
-  SELL_REASONS, addKept, findReason, keptList, keptSummary, lastKeptLine, lastStory, sellGuide, sellSteps, soldLine, soldNote, soldReasonText, soldRecord, soldShort, type SellContext,
+  DRAFT_TTL, NO_CHANGE, SELL_REASONS, addKept, canSellPart, changedDetail, changedVerdict, findReason, readDraft, swapCompareLink, toggleTick, keptList, keptSummary, lastKeptLine, lastStory, sellGuide, sellSteps, soldLine, soldNote, soldReasonText, soldRecord, soldShort, type SellContext,
 } from './sellCheck.ts';
 
 const DAY = 864e5;
@@ -73,6 +73,7 @@ describe('sell check', () => {
     expect(soldNote('price-drop', '')).toBe('Sold — the price dropped a lot.');
     expect(soldNote('story-broke', '  Lost  their biggest customer ')).toBe('Sold — something about the company changed. Lost their biggest customer');
     expect(soldNote('mistake', '')).toBe('Removed — added by mistake.');
+    expect(soldNote('unsure', '')).toBe('Sold — I’m just not sure about it anymore.'); // keeps a capital “I”
     expect(soldNote('unsure', 'x'.repeat(400)).length).toBe(300);
   });
 });
@@ -91,9 +92,10 @@ describe('remembering the call', () => {
   it('describes kept moments newest first, in plain words', () => {
     const kept = [{ at: ago(23), reason: 'price-drop' }, { at: ago(0.2), reason: 'unsure' }];
     expect(keptList(kept, now)).toEqual([
-      { when: 'Today', text: 'I’m just not sure about it anymore' },
-      { when: `${new Date(ago(23)).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}`, text: 'The price dropped a lot' },
+      { when: 'Today', text: 'I’m just not sure about it anymore', part: false },
+      { when: `${new Date(ago(23)).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}`, text: 'The price dropped a lot', part: false },
     ]);
+    expect(keptList([{ at: ago(1), reason: 'need-money', part: true }], now)[0]).toMatchObject({ text: 'Needed money — sold only part', part: true });
     expect(keptList([{ at: ago(2), reason: 'something-new' }], now)[0]!.text).toBe('Thought about selling');
     expect(keptSummary(undefined)).toBeNull();
     expect(keptSummary([{ at: ago(3), reason: 'unsure' }])).toBe('You thought about selling once and kept it.');
@@ -104,6 +106,8 @@ describe('remembering the call', () => {
     expect(lastKeptLine([], now)).toBeNull();
     expect(lastKeptLine([{ at: ago(40), reason: 'big-gain' }, { at: ago(1), reason: 'price-drop' }], now))
       .toBe('You were here yesterday too (the price dropped a lot) and kept it.');
+    expect(lastKeptLine([{ at: ago(1), reason: 'need-money', part: true }], now))
+      .toBe('You were here yesterday too (I need the money) and sold only part.');
   });
 
   it('reads a sold note without repeating "Sold"', () => {
@@ -119,5 +123,74 @@ describe('remembering the call', () => {
     expect(soldLine(s, now)).toBe('You sold it today, after 5 months');
     expect(soldLine({ ...s, at: ago(30), addedAt: ago(30) }, now)).toMatch(/^You sold it on .+, the same day you bought it$/);
     expect(soldShort({ ...s, addedAt: s.at })).toBe('Sold the day you bought it');
+  });
+});
+
+describe('sharper per reason', () => {
+  const rethink = ['Growth stays under 15% for two years', 'Takes on new debt for another big purchase.', 'A large shipping line builds its own tracker'];
+
+  it('turns ticked "rethink if" items into the method’s own sell signal', () => {
+    expect(changedVerdict(NO_CHANGE, 3)).toBeNull();
+    expect(changedVerdict({ ticked: [1], other: false }, 3)).toMatchObject({ tone: 'bad', title: 'That’s on your “rethink if” list' });
+    expect(changedVerdict({ ticked: [0, 2], other: true }, 3)?.title).toBe('2 things on your “rethink if” list happened');
+    expect(changedVerdict({ ticked: [], other: true }, 3)).toMatchObject({ tone: 'ok', title: 'It’s not on the research’s list' });
+    expect(changedVerdict({ ticked: [7], other: false }, 3)).toBeNull(); // research changed since: stale ticks don't count
+    for (const v of [changedVerdict({ ticked: [0], other: false }, 3), changedVerdict({ ticked: [], other: true }, 3)]) {
+      expect(`${v!.title} ${v!.body}`).not.toMatch(/you should|sell now|buy now/i);
+    }
+  });
+
+  it('toggles ticks and keeps them in order', () => {
+    let p = toggleTick(NO_CHANGE, 2);
+    p = toggleTick(p, 0);
+    expect(p.ticked).toEqual([0, 2]);
+    expect(toggleTick(p, 2).ticked).toEqual([0]);
+    expect(NO_CHANGE.ticked).toEqual([]); // never mutated
+  });
+
+  it('puts what happened into the sold note', () => {
+    const d = changedDetail({ ticked: [1, 0], other: true }, rethink);
+    expect(d).toBe('growth stays under 15% for two years; takes on new debt for another big purchase; something not on the research’s list');
+    expect(soldNote('story-broke', 'Bought a rival', 300, changedDetail({ ticked: [1], other: false }, rethink)))
+      .toBe('Sold — something about the company changed: takes on new debt for another big purchase. Bought a rival');
+    expect(soldNote('better-idea', '', 300, 'swapping to QUIL')).toBe('Sold — I found a better idea: swapping to QUIL.');
+    expect(soldNote('mistake', '', 300, 'ignored')).toBe('Removed — added by mistake.');
+    expect(changedDetail(NO_CHANGE, rethink)).toBe('');
+  });
+
+  it('opens Compare with both stocks once you pick the other one', () => {
+    expect(swapCompareLink('d4', null, 'TIDE').to).toEqual({ name: 'compare', a: 'd4' });
+    const l = swapCompareLink('d4', { id: 'd5', ticker: 'QUIL' }, 'TIDE');
+    expect(l.label).toBe('Compare TIDE and QUIL');
+    expect(l.to).toEqual({ name: 'compare', a: 'd4', b: 'd5' });
+  });
+
+  it('gives each sharper reason its own step', () => {
+    expect(sellGuide('story-broke', base, now).extra).toBe('changed');
+    expect(sellGuide('better-idea', base, now).extra).toBe('swap');
+    expect(sellGuide('price-drop', base, now).extra).toBeNull();
+    expect(sellGuide('need-money', base, now).body).toMatch(/selling only what you need/);
+    expect(SELL_REASONS.filter((r) => canSellPart(r.id)).map((r) => r.id)).toEqual(['need-money']);
+  });
+});
+
+describe('coming back to an unfinished check', () => {
+  const good = { reportId: 'd4', reason: 'better-idea', step: 1, choice: null, words: 'hi', changed: NO_CHANGE, other: { id: 'd5', ticker: 'QUIL' }, at: now - 60e3 };
+  it('resumes a recent draft for the same holding', () => {
+    expect(readDraft(JSON.stringify(good), 'd4', now)).toMatchObject({ reason: 'better-idea', step: 1, other: { id: 'd5', ticker: 'QUIL' } });
+  });
+  it('ignores stale, foreign or broken drafts', () => {
+    expect(readDraft(null, 'd4', now)).toBeNull();
+    expect(readDraft('{not json', 'd4', now)).toBeNull();
+    expect(readDraft(JSON.stringify(good), 'p3', now)).toBeNull();
+    expect(readDraft(JSON.stringify({ ...good, at: now - DRAFT_TTL - 1 }), 'd4', now)).toBeNull();
+    expect(readDraft(JSON.stringify({ ...good, reason: 'yolo' }), 'd4', now)).toBeNull();
+  });
+  it('clamps what it can’t trust', () => {
+    const d = readDraft(JSON.stringify({ ...good, reason: 'mistake', step: 9, choice: 'part', words: 'x'.repeat(500), changed: { ticked: [1, 'a', -2], other: 1 } }), 'd4', now)!;
+    expect(d.step).toBe(1); // "mistake" has two steps
+    expect(d.choice).toBeNull(); // "sell part" only exists for a money need
+    expect(d.words).toHaveLength(240);
+    expect(d.changed).toEqual({ ticked: [1], other: true });
   });
 });

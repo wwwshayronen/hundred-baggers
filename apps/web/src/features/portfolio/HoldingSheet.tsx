@@ -103,7 +103,7 @@ function KeptMoments({ holding: h }: { holding: PortfolioItem }) {
       <p className="muted" style={{ fontSize: 14, marginTop: 6 }}>{summary}</p>
       <ul className="kept-list">
         {keptList(h.kept).map((k, i) => (
-          <li key={i}><span className="kept-when">{k.when}</span><span style={{ flex: 1, minWidth: 0 }}>{k.text}</span><span className="kept-tag">Kept</span></li>
+          <li key={i}><span className="kept-when">{k.when}</span><span style={{ flex: 1, minWidth: 0 }}>{k.text}</span><span className="kept-tag">{k.part ? 'Kept some' : 'Kept'}</span></li>
         ))}
       </ul>
     </section>

@@ -48,6 +48,8 @@ export interface SellGuide {
   storyLine: { tone: Verdict['tone'] | 'none'; text: string } | null;
   /** Show the "Is the story still true?" check-up right inside the flow. */
   offerStoryCheck: boolean;
+  /** A sharper step for this reason: tick which "rethink if" items happened, or pick the stock you'd swap to. */
+  extra: 'changed' | 'swap' | null;
   links: GuideLink[];
 }
 
@@ -104,7 +106,7 @@ export function sellGuide(reason: SellReason, ctx: SellContext, now = Date.now()
           'If you didn’t own it, would you buy it today at this lower price?',
           'Are you selling because of a fact, or to make the bad feeling stop?',
         ],
-        storyLine: line, offerStoryCheck: true, links: [road, lesson],
+        storyLine: line, offerStoryCheck: true, extra: null, links: [road, lesson],
       };
     case 'big-gain':
       return {
@@ -116,7 +118,7 @@ export function sellGuide(reason: SellReason, ctx: SellContext, now = Date.now()
           'Is the price now far ahead of what the company earns? (Numbers → Price you pay)',
           'If it doubled again from here, how would you feel about selling today?',
         ],
-        storyLine: line, offerStoryCheck: true,
+        storyLine: line, offerStoryCheck: true, extra: null,
         links: [{ label: 'Check the price you pay', hint: 'Is it now priced for perfection?', to: { name: 'report', id: ctx.reportId, tab: 'numbers' } }, lesson],
       };
     case 'story-broke':
@@ -128,7 +130,8 @@ export function sellGuide(reason: SellReason, ctx: SellContext, now = Date.now()
           'Is it a lasting change (a lost big customer, a bad boss, a rival winning) or a one-off?',
           'Is the reason you wrote down when you bought it still true?',
         ],
-        storyLine: line, offerStoryCheck: true, links: [research],
+        // The tick list below is the sharp version of the story check for this reason.
+        storyLine: line, offerStoryCheck: false, extra: 'changed', links: [research],
       };
     case 'better-idea':
       return {
@@ -139,19 +142,20 @@ export function sellGuide(reason: SellReason, ctx: SellContext, now = Date.now()
           'Side by side, is the new one clearly better on growth, cash and owners?',
           'Has anything gone wrong with this one, or does the new one just feel fresher?',
         ],
-        storyLine: line, offerStoryCheck: false,
-        links: [{ label: 'Compare them side by side', hint: 'Pick the other stock on the next screen', to: { name: 'compare', a: ctx.reportId } }],
+        // The screen adds the "which stock?" picker and the Compare link for the pair (see swapCompareLink).
+        storyLine: line, offerStoryCheck: false, extra: 'swap', links: [],
       };
     case 'need-money':
       return {
         leaning: 'sell-ok',
         title: 'Needing the money is a fair reason',
-        body: 'Money you’ll need in the next few years doesn’t belong in small, bumpy stocks — they can be down 50% exactly when you need them. Selling to cover a real need isn’t a mistake.',
+        body: 'Money you’ll need in the next few years doesn’t belong in small, bumpy stocks — they can be down 50% exactly when you need them. Selling to cover a real need isn’t a mistake. And it doesn’t have to be all or nothing: selling only what you need lets the rest keep working.',
         questions: [
-          'Do you need all of it, or could you sell just part in your broker app?',
+          'How much do you actually need — all of it, or a part?',
           'Is there money elsewhere (savings, an emergency fund) that’s meant for this?',
+          'When do you need it? Money for the next few years is safer out of small stocks.',
         ],
-        storyLine: null, offerStoryCheck: false, links: [],
+        storyLine: null, offerStoryCheck: false, extra: null, links: [],
       };
     case 'unsure':
       return {
@@ -162,14 +166,14 @@ export function sellGuide(reason: SellReason, ctx: SellContext, now = Date.now()
           'Can you name one thing about the company that changed?',
           'Did the worry start after a price drop or a scary headline?',
         ],
-        storyLine: line, offerStoryCheck: true, links: [research, lesson],
+        storyLine: line, offerStoryCheck: true, extra: null, links: [research, lesson],
       };
     case 'mistake':
       return {
         leaning: 'sell-ok',
         title: 'Take it out',
         body: 'No check needed — it frees the slot and keeps the stock on your watchlist.',
-        questions: [], storyLine: null, offerStoryCheck: false, links: [],
+        questions: [], storyLine: null, offerStoryCheck: false, extra: null, links: [],
       };
   }
 }
@@ -179,20 +183,114 @@ export function sellSteps(reason: SellReason | null): ('why' | 'think' | 'decide
   return reason === 'mistake' ? ['why', 'decide'] : ['why', 'think', 'decide'];
 }
 
-/** The note kept with the stock on your watchlist when you sell: "Sold: <reason>. <your words>". */
-export function soldNote(reason: SellReason, words: string, max = 300): string {
+/**
+ * The note kept with the stock on your watchlist when you sell:
+ * "Sold — <reason>: <what exactly>. <your words>". `detail` is what M3's sharper steps add
+ * (which "rethink if" items happened, or the stock you're swapping to).
+ */
+export function soldNote(reason: SellReason, words: string, max = 300, detail = ''): string {
   const r = findReason(reason)!;
-  const base = reason === 'mistake' ? 'Removed — added by mistake' : `Sold — ${r.label.charAt(0).toLowerCase()}${r.label.slice(1)}`;
+  const lead = reason === 'mistake' ? 'Removed — added by mistake' : `Sold — ${lower(r.label)}`;
+  const d = reason === 'mistake' ? '' : detail.trim().replace(/\s+/g, ' ').replace(/[.\s]+$/, '');
+  const base = d ? `${lead}: ${d}` : lead;
   const extra = words.trim().replace(/\s+/g, ' ');
   const out = extra ? `${base}. ${extra}` : `${base}.`;
   return out.length > max ? `${out.slice(0, max - 1).trimEnd()}…` : out;
+}
+
+/* ---------- Sharper per reason (M3) ---------- */
+
+/** "Something changed": which of the research's "rethink if" items you ticked, or something not on the list. */
+export interface ChangedPick { ticked: number[]; other: boolean }
+export const NO_CHANGE: ChangedPick = { ticked: [], other: false };
+
+export interface ChangedView { tone: 'bad' | 'ok'; title: string; body: string }
+
+/**
+ * What your ticks add up to. A "rethink if" item happening is the method's own sell signal;
+ * something off the list is worth weighing against why you bought it. Null until you tick something.
+ */
+export function changedVerdict(pick: ChangedPick, total: number): ChangedView | null {
+  const n = pick.ticked.filter((i) => i >= 0 && i < total).length;
+  if (n > 0) {
+    return {
+      tone: 'bad',
+      title: n === 1 ? 'That’s on your “rethink if” list' : `${n} things on your “rethink if” list happened`,
+      body: 'When you bought it, the research named this as the kind of change that breaks the story. Selling now is sticking to the plan — even at a loss. If it could be a one-off, it’s also fair to wait for the next results.',
+    };
+  }
+  if (pick.other) {
+    return {
+      tone: 'ok',
+      title: 'It’s not on the research’s list',
+      body: 'That doesn’t make it small. Ask whether it breaks the reason you bought it. A lasting change (a lost big customer, a bad boss, a rival winning) is a real reason; a one-off bump usually isn’t.',
+    };
+  }
+  return null;
+}
+
+/** "Rethink list: growth stays under 15%; a big rival copies it" — for the sold note. */
+export function changedDetail(pick: ChangedPick, items: string[]): string {
+  const picked = pick.ticked.filter((i) => i >= 0 && i < items.length).sort((a, b) => a - b).map((i) => lower(items[i]!.replace(/[.\s]+$/, '')));
+  if (pick.other) picked.push('something not on the research’s list');
+  return picked.join('; ');
+}
+
+export const toggleTick = (pick: ChangedPick, i: number): ChangedPick =>
+  ({ ...pick, ticked: pick.ticked.includes(i) ? pick.ticked.filter((x) => x !== i) : [...pick.ticked, i].sort((a, b) => a - b) });
+
+/** The Compare link for "a better idea": side by side once you've picked the other stock. */
+export function swapCompareLink(reportId: string, other: { id: string; ticker: string } | null, ticker: string): GuideLink {
+  return other
+    ? { label: `Compare ${ticker} and ${other.ticker}`, hint: 'Growth, cash, owners and price side by side', to: { name: 'compare', a: reportId, b: other.id } }
+    : { label: 'Compare them side by side', hint: 'Pick the other stock above first — or choose it there', to: { name: 'compare', a: reportId } };
+}
+
+/** "Need the money": selling part is a real third choice — the stock stays in your 10. */
+export const canSellPart = (reason: SellReason | null) => reason === 'need-money';
+
+/* ---------- Coming back to an unfinished check ---------- */
+
+/**
+ * The flow's answers, kept for a short while so a trip to Compare, a lesson or the bumpy road
+ * brings you back to the same step instead of starting over.
+ */
+export interface SellDraft {
+  reportId: string;
+  reason: SellReason;
+  step: number;
+  choice: 'keep' | 'sell' | 'part' | null;
+  words: string;
+  changed: ChangedPick;
+  other: { id: string; ticker: string } | null;
+  at: number;
+}
+export const DRAFT_TTL = 30 * 60e3;
+
+/** Validates a stored draft for this holding; anything stale, foreign or malformed is ignored. */
+export function readDraft(raw: string | null, reportId: string, now = Date.now()): SellDraft | null {
+  if (!raw) return null;
+  let d: Partial<SellDraft>;
+  try { d = JSON.parse(raw) as Partial<SellDraft>; } catch { return null; }
+  if (!d || d.reportId !== reportId || typeof d.at !== 'number' || now - d.at > DRAFT_TTL || now < d.at - 60e3) return null;
+  if (!d.reason || !isReason(d.reason)) return null;
+  const steps = sellSteps(d.reason).length;
+  const step = Number.isInteger(d.step) ? Math.min(Math.max(d.step!, 0), steps - 1) : 0;
+  const choice = d.choice === 'keep' || d.choice === 'sell' || (d.choice === 'part' && canSellPart(d.reason)) ? d.choice : null;
+  const ticked = Array.isArray(d.changed?.ticked) ? d.changed!.ticked.filter((i) => Number.isInteger(i) && i >= 0 && i < 20) : [];
+  const other = d.other && typeof d.other.id === 'string' && typeof d.other.ticker === 'string' ? { id: d.other.id, ticker: d.other.ticker } : null;
+  return {
+    reportId, reason: d.reason, step, choice, words: typeof d.words === 'string' ? d.words.slice(0, 240) : '',
+    changed: { ticked, other: !!d.changed?.other }, other, at: d.at,
+  };
 }
 
 /* ---------- Remembering the call (M2) ---------- */
 
 export const MAX_KEPT = 10;
 const isReason = (id: string): id is SellReason => SELL_REASONS.some((r) => r.id === id);
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/** Lower-cases the first letter for mid-sentence use — but never the word “I” (“I need the money”). */
+const lower = (s: string) => (/^I[\s’']/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 /** "the price dropped a lot" — a stored reason id in a sentence; unknown ids read as a plain "a reason". */
 export const reasonWords = (id: string) => (isReason(id) ? lower(findReason(id)!.label) : 'another reason');
 
@@ -209,13 +307,14 @@ const dayWord = (iso: string, now: number) => {
   return `on ${shortDate(iso)}`;
 };
 
-export interface KeptView { when: string; text: string }
+export interface KeptView { when: string; text: string; part: boolean }
 
 /** Newest first: "On 3 Dec" · "The price dropped a lot" (the screen adds "Kept"). */
 export function keptList(list: KeptMoment[] | undefined, now = Date.now()): KeptView[] {
   return [...(list ?? [])].sort((a, b) => b.at.localeCompare(a.at)).map((k) => {
     const when = dayWord(k.at, now).replace(/^on /, '');
-    return { when: when.charAt(0).toUpperCase() + when.slice(1), text: isReason(k.reason) ? findReason(k.reason)!.label : 'Thought about selling' };
+    const text = k.part ? 'Needed money — sold only part' : isReason(k.reason) ? findReason(k.reason)!.label : 'Thought about selling';
+    return { when: when.charAt(0).toUpperCase() + when.slice(1), text, part: !!k.part };
   });
 }
 
@@ -233,6 +332,7 @@ export function keptSummary(list: KeptMoment[] | undefined): string | null {
 export function lastKeptLine(list: KeptMoment[] | undefined, now = Date.now()): string | null {
   const last = [...(list ?? [])].sort((a, b) => b.at.localeCompare(a.at))[0];
   if (!last) return null;
+  if (last.part) return `You were here ${dayWord(last.at, now)} too (${reasonWords(last.reason)}) and sold only part.`;
   return `You were here ${dayWord(last.at, now)} too (${reasonWords(last.reason)}) and kept it.`;
 }
 

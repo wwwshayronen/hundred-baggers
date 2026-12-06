@@ -123,6 +123,8 @@ export interface SoldRecord {
 export interface KeptMoment {
   at: string;
   reason: string;
+  /** Sold only part (e.g. to cover a money need) — it stayed in your 10. */
+  part?: boolean;
 }
 
 export interface Holding {

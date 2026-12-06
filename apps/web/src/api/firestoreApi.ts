@@ -170,12 +170,12 @@ export const firestoreApi: Api = {
     if (h) await setDecision(db, uid, h.reportId, 'watchlist', opts?.note, sold);
   },
 
-  async recordKept(slot, reason) {
+  async recordKept(slot, reason, opts) {
     const { db, uid } = await ctx();
     const ref = doc(db, `users/${uid}/holdings/${slot}`);
     const h = (await getDoc(ref)).data() as Holding | undefined;
     if (!h) throw new Error('That slot is empty now');
-    await setDoc(ref, { kept: addKept(h.kept, { at: new Date().toISOString(), reason }) }, { merge: true });
+    await setDoc(ref, { kept: addKept(h.kept, { at: new Date().toISOString(), reason, ...(opts?.part ? { part: true } : {}) }) }, { merge: true });
   },
 
   async updateHoldingNote(slot, note) {
