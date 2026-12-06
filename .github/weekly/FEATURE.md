@@ -46,7 +46,7 @@ handful of ideas the whole method rests on, so I can judge a pick myself instead
       drops & when to actually sell). "Try it" opens the exact place (today's report → Numbers / Story tab).
 - [x] M3 — Bring it to people: a "Next lesson · 2 min" card on Today for people who haven't finished; progress saved
       to the account (`users/{uid}/…`, already allowed by the rules) so it follows them across devices.
-- [ ] M4 — Polish: copy review against the research guide, a11y pass (screen reader, keyboard, 200% zoom),
+- [x] M4 — Polish: copy review against the research guide, a11y pass (screen reader, keyboard, 200% zoom),
       motion, empty/complete states, final screenshots.
 
 ### Non-goals
@@ -62,3 +62,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-04 — M1: course engine, lesson player, course card on Learn, lessons 1–3, tests + smoke. Next: M2 lessons 4–6 and precise "try it" links.
 - 2026-12-05 — M2: lessons 4–6 (owners who last, the price you pay, holding through the drops); every "Try it" now opens the exact spot (today's pick → Numbers/Story with the numbers pointed out, or Simulate → bumpy road) via `#/report/<id>/<tab>/<focus>` and `#/simulate/road`; routes split into a pure, tested `routes.ts`. Next: M3 "Next lesson" card on Today + progress saved to the account.
 - 2026-12-06 — M3: "Next lesson" card on Today (Start here → Keep learning · n of 6, one primary action, "Not now" hides it 3 days, gone once the course is done); progress now syncs to the account at `users/{uid}/learn/course` (merge-only, earliest finish wins; a different account on the same device starts from its own progress; works offline) — no rules change needed. Tests for merge/sync/snooze + smoke steps. Next: M4 polish (copy review, a11y at 200% zoom/screen reader, final shots).
+- 2026-12-06 — M4 (feature complete): a real "course complete" moment — the last lesson's done page says so and shows the whole course in 6 lines, and the finished course card keeps it as "All 6 ideas on one page"; after a lesson, "Next lesson" skips ones already done; screen readers hear figures as sentences ("26% growth a year for 20 years becomes ≈100× bigger") and the lesson count as words; no sideways scrolling at 320px / 200% zoom (smoke-checked on every page of every lesson), smaller figures on narrow screens; copy fix (the compounding figure no longer reads as a multiplication); readable answers after a right pick, hover states, a quick check-mark pop and feedback fade (off with reduced motion); fixed a console error when tapping between screens quickly (skipped view transitions). Next: pick the week's next feature.

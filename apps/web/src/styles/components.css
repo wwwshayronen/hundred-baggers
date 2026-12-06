@@ -579,6 +579,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
   color: var(--text); transition: background 160ms var(--ease);
 }
 .course-lesson:active { background: var(--surface-2); }
+@media (hover: hover) { .course-lesson:hover, .lesson-option:not(:disabled):hover { background: var(--surface-2); } }
 .course-lesson b { display: block; font-size: 15px; font-weight: 600; }
 .course-lesson .faint { display: block; font-size: 13px; margin-top: 1px; }
 .course-lesson > svg { color: var(--faint); flex: none; }
@@ -632,7 +633,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
   font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--text);
   transition: border-color 160ms var(--ease), background 160ms var(--ease), opacity 160ms;
 }
-.lesson-option:disabled { opacity: 0.45; }
+.lesson-option:disabled { opacity: 0.6; cursor: default; }
 .lesson-option.good { border-color: var(--good); background: var(--good-soft); }
 .lesson-option.bad { border-color: var(--bad); background: var(--bad-soft); }
 .lesson-option-mark {
@@ -670,8 +671,31 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .lesson-actions .btn { min-height: 52px; }
 .lesson-actions .btn:not(.block) { width: 52px; padding: 0; flex: none; }
 .btn:disabled { opacity: 0.5; cursor: default; }
+/* A small, quick acknowledgement — no confetti */
+.lesson-done-icon { animation: lesson-pop 240ms var(--ease) both; }
+.lesson-feedback { animation: lesson-fade 180ms var(--ease) both; }
+@keyframes lesson-pop { from { transform: scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lesson-fade { from { transform: translateY(4px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* The course as a cheat sheet: one line to remember per lesson */
+.course-recap { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.course-recap li { display: flex; gap: 12px; padding: 12px 0; }
+.course-recap li + li { border-top: 1px solid var(--line); }
+.course-recap b { display: block; font-size: 14px; font-weight: 600; }
+.course-recap p { font-size: 14px; line-height: 1.5; color: var(--muted); margin-top: 2px; }
+.course-recap-num {
+  flex: none; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; margin-top: 1px;
+  font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--accent-soft); color: var(--accent);
+}
+.course-recap-wrap { border-top: 1px solid var(--line); margin: 0 -2px; padding-top: 4px; }
+.course-recap-toggle {
+  width: 100%; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 2px; background: none; border: 0;
+  font-size: 14px; font-weight: 600; color: var(--accent); text-align: left;
+}
+.course-recap-toggle[aria-expanded='true'] .learn-chevron { transform: rotate(90deg); color: var(--accent); }
+.lesson-recap { margin-top: 8px; }
+.lesson-recap .course-recap { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) {
-  .lesson-page { animation: none; }
+  .lesson-page, .lesson-done-icon, .lesson-feedback { animation: none; }
   .course-bar span, .lesson-progress span, .lesson-option { transition: none; }
 }
 .course-meta { flex: none; font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; }
@@ -681,3 +705,13 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 /* Pointing something out after a "Try it" link (ui/spotlight.ts) */
 :where([data-spot]) { transition: box-shadow 250ms var(--ease); }
 .spotlight { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--accent-soft); border-color: transparent; }
+/* Narrow screens and 200% zoom: keep a figure's sum on one line where it fits */
+@media (max-width: 360px) {
+  .lesson-figure { padding: 16px 10px; }
+  .lesson-figure-row, .lesson-figure-cell { gap: 6px; }
+  .lesson-figure-value { font-size: 22px; line-height: 28px; }
+  .lesson-figure-op { font-size: 16px; line-height: 28px; }
+  .lesson-figure-label { max-width: 80px; }
+  .lesson-title { font-size: 23px; }
+}
+.lesson-figure-op.word { font-size: 14px; font-weight: 500; }

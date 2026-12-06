@@ -396,6 +396,49 @@ await page.screenshot({ path: `${out}/course.png` });
   await page.locator('.spotlight[data-spot="road"]').waitFor({ timeout: 4000 }).catch(() => errors.push('course: simulate/road not pointed out'));
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${out}/lesson-try-road.png` });
+  // 200% zoom on a phone ≈ a 320px-wide screen: no lesson page may scroll sideways
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const id of ['what-is-a-100-bagger', 'two-engines', 'real-money', 'owners-and-survival', 'price-you-pay', 'holding-and-selling']) {
+    await page.goto(`${url}/#/lesson/${id}`);
+    for (let step = 0; step < 4; step++) {
+      await page.locator('.lesson-title').waitFor();
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+      if (wide > 321) errors.push(`course: ${id} step ${step + 1} is ${wide}px wide at 320px`);
+      if (id === 'two-engines' && step === 2) await page.waitForTimeout(400), await page.screenshot({ path: `${out}/lesson-320.png` });
+      if (step < 3) await page.getByRole('button', { name: 'Continue' }).click();
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Finishing the last lesson that's left: "Course complete" and the whole course in 6 lines
+  await page.evaluate(() => {
+    const p = JSON.parse(localStorage.getItem('hb.course') || '{}');
+    for (const id of ['two-engines', 'real-money', 'owners-and-survival', 'price-you-pay']) p[id] ??= { doneAt: Date.now(), firstTry: true };
+    localStorage.setItem('hb.course', JSON.stringify(p));
+  });
+  await page.goto(`${url}/#/lesson/holding-and-selling`);
+  await page.reload();
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: /Check the story/ }).click();
+  await page.getByRole('button', { name: 'Finish lesson' }).click();
+  await page.getByText('Course complete · all 6 lessons done').waitFor();
+  await page.getByRole('heading', { name: 'The whole course in 6 lines' }).waitFor();
+  if ((await page.locator('.lesson-recap li').count()) !== 6) errors.push('course: recap does not list 6 ideas');
+  if (!(await page.getByRole('link', { name: 'Back to the course' }).count())) errors.push('course: no way back after the last lesson');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/course-complete.png` });
+  await page.getByRole('heading', { name: 'The whole course in 6 lines' }).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/course-complete-recap.png` });
+  await page.goto(`${url}/#/learn`);
+  await page.getByText('Course complete').first().waitFor();
+  await page.getByRole('button', { name: 'All 6 ideas on one page' }).click();
+  await page.locator('.course .course-recap li').nth(5).waitFor();
+  await page.getByRole('button', { name: 'Hide the cheat sheet' }).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/course-cheatsheet.png` });
+  await page.goto(`${url}/#/today`);
+  await page.waitForTimeout(800);
+  if (await page.locator('section.next-lesson').count()) errors.push('today: next-lesson card still shown after the course is done');
   await page.goto(`${url}/#/lesson/nope`);
   await page.getByText('We couldn’t find that lesson').waitFor();
   await page.goto(`${url}/#/learn`);

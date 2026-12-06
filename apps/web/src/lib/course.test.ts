@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { METRIC_META } from '@hb/shared';
-import { cleanProgress, EXTRA_SPOTS, findLesson, finishLesson, LESSONS, lessonAfter, lessonSteps, mergeProgress, nudgeSnoozed, readProgress, resetProgressCache, sameProgress, snoozeNudge, SNOOZE_DAYS, summarize } from './course.ts';
+import { cleanProgress, EXTRA_SPOTS, findLesson, finishLesson, LESSONS, lessonAfter, lessonSteps, lessonToTakeAfter, mergeProgress, nudgeSnoozed, readProgress, resetProgressCache, sameProgress, snoozeNudge, SNOOZE_DAYS, summarize } from './course.ts';
 import { findTerm } from './learn.ts';
 
 const mem = new Map<string, string>();
@@ -134,5 +134,29 @@ describe('course progress across devices', () => {
     snoozeNudge(1000);
     expect(nudgeSnoozed(1000 + 86_400_000)).toBe(true);
     expect(nudgeSnoozed(1000 + SNOOZE_DAYS * 86_400_000 + 1)).toBe(false);
+  });
+});
+
+describe('what to take after a lesson', () => {
+  const done = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { doneAt: 1, firstTry: true }]));
+  it('goes on in course order when the next lesson is still to do', () => {
+    expect(lessonToTakeAfter('what-is-a-100-bagger', done(['what-is-a-100-bagger']))?.id).toBe('two-engines');
+  });
+  it('skips lessons already done and goes back to the first one left', () => {
+    const p = done(['two-engines', 'real-money', 'owners-and-survival', 'price-you-pay', 'holding-and-selling']);
+    expect(lessonToTakeAfter('price-you-pay', p)?.id).toBe('what-is-a-100-bagger');
+  });
+  it('has nothing left once every lesson is done', () => {
+    expect(lessonToTakeAfter('holding-and-selling', done(LESSONS.map((l) => l.id)))).toBeUndefined();
+  });
+});
+
+describe('figures read correctly', () => {
+  it('only uses symbols a screen reader can say', () => {
+    for (const l of LESSONS) for (const p of l.pages) {
+      if (!p.figure) continue;
+      expect(p.figure.ops.length).toBe(p.figure.items.length - 1);
+      for (const op of p.figure.ops) expect(['→', '×', '=', 'vs', 'for']).toContain(op);
+    }
   });
 });

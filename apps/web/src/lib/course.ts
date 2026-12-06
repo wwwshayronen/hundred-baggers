@@ -82,7 +82,7 @@ export const LESSONS: Lesson[] = [
       {
         title: 'Growth on top of growth',
         body: 'Nobody grows 100× in a year. It happens through compounding: a business that grows about 26% a year doubles every 3 years — and after 20 years it is roughly 100 times bigger.',
-        figure: { items: [{ value: '26%', label: 'growth a year' }, { value: '20 yrs', label: 'of patience' }, { value: '≈100×', label: 'bigger', tone: 'good' }], ops: ['×', '='] },
+        figure: { items: [{ value: '26%', label: 'growth a year' }, { value: '20', label: 'years' }, { value: '≈100×', label: 'bigger', tone: 'good' }], ops: ['for', '→'] },
         term: 'compounding',
       },
     ],
@@ -413,6 +413,16 @@ export function summarize(progress: CourseProgress, lessons: Lesson[] = LESSONS)
 export function lessonAfter(id: string, lessons: Lesson[] = LESSONS): Lesson | undefined {
   const i = lessons.findIndex((l) => l.id === id);
   return i >= 0 ? lessons[i + 1] : undefined;
+}
+
+/**
+ * Where to go after finishing a lesson: the next one in course order if it isn't done yet,
+ * otherwise the first lesson still left (people take lessons out of order), or none when the course is done.
+ */
+export function lessonToTakeAfter(id: string, progress: CourseProgress, lessons: Lesson[] = LESSONS): Lesson | undefined {
+  const inOrder = lessonAfter(id, lessons);
+  if (inOrder && !progress[inOrder.id]) return inOrder;
+  return lessons.find((l) => l.id !== id && !progress[l.id]);
 }
 
 /** Steps of one lesson: its reading pages, then the check question, then the "done" page. */

@@ -15,9 +15,14 @@ window.addEventListener('hashchange', () => {
     flushSync(() => subs.forEach((s) => s()));
     window.scrollTo({ top: 0 });
   };
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
-  if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) doc.startViewTransition(apply);
-  else apply();
+  type Transition = { ready?: Promise<unknown>; finished?: Promise<unknown> };
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => Transition | undefined };
+  if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Tapping quickly skips the previous transition; that's expected, not an error.
+    const t = doc.startViewTransition(apply);
+    t?.ready?.catch(() => {});
+    t?.finished?.catch(() => {});
+  } else apply();
 });
 
 export function navigate(r: Route) {

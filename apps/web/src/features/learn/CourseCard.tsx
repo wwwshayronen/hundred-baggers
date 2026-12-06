@@ -1,6 +1,7 @@
 import { href } from '../../app/router.ts';
 import { LESSONS, summarize, useCourseProgress } from '../../lib/course.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { CourseRecapToggle } from './CourseRecap.tsx';
 
 /** "The 100-bagger course": progress and the list of lessons, at the top of Investing words. */
 export function CourseCard() {
@@ -20,7 +21,7 @@ export function CourseCard() {
               : `${s.total} short lessons, each with one quick question. About ${s.minutesLeft} min${s.done ? ' left' : ' in all'}.`}
           </p>
         </div>
-        <span className="course-count" aria-label={`${s.done} of ${s.total} lessons done`}>{s.done}/{s.total}</span>
+        <span className="course-count"><span aria-hidden="true">{s.done}/{s.total}</span><span className="sr-only">{s.done} of {s.total} lessons done</span></span>
       </div>
       <div className="course-bar" aria-hidden="true"><span style={{ width: `${(s.done / s.total) * 100}%` }} /></div>
 
@@ -45,6 +46,7 @@ export function CourseCard() {
           );
         })}
       </ol>
+      {finished && <CourseRecapToggle />}
     </section>
   );
 }

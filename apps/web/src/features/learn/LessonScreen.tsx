@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { api, useResource } from '../../api/index.ts';
 import { href, navigate, type Route } from '../../app/router.ts';
-import { findLesson, finishLesson, LESSONS, lessonAfter, lessonSteps, type Lesson, type LessonFigure, type LessonPage, type TryPlace } from '../../lib/course.ts';
+import { findLesson, finishLesson, LESSONS, lessonSteps, lessonToTakeAfter, summarize, useCourseProgress, type Lesson, type LessonFigure, type LessonPage, type TryPlace } from '../../lib/course.ts';
 import { findTerm } from '../../lib/learn.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { CourseRecap } from './CourseRecap.tsx';
 
 const toCourse = () => navigate({ name: 'learn' });
 
@@ -60,7 +61,9 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
     setStep((s) => Math.min(total - 1, s + 1));
   };
 
-  const after = lessonAfter(lesson.id);
+  const progress = useCourseProgress();
+  const after = lessonToTakeAfter(lesson.id, progress);
+  const courseDone = !summarize(progress).next;
   // "Try it" on today's pick: load it early so the link is exact by the time the lesson ends.
   const { data: today } = useResource('today', api.today);
   const todayId = today?.report?.id;
@@ -115,7 +118,9 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
         {isDone && (
           <>
             <div className="lesson-done-icon" aria-hidden="true"><Icon name="check" size={30} strokeWidth={2.4} /></div>
-            <div className="eyebrow lesson-eyebrow">Lesson {n} of {LESSONS.length} done</div>
+            <div className="eyebrow lesson-eyebrow">
+              {courseDone ? `Course complete · all ${LESSONS.length} lessons done` : `Lesson ${n} of ${LESSONS.length} done`}
+            </div>
             <h1 ref={headingRef} tabIndex={-1} className="lesson-title">{lesson.title}</h1>
             <div className="lesson-takeaway">
               <div className="label-s">Remember</div>
@@ -129,6 +134,13 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
               </span>
               <Icon name="chevron" size={16} />
             </a>
+            {courseDone && (
+              <section className="lesson-recap" aria-labelledby="lesson-recap-title">
+                <h2 id="lesson-recap-title" className="title-m">The whole course in {LESSONS.length} lines</h2>
+                <p className="muted" style={{ fontSize: 13, marginTop: 2 }}>It stays on the course page — come back to it before you decide on a stock.</p>
+                <CourseRecap />
+              </section>
+            )}
           </>
         )}
       </div>
@@ -193,7 +205,7 @@ function Figure({ f }: { f: LessonFigure }) {
       <div className="lesson-figure-row">
         {f.items.map((it, i) => (
           <div key={it.label} className="lesson-figure-cell">
-            {i > 0 && <span className="lesson-figure-op" aria-hidden="true">{f.ops[i - 1]}</span>}
+            {i > 0 && <><span className={`lesson-figure-op${(f.ops[i - 1]?.length ?? 0) > 1 ? ' word' : ''}`} aria-hidden="true">{f.ops[i - 1]}</span><span className="sr-only">{spokenOp(f.ops[i - 1])}</span></>}
             <div>
               <div className={`lesson-figure-value ${it.tone ?? ''}`}>{it.value}</div>
               <div className="lesson-figure-label">{it.label}</div>
@@ -204,4 +216,10 @@ function Figure({ f }: { f: LessonFigure }) {
       {f.caption && <figcaption className="faint">{f.caption}</figcaption>}
     </figure>
   );
+}
+
+const SPOKEN_OPS: Record<string, string> = { '→': 'becomes', '×': 'times', '=': 'equals', vs: 'versus', for: 'for' };
+/** What a screen reader says for a symbol between two numbers in a figure. */
+function spokenOp(op: string | undefined): string {
+  return op ? SPOKEN_OPS[op] ?? op : '';
 }
