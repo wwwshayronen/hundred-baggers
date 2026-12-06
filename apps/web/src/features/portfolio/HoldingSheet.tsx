@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import { href } from '../../app/router.ts';
+import { keptList, keptSummary } from '../../lib/sellCheck.ts';
 import { heldFor } from '../../lib/thesis.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -84,8 +85,27 @@ function HoldingBody({ holding: h, onClose }: { holding: PortfolioItem; onClose:
         <StoryCheckCard holding={h} report={report} />
       )}
 
+      <KeptMoments holding={h} />
+
       <a className="btn block" href={href({ name: 'report', id: h.reportId })} onClick={onClose}>Open the research</a>
       <a className="btn ghost block" href={href({ name: 'sell', slot: h.slot })} onClick={onClose}>Thinking of selling?</a>
     </div>
+  );
+}
+
+/** Times you went through "Thinking of selling?" and kept it — a calm record for the next scary day. */
+function KeptMoments({ holding: h }: { holding: PortfolioItem }) {
+  const summary = keptSummary(h.kept);
+  if (!summary) return null;
+  return (
+    <section className="card tight" aria-labelledby="kept-head">
+      <h3 id="kept-head" className="eyebrow">Times you thought about selling</h3>
+      <p className="muted" style={{ fontSize: 14, marginTop: 6 }}>{summary}</p>
+      <ul className="kept-list">
+        {keptList(h.kept).map((k, i) => (
+          <li key={i}><span className="kept-when">{k.when}</span><span style={{ flex: 1, minWidth: 0 }}>{k.text}</span><span className="kept-tag">Kept</span></li>
+        ))}
+      </ul>
+    </section>
   );
 }

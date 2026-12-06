@@ -3,7 +3,7 @@ import type { Report } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import { href, navigate } from '../../app/router.ts';
-import { LEANING_LABEL, SELL_REASONS, sellGuide, sellSteps, soldNote, type Leaning, type SellReason } from '../../lib/sellCheck.ts';
+import { LEANING_LABEL, SELL_REASONS, lastKeptLine, sellGuide, sellSteps, soldNote, type Leaning, type SellReason } from '../../lib/sellCheck.ts';
 import { heldFor } from '../../lib/thesis.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { useToast } from '../../ui/Toast.tsx';
@@ -68,6 +68,7 @@ function SellFlow({ holding: h }: { holding: PortfolioItem }) {
     keepLen: report?.mustGoRight.length ?? 0, rethinkLen: report?.killSwitches.length ?? 0,
   }) : null;
   const decision = reason === 'mistake' ? 'sell' : choice;
+  const before = lastKeptLine(h.kept);
   // The check-up card says the same as the one-line summary, so show one or the other.
   const showCheck = !!guide?.offerStoryCheck && !!report && hasLists(report);
 
@@ -84,14 +85,16 @@ function SellFlow({ holding: h }: { holding: PortfolioItem }) {
 
   const finish = async () => {
     if (!reason || !decision) return;
+    setBusy(true);
     if (decision === 'keep') {
-      toast(`You kept ${h.ticker} — nothing changed`);
+      // Remembered on the holding ("you thought about selling on 3 Dec and kept it"); a failed save doesn't block keeping.
+      await api.recordKept(h.slot, reason).then(() => invalidate('portfolio')).catch(() => undefined);
+      toast(`You kept ${h.ticker} — saved in its check-up`);
       toMy10();
       return;
     }
-    setBusy(true);
     try {
-      await api.removeHolding(h.slot, soldNote(reason, words));
+      await api.removeHolding(h.slot, { note: soldNote(reason, words), reason });
       invalidate('portfolio', 'today', 'reports');
       toast(`${h.ticker} moved to your watchlist — slot ${h.slot} is free`);
       toMy10();
@@ -127,6 +130,7 @@ function SellFlow({ holding: h }: { holding: PortfolioItem }) {
             <p className="muted sell-lead">
               No wrong answers. You’ve held {h.name} for {heldFor(h.addedAt)} — your reason decides what’s worth checking before you decide.
             </p>
+            {before && <p className="sell-before"><Icon name="anchor" size={16} /><span>{before}</span></p>}
             <div className="lesson-options" role="radiogroup" aria-label="Your reason">
               {SELL_REASONS.map((r) => (
                 <button key={r.id} type="button" role="radio" aria-checked={reason === r.id}
@@ -191,12 +195,12 @@ function SellFlow({ holding: h }: { holding: PortfolioItem }) {
                 <button type="button" role="radio" aria-checked={choice === 'keep'}
                   className={`lesson-option sell-option${choice === 'keep' ? ' on' : ''}`} onClick={() => setChoice('keep')}>
                   <span className="sell-radio" aria-hidden="true" />
-                  <span style={{ flex: 1 }}><b>Keep holding</b><span className="faint">Your reasons stay; the next story check reminds you to look again</span></span>
+                  <span style={{ flex: 1 }}><b>Keep holding</b><span className="faint">Your reasons stay, and this moment is saved in its check-up</span></span>
                 </button>
                 <button type="button" role="radio" aria-checked={choice === 'sell'}
                   className={`lesson-option sell-option${choice === 'sell' ? ' on' : ''}`} onClick={() => setChoice('sell')}>
                   <span className="sell-radio" aria-hidden="true" />
-                  <span style={{ flex: 1 }}><b>Sell and free the slot</b><span className="faint">It moves to your watchlist, with your reason</span></span>
+                  <span style={{ flex: 1 }}><b>Sell and free the slot</b><span className="faint">It moves to your watchlist marked “Sold”, with your reason</span></span>
                 </button>
               </div>
             )}

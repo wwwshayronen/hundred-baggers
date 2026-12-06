@@ -1,11 +1,12 @@
 import {
-  arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query,
+  arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query,
   serverTimestamp, setDoc, writeBatch, type DocumentSnapshot, type Firestore,
 } from 'firebase/firestore';
-import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, normalizeSettings, type Holding, type Report, type ReportStatus, type ResearchSettings } from '@hb/shared';
+import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, normalizeSettings, type Holding, type Report, type ReportStatus, type ResearchSettings, type SoldRecord } from '@hb/shared';
 import { currentUser } from '../firebase/auth.ts';
 import { getFb } from '../firebase/client.ts';
 import type { CourseProgress } from '../lib/course.ts';
+import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /*
@@ -14,7 +15,8 @@ import type { Api, PortfolioItem } from './types.ts';
  *   users/{uid}                      { settings, seenTickers } — settings decide which pick you get
  *   users/{uid}/daily/{date}         { pickId, deepDiveIds } — your own day, written by the server
  *   deepDiveRequests/{reportId}      { ticker, requestedBy: uid[] } — read by the daily research run
- *   users/{uid}/decisions/{reportId} { status, at, note? } — note: your reason for watching / passing
+ *   users/{uid}/decisions/{reportId} { status, at, note?, sold? } — note: your reason for watching / passing;
+ *                                    sold: { at, addedAt, reason } once you sold it out of your 10
  *   users/{uid}/holdings/{slot}      Holding
  *   users/{uid}/pushSubs/{id}        PushSubscription
  *   users/{uid}/learn/course         { lessons: { [lessonId]: { doneAt, firstTry } }, updatedAt } — course progress
@@ -28,13 +30,18 @@ async function ctx(): Promise<{ db: Firestore; uid: string }> {
   return { db: fb.db, uid: (await currentUser()).uid };
 }
 
-interface Mine { status: UserStatus; note?: string; at?: string }
+interface Mine { status: UserStatus; note?: string; at?: string; sold?: SoldRecord }
 
 function readDecision(d: DocumentSnapshot): Mine | undefined {
   if (!d.exists()) return undefined;
   const at = d.get('at') as { toDate?: () => Date } | undefined;
   const note = d.get('note');
-  return { status: d.get('status') as UserStatus, note: typeof note === 'string' && note ? note : undefined, at: at?.toDate?.().toISOString() };
+  const sold = d.get('sold') as Partial<SoldRecord> | undefined;
+  const okSold = sold && typeof sold.at === 'string' && typeof sold.addedAt === 'string' && typeof sold.reason === 'string';
+  return {
+    status: d.get('status') as UserStatus, note: typeof note === 'string' && note ? note : undefined, at: at?.toDate?.().toISOString(),
+    sold: okSold ? { at: sold.at!, addedAt: sold.addedAt!, reason: sold.reason! } : undefined,
+  };
 }
 
 async function decisions(db: Firestore, uid: string): Promise<Map<string, Mine>> {
@@ -42,15 +49,20 @@ async function decisions(db: Firestore, uid: string): Promise<Map<string, Mine>>
   return new Map(snap.docs.map((d) => [d.id, readDecision(d)!]));
 }
 
-const withStatus = (r: Report, m: Mine | undefined): Report => ({ ...r, status: m?.status ?? 'new', decisionNote: m?.note, decidedAt: m?.at });
+const withStatus = (r: Report, m: Mine | undefined): Report => ({ ...r, status: m?.status ?? 'new', decisionNote: m?.note, decidedAt: m?.at, sold: m?.sold });
 
 async function getReport(db: Firestore, id: string): Promise<Report | null> {
   const snap = await getDoc(doc(db, 'reports', id));
   return snap.exists() ? (snap.data() as Report) : null;
 }
 
-const setDecision = (db: Firestore, uid: string, id: string, status: UserStatus, note?: string) =>
-  setDoc(doc(db, `users/${uid}/decisions/${id}`), { status, at: serverTimestamp(), ...(note ? { note: note.trim().slice(0, 300) } : {}) });
+/** Your call on a stock. A "sold" record survives later soft calls (watchlist ↔ pass) and goes away if you buy it again. */
+const setDecision = (db: Firestore, uid: string, id: string, status: UserStatus, note?: string, sold?: SoldRecord) =>
+  setDoc(doc(db, `users/${uid}/decisions/${id}`), {
+    status, at: serverTimestamp(),
+    note: note?.trim() ? note.trim().slice(0, 300) : deleteField(),
+    ...(sold ? { sold } : status === 'added' ? { sold: deleteField() } : {}),
+  }, { merge: true });
 
 /** Users stop counting as "wants more research" once they decide. */
 async function withdrawDeepDive(db: Firestore, uid: string, id: string) {
@@ -91,7 +103,7 @@ export const firestoreApi: Api = {
     ]);
     return snap.docs.map((d) => {
       const r = d.data() as Report;
-      return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id)?.status ?? 'new', decisionNote: mine.get(r.id)?.note, decidedAt: mine.get(r.id)?.at, days: r.chapters.length };
+      return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id)?.status ?? 'new', decisionNote: mine.get(r.id)?.note, decidedAt: mine.get(r.id)?.at, sold: mine.get(r.id)?.sold, days: r.chapters.length };
     });
   },
 
@@ -149,12 +161,21 @@ export const firestoreApi: Api = {
       .sort((a, b) => a.slot - b.slot);
   },
 
-  async removeHolding(slot, note) {
+  async removeHolding(slot, opts) {
     const { db, uid } = await ctx();
     const ref = doc(db, `users/${uid}/holdings/${slot}`);
     const h = (await getDoc(ref)).data() as Holding | undefined;
     await deleteDoc(ref);
-    if (h) await setDecision(db, uid, h.reportId, 'watchlist', note);
+    const sold = h && opts?.reason ? soldRecord(opts.reason as SellReason, h.addedAt) ?? undefined : undefined;
+    if (h) await setDecision(db, uid, h.reportId, 'watchlist', opts?.note, sold);
+  },
+
+  async recordKept(slot, reason) {
+    const { db, uid } = await ctx();
+    const ref = doc(db, `users/${uid}/holdings/${slot}`);
+    const h = (await getDoc(ref)).data() as Holding | undefined;
+    if (!h) throw new Error('That slot is empty now');
+    await setDoc(ref, { kept: addKept(h.kept, { at: new Date().toISOString(), reason }) }, { merge: true });
   },
 
   async updateHoldingNote(slot, note) {

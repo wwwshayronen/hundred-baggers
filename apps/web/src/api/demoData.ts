@@ -154,6 +154,9 @@ export const demoHistory: ReportSummary[] = [
   { id: 'd2', createdAt: ago(1), ticker: 'ALPN', name: 'Alpine Grid', oneLiner: 'Builds small solar farms and sells the power — growing fast, but borrows heavily and barely profits.', fitScore: 3.8, status: 'passed', days: 1, decisionNote: 'Too much debt for a company that barely makes money.' },
   { id: 'd3', createdAt: ago(74), decidedAt: ago(72), ticker: 'KORA', name: 'Kora Biofoods', oneLiner: 'Makes high-protein snacks for gyms and grocery chains — popular brand, thin margins, founder-run.', fitScore: 6.1, status: 'watchlist', days: 3, decisionNote: 'Good business, but the price feels high. Wait for next results.' },
   { id: 'd4', createdAt: ago(3), ticker: 'TIDE', name: 'Tidewater Analytics', oneLiner: demoTide.oneLiner, fitScore: 8.2, status: 'added', days: 3 },
+  { id: 'd6', createdAt: ago(200), decidedAt: ago(26), ticker: 'HALO', name: 'Halo Kitchens', oneLiner: 'Rents fitted-out kitchens to delivery-only restaurants — grew fast, but leaned on one big customer.', fitScore: 5.2, status: 'watchlist', days: 2,
+    decisionNote: 'Sold — something about the company changed. Their biggest customer, a meal-kit chain, left.',
+    sold: { at: ago(26), addedAt: ago(178), reason: 'story-broke' } },
   { id: 'd5', createdAt: ago(4), ticker: 'QUIL', name: 'Quill Payments', oneLiner: 'Card readers and invoicing for hair salons — sticky customers, but big rivals are cutting prices.', fitScore: 5.6, status: 'new', days: 1 },
 ];
 
@@ -166,5 +169,7 @@ export const demoPortfolio: PortfolioItem[] = [
   addedAt: ago(30 * (6 - i)), note: i === 0 ? 'Every new port makes its data better, so rivals can’t catch up. Strong cash flow. I’d hold through a 50% drop.' : '', fitScore: fit as number, oneLiner: 'Fictional demo company.',
   // TIDE (bought 6 months ago) has never had a story check, so it's due; the rest were checked recently.
   ...(i === 0 ? {} : { storyCheck: { at: ago(8 * i + 5), keep: [], rethink: [] } }),
+  // TIDE: you went through "Thinking of selling?" in a drop three weeks ago and kept it.
+  ...(i === 0 ? { kept: [{ at: ago(23), reason: 'price-drop' }] } : {}),
 }));
 

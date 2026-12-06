@@ -1,6 +1,7 @@
-import type { StoryCheck } from '@hb/shared';
+import type { KeptMoment, SoldRecord, StoryCheck } from '@hb/shared';
 import type { Route } from '../app/routes.ts';
 import { startingAnswers, verdict, type Verdict } from './storyCheck.ts';
+import { heldFor } from './thesis.ts';
 
 /**
  * "Thinking of selling?" — a calm, two-minute check before a beginner sells a holding.
@@ -185,4 +186,76 @@ export function soldNote(reason: SellReason, words: string, max = 300): string {
   const extra = words.trim().replace(/\s+/g, ' ');
   const out = extra ? `${base}. ${extra}` : `${base}.`;
   return out.length > max ? `${out.slice(0, max - 1).trimEnd()}…` : out;
+}
+
+/* ---------- Remembering the call (M2) ---------- */
+
+export const MAX_KEPT = 10;
+const isReason = (id: string): id is SellReason => SELL_REASONS.some((r) => r.id === id);
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/** "the price dropped a lot" — a stored reason id in a sentence; unknown ids read as a plain "a reason". */
+export const reasonWords = (id: string) => (isReason(id) ? lower(findReason(id)!.label) : 'another reason');
+
+/** Add a "kept it" moment; keeps the newest {@link MAX_KEPT}, oldest first. "Added by mistake" is never a moment. */
+export function addKept(list: KeptMoment[] | undefined, m: KeptMoment, max = MAX_KEPT): KeptMoment[] {
+  const all = [...(list ?? []), m].filter((k) => k.reason !== 'mistake').sort((a, b) => a.at.localeCompare(b.at));
+  return all.slice(-max);
+}
+
+const dayWord = (iso: string, now: number) => {
+  const days = Math.floor((now - new Date(iso).getTime()) / DAY);
+  if (days < 1) return 'today';
+  if (days === 1) return 'yesterday';
+  return `on ${shortDate(iso)}`;
+};
+
+export interface KeptView { when: string; text: string }
+
+/** Newest first: "On 3 Dec" · "The price dropped a lot" (the screen adds "Kept"). */
+export function keptList(list: KeptMoment[] | undefined, now = Date.now()): KeptView[] {
+  return [...(list ?? [])].sort((a, b) => b.at.localeCompare(a.at)).map((k) => {
+    const when = dayWord(k.at, now).replace(/^on /, '');
+    return { when: when.charAt(0).toUpperCase() + when.slice(1), text: isReason(k.reason) ? findReason(k.reason)!.label : 'Thought about selling' };
+  });
+}
+
+/** One calm line for the holding: how often you've been here before and held on. */
+export function keptSummary(list: KeptMoment[] | undefined): string | null {
+  const n = list?.length ?? 0;
+  if (!n) return null;
+  const drops = list!.filter((k) => k.reason === 'price-drop').length;
+  const times = n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`;
+  const base = `You thought about selling ${times} and kept it${n > 1 ? ' each time' : ''}.`;
+  return drops ? `${base} Holding through drops is how the method catches the big winners — as long as the story holds.` : base;
+}
+
+/** On the first step of the sell check: a reminder of the last time you were here. */
+export function lastKeptLine(list: KeptMoment[] | undefined, now = Date.now()): string | null {
+  const last = [...(list ?? [])].sort((a, b) => b.at.localeCompare(a.at))[0];
+  if (!last) return null;
+  return `You were here ${dayWord(last.at, now)} too (${reasonWords(last.reason)}) and kept it.`;
+}
+
+/** What gets stored when you sell — null for "added by mistake" (that isn't a sell). */
+export function soldRecord(reason: SellReason, addedAt: string, now = Date.now()): SoldRecord | null {
+  return reason === 'mistake' ? null : { at: new Date(now).toISOString(), addedAt, reason };
+}
+
+/** "Sold after 5 months" — short, for lists. */
+export function soldShort(s: SoldRecord): string {
+  const held = heldFor(s.addedAt, new Date(s.at).getTime());
+  return held === 'today' ? 'Sold the day you bought it' : `Sold after ${held}`;
+}
+
+/** "You sold it on 3 Dec, after 5 months — the price dropped a lot." For the report. */
+export function soldLine(s: SoldRecord, now = Date.now()): string {
+  const held = heldFor(s.addedAt, new Date(s.at).getTime());
+  const after = held === 'today' ? 'the same day you bought it' : `after ${held}`;
+  return `You sold it ${dayWord(s.at, now)}, ${after}`;
+}
+
+/** The stored "Sold — <reason>. <words>" note without its "Sold — " lead, for places that already say "sold". */
+export function soldReasonText(note: string): string {
+  const rest = note.replace(/^Sold — /, '');
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
 }

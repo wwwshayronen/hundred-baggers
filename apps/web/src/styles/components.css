@@ -42,6 +42,7 @@
 }
 .chip.good { background: var(--good-soft); color: var(--good); border-color: transparent; }
 .chip.ok { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.chip.sold { background: var(--surface-3); color: var(--text); border-color: transparent; }
 .chip.bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
 .chip.select { min-height: 36px; padding: 0 14px; font-size: 13px; }
 .chip.select[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
@@ -158,6 +159,7 @@
 .decided-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex: none; background: var(--surface-2); color: var(--muted); }
 .decided-icon.ok { background: var(--ok-soft); color: var(--ok); }
 .decided-icon.good { background: var(--good-soft); color: var(--good); }
+.decided-icon.sold { background: var(--surface-3); color: var(--text); }
 .decided-note {
   margin: 0; padding: 10px 12px; border-left: 3px solid var(--line-strong); background: var(--surface-2);
   border-radius: 0 10px 10px 0; font-size: 14px; line-height: 1.45;
@@ -748,3 +750,12 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .sell-note > svg { flex: none; margin-top: 1px; }
 .btn.sell-confirm { background: var(--bad-soft); color: var(--bad); border-color: transparent; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .sell-radio { transition: none; } }
+
+/* "Thinking of selling?" — remembered: the last time you kept it, and the holding's "kept it" moments */
+.sell-before { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--surface); font-size: 14px; line-height: 1.45; color: var(--muted); }
+.sell-before > svg { flex: none; margin-top: 1px; color: var(--good); }
+.kept-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+.kept-list li { display: flex; gap: 12px; align-items: baseline; padding: 8px 0; font-size: 14px; line-height: 1.4; }
+.kept-list li + li { border-top: 1px solid var(--line); }
+.kept-tag { flex: none; font-size: 12px; font-weight: 600; color: var(--good); }
+.kept-when { flex: none; min-width: 64px; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }

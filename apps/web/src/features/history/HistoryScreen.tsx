@@ -7,11 +7,17 @@ import {
   FILTER_HELP, HISTORY_FILTERS, countByFilter, fitBand, visibleReports, waitingOnYou,
   type HistoryFilter, type HistorySort,
 } from '../../lib/history.ts';
+import { soldReasonText, soldShort } from '../../lib/sellCheck.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 
 const STATUS_CHIP: Record<ReportStatus, [string, string]> = {
   new: ['Undecided', 'ok'], researching: ['Researching', 'ok'], added: ['Bought', 'good'], watchlist: ['Watchlist', ''], passed: ['Passed', ''],
+};
+
+const researchedWhen = (iso: string) => {
+  const d = relativeDay(iso);
+  return d === 'Today' || d === 'Yesterday' ? d.toLowerCase() : `on ${d}`;
 };
 
 export function HistoryScreen() {
@@ -70,7 +76,8 @@ export function HistoryScreen() {
         )}
         <div className="list">
           {list.map((r) => {
-            const [label, tone] = r.status === 'new' && relativeDay(r.createdAt) === 'Today' ? ['New', 'good'] : STATUS_CHIP[r.status];
+            const [label, tone] = r.status === 'new' && relativeDay(r.createdAt) === 'Today' ? ['New', 'good']
+              : r.sold && r.status !== 'added' ? ['Sold', 'sold'] : STATUS_CHIP[r.status];
             const band = fitBand(r.fitScore);
             const dives = r.days > 1 ? ` · ${r.days - 1} deep dive${r.days > 2 ? 's' : ''}` : '';
             return (
@@ -84,9 +91,11 @@ export function HistoryScreen() {
                   <span className="history-name">{r.name}</span>
                   {r.oneLiner && <span className="history-line muted">{r.oneLiner}</span>}
                   {r.decisionNote && (r.status === 'watchlist' || r.status === 'passed') && (
-                    <span className="history-reason"><span className="sr-only">Your reason: </span>{r.decisionNote}</span>
+                    <span className="history-reason"><span className="sr-only">{r.sold ? 'Why you sold: ' : 'Your reason: '}</span>{r.sold ? soldReasonText(r.decisionNote) : r.decisionNote}</span>
                   )}
-                  <span className="faint" style={{ display: 'block', fontSize: 12, marginTop: 4 }}>{relativeDay(r.createdAt)}{dives}</span>
+                  <span className="faint" style={{ display: 'block', fontSize: 12, marginTop: 4 }}>
+                    {r.sold && r.status !== 'added' ? `${soldShort(r.sold)} · researched ${researchedWhen(r.createdAt)}` : `${relativeDay(r.createdAt)}${dives}`}
+                  </span>
                 </span>
                 <span className="history-fit" aria-label={`100× fit ${r.fitScore.toFixed(1)} out of 10, ${band.word.toLowerCase()}`}>
                   <b className={`num ${band.tone}`}>{r.fitScore.toFixed(1)}</b>

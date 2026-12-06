@@ -107,6 +107,22 @@ export interface Report {
   decisionNote?: string;
   /** When you made your current call (ISO). */
   decidedAt?: string;
+  /** Set when you sold it out of your 10 (per user). */
+  sold?: SoldRecord;
+}
+
+/** A holding you sold out of your 10: when, after how long, and why (a reason id from the sell check). */
+export interface SoldRecord {
+  at: string;
+  /** When it went into your 10. */
+  addedAt: string;
+  reason: string;
+}
+
+/** A time you thought about selling a holding and kept it (a reason id from the sell check). */
+export interface KeptMoment {
+  at: string;
+  reason: string;
 }
 
 export interface Holding {
@@ -118,6 +134,8 @@ export interface Holding {
   note: string;
   /** Your latest "is the story still true?" check-up (optional; older holdings have none). */
   storyCheck?: StoryCheck;
+  /** Times you went through "Thinking of selling?" and kept it, oldest first (at most 10). */
+  kept?: KeptMoment[];
 }
 
 /** How a part of the story looks now: 'good' = the story holds, 'bad' = it broke. */

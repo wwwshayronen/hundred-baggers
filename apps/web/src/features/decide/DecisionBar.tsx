@@ -3,6 +3,7 @@ import type { Report } from '@hb/shared';
 import { api, invalidate } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { changeOptions, decidedLine, type SoftCall } from '../../lib/decisionNote.ts';
+import { soldLine, soldReasonText } from '../../lib/sellCheck.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { CallSheet } from './CallSheet.tsx';
@@ -52,14 +53,18 @@ export function DecisionBar({ report }: { report: Report }) {
   const options = changeOptions(report.status);
   if (options.length) {
     const watch = report.status === 'watchlist';
+    const sold = report.sold;
     return (
       <div className="decided">
         <div className="decided-head">
-          <span className={`decided-icon ${watch ? 'ok' : ''}`} aria-hidden><Icon name={watch ? 'bell' : 'x'} size={16} /></span>
-          <b>{decidedLine(report.status, report.decidedAt)}</b>
+          <span className={`decided-icon ${sold ? 'sold' : watch ? 'ok' : ''}`} aria-hidden><Icon name={sold ? 'exit' : watch ? 'bell' : 'x'} size={16} /></span>
+          <span style={{ minWidth: 0 }}>
+            <b>{sold ? soldLine(sold) : decidedLine(report.status, report.decidedAt)}</b>
+            {sold && <span className="faint" style={{ display: 'block', fontSize: 13 }}>{watch ? 'Still on your watchlist' : decidedLine(report.status, report.decidedAt)}</span>}
+          </span>
         </div>
         {report.decisionNote
-          ? <blockquote className="decided-note"><span className="faint">Your reason</span>{report.decisionNote}</blockquote>
+          ? <blockquote className="decided-note"><span className="faint">{sold ? 'Why you sold' : 'Your reason'}</span>{sold ? soldReasonText(report.decisionNote) : report.decisionNote}</blockquote>
           : <p className="faint" style={{ fontSize: 13, margin: 0 }}>No reason written down.</p>}
         <p className="muted" style={{ fontSize: 13, margin: '4px 0 0' }}>
           Changed your mind? That’s fine — new facts are a good reason to.

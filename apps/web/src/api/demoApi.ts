@@ -1,6 +1,7 @@
 import { DEFAULT_RESEARCH_SETTINGS, type Report, type ResearchSettings } from '@hb/shared';
 import { demoHistory, demoPortfolio, demoReport, demoTide } from './demoData.ts';
 import type { CourseProgress } from '../lib/course.ts';
+import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /** In-memory backend so the app is explorable before a server is connected. */
@@ -40,6 +41,7 @@ export const demoApi: Api = {
       state.portfolio.push({ slot, ticker: r.ticker, name: r.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', fitScore: r.fitScore, oneLiner: r.oneLiner, sector: r.sector });
       state.portfolio.sort((a, b) => a.slot - b.slot);
       r.status = 'added';
+      r.sold = undefined;
       state.focus = null;
     } else {
       r.status = d.action === 'pass' ? 'passed' : 'watchlist';
@@ -47,16 +49,29 @@ export const demoApi: Api = {
     }
     r.decisionNote = d.action === 'watchlist' || d.action === 'pass' ? d.note?.trim() || undefined : undefined;
     r.decidedAt = new Date().toISOString();
-    if (summary) { summary.status = r.status; summary.decisionNote = r.decisionNote; summary.decidedAt = r.decidedAt; }
+    if (summary) { summary.status = r.status; summary.decisionNote = r.decisionNote; summary.decidedAt = r.decidedAt; summary.sold = r.sold; }
     await wait(null);
   },
   portfolio: () => wait(state.portfolio),
-  async removeHolding(slot, note) {
+  async removeHolding(slot, opts) {
     const h = state.portfolio.find((p) => p.slot === slot);
+    if (!h) return wait(undefined);
     state.portfolio = state.portfolio.filter((p) => p.slot !== slot);
-    const summary = h && state.history.find((x) => x.id === h.reportId);
-    if (summary) Object.assign(summary, { status: 'watchlist', decisionNote: note?.trim() || undefined, decidedAt: new Date().toISOString() });
-    if (h && state.report.id === h.reportId) Object.assign(state.report, { status: 'watchlist', decisionNote: note?.trim() || undefined });
+    const now = new Date().toISOString();
+    const call = {
+      status: 'watchlist' as const, decisionNote: opts?.note?.trim() || undefined, decidedAt: now,
+      sold: opts?.reason ? soldRecord(opts.reason as SellReason, h.addedAt) ?? undefined : undefined,
+    };
+    const summary = state.history.find((x) => x.id === h.reportId);
+    // Demo holdings without their own research still show up in History once sold.
+    if (summary) Object.assign(summary, call);
+    else state.history.unshift({ id: h.reportId, createdAt: h.addedAt, ticker: h.ticker, name: h.name, oneLiner: h.oneLiner, fitScore: h.fitScore ?? 5, days: 1, ...call });
+    if (state.report.id === h.reportId) Object.assign(state.report, call);
+    if (h.reportId === demoTide.id) Object.assign(demoTide, call);
+    await wait(null);
+  },
+  async recordKept(slot, reason) {
+    state.portfolio = state.portfolio.map((p) => (p.slot === slot ? { ...p, kept: addKept(p.kept, { at: new Date().toISOString(), reason }) } : p));
     await wait(null);
   },
   async updateHoldingNote(slot, note) {

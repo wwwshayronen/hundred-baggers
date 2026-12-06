@@ -1,5 +1,5 @@
 import type { CourseProgress } from '../lib/course.ts';
-import type { Holding, Report, ReportStatus, ResearchSettings, StoryCheck } from '@hb/shared';
+import type { Holding, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck } from '@hb/shared';
 
 export interface ReportSummary {
   id: string;
@@ -14,6 +14,8 @@ export interface ReportSummary {
   decisionNote?: string;
   /** When you made your call (watchlist / pass / add), if you have. */
   decidedAt?: string;
+  /** Set when you sold it out of your 10. */
+  sold?: SoldRecord;
 }
 
 /** A holding plus what its research says (score, one-liner, sector — read from the report, not stored). */
@@ -40,8 +42,13 @@ export interface Api {
   report(id: string): Promise<Report>;
   decide(id: string, d: Decision): Promise<void>;
   portfolio(): Promise<PortfolioItem[]>;
-  /** Take a holding out of your 10; it goes to your watchlist, with `note` (why you sold) kept as your reason. */
-  removeHolding(slot: number, note?: string): Promise<void>;
+  /**
+   * Take a holding out of your 10; it goes to your watchlist, with `note` (why you sold) kept as your reason.
+   * `reason` (a sell-check reason id) marks it as sold — except "mistake", which is just a removal.
+   */
+  removeHolding(slot: number, opts?: { note?: string; reason?: string }): Promise<void>;
+  /** Remember that you went through the sell check for a holding and kept it. */
+  recordKept(slot: number, reason: string): Promise<void>;
   /** Rewrite "why I bought it" for a holding (your own thesis). */
   updateHoldingNote(slot: number, note: string): Promise<void>;
   /** Save an "is the story still true?" check-up for a holding (replaces the previous one). */

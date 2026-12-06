@@ -242,9 +242,10 @@ await bench.locator('b', { hasText: 'KORA' }).waitFor();
 await bench.getByText('You have 4 open slots').waitFor();
 await bench.getByText('1 for a second look').waitFor();
 await bench.getByText(/Watching for 2 months/).waitFor();
+await bench.getByText(/^Sold after 4 months · 4 weeks ago/).waitFor(); // a stock you sold sits on the watchlist too
 await bench.getByText(/has what you were waiting for happened/).waitFor();
 await page.evaluate(() => window.scrollTo(0, 0));
-await page.getByRole('button', { name: 'Empty slot — 1 on your watchlist' }).click();
+await page.getByRole('button', { name: 'Empty slot — 2 on your watchlist' }).click();
 await page.waitForTimeout(800);
 if (!(await bench.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= -2 && r.top < innerHeight / 2; }))) errors.push('portfolio: the first empty slot should scroll to the watchlist');
 const hideChrome2 = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
@@ -259,6 +260,7 @@ await page.screenshot({ path: `${out}/my10-bench.png`, fullPage: true });
   await page.getByRole('heading', { name: 'What’s making you think about selling?' }).waitFor();
   if (await page.locator('.tabbar').count()) errors.push('sell: tab bar shown in the sell check');
   if (!(await page.getByRole('button', { name: 'Pick a reason' }).isDisabled())) errors.push('sell: could continue without a reason');
+  await page.getByText(/You were here on .+ too \(the price dropped a lot\) and kept it\./).waitFor(); // the demo's earlier "kept it"
   await page.getByRole('radio', { name: /The price dropped a lot/ }).click();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(300);
@@ -276,8 +278,18 @@ await page.screenshot({ path: `${out}/my10-bench.png`, fullPage: true });
   await page.getByRole('button', { name: 'I’ve thought it through' }).click();
   await page.getByRole('radio', { name: /Keep holding/ }).click();
   await page.getByRole('button', { name: 'Keep TIDE' }).click();
-  await page.getByText('You kept TIDE — nothing changed').waitFor();
-  await page.getByRole('button', { name: /TIDE/ }).first().waitFor();
+  await page.getByText('You kept TIDE — saved in its check-up').waitFor();
+  // Kept it: remembered in the holding's sheet
+  await page.getByRole('button', { name: /TIDE/ }).first().click();
+  const keptCard = page.locator('section', { has: page.getByRole('heading', { name: 'Times you thought about selling' }) });
+  await keptCard.getByText(/You thought about selling twice and kept it each time/).waitFor();
+  if ((await keptCard.locator('.kept-list li').count()) !== 2) errors.push('sell: holding sheet should list 2 kept moments');
+  await keptCard.locator('.kept-list li').first().getByText('Today').waitFor();
+  await page.waitForTimeout(3200); // let the toast go
+  await keptCard.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-kept-sheet.png` });
+  await page.keyboard.press('Escape');
   // Selling for a broken story: the note goes with it to the watchlist, and the slot frees up
   await page.goto(`${url}/#/sell/4`);
   await page.getByRole('radio', { name: /Something about the company changed/ }).click();
@@ -295,6 +307,19 @@ await page.screenshot({ path: `${out}/my10-bench.png`, fullPage: true });
   await page.getByRole('button', { name: 'Sell — free slot 4' }).click();
   await page.getByText('OKRA moved to your watchlist — slot 4 is free').waitFor();
   if (await page.getByRole('button', { name: /OKRA/ }).count()) errors.push('sell: OKRA still in My 10');
+  // Sold: its own state in History (and on the watchlist), with how long you held it
+  await page.goto(`${url}/#/history`);
+  const okra = page.locator('.history-item', { hasText: 'OKRA' });
+  await okra.getByText('Sold', { exact: true }).waitFor();
+  await okra.getByText(/^Sold after 2 months · researched/).waitFor();
+  await okra.getByText(/Lost their biggest grocery chain/).waitFor();
+  await page.locator('.history-item', { hasText: 'HALO' }).getByText('Sold', { exact: true }).waitFor();
+  await page.waitForTimeout(3200);
+  await okra.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-history.png` });
+  await page.goto(`${url}/#/portfolio`);
+  await page.locator('#watchlist').getByText(/^Sold after 2 months · today/).waitFor();
   // Added by mistake: straight to the call, two steps
   await page.goto(`${url}/#/sell/6`);
   await page.getByRole('radio', { name: /added it by mistake/ }).click();
@@ -662,6 +687,30 @@ if (notifyLabel === 'Blocked') {
   await page.waitForTimeout(1200);
   const top = await page.locator('#notify').evaluate((el) => el.getBoundingClientRect().top);
   if (top < 0 || top > 200) errors.push(`Today's fix link didn't bring the notification card into view (top ${top})`);
+}
+
+// Sold: the report says when and why you sold, and still lets you buy it back
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/sell/1`);
+  await page.getByRole('radio', { name: /Something about the company changed/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  await page.getByRole('radio', { name: /Sell and free the slot/ }).click();
+  await page.getByLabel(/Why, in a few words/).fill('A shipping line built its own tracker');
+  await page.getByRole('button', { name: 'Sell — free slot 1' }).click();
+  await page.getByText('TIDE moved to your watchlist — slot 1 is free').waitFor();
+  await page.goto(`${url}/#/report/d4`);
+  const bar = page.locator('.decided');
+  await bar.getByText('You sold it today, after 5 months').waitFor();
+  await bar.getByText('Still on your watchlist').waitFor();
+  await bar.getByText('Why you sold').waitFor();
+  await bar.getByText(/A shipping line built its own tracker/).waitFor();
+  await bar.getByRole('button', { name: /Add to my 10/ }).waitFor();
+  await page.waitForTimeout(3200);
+  await bar.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-report.png` });
 }
 
 await browser.close();
