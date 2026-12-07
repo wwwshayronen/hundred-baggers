@@ -1,0 +1,439 @@
+{
+  "date": "2026-12-07",
+  "picks": [
+    {
+      "groups": [
+        "g_24a99cfa5e",
+        "default"
+      ],
+      "pick": {
+        "id": "2026-12-07-ELA",
+        "createdAt": "2026-12-07T06:00:00.000Z",
+        "ticker": "ELA",
+        "name": "Envela Corporation",
+        "exchange": "NYSE American",
+        "sector": "Re-commerce (used luxury goods and used electronics)",
+        "whatTheyDo": "Runs 15 shops in Texas, Arizona and South Carolina that buy and resell used jewelry, watches, diamonds, gold and silver coins. It also collects old laptops, servers and phones from businesses, wipes the data, and resells or recycles them.",
+        "oneLiner": "A Texas buyer and reseller of used jewelry, gold and old business computers, controlled by an unpaid CEO who owns three-quarters of it.",
+        "story": "Envela makes money from things people no longer want. In its shops (the Dallas Gold & Silver Exchange has traded gold and silver since the 1970s), people walk in to sell a ring, a watch or a few coins, and Envela pays them a fair price, then resells the piece or sends the gold to a refiner. Its second business does the same for companies: it picks up old computers and phones, wipes the data safely, and resells or scraps them for the metals inside.\n\nCustomers come because selling used valuables is awkward and they want a trusted local shop that pays on the spot. Companies pay because throwing out a laptop full of customer data is risky, and they need someone to prove it was wiped. Envela earns a margin on each trade, about $23 of every $100 of sales over the last year, and keeps costs tight.\n\nWhy it could get much bigger: in 2025 it finished a plan to open seven new shops, and it has said it wants more across the U.S. Resale of luxury goods and electronics is a big, growing habit. With $35.6M of cash and almost no debt after paying off two bank loans in November 2026, it can fund new shops and small purchases without borrowing or printing shares. Profit rose from $6.8M in 2024 to $14.6M in 2025 and about $22.9M over the 12 months to September 2026.\n\nWhy the market may be missing it: only about a quarter of the shares trade freely, because CEO John Loftus controls 74%. That means fewer fund managers own it and few analysts follow it. He has not taken a salary in 2024 or 2025, so he gets paid only if the shares do well. The company has also bought back about 1 million of its own shares since 2023.\n\nThe biggest worry: a lot of the 2025-2026 jump came from record gold prices, which made people rush to sell jewelry and coins. When metal prices cooled, Q3 2026 sales fell 24% to $43.4M. If gold falls a lot, profit could shrink back toward 2023-2024 levels. And with one man in control, outside shareholders have little say.",
+        "fitScore": 5.6,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About $280M at $10.89 a share on Dec 4, 2026 (about 26M shares)."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "About 39% return on capital over the last year (StockAnalysis), but only 13-14% in 2023-2024 before the gold boom."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "More shops and more business clients are possible, but it is still a local Texas-centered business and growth has swung with gold prices."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "CEO John Loftus controls 73.9% through two companies and has taken no salary in 2024 or 2025."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 12x the last year's profit and about 11x free cash flow, but that profit may be flattered by high gold prices."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Trust, buying skill and 50 years of local brand help, but pawn shops, jewelers and online buyers compete for the same sellers."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "Possible with an owner this committed, but results will ride gold-price cycles and one person decides everything."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Sales grew about 14% a year from 2021 to 2025, with a big jump in 2025, but the latest quarter fell 24% as gold-selling cooled.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 14.3,
+                "grade": "ok",
+                "explain": "From 2021 to 2025 sales grew about 14% a year on average ($141M to $241M). The last 12 months were up 34%, but the latest quarter fell 24% as gold prices cooled. Chart shows yearly sales in USD (last bar = 12 months to Sep 2026).",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 140970000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 182690000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 175260000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 180380000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 241020000
+                  },
+                  {
+                    "label": "TTM Sep 2026",
+                    "value": 279090000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "It now earns about $39 a year for every $100 tied up in the business, though margins are thin: about $23 of every $100 of sales is left after buying the goods.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 24770000,
+                "grade": "good",
+                "explain": "Over the 12 months to September 2026 Envela kept about $24.8M of spare cash after paying for equipment (StockAnalysis). That is unusually high: in 2025 it was only $1.4M, because cash got tied up in inventory.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": -330000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 9750000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 3800000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 6730000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 1380000
+                  },
+                  {
+                    "label": "TTM Sep 2026",
+                    "value": 24770000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 38.7,
+                "grade": "good",
+                "explain": "Over the last year Envela earned about $39 for every $100 tied up in the business (StockAnalysis, before the Q3 2026 report). In the quieter 2023-2024 years it was about $13-14, so the high number partly reflects the gold boom.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 26
+                  },
+                  {
+                    "label": "2022",
+                    "value": 30.4
+                  },
+                  {
+                    "label": "2023",
+                    "value": 14.2
+                  },
+                  {
+                    "label": "2024",
+                    "value": 12.6
+                  },
+                  {
+                    "label": "2025",
+                    "value": 23.7
+                  },
+                  {
+                    "label": "TTM 2026",
+                    "value": 38.7
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 22.7,
+                "grade": "bad",
+                "explain": "Of every $100 of sales, about $23 is left after paying for the goods it bought, a thin margin because gold and coins resell near the market price. In Q3 2026 it rose to $29 as it sold fewer low-margin coins.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 22.2
+                  },
+                  {
+                    "label": "2022",
+                    "value": 24.5
+                  },
+                  {
+                    "label": "2023",
+                    "value": 23.8
+                  },
+                  {
+                    "label": "2024",
+                    "value": 24.6
+                  },
+                  {
+                    "label": "2025",
+                    "value": 22.4
+                  },
+                  {
+                    "label": "TTM Sep 2026",
+                    "value": 22.7
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "$35.6M of net cash at the end of September 2026, and it paid off two bank loans in November.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": 35637270,
+                "grade": "good",
+                "explain": "At Sep 30, 2026 Envela had $43.7M of cash and $8.1M of bank loans, so $35.6M net (company figure, leases not counted). It repaid $7.4M of those loans in November. Earlier years in the chart (StockAnalysis) count shop leases as debt, so they look lower.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": -16040000
+                  },
+                  {
+                    "label": "2022",
+                    "value": -4860000
+                  },
+                  {
+                    "label": "2023",
+                    "value": -1450000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 2240000
+                  },
+                  {
+                    "label": "2025",
+                    "value": -1700000
+                  },
+                  {
+                    "label": "Q3 2026",
+                    "value": 35640000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": -0.2,
+                "grade": "good",
+                "explain": "The number of shares shrank slightly over the last year (StockAnalysis), because Envela buys back its own stock: about 1 million shares since 2023. Chart shows shares outstanding in millions.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 26.92
+                  },
+                  {
+                    "label": "2022",
+                    "value": 26.92
+                  },
+                  {
+                    "label": "2023",
+                    "value": 26.51
+                  },
+                  {
+                    "label": "2024",
+                    "value": 26
+                  },
+                  {
+                    "label": "2025",
+                    "value": 25.96
+                  },
+                  {
+                    "label": "Q3 2026",
+                    "value": 25.96
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "About 12x the last year's profit and 11x free cash flow: cheap, unless that profit was a one-off gold windfall.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 280200000,
+                "grade": "good",
+                "explain": "The whole company is valued at about $280M ($10.89 a share on Dec 4, 2026 × about 26M shares), and about $245M once its net cash is subtracted.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 11.3,
+                "grade": "good",
+                "explain": "You pay about $11 for every $1 of the last year's spare cash ($280M ÷ $24.8M). On 2025's much weaker cash flow it would look far more expensive.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 12.4,
+                "grade": "good",
+                "explain": "You pay about $12 for every $1 of the last 12 months' profit ($0.88 a share). If gold-driven profit falls back toward 2024's $0.26 a share, the real price is much higher.",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "The CEO controls about 74%, takes no salary, and the company buys back its own shares.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 74,
+                "grade": "good",
+                "explain": "CEO John Loftus controls 73.9% through two companies (N10TR and Eduro Holdings); all directors and officers together hold 74.0% (2026 proxy). Good for alignment, but it means outsiders have almost no vote.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 12,
+          "multipleNow": 12,
+          "multipleFair": 18,
+          "explain": "If profit grew 12% a year for 20 years it would rise about 10x; going from 12x to 18x profit adds 1.5x, so roughly 14x in total. A 100x outcome needs about 26% yearly profit growth for 20 years, from a base that may be inflated by gold prices, so think of this as a possible multi-bagger, not a likely 100-bagger."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Owner-operator: the CEO controls 74%, takes no salary, and the company buys back shares.",
+          "Cheap on today's numbers: about 12x profit and 11x free cash flow, with $35.6M of net cash.",
+          "Profit held up even when sales fell 24% in Q3 2026, because it shifted to higher-margin jewelry and electronics.",
+          "Room to open more shops beyond Texas, Arizona and South Carolina, paid for with its own cash."
+        ],
+        "bear": [
+          "A big part of 2025-2026 profit came from record gold prices; profit was only $6.8M in 2024 vs about $22.9M in the last 12 months.",
+          "Thin margins (about $23 per $100 of sales) and lots of competitors: pawn shops, jewelers, online buyers.",
+          "Controlled company: one person decides everything and outsiders cannot change management.",
+          "Small free float (about a quarter of shares), so the stock can swing sharply and few analysts cover it."
+        ],
+        "mustGoRight": [
+          "New shops must earn as much as the older Dallas ones, so growth does not depend on gold prices.",
+          "The business-electronics side must keep winning corporate clients and keep margins.",
+          "Management must keep spending cash wisely (shops, small deals, buybacks) without big risky bets."
+        ],
+        "killSwitches": [
+          "Yearly profit falls back below about $10M even after new shops mature.",
+          "Return on capital drops below 15% for two years in a row.",
+          "The company takes on large debt or issues lots of new shares for an acquisition.",
+          "Mr. Loftus starts selling large blocks of stock or the company does deals with his other businesses."
+        ],
+        "sources": [
+          {
+            "title": "Envela Q3 2026 results (press release via Finviz)",
+            "url": "https://finviz.com/news/423561/envela-reports-third-quarter-2026-financial-results"
+          },
+          {
+            "title": "Envela Q4 and FY2025 results (press release via Finviz)",
+            "url": "https://finviz.com/news/338424/envela-reports-fourth-quarter-and-fiscal-year-2025-financial-results"
+          },
+          {
+            "title": "Envela 2026 proxy statement (SEC DEF 14A)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000701719/000070171926000010/ela-20260624xdef14a.htm"
+          },
+          {
+            "title": "Envela 10-K for 2025 (StockTitan)",
+            "url": "https://www.stocktitan.net/sec-filings/ELA/10-k-envela-corp-files-annual-report-2f7b3cadc636.html"
+          },
+          {
+            "title": "Envela statistics (StockAnalysis)",
+            "url": "https://stockanalysis.com/stocks/ela/statistics/"
+          },
+          {
+            "title": "Envela financial ratios (StockAnalysis)",
+            "url": "https://stockanalysis.com/stocks/ela/financials/ratios"
+          },
+          {
+            "title": "Envela financials (StockAnalysis)",
+            "url": "https://stockanalysis.com/stocks/ELA/financials/"
+          },
+          {
+            "title": "Envela ownership (Simply Wall St)",
+            "url": "https://simplywall.st/stocks/us/retail/nysemkt-ela/envela/ownership"
+          },
+          {
+            "title": "Envela Q3 2026: margins surge as revenue misses (24/7 Wall St)",
+            "url": "https://247wallst.com/cards/envela-q3-2026-earnings-ela-01m7ka2fsspa0dahadvzmfxp37"
+          },
+          {
+            "title": "Envela risk factors (Quiver Quantitative)",
+            "url": "https://www.quiverquant.com/riskfactors/ELA"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-07",
+            "title": "Why Claude picked it",
+            "body": "It passes every default filter: about $280M in size, roughly $39 of yearly profit for every $100 tied up in the business, and a CEO who controls 74% of the shares and takes no salary. The stock is down from its highs after a quarter where sales fell 24%, yet profit still rose, so you pay only about 12x the last year's earnings. Be warned that part of the recent boom came from record gold prices.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
