@@ -1,5 +1,5 @@
-import { DEFAULT_RESEARCH_SETTINGS, type Report, type ResearchSettings } from '@hb/shared';
-import { demoHistory, demoPortfolio, demoReport, demoTide } from './demoData.ts';
+import { DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, chapterAngles, type Report, type ResearchSettings } from '@hb/shared';
+import { demoHistory, demoPortfolio, demoReport, demoTide, nwndDives } from './demoData.ts';
 import type { CourseProgress } from '../lib/course.ts';
 import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import type { Api, PortfolioItem } from './types.ts';
@@ -15,6 +15,26 @@ const state = {
 };
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
+
+const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/**
+ * Demo only: pretend tomorrow's research ran — the stock you're researching gets its next deep dive, aimed at
+ * your question (or the first angle not covered yet), the same way the daily run answers it. True if one was added.
+ */
+export function demoAnswerTomorrow(id: string): boolean {
+  const r = state.report;
+  if (id !== r.id || r.status !== 'researching') return false;
+  const seen = new Set(r.chapters.flatMap(chapterAngles));
+  const angle = r.question ?? DIG_ANGLES.find((a) => !seen.has(a)) ?? 'news';
+  const dive = nwndDives[angle];
+  const now = new Date();
+  r.chapters = [...r.chapters, { ...dive, day: r.chapters.length + 1, date: localDay(now), addedAt: now.toISOString() }];
+  r.fitScore = Math.round(Math.min(10, Math.max(0, r.fitScore + dive.scoreChange)) * 10) / 10;
+  const summary = state.history.find((h) => h.id === id);
+  if (summary) { summary.fitScore = r.fitScore; summary.days = r.chapters.length; }
+  return true;
+}
 
 export const demoApi: Api = {
   today: () => wait({

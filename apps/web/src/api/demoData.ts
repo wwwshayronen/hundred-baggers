@@ -1,4 +1,4 @@
-import { METRIC_META, SECTION_TITLES, type Metric, type MetricKey, type Report, type SectionId } from '@hb/shared';
+import { METRIC_META, SECTION_TITLES, type Chapter, type DigAngle, type Metric, type MetricKey, type Report, type SectionId } from '@hb/shared';
 import type { PortfolioItem, ReportSummary } from './types.ts';
 
 /** Entirely fictional company used for the demo / offline preview. */
@@ -175,3 +175,52 @@ export const demoPortfolio: PortfolioItem[] = [
   ...(i === 0 ? { kept: [{ at: ago(23), reason: 'price-drop' }] } : {}),
 }));
 
+
+/**
+ * Demo only: tomorrow's deep dive on Northwind for each question you can ask, so "skip to tomorrow" can show
+ * your question being answered. Fictional, like the rest of the demo.
+ */
+export const nwndDives: Record<DigAngle, Omit<Chapter, 'day' | 'date' | 'addedAt'>> = {
+  management: {
+    title: 'Management & insiders: do the founders still have skin in the game?', angle: 'management',
+    answer: 'Yes. The two founders still run it, own 22% between them and haven’t sold a share in four years; their bonus is tied to cash flow per share, not size.',
+    body: 'Both founders are still in charge: one as chief executive, one running the product. Together they own 22% of the company, and filings show no sales by either since the 2022 listing.\n\nTheir pay leans on long-term shares tied to free cash flow per share — the right target for owners, because it punishes growth bought with new shares.',
+    findings: ['Founders own 22%; no insider sales since 2022', 'Bonus tied to free cash flow per share over 3 years', 'One weak spot: the finance chief joined only last year'],
+    scoreChange: 0.3,
+  },
+  moat: {
+    title: 'Moat & competitors: could a big vendor squeeze it out?', angle: 'moat',
+    answer: 'Probably not soon. Big vendors sell to large fleets and charge 3× more; small fleets that switch to Northwind rarely leave, but a cheap “lite” product is the risk to watch.',
+    body: 'The two largest route-planning vendors focus on fleets of 500+ trucks and price per seat at roughly three times Northwind’s rate. Neither has a product built for a 20-truck company.\n\nOnce a fleet runs dispatch, invoicing and driver apps on Northwind, switching means retraining every driver — which is why only about 6 in 100 customers leave each year.',
+    findings: ['About 6% of customers leave each year — low for small-business software', 'Big vendors price at ~3× per truck', 'Risk: one vendor tested a “lite” plan in Texas this year'],
+    scoreChange: 0.4,
+  },
+  bear: {
+    title: 'The bear case, argued hard', angle: 'bear',
+    answer: 'The worst case is a trucking recession plus a cheap rival: growth halves for two years and the stock, priced for 30% growth, could fall by half.',
+    body: 'Northwind’s customers are small trucking firms — the first to cut costs or close in a freight recession. In 2023 new sign-ups fell by a third for two quarters.\n\nAt 27× free cash flow the price assumes growth stays near 30%. If growth halved for two years, the stock could fall 40–50% even if the business survives fine.',
+    findings: ['New sign-ups fell ~33% in the 2023 freight slump', 'A 50% drop is plausible if growth halves — the business would still be profitable', 'Cash of $120M and no debt: it can ride out a bad patch'],
+    scoreChange: -0.3,
+  },
+  customers: {
+    title: 'Customers & unit economics: do they stay and spend more?', angle: 'customers',
+    answer: 'Yes. Customers who stay spend 24% more each year, and each new one pays back what it cost to win in about 14 months.',
+    body: 'For every $100 customers paid a year ago, the same customers pay $124 today — they add trucks and buy extra modules like fuel cards.\n\nWinning a customer costs about 14 months of their payments, and the average customer stays more than eight years, so each one earns many times what it cost.',
+    findings: ['Existing customers spend 24% more each year', 'Pays back the cost of winning a customer in ~14 months', 'Average customer stays 8+ years'],
+    scoreChange: 0.4,
+  },
+  valuation: {
+    title: 'Valuation for 10× and 100×: what does the price assume?', angle: 'valuation',
+    answer: 'It depends on the fuel cards. Today’s price is fair for 10× if growth stays near 25%; 100× needs the fuel-card business to become as big as the software.',
+    body: 'At $640M the company is valued at about 27 years of today’s free cash flow. Growing 25% a year for ten years would make cash flow ~9× bigger — a 10× stock if the market keeps paying a similar price.\n\n100× would need a $64B company. That only works if fuel cards, still 5% of sales, grow into a second business as large as the first.',
+    findings: ['27× free cash flow — fair, not cheap', '10× needs ~25% growth for a decade', '100× needs fuel cards to match the software business'],
+    scoreChange: 0,
+  },
+  news: {
+    title: 'Latest filings & news: what changed last quarter?', angle: 'news',
+    answer: 'Little changed: sales grew 29% and cash flow 33% last quarter, the founders didn’t sell, and fuel cards grew fastest — the story is on track.',
+    body: 'The third-quarter results showed sales up 29% and free cash flow up 33% from a year earlier. Fuel cards grew 70%, now about 5% of sales.\n\nNo insider sales were filed, and the company repeated its plan to spend on sales staff rather than buy rivals.',
+    findings: ['Sales +29%, free cash flow +33% year on year', 'Fuel cards +70%, ~5% of sales', 'No insider sales filed this quarter'],
+    scoreChange: 0.2,
+  },
+};

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { DigAngle, Report } from '@hb/shared';
 import { api, invalidate } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
-import { digToast, pendingQuestion, questionText } from '../../lib/digQuestion.ts';
+import { answeredQuestion, answeredWhen, DIG_QUESTIONS, digToast, pendingQuestion, questionText } from '../../lib/digQuestion.ts';
 import { changeOptions, decidedLine, type SoftCall } from '../../lib/decisionNote.ts';
 import { soldLine, soldReasonText } from '../../lib/sellCheck.ts';
 import { Icon } from '../../ui/Icon.tsx';
@@ -21,7 +21,8 @@ export function DecisionBar({ report }: { report: Report }) {
   const refresh = () => invalidate('today', 'reports', `report:${report.id}`);
 
   const keepResearching = async (question: DigAngle | undefined) => {
-    const changed = report.status === 'researching';
+    // Replacing a question still waiting for its answer is a change; asking again after an answer is a new question.
+    const changed = report.status === 'researching' && !answeredQuestion(report);
     try {
       await api.decide(report.id, { action: 'keep-researching', question });
       refresh();
@@ -84,6 +85,38 @@ export function DecisionBar({ report }: { report: Report }) {
         )}
         {options.includes('watchlist') && <button className="btn ghost block" onClick={() => setCall('watchlist')}>Move to watchlist instead</button>}
         {options.includes('pass') && <button className="btn ghost block" onClick={() => setCall('pass')}>Pass instead</button>}
+        {sheets}
+      </div>
+    );
+  }
+
+  const answered = answeredQuestion(report);
+  if (answered) {
+    const { chapter } = answered;
+    return (
+      <div className="stack" style={{ gap: 10 }}>
+        <div className="dig-answered">
+          <div className="dig-answered-head">
+            <span className="decided-icon good" aria-hidden><Icon name="check" size={16} /></span>
+            <span style={{ minWidth: 0 }}>
+              <span className="faint">Your question · answered {answeredWhen(chapter.date)}</span>
+              <b>{DIG_QUESTIONS[answered.question].q}</b>
+            </span>
+          </div>
+          {chapter.answer && <p className="dig-answered-a"><span className="sr-only">Short answer: </span>{chapter.answer}</p>}
+          <div className="row" style={{ gap: 8 }}>
+            <a className="btn ghost small" style={{ flex: 1 }} href={href({ name: 'report', id: report.id, tab: 'dives', focus: [`day-${chapter.day}`] })}>
+              Read the dive
+            </a>
+            <button className="btn ghost small" style={{ flex: 1 }} onClick={() => setDigging(true)} aria-label={`Ask another question about ${report.ticker}`}>Ask another</button>
+          </div>
+        </div>
+        <p className="dig-ready"><b>Ready to decide?</b> If that settles it, make your call. Not sure yet is fine too — ask another question.</p>
+        <button className="btn primary block" onClick={() => setAdding(true)}><Icon name="plus" /> Add to my 10</button>
+        <div className="row">
+          <button className="btn ghost" style={{ flex: 1 }} onClick={() => setCall('watchlist')}>Watchlist</button>
+          <button className="btn ghost" style={{ flex: 1 }} onClick={() => setCall('pass')}>Pass</button>
+        </div>
         {sheets}
       </div>
     );

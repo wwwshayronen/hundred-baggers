@@ -898,6 +898,60 @@ if (notifyLabel === 'Blocked') {
   await page.setViewportSize({ width: 390, height: 844 });
 }
 
+// Your question, answered: "You asked" on the dive, "answered today" + Ready to decide on Your call, ask another
+{
+  await page.goto(`${url}/#/today`);
+  await page.waitForTimeout(600);
+  const pending = page.locator('.dig-pending');
+  await pending.getByRole('button', { name: 'Change the question for NWND' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Change your question' });
+  await sheet.getByRole('radio', { name: /Could a bigger rival crush it\?/ }).click();
+  await sheet.getByRole('button', { name: 'Save my question' }).click();
+  await pending.getByText('Could a bigger rival crush it?').waitFor();
+  // Demo: pretend tomorrow's research ran
+  await page.getByRole('button', { name: /Demo: skip to tomorrow’s deep dive/ }).click();
+  const card = page.locator('.card', { has: page.locator('.dive-asked') }).first();
+  await card.getByText('You asked').waitFor();
+  await card.getByText('Could a bigger rival crush it?').waitFor();
+  await card.getByRole('link', { name: /Make your call/ }).waitFor();
+  const answered = page.locator('.dig-answered');
+  await answered.getByText('Your question · answered today').waitFor();
+  await page.getByText('Ready to decide?').first().waitFor();
+  if (await page.locator('.dig-pending').count()) errors.push('answered question: Your call still shows “Tomorrow’s deep dive”');
+  await page.waitForTimeout(3200);
+  await card.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -12));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/dig-answered-today.png` });
+  await answered.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/dig-answered-call.png` });
+  // Read the deep dive: the report opens on Deep dives, the answering dive is pointed out and says "You asked"
+  await answered.getByRole('link', { name: 'Read the dive' }).click();
+  await page.waitForURL(/#\/report\/demo-nwnd\/dives\/day-2/);
+  await page.getByText('Claude answered your question', { exact: false }).waitFor();
+  const dive = page.locator('[data-spot="day-2"]');
+  await dive.getByText('You asked').waitFor();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${out}/dig-answered-dive.png` });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (wide > 1) errors.push(`answered question: report scrolls sideways at 320px (${wide}px)`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Ask another: a fresh question, not a "change"
+  await page.locator('.dig-answered').getByRole('button', { name: 'Ask another question about NWND' }).click();
+  const another = page.getByRole('dialog', { name: 'Ask another question' });
+  await another.getByText(/Claude answered Could a bigger rival crush it\? today/).waitFor();
+  await another.getByRole('radio', { name: /Looked at on .* — ask again to go deeper/ }).first().waitFor();
+  await another.getByRole('radio', { name: /What’s the worst that could happen\?/ }).click();
+  await another.getByRole('button', { name: 'Ask Claude to dig in' }).click();
+  await page.getByText('Tomorrow Claude digs into NWND: “What’s the worst that could happen?”').waitFor();
+  await page.locator('.dig-pending').getByText('What’s the worst that could happen?').waitFor();
+  if (await page.locator('.dig-answered').count()) errors.push('ask another: the old answer still shows on Your call');
+  // The old dive no longer says "You asked" for the new question, but keeps its short answer
+  if (await page.locator('[data-spot="day-2"] .dive-asked').count()) errors.push('ask another: old dive still marked “You asked”');
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

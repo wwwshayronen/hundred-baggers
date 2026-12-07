@@ -3,17 +3,14 @@ import { api, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { formatValue } from '../../lib/format.ts';
 import { biggestRisk, priceCaption, quickRead, quickReadHeadline } from '../../lib/todayGlance.ts';
-import { changeWords } from '../../lib/deepDives.ts';
-import { pendingQuestion, questionText } from '../../lib/digQuestion.ts';
-import { DiveAnswer } from '../report/DiveAnswer.tsx';
 import { Icon } from '../../ui/Icon.tsx';
 import { ScoreRing } from '../../ui/ScoreRing.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { CopyOverviewButton } from '../report/ReportScreen.tsx';
-import { Paragraphs } from '../report/StoryTab.tsx';
 import { NextLessonCard } from '../learn/NextLessonCard.tsx';
 import { NotifyPrompt } from './NotifyPrompt.tsx';
+import { DeepDiveCard } from './DeepDiveCard.tsx';
 
 const KEY_STATS: MetricKey[] = ['marketCap', 'revenueGrowth', 'roic'];
 
@@ -160,29 +157,7 @@ export function TodayScreen() {
         </>
       )}
 
-      {dives.map((d) => {
-        const last = d.chapters[d.chapters.length - 1]!;
-        const fresh = d.chapters.length > 1;
-        return (
-          <section key={d.id} className="card rise">
-            <div className="spread" style={{ marginBottom: 6 }}>
-              <span className="eyebrow" style={{ color: 'var(--accent)' }}>{fresh ? `Deep dive · day ${last.day}` : 'Researching'} · {d.ticker}</span>
-              <span className="row" style={{ gap: 6 }}>
-                {fresh && last.scoreChange !== 0 && <span className={`chip ${last.scoreChange > 0 ? 'good' : 'bad'}`}>{changeWords(last.scoreChange).text}</span>}
-                <span className="num muted" style={{ fontSize: 13 }}>fit {d.fitScore.toFixed(1)}</span>
-              </span>
-            </div>
-            <h2 className="title-m" style={{ marginBottom: 8 }}>{fresh ? last.title : `Claude is digging deeper into ${d.name}`}</h2>
-            {fresh
-              ? <>
-                  <DiveAnswer chapter={last} />
-                  <Paragraphs text={last.body.split(/\n\s*\n/).slice(0, last.answer ? 1 : 2).join('\n\n')} />
-                </>
-              : <p className="body">{pendingQuestion(d) ? <>Your question: <b>{questionText(pendingQuestion(d))}</b> The answer arrives with tomorrow’s 9:00 research.</> : 'The next chapter arrives with tomorrow’s 9:00 research.'}</p>}
-            <a href={href({ name: 'report', id: d.id })} className="btn small" style={{ marginTop: 12 }}>Open {d.ticker}</a>
-          </section>
-        );
-      })}
+      {dives.map((d) => <DeepDiveCard key={d.id} report={d} />)}
 
       <NextLessonCard />
 

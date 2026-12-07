@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { answeredBy, chapterAngles, DIG_ANGLES, isDigAngle, tallyQuestions, type Chapter } from '@hb/shared';
 import { answerProblems, validateDraft, type ResearchDraft } from '@hb/shared/research';
-import { DIG_QUESTIONS, coveredOn, digOptions, digToast, pendingQuestion, questionText, storedQuestion } from './digQuestion.ts';
+import { DIG_QUESTIONS, answeredQuestion, answeredWhen, coveredOn, digOptions, digToast, pendingQuestion, questionText, readyReason, storedQuestion } from './digQuestion.ts';
+import { nwndDives } from '../api/demoData.ts';
 
 const ch = (day: number, title: string, date = '2026-12-05'): Chapter => ({ day, date, title, body: '', findings: [], scoreChange: 0 });
 
@@ -96,6 +97,44 @@ describe('answered questions', () => {
     expect(pendingQuestion({ ...r, status: 'watchlist' })).toBeUndefined();
     expect(pendingQuestion({ ...r, chapters: [...r.chapters, dive(2, { angle: 'moat', addedAt: '2026-12-08T05:00:00.000Z' })] })).toBeUndefined();
     expect(pendingQuestion({ ...r, chapters: [...r.chapters, dive(2, { angle: 'bear', addedAt: '2026-12-08T05:00:00.000Z' })] })).toBe('moat');
+  });
+});
+
+describe('your question, answered', () => {
+  const dive = (day: number, extra: Partial<Chapter>): Chapter => ({ ...ch(day, 'Something new', '2026-12-08'), ...extra });
+  const asked = '2026-12-07T10:00:00.000Z';
+  const r = { status: 'researching' as const, question: 'moat' as const, decidedAt: asked, chapters: [ch(1, 'Why Claude picked it')] };
+  const answer = dive(2, { angle: 'moat', addedAt: '2026-12-08T05:00:00.000Z', date: '2026-12-08' });
+
+  it('answeredQuestion: the dive that answered it, only while researching', () => {
+    expect(answeredQuestion(r)).toBeUndefined();
+    expect(answeredQuestion({ ...r, chapters: [...r.chapters, answer] })).toEqual({ question: 'moat', chapter: answer });
+    expect(answeredQuestion({ ...r, status: 'watchlist', chapters: [...r.chapters, answer] })).toBeUndefined();
+    expect(answeredQuestion({ ...r, question: undefined, chapters: [...r.chapters, answer] })).toBeUndefined();
+    // Asking a new question after the answer: the old answer no longer counts for it.
+    expect(answeredQuestion({ ...r, question: 'bear', decidedAt: '2026-12-08T09:00:00.000Z', chapters: [...r.chapters, answer] })).toBeUndefined();
+  });
+
+  it('answeredWhen: today, yesterday, or the date', () => {
+    const now = new Date(2026, 11, 8, 9, 30);
+    expect(answeredWhen('2026-12-08', now)).toBe('today');
+    expect(answeredWhen('2026-12-07', now)).toBe('yesterday');
+    expect(answeredWhen('2026-12-03', now)).toBe('on Dec 3');
+  });
+
+  it('readyReason: an answered question nudges toward a decision even after one dive', () => {
+    expect(readyReason(r)).toBeUndefined();
+    expect(readyReason({ ...r, chapters: [...r.chapters, answer] })).toBe('answered');
+    const two = [...r.chapters, dive(2, { angle: 'bear', date: '2026-12-06' }), dive(3, { angle: 'news', date: '2026-12-07' })];
+    expect(readyReason({ ...r, chapters: two })).toBe('dives');
+    expect(readyReason({ ...r, status: 'added', chapters: [...r.chapters, answer] })).toBeUndefined();
+  });
+
+  it('the demo has a valid answer for every question (so “skip to tomorrow” always answers yours)', () => {
+    for (const a of DIG_ANGLES) {
+      expect(nwndDives[a].angle).toBe(a);
+      expect(answerProblems(nwndDives[a].answer!, a)).toEqual([]);
+    }
   });
 });
 

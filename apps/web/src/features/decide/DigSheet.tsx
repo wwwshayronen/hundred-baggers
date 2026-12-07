@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Report } from '@hb/shared';
-import { digOptions, pendingQuestion, storedQuestion, type DigChoice } from '../../lib/digQuestion.ts';
+import { answeredQuestion, answeredWhen, DIG_QUESTIONS, digOptions, pendingQuestion, storedQuestion, type DigChoice } from '../../lib/digQuestion.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -13,7 +13,9 @@ export function DigSheet({ report, open, onClose, onConfirm }: {
   report: Pick<Report, 'ticker' | 'name' | 'chapters' | 'question' | 'status' | 'decidedAt'>; open: boolean; onClose: () => void;
   onConfirm: (question: ReturnType<typeof storedQuestion>) => Promise<void>;
 }) {
-  const asked = report.status === 'researching';
+  const answered = answeredQuestion(report);
+  // Changing a question still waiting for its answer; after an answer it's a fresh question.
+  const asked = report.status === 'researching' && !answered;
   const [choice, setChoice] = useState<DigChoice | null>(null);
   const [busy, setBusy] = useState(false);
   const pending = pendingQuestion(report);
@@ -27,11 +29,18 @@ export function DigSheet({ report, open, onClose, onConfirm }: {
   };
 
   return (
-    <Sheet open onClose={onClose} title={asked ? 'Change your question' : `What’s holding you back?`}>
+    <Sheet open onClose={onClose} title={asked ? 'Change your question' : answered ? 'Ask another question' : `What’s holding you back?`}>
       <div className="stack" style={{ gap: 14 }}>
-        <p className="muted" style={{ fontSize: 14, margin: 0 }}>
-          Tomorrow Claude researches {report.ticker} again instead of a new pick — aimed at your question. The answer appears under <b style={{ color: 'var(--text)' }}>Deep dives</b>.
-        </p>
+        {answered && (
+          <p className="muted" style={{ fontSize: 14, margin: 0 }}>
+            Claude answered <b style={{ color: 'var(--text)' }}>{DIG_QUESTIONS[answered.question].q}</b> {answeredWhen(answered.chapter.date)}. What else would help you decide? Tomorrow’s deep dive answers it.
+          </p>
+        )}
+        {!answered && (
+          <p className="muted" style={{ fontSize: 14, margin: 0 }}>
+            Tomorrow Claude researches {report.ticker} again instead of a new pick — aimed at your question. The answer appears under <b style={{ color: 'var(--text)' }}>Deep dives</b>.
+          </p>
+        )}
         <div className="lesson-options dig-options" role="radiogroup" aria-label={`What you want to know about ${report.ticker}`} onKeyDown={onRadioKeys}>
           {options.map((o, i) => (
             <button key={o.key} type="button" role="radio" aria-checked={choice === o.key} tabIndex={tabStop(choice, o.key, i === 0)}
