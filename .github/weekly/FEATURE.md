@@ -1,5 +1,72 @@
 # Week of 2026-12-04 — feature plan
 
+## Feature 3 (in progress): "Ask Claude" — deep dives that answer *your* question
+
+### Problem & job to be done
+*"When I'm not sure about a stock, I want Claude to look into the thing that's actually bothering me — the boss, a
+bigger rival, the price — and give me a straight answer, so I can make my call instead of waiting forever."*
+
+### Evidence from the current app
+- "Not sure yet — keep researching" is one tap with no way to say **what** you're unsure about. The daily run then
+  picks a random uncovered angle (research/GUIDE.md step 4), so a user worried about the price may get a chapter on
+  management.
+- The app already knows the six angles a deep dive can take (`lib/deepDives.ts` ANGLES, shown as chips on the Deep
+  dives tab) — but only as a passive "angles looked at" list, never as something the user chooses.
+- After 2 dives the app nudges "Ready to decide?" — a dive aimed at the real doubt makes that nudge land sooner.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **"Ask Claude": pick the question your next deep dive answers, get a short answer first** | 6 | 3 | 0.7 | 4 | **3.2** |
+| Decision journal timeline (every buy/watch/pass/sell/kept with your words) — History + sell check already cover most of it | 6 | 2 | 0.6 | 3 | 2.4 |
+| Weekly "your 10" ritual card (story checks, second looks, lesson) — Portfolio health already lists these | 5 | 1 | 0.6 | 2 | 1.5 |
+| Portfolio performance in money (buy price, gain vs index) | 6 | 2 | 0.4 | 4 | 1.2 — no live price feed |
+| Free-text questions to Claude | 6 | 3 | 0.4 | 5 | 1.4 — the research queue is a public endpoint: free text could leak personal details; structured questions only |
+
+### The experience
+1. On a pick (Today → Your call, or the report), **"Not sure yet — keep researching"** opens a sheet: *What's holding
+   you back?* Six plain questions, each with what Claude will look at — "Who runs it — can I trust them?", "Could a
+   bigger rival crush it?", "What's the worst that could happen?", "Do customers stay and pay more?", "Is the price
+   fair for what it could become?", "What's new in the latest results?" — plus "Not sure — let Claude choose".
+   Questions an earlier dive already covered move down with "Looked at on Dec 5 — ask again to go deeper".
+2. **Ask Claude to dig in** → Your call shows *Tomorrow's deep dive: Could a bigger rival crush it?* with **Change**;
+   the Researching card on Today says "Your question: …".
+3. The daily run sees, per report, how many users asked each question (`questions: { moat: 2, any: 1 }` — counts
+   only, never who) and answers the most-asked one.
+4. Next morning the deep dive opens with **You asked: Could a bigger rival crush it?** and a **short answer** in one
+   or two sentences, then the full chapter and what it means for your call.
+- States: nothing picked → button disabled with "Pick one — or let Claude choose"; save fails → toast with the error;
+  closing the sheet changes nothing; demo mode works the same.
+
+### Success signal
+- ≥ 60% of "keep researching" requests carry a specific question (not "let Claude choose").
+- Users who asked a question make a call (add / watch / pass) within 3 deep dives more often than before (baseline:
+  share of researching reports still undecided after 3 dives).
+- Fewer repeat "keep researching" on the same stock after a question was answered.
+
+### Milestones (one run each)
+- [x] M1 — Ask: pure `digQuestion` logic + tests; "What's holding you back?" sheet (keyboard radios, sticky action,
+      covered angles marked); the question saved on `users/{uid}/decisions/{id}.question` (cleared on any other call);
+      "Tomorrow's deep dive: …" with Change on Your call, "Your question" on Today's Researching card; the server
+      queue reports `questions` counts per deep dive; research/GUIDE.md answers the most-asked angle first. Smoke + 320px.
+- [ ] M2 — Answer format: deep-dive drafts carry `angle` + `answer` (1–2 sentence straight answer); build-research
+      validates them; ingest stores them on the chapter; tools/research-context shows open questions; tests.
+- [ ] M3 — Show the answer: the chapter opens with "You asked … · Short answer" (Deep dives tab + Today's deep-dive
+      card), angle chips use the chapter's `angle` instead of guessing from titles, "Ready to decide?" after an
+      answered question; demo data.
+- [ ] M4 — Sharper questions + polish: report-specific questions from the research's own "must go right" list
+      ("Is <X> still on track?"), copy review, a11y, final shots.
+
+### Non-goals
+Free-text questions (privacy — the research queue is public); chat with Claude; more than one question per day per
+stock; changing how many deep dives run per day.
+
+### References
+Mobbin still needs a paid plan (checked again 2026-12-07). Patterns from well-known apps: Seeking Alpha's and
+Morningstar's analyst Q&A ("the question, then the short answer, then the detail"), Duolingo-style single-choice cards
+with a short hint under each option, Robinhood's bottom-sheet pickers with one sticky primary action. Adapted to the
+app's calm, dark style.
+
 ## Feature 2 (done): "Thinking of selling?" — a calm check before you sell
 
 ### Problem & job to be done
@@ -130,3 +197,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-06 — Feature 2 M2: sells are remembered — a "Sold" chip and "Sold after 5 months" in History, "Sold after … · … ago" on the watchlist, and on the report "You sold it today, after 5 months · Still on your watchlist" with "Why you sold" (buy back or pass still one tap). "Kept it" moments are saved on the holding (newest 10) and shown in its sheet ("Times you thought about selling"), and the next sell check opens with "You were here on Nov 13 too (the price dropped a lot) and kept it." Stored as `sold` on `users/{uid}/decisions/{id}` (survives watchlist↔pass, cleared on buying again) and `kept` on `users/{uid}/holdings/{slot}` — existing rules cover both. Demo data: HALO (sold) and a past drop on TIDE. Tests + smoke. Next: M3 sharper per reason (tick which "rethink if" happened; pick the better idea → Compare).
 - 2026-12-06 — Feature 2 M3: each reason got its own sharp step — “something changed” shows the research’s “rethink if” list as tick boxes (ticked → “That’s on your ‘rethink if’ list”, the method’s own sell signal; “something else” → weigh it against why you bought it) and what you ticked goes into the sold note; “a better idea” picks the other stock (only ones outside your 10) and opens Compare with both; “need the money” adds “Sell only part — keep it in my 10”, remembered as “Kept some” on the holding (`part` on the kept moment, no rules change). The check now resumes where you left it after a trip to Compare/a lesson (30-min session draft; ✕ clears it). Fixed “Sold — i found a better idea” lower-casing. Tests + smoke (incl. 320px). Mobbin still needs a paid plan. Next: M4 polish (copy review, a11y, final shots).
 - 2026-12-07 — Feature 2 M4 (feature complete): “Your call” now opens with a short recap of what you just looked at (your reason · how the method sees it · what you ticked / the stock you'd swap to), so the decision is made with it in view; radio groups work like native radios (one Tab stop, arrow keys/Home/End move and pick); the progress bar reads “Step 2 of 3: think it through”; copy no longer overclaims (“Many of the biggest winners fell by half or more”, matching lesson 6); smoke-checked keyboard, step names, the recap, and WCAG text spacing at 320px on the think and call steps. Tests for the recap and arrow-key logic. Mobbin still needs a paid plan. Next: pick the week's next feature.
+- 2026-12-07 — Feature 3 "Ask Claude" M1: "Not sure yet — keep researching" now asks *What's holding you back?* (6 plain questions + let Claude choose; covered angles marked; keyboard radios; sticky action); the question is saved on the decision (`question`, existing rules) and shown as "Tomorrow's deep dive: …" with Change, and on Today's Researching card; `/api/public/queue` adds per-report `questions` counts (no user ids); GUIDE step 4 answers the most-asked angle first. Radio keyboard helpers moved to `ui/radio.ts`. Tests + smoke (keyboard, change, 320px). Next: M2 answer format (`angle` + `answer` on deep dives).

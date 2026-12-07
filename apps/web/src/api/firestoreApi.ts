@@ -2,7 +2,7 @@ import {
   arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query,
   serverTimestamp, setDoc, writeBatch, type DocumentSnapshot, type Firestore,
 } from 'firebase/firestore';
-import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, normalizeSettings, type Holding, type Report, type ReportStatus, type ResearchSettings, type SoldRecord } from '@hb/shared';
+import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, isDigAngle, normalizeSettings, type DigAngle, type Holding, type Report, type ReportStatus, type ResearchSettings, type SoldRecord } from '@hb/shared';
 import { currentUser } from '../firebase/auth.ts';
 import { getFb } from '../firebase/client.ts';
 import type { CourseProgress } from '../lib/course.ts';
@@ -15,7 +15,8 @@ import type { Api, PortfolioItem } from './types.ts';
  *   users/{uid}                      { settings, seenTickers } — settings decide which pick you get
  *   users/{uid}/daily/{date}         { pickId, deepDiveIds } — your own day, written by the server
  *   deepDiveRequests/{reportId}      { ticker, requestedBy: uid[] } — read by the daily research run
- *   users/{uid}/decisions/{reportId} { status, at, note?, sold? } — note: your reason for watching / passing;
+ *   users/{uid}/decisions/{reportId} { status, at, note?, sold?, question? } — note: your reason for watching / passing;
+ *                                    question: while researching, the angle you asked Claude to dig into (read by the server);
  *                                    sold: { at, addedAt, reason } once you sold it out of your 10
  *   users/{uid}/holdings/{slot}      Holding
  *   users/{uid}/pushSubs/{id}        PushSubscription
@@ -30,7 +31,7 @@ async function ctx(): Promise<{ db: Firestore; uid: string }> {
   return { db: fb.db, uid: (await currentUser()).uid };
 }
 
-interface Mine { status: UserStatus; note?: string; at?: string; sold?: SoldRecord }
+interface Mine { status: UserStatus; note?: string; at?: string; sold?: SoldRecord; question?: DigAngle }
 
 function readDecision(d: DocumentSnapshot): Mine | undefined {
   if (!d.exists()) return undefined;
@@ -41,6 +42,7 @@ function readDecision(d: DocumentSnapshot): Mine | undefined {
   return {
     status: d.get('status') as UserStatus, note: typeof note === 'string' && note ? note : undefined, at: at?.toDate?.().toISOString(),
     sold: okSold ? { at: sold.at!, addedAt: sold.addedAt!, reason: sold.reason! } : undefined,
+    question: isDigAngle(d.get('question')) ? (d.get('question') as DigAngle) : undefined,
   };
 }
 
@@ -49,18 +51,23 @@ async function decisions(db: Firestore, uid: string): Promise<Map<string, Mine>>
   return new Map(snap.docs.map((d) => [d.id, readDecision(d)!]));
 }
 
-const withStatus = (r: Report, m: Mine | undefined): Report => ({ ...r, status: m?.status ?? 'new', decisionNote: m?.note, decidedAt: m?.at, sold: m?.sold });
+const withStatus = (r: Report, m: Mine | undefined): Report => ({ ...r, status: m?.status ?? 'new', decisionNote: m?.note, decidedAt: m?.at, sold: m?.sold,
+  question: m?.status === 'researching' ? m.question : undefined });
 
 async function getReport(db: Firestore, id: string): Promise<Report | null> {
   const snap = await getDoc(doc(db, 'reports', id));
   return snap.exists() ? (snap.data() as Report) : null;
 }
 
-/** Your call on a stock. A "sold" record survives later soft calls (watchlist ↔ pass) and goes away if you buy it again. */
-const setDecision = (db: Firestore, uid: string, id: string, status: UserStatus, note?: string, sold?: SoldRecord) =>
+/**
+ * Your call on a stock. A "sold" record survives later soft calls (watchlist ↔ pass) and goes away if you buy it again.
+ * A deep-dive question lives only while you're researching it.
+ */
+const setDecision = (db: Firestore, uid: string, id: string, status: UserStatus, note?: string, sold?: SoldRecord, question?: DigAngle) =>
   setDoc(doc(db, `users/${uid}/decisions/${id}`), {
     status, at: serverTimestamp(),
     note: note?.trim() ? note.trim().slice(0, 300) : deleteField(),
+    question: status === 'researching' && question ? question : deleteField(),
     ...(sold ? { sold } : status === 'added' ? { sold: deleteField() } : {}),
   }, { merge: true });
 
@@ -120,7 +127,7 @@ export const firestoreApi: Api = {
     if (!report) throw new Error('Report not found');
 
     if (d.action === 'keep-researching') {
-      await setDecision(db, uid, id, 'researching');
+      await setDecision(db, uid, id, 'researching', undefined, undefined, isDigAngle(d.question) ? d.question : undefined);
       await setDoc(doc(db, 'deepDiveRequests', id), { ticker: report.ticker, requestedBy: arrayUnion(uid), updatedAt: serverTimestamp() }, { merge: true });
       return;
     }

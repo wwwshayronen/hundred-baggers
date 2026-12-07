@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Report } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import { href, navigate } from '../../app/router.ts';
 import {
-  LEANING_LABEL, NO_CHANGE, SELL_REASONS, STEP_NAME, radioMove, sellRecap, canSellPart, changedDetail, changedVerdict, lastKeptLine, readDraft, sellGuide, sellSteps,
+  LEANING_LABEL, NO_CHANGE, SELL_REASONS, STEP_NAME, sellRecap, canSellPart, changedDetail, changedVerdict, lastKeptLine, readDraft, sellGuide, sellSteps,
   soldNote, swapCompareLink, toggleTick, type ChangedPick, type GuideLink, type Leaning, type SellDraft, type SellReason,
 } from '../../lib/sellCheck.ts';
 import { ComparePicker } from '../compare/ComparePicker.tsx';
 import { heldFor } from '../../lib/thesis.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 import { useToast } from '../../ui/Toast.tsx';
 import { StoryCheckCard } from './StoryCheckCard.tsx';
 
@@ -20,18 +21,6 @@ const loadDraft = (slot: number, reportId: string) => {
   try { return readDraft(sessionStorage.getItem(draftKey(slot)), reportId); } catch { return null; }
 };
 const LEANING_CHIP: Record<Leaning, string> = { hold: 'good', 'sell-ok': '', depends: 'ok' };
-
-/** Arrow keys move (and select) within a radio group, like native radios; Tab enters on the chosen one. */
-function onRadioKeys(e: ReactKeyboardEvent<HTMLElement>) {
-  const radios = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
-  const next = radioMove(e.key, radios.indexOf(document.activeElement as HTMLButtonElement), radios.length);
-  if (next === null) return;
-  e.preventDefault();
-  radios[next]!.focus();
-  radios[next]!.click();
-}
-/** Roving tab stop: the chosen radio, or the first one while nothing is chosen. */
-const tabStop = (chosen: string | null, id: string, first: boolean) => (chosen ? (chosen === id ? 0 : -1) : first ? 0 : -1);
 
 /**
  * "Thinking of selling?" — a calm two-minute check before a holding leaves your 10:

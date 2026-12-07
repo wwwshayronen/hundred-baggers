@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
-import { normalizeSettings, type ResearchSettings } from '@hb/shared';
+import { normalizeSettings, tallyQuestions, type ResearchSettings } from '@hb/shared';
 import { paths } from '../firebase.ts';
 
 /** Same filters → same group → one shared pick. */
@@ -52,12 +52,25 @@ export async function researchQueue(db: Firestore) {
     groups.set(a.group, g);
   }
   const requests = await db.collection(paths.deepDiveRequests).get();
+  // What each requester asked Claude to dig into (users/{uid}/decisions/{reportId}.question) — counted, never named.
+  const questions = new Map<string, ReturnType<typeof tallyQuestions>>();
+  await Promise.all(requests.docs.map(async (d) => {
+    const uids = (d.get('requestedBy') as string[] | undefined) ?? [];
+    if (!uids.length) return;
+    const refs = uids.map((uid) => db.doc(`users/${uid}/decisions/${d.id}`));
+    const snaps = await db.getAll(...refs).catch(() => []);
+    questions.set(d.id, tallyQuestions(uids.map((_, i) => snaps[i]?.get('question'))));
+  }));
   return {
     groups: [...groups.values()]
       .sort((a, b) => b.users - a.users)
       .map((g) => ({ group: g.group, users: g.users, settings: g.settings, exclude: [...g.exclude].sort() })),
     deepDives: requests.docs
-      .map((d) => ({ reportId: d.id, ticker: d.get('ticker') as string, requests: ((d.get('requestedBy') as string[]) ?? []).length }))
+      .map((d) => ({
+        reportId: d.id, ticker: d.get('ticker') as string, requests: ((d.get('requestedBy') as string[]) ?? []).length,
+        /** e.g. { moat: 2, any: 1 } — answer the most-asked angle ("any" = Claude chooses). */
+        questions: questions.get(d.id) ?? {},
+      }))
       .filter((d) => d.requests > 0)
       .sort((a, b) => b.requests - a.requests),
   };

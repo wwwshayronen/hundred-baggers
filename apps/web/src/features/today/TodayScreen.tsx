@@ -4,6 +4,7 @@ import { href } from '../../app/router.ts';
 import { formatValue } from '../../lib/format.ts';
 import { biggestRisk, priceCaption, quickRead, quickReadHeadline } from '../../lib/todayGlance.ts';
 import { changeWords } from '../../lib/deepDives.ts';
+import { questionText } from '../../lib/digQuestion.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { ScoreRing } from '../../ui/ScoreRing.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
@@ -173,7 +174,7 @@ export function TodayScreen() {
             <h2 className="title-m" style={{ marginBottom: 8 }}>{fresh ? last.title : `Claude is digging deeper into ${d.name}`}</h2>
             {fresh
               ? <Paragraphs text={last.body.split(/\n\s*\n/).slice(0, 2).join('\n\n')} />
-              : <p className="body">The next chapter arrives with tomorrow’s 9:00 research.</p>}
+              : <p className="body">{d.question ? <>Your question: <b>{questionText(d.question)}</b> The answer arrives with tomorrow’s 9:00 research.</> : 'The next chapter arrives with tomorrow’s 9:00 research.'}</p>}
             <a href={href({ name: 'report', id: d.id })} className="btn small" style={{ marginTop: 12 }}>Open {d.ticker}</a>
           </section>
         );

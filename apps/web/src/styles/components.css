@@ -793,3 +793,22 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .sell-recap dd.tone-text-good { color: var(--good); }
 .sell-recap dd.tone-text-ok { color: var(--ok); }
 .sell-recap dd.tone-text-bad { color: var(--bad); }
+
+/* "What's holding you back?" — pick the question the next deep dive answers */
+.dig-options { gap: 8px; }
+.dig-option { background: var(--surface-2); min-height: 52px; padding: 11px 14px; }
+.dig-option.any { border-style: dashed; margin-top: 4px; }
+.dig-option.any.on { border-style: solid; }
+.dig-covered { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 12px; font-weight: 500; color: var(--good); }
+.dig-footer {
+  position: sticky; bottom: calc(-24px - var(--safe-b)); margin: 0 -20px calc(-24px - var(--safe-b));
+  padding: 12px 20px calc(16px + var(--safe-b)); background: var(--surface); border-top: 1px solid var(--line);
+}
+.dig-pending {
+  display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px;
+  border-radius: 14px; background: var(--accent-soft); border: 1px solid rgba(46, 229, 157, 0.25);
+}
+.dig-pending .faint { display: block; font-size: 12px; }
+.dig-pending b { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.dig-pending-icon { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.dig-pending .btn.small { min-height: 44px; padding: 0 14px; flex: none; }

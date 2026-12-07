@@ -33,6 +33,7 @@ export const demoApi: Api = {
     const summary = state.history.find((h) => h.id === id);
     if (d.action === 'keep-researching') {
       r.status = 'researching';
+      r.question = d.question;
       state.focus = { reportId: id, ticker: r.ticker, day: r.chapters.length + 1 };
     } else if (d.action === 'add') {
       if (d.replaceSlot) state.portfolio = state.portfolio.filter((p) => p.slot !== d.replaceSlot);
@@ -47,6 +48,7 @@ export const demoApi: Api = {
       r.status = d.action === 'pass' ? 'passed' : 'watchlist';
       state.focus = null;
     }
+    if (d.action !== 'keep-researching') r.question = undefined;
     r.decisionNote = d.action === 'watchlist' || d.action === 'pass' ? d.note?.trim() || undefined : undefined;
     r.decidedAt = new Date().toISOString();
     if (summary) { summary.status = r.status; summary.decisionNote = r.decisionNote; summary.decidedAt = r.decidedAt; summary.sold = r.sold; }

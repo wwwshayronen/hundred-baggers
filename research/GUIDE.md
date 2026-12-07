@@ -20,7 +20,8 @@ researching** a stock get a new chapter on it that day **instead of** a new pick
 2. Fetch `https://app-production-0cd11627.up.railway.app/api/public/queue` and read it exactly:
    - `groups[]`: `{ group, users, settings, exclude }` — one job per group, biggest first. `settings` are that
      group's filters; `exclude` are tickers those users already got (never pick them again for that group).
-   - `deepDives[]`: `{ reportId, ticker, requests }` — reports users asked Claude to keep researching.
+   - `deepDives[]`: `{ reportId, ticker, requests, questions }` — reports users asked Claude to keep researching.
+     `questions` counts what those users said they're unsure about, e.g. `{ "moat": 2, "any": 1 }` (`any` = "you choose").
    If `groups` is empty (no users yet), research one pick for the default filters below with group `"default"`.
 3. **Picks** — one per group, **at most 4 new companies per day**. One company may serve several groups
    if it truly fits every one of their filters (list all those group ids in its `groups`). If there are more
@@ -35,9 +36,14 @@ researching** a stock get a new chapter on it that day **instead of** a new pick
    Default filters: under $1B (prefer $100–700M), ROIC > 15%, insiders > 10%, US/Canada/UK/Europe/Israel,
    no biotech/mining/crypto.
 4. **Deep dives** — one per queued report (max 4 per day, most-requested first): read the original report in
-   `research/`, pick a NEW angle not yet covered (management & insiders · moat & competitors · the bear case
-   argued hard · customers & unit economics · valuation scenarios for 10× and 100× · latest filings and
-   news), research it, and end with a clear "so what" for the buy decision.
+   `research/`, choose the angle, research it, and end with a clear "so what" for the buy decision.
+   The angles, with the `questions` key users pick them by: `management` (management & insiders) · `moat`
+   (moat & competitors) · `bear` (the bear case argued hard) · `customers` (customers & unit economics) ·
+   `valuation` (valuation scenarios for 10× and 100×) · `news` (latest filings and news).
+   **Answer the users' question first:** take the most-asked angle in `questions` other than `any` — even if an
+   earlier dive covered it (then go deeper, or say what changed since). Only when everyone said `any` (or there
+   are no counts), pick a NEW angle not yet covered. Start the title with the angle's name (e.g. "Moat &
+   competitors: can a bigger rival copy it?") so the app can tell which question it answers.
 5. Write `research/drafts/<YYYY-MM-DD>.json` (format below), then
    `node tools/build-research.ts <YYYY-MM-DD>` and fix every problem it reports until it prints ✓.
 6. Commit **both** files with message `research: <date> <TICKERS>` and push to `main`.

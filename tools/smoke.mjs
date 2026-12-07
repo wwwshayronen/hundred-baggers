@@ -849,6 +849,55 @@ if (notifyLabel === 'Blocked') {
   await page.screenshot({ path: `${out}/sell-report.png` });
 }
 
+// "Not sure yet — keep researching" → pick the question the next deep dive answers
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/today`);
+  await page.reload(); // fresh demo state: NWND undecided again
+  await page.waitForTimeout(1000);
+  await page.getByRole('button', { name: 'Not sure yet — keep researching' }).click();
+  const sheet = page.getByRole('dialog', { name: 'What’s holding you back?' });
+  await sheet.waitFor();
+  const ask = sheet.getByRole('button', { name: 'Ask Claude to dig in' });
+  if (!(await ask.isDisabled())) errors.push('dig sheet: Ask is enabled before choosing a question');
+  // Keyboard: Tab lands on the first question, arrows move and pick, like native radios
+  await sheet.getByRole('radio').first().focus();
+  await page.keyboard.press('ArrowDown');
+  if ((await sheet.getByRole('radio', { checked: true }).textContent())?.includes('Could a bigger rival crush it?') !== true) errors.push('dig sheet: ArrowDown did not pick the second question');
+  await page.keyboard.press('ArrowUp');
+  await sheet.getByRole('radio', { name: /Not sure — let Claude choose/ }).waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/dig-sheet.png` });
+  await sheet.getByRole('radio', { name: /Could a bigger rival crush it\?/ }).click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/dig-sheet-picked.png` });
+  await ask.click();
+  await page.getByText('Tomorrow Claude digs into NWND: “Could a bigger rival crush it?”').waitFor();
+  const pending = page.locator('.dig-pending');
+  await pending.getByText('Could a bigger rival crush it?').waitFor();
+  await page.getByText(/Your question: Could a bigger rival crush it\?/).waitFor();
+  await page.waitForTimeout(3200);
+  await pending.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/dig-pending.png` });
+  // Change it: the sheet reopens on the saved question
+  await pending.getByRole('button', { name: 'Change the question for NWND' }).click();
+  const again = page.getByRole('dialog', { name: 'Change your question' });
+  await again.getByRole('radio', { name: /Could a bigger rival crush it\?/, checked: true }).waitFor();
+  await again.getByRole('radio', { name: /Not sure — let Claude choose/ }).click();
+  await again.getByRole('button', { name: 'Save my question' }).click();
+  await page.getByText('Question changed — Claude chooses the angle for NWND').waitFor();
+  await pending.getByText('Whatever matters most next').waitFor();
+  // Narrow phone: the sheet fits without sideways scrolling
+  await page.setViewportSize({ width: 320, height: 640 });
+  await pending.getByRole('button', { name: 'Change the question for NWND' }).click();
+  await page.getByRole('dialog', { name: 'Change your question' }).waitFor();
+  const overflow = await page.locator('.sheet').evaluate((el) => el.scrollWidth - el.clientWidth);
+  if (overflow > 1) errors.push(`dig sheet scrolls sideways at 320px (${overflow}px)`);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

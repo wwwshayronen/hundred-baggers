@@ -109,6 +109,26 @@ export interface Report {
   decidedAt?: string;
   /** Set when you sold it out of your 10 (per user). */
   sold?: SoldRecord;
+  /** While you're researching it: the question you asked Claude to dig into next (per user). */
+  question?: DigAngle;
+}
+
+/**
+ * What a deep dive can dig into. When you ask Claude to keep researching a stock you pick one of these
+ * (or let Claude choose); the daily run answers the most-asked one. Same list as research/GUIDE.md step 4.
+ */
+export const DIG_ANGLES = ['management', 'moat', 'bear', 'customers', 'valuation', 'news'] as const;
+export type DigAngle = (typeof DIG_ANGLES)[number];
+export const isDigAngle = (x: unknown): x is DigAngle => typeof x === 'string' && (DIG_ANGLES as readonly string[]).includes(x);
+
+/** How many people asked each question about one report. No question (or an unknown one) counts as "any". */
+export function tallyQuestions(asked: unknown[]): Partial<Record<DigAngle | 'any', number>> {
+  const out: Partial<Record<DigAngle | 'any', number>> = {};
+  for (const q of asked) {
+    const k = isDigAngle(q) ? q : 'any';
+    out[k] = (out[k] ?? 0) + 1;
+  }
+  return out;
 }
 
 /** A holding you sold out of your 10: when, after how long, and why (a reason id from the sell check). */

@@ -1,26 +1,35 @@
 import { useState } from 'react';
-import type { Report } from '@hb/shared';
+import type { DigAngle, Report } from '@hb/shared';
 import { api, invalidate } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
+import { digToast, questionText } from '../../lib/digQuestion.ts';
 import { changeOptions, decidedLine, type SoftCall } from '../../lib/decisionNote.ts';
 import { soldLine, soldReasonText } from '../../lib/sellCheck.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { CallSheet } from './CallSheet.tsx';
 import { DecideSheet } from './DecideSheet.tsx';
+import { DigSheet } from './DigSheet.tsx';
 
 /** The four choices after reading a report — and, once you've decided, your call with a way to change it. */
 export function DecisionBar({ report }: { report: Report }) {
   const [adding, setAdding] = useState(false);
   const [call, setCall] = useState<SoftCall | null>(null);
+  const [digging, setDigging] = useState(false);
   const toast = useToast();
 
   const refresh = () => invalidate('today', 'reports', `report:${report.id}`);
 
-  const keepResearching = async () => {
-    await api.decide(report.id, { action: 'keep-researching' });
-    refresh();
-    toast(`Tomorrow you get a deep dive on ${report.ticker} instead of a new pick`);
+  const keepResearching = async (question: DigAngle | undefined) => {
+    const changed = report.status === 'researching';
+    try {
+      await api.decide(report.id, { action: 'keep-researching', question });
+      refresh();
+      setDigging(false);
+      toast(digToast(report.ticker, question, changed));
+    } catch (e) {
+      toast((e as Error).message);
+    }
   };
 
   const confirmCall = async (c: SoftCall, note: string) => {
@@ -38,6 +47,7 @@ export function DecisionBar({ report }: { report: Report }) {
     <>
       <DecideSheet report={report} open={adding} onClose={() => setAdding(false)} />
       <CallSheet report={report} call={call} onClose={() => setCall(null)} onConfirm={confirmCall} />
+      <DigSheet report={report} open={digging} onClose={() => setDigging(false)} onConfirm={keepResearching} />
     </>
   );
 
@@ -82,10 +92,20 @@ export function DecisionBar({ report }: { report: Report }) {
   return (
     <div className="stack" style={{ gap: 10 }}>
       <button className="btn primary block" onClick={() => setAdding(true)}><Icon name="plus" /> Add to my 10</button>
-      <button className="btn block" onClick={keepResearching} disabled={report.status === 'researching'}>
-        <Icon name="layers" />
-        {report.status === 'researching' ? 'Claude keeps researching tomorrow' : 'Not sure yet — keep researching'}
-      </button>
+      {report.status === 'researching' ? (
+        <div className="dig-pending" aria-live="polite">
+          <span className="dig-pending-icon" aria-hidden><Icon name="search" size={16} strokeWidth={2.2} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span className="faint">Tomorrow’s deep dive</span>
+            <b>{questionText(report.question)}</b>
+          </span>
+          <button className="btn ghost small" onClick={() => setDigging(true)} aria-label={`Change the question for ${report.ticker}`}>Change</button>
+        </div>
+      ) : (
+        <button className="btn block" onClick={() => setDigging(true)}>
+          <Icon name="layers" /> Not sure yet — keep researching
+        </button>
+      )}
       <div className="row">
         <button className="btn ghost" style={{ flex: 1 }} onClick={() => setCall('watchlist')}>Watchlist</button>
         <button className="btn ghost" style={{ flex: 1 }} onClick={() => setCall('pass')}>Pass</button>
