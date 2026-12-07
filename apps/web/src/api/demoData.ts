@@ -139,9 +139,11 @@ export const demoTide: Report = {
   chapters: [
     { day: 1, date: new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10), title: 'Why Claude picked it', body: 'Strong cash flow and a data network that is hard to copy.', findings: [], scoreChange: 0 },
     { day: 2, date: new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), title: 'Moat & competitors: can anyone copy the port data?',
+      angle: 'moat', answer: 'Not soon. Its data covers 41 ports and a rival would need years of history to match it; the bigger risk is a shipping line building its own tracker.',
       body: 'Tidewater’s edge is its data: every port that joins adds ship and container movements that make its arrival predictions sharper for every other customer. A rival starting today would need years of history to match it.\n\nThe two big shipping software firms both sell tracking, but as an add-on. Port managers interviewed in trade press say they switch only when a contract ends — and Tidewater’s contracts run 3–5 years.',
       findings: ['Covers 41 ports, up from 12 in 2021 — no rival covers more than 15', 'Customers renew 96 of every 100 dollars of contracts', 'Biggest risk to the moat: a shipping line building its own tracker'], scoreChange: 0.6 },
     { day: 3, date: new Date(Date.now() - 1 * 864e5).toISOString().slice(0, 10), title: 'The bear case, argued hard',
+      angle: 'bear', answer: 'The worst case is growth stuck in the low teens: the moat holds, but the price already expects faster growth, so the stock could go nowhere for years.',
       body: 'Growth has slowed from 25% to 18% a year, and part of recent growth came from the 2023 acquisition, not new customers. Strip that out and the core business grew about 14% last year.\n\nSo what: the moat looks real, but the price assumes growth picks up again. If it stays in the low teens, the stock could go nowhere for years.',
       findings: ['Organic growth (without the acquisition) was ~14% last year', 'Debt is paid down on schedule: $42M left, from $70M', 'The founder still chairs the board but sold a third of his shares in 2022'], scoreChange: -0.2 },
   ],

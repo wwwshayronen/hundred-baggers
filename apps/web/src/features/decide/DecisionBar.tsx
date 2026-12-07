@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { DigAngle, Report } from '@hb/shared';
 import { api, invalidate } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
-import { digToast, questionText } from '../../lib/digQuestion.ts';
+import { digToast, pendingQuestion, questionText } from '../../lib/digQuestion.ts';
 import { changeOptions, decidedLine, type SoftCall } from '../../lib/decisionNote.ts';
 import { soldLine, soldReasonText } from '../../lib/sellCheck.ts';
 import { Icon } from '../../ui/Icon.tsx';
@@ -97,7 +97,7 @@ export function DecisionBar({ report }: { report: Report }) {
           <span className="dig-pending-icon" aria-hidden><Icon name="search" size={16} strokeWidth={2.2} /></span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span className="faint">Tomorrow’s deep dive</span>
-            <b>{questionText(report.question)}</b>
+            <b>{questionText(pendingQuestion(report))}</b>
           </span>
           <button className="btn ghost small" onClick={() => setDigging(true)} aria-label={`Change the question for ${report.ticker}`}>Change</button>
         </div>

@@ -49,11 +49,14 @@ bigger rival, the price — and give me a straight answer, so I can make my call
       covered angles marked); the question saved on `users/{uid}/decisions/{id}.question` (cleared on any other call);
       "Tomorrow's deep dive: …" with Change on Your call, "Your question" on Today's Researching card; the server
       queue reports `questions` counts per deep dive; research/GUIDE.md answers the most-asked angle first. Smoke + 320px.
-- [ ] M2 — Answer format: deep-dive drafts carry `angle` + `answer` (1–2 sentence straight answer); build-research
-      validates them; ingest stores them on the chapter; tools/research-context shows open questions; tests.
-- [ ] M3 — Show the answer: the chapter opens with "You asked … · Short answer" (Deep dives tab + Today's deep-dive
-      card), angle chips use the chapter's `angle` instead of guessing from titles, "Ready to decide?" after an
-      answered question; demo data.
+- [x] M2 — Answer format: deep-dive drafts carry `angle` + `answer` (1–2 sentence straight answer); build-research
+      validates them; ingest stores them on the chapter (+ `addedAt`); answered questions stop counting in the queue
+      and on Your call; tools/research-context shows each dive's angle and the angles not covered yet; the chapter
+      shows the question + short answer before the detail; tests.
+- [ ] M3 — Make it yours: "You asked" on the chapter that answered your question (Deep dives tab + Today's deep-dive
+      card, which leads with the short answer), Your call says "Answered on Dec 8 — read it · ask another" instead of
+      "Tomorrow's deep dive", "Ready to decide?" right after your question is answered; demo flow where NWND's
+      question gets answered so every state can be seen.
 - [ ] M4 — Sharper questions + polish: report-specific questions from the research's own "must go right" list
       ("Is <X> still on track?"), copy review, a11y, final shots.
 
@@ -198,3 +201,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-06 — Feature 2 M3: each reason got its own sharp step — “something changed” shows the research’s “rethink if” list as tick boxes (ticked → “That’s on your ‘rethink if’ list”, the method’s own sell signal; “something else” → weigh it against why you bought it) and what you ticked goes into the sold note; “a better idea” picks the other stock (only ones outside your 10) and opens Compare with both; “need the money” adds “Sell only part — keep it in my 10”, remembered as “Kept some” on the holding (`part` on the kept moment, no rules change). The check now resumes where you left it after a trip to Compare/a lesson (30-min session draft; ✕ clears it). Fixed “Sold — i found a better idea” lower-casing. Tests + smoke (incl. 320px). Mobbin still needs a paid plan. Next: M4 polish (copy review, a11y, final shots).
 - 2026-12-07 — Feature 2 M4 (feature complete): “Your call” now opens with a short recap of what you just looked at (your reason · how the method sees it · what you ticked / the stock you'd swap to), so the decision is made with it in view; radio groups work like native radios (one Tab stop, arrow keys/Home/End move and pick); the progress bar reads “Step 2 of 3: think it through”; copy no longer overclaims (“Many of the biggest winners fell by half or more”, matching lesson 6); smoke-checked keyboard, step names, the recap, and WCAG text spacing at 320px on the think and call steps. Tests for the recap and arrow-key logic. Mobbin still needs a paid plan. Next: pick the week's next feature.
 - 2026-12-07 — Feature 3 "Ask Claude" M1: "Not sure yet — keep researching" now asks *What's holding you back?* (6 plain questions + let Claude choose; covered angles marked; keyboard radios; sticky action); the question is saved on the decision (`question`, existing rules) and shown as "Tomorrow's deep dive: …" with Change, and on Today's Researching card; `/api/public/queue` adds per-report `questions` counts (no user ids); GUIDE step 4 answers the most-asked angle first. Radio keyboard helpers moved to `ui/radio.ts`. Tests + smoke (keyboard, change, 320px). Next: M2 answer format (`angle` + `answer` on deep dives).
+- 2026-12-07 — Feature 3 M2: deep dives now carry `angle` + `answer` (validated: a known angle; 30–280 chars, 1–2 sentences), ingest stores both plus `addedAt` on the chapter; shared `chapterAngles` / `answeredBy` (angle field first, title for older dives) — the queue no longer counts a question a later dive already answered, and Your call / Today stop saying "tomorrow: <question>" once it's answered; research-context lists each dive's angle and the angles not covered; GUIDE asks for a straight answer (yes / no / not yet / it depends on X). The chapter shows the question and its short answer before the detail (Deep dives tab; Today's fresh dive leads with it). Tests for angles, answered questions, the draft validator. Next: M3 "You asked" + answered state on Your call.

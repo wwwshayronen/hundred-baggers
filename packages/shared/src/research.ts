@@ -8,8 +8,8 @@
  */
 import { gradeMetric } from './grading.ts';
 import {
-  METRIC_META, SECTION_TITLES,
-  type ChecklistItem, type Grade, type Metric, type MetricKey, type Report, type SectionId, type SeriesPoint,
+  isDigAngle, METRIC_META, SECTION_TITLES,
+  type ChecklistItem, type DigAngle, type Grade, type Metric, type MetricKey, type Report, type SectionId, type SeriesPoint,
 } from './index.ts';
 
 export interface DraftMetric {
@@ -44,7 +44,11 @@ export interface PickDraft {
 
 export interface DeepDiveDraft {
   reportId: string;
+  /** The question this dive answers — one of DIG_ANGLES (the `questions` keys in the queue). Older drops lack it. */
+  angle?: DigAngle;
   title: string;
+  /** The straight answer to that question in 1–2 plain sentences, shown before the full chapter. Older drops lack it. */
+  answer?: string;
   body: string;
   findings: string[];
   scoreChange: number;
@@ -104,11 +108,23 @@ export function validateDraft(d: ResearchDraft): string[] {
   });
   d.deepDives?.forEach((x, i) => {
     str(x.reportId, `deepDives[${i}].reportId`);
+    if (!isDigAngle(x.angle)) e.push(`deepDives[${i}].angle must be one of management, moat, bear, customers, valuation, news`);
     str(x.title, `deepDives[${i}].title`);
+    e.push(...answerProblems(x.answer, `deepDives[${i}].answer`));
     str(x.body, `deepDives[${i}].body`, 400);
     if (typeof x.scoreChange !== 'number' || Math.abs(x.scoreChange) > 3) e.push(`deepDives[${i}].scoreChange must be -3..3`);
   });
   return e;
+}
+
+/** A short answer is 1–2 plain sentences: long enough to say something, short enough to read in one breath. */
+export function answerProblems(v: unknown, at: string): string[] {
+  if (typeof v !== 'string' || v.trim().length < 30) return [`${at} must be a string (min 30 chars): the straight answer to the question`];
+  const t = v.trim();
+  if (t.length > 280) return [`${at} must be under 280 characters — 1–2 sentences; the detail goes in body`];
+  const sentences = t.split(/(?<=[a-z0-9)%”’][.!?])\s+(?=[A-Z0-9"“‘(])/).length;
+  if (sentences > 2) return [`${at} must be 1–2 sentences (found ${sentences})`];
+  return [];
 }
 
 function validatePick(p: PickDraft | undefined, at: string, e: string[]) {

@@ -68,6 +68,12 @@ export interface Chapter {
   findings: string[];
   /** How this chapter moved the fit score (e.g. +1, -0.5). */
   scoreChange: number;
+  /** Deep dives: the question (angle) this chapter answers. Older chapters only say it in the title. */
+  angle?: DigAngle;
+  /** Deep dives: the straight answer to that question, in 1–2 plain sentences. */
+  answer?: string;
+  /** When the server added it (ISO datetime) — tells which users' questions it answered. */
+  addedAt?: string;
 }
 
 export type ReportStatus = 'new' | 'researching' | 'added' | 'watchlist' | 'passed';
@@ -120,6 +126,35 @@ export interface Report {
 export const DIG_ANGLES = ['management', 'moat', 'bear', 'customers', 'valuation', 'news'] as const;
 export type DigAngle = (typeof DIG_ANGLES)[number];
 export const isDigAngle = (x: unknown): x is DigAngle => typeof x === 'string' && (DIG_ANGLES as readonly string[]).includes(x);
+
+/** How older deep dives named their angle — in the title (research/GUIDE.md asked for the angle's name first). */
+const ANGLE_IN_TITLE: Record<DigAngle, RegExp> = {
+  management: /manage|insider|ceo|founder|board|leader|boss|who runs|pay(?:ed|s)?\b|compensation/i,
+  moat: /moat|compet|rival|copy|edge/i,
+  bear: /bear|risk|could fail|short.?seller|what could go wrong|devil/i,
+  customers: /customer|unit economics|churn|retention|clients|pricing power/i,
+  valuation: /valuation|scenario|10×|100×|10x|100x|what it.?s worth|fair price/i,
+  news: /filing|news|results|quarter|earnings call|update|latest/i,
+};
+
+/** Every angle a deep dive looked at: its own `angle`, else every angle its title names. Day 1 (the pick) has none. */
+export function chapterAngles(c: Pick<Chapter, 'day' | 'title' | 'angle'>): DigAngle[] {
+  if (c.day <= 1) return [];
+  if (c.angle && isDigAngle(c.angle)) return [c.angle];
+  return DIG_ANGLES.filter((a) => ANGLE_IN_TITLE[a].test(c.title));
+}
+
+/**
+ * The deep dive that answered a question asked at `askedAt` (ISO): the first chapter on that angle added after it.
+ * Chapters without `addedAt` count from the day after their date (the run happens early in the morning).
+ */
+export function answeredBy<C extends Pick<Chapter, 'day' | 'title' | 'angle' | 'date' | 'addedAt'>>(
+  question: DigAngle | undefined, askedAt: string | undefined, chapters: C[],
+): C | undefined {
+  if (!question || !askedAt) return undefined;
+  return chapters.find((c) => chapterAngles(c).includes(question)
+    && (c.addedAt ? c.addedAt > askedAt : c.date > askedAt.slice(0, 10)));
+}
 
 /** How many people asked each question about one report. No question (or an unknown one) counts as "any". */
 export function tallyQuestions(asked: unknown[]): Partial<Record<DigAngle | 'any', number>> {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Report } from '@hb/shared';
-import { digOptions, storedQuestion, type DigChoice } from '../../lib/digQuestion.ts';
+import { digOptions, pendingQuestion, storedQuestion, type DigChoice } from '../../lib/digQuestion.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -10,13 +10,14 @@ import { Sheet } from '../../ui/Sheet.tsx';
  * question instead of a random angle. One tap is enough: "let Claude choose" is always there.
  */
 export function DigSheet({ report, open, onClose, onConfirm }: {
-  report: Pick<Report, 'ticker' | 'name' | 'chapters' | 'question' | 'status'>; open: boolean; onClose: () => void;
+  report: Pick<Report, 'ticker' | 'name' | 'chapters' | 'question' | 'status' | 'decidedAt'>; open: boolean; onClose: () => void;
   onConfirm: (question: ReturnType<typeof storedQuestion>) => Promise<void>;
 }) {
   const asked = report.status === 'researching';
   const [choice, setChoice] = useState<DigChoice | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open) setChoice(asked ? report.question ?? 'any' : null); }, [open, asked, report.question]);
+  const pending = pendingQuestion(report);
+  useEffect(() => { if (open) setChoice(asked ? pending ?? 'any' : null); }, [open, asked, pending]);
   if (!open) return null;
   const options = digOptions(report.chapters);
 

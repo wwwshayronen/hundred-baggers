@@ -42,8 +42,12 @@ researching** a stock get a new chapter on it that day **instead of** a new pick
    `valuation` (valuation scenarios for 10× and 100×) · `news` (latest filings and news).
    **Answer the users' question first:** take the most-asked angle in `questions` other than `any` — even if an
    earlier dive covered it (then go deeper, or say what changed since). Only when everyone said `any` (or there
-   are no counts), pick a NEW angle not yet covered. Start the title with the angle's name (e.g. "Moat &
-   competitors: can a bigger rival copy it?") so the app can tell which question it answers.
+   are no counts), pick a NEW angle not yet covered (`node tools/research-context.ts` lists them per report).
+   The queue already drops questions an earlier dive answered, so a count means someone is still waiting.
+   Set `angle` to the angle you answered and write `answer`: the straight answer to that question in 1–2 plain
+   sentences, first thing the user reads ("Probably not soon: no rival covers more than 15 ports, and a new one
+   would need years of data. The real risk is a big shipping line building its own."). Say yes / no / not yet /
+   it depends on X — no hedging fog, no hype. Then the chapter gives the detail and the "so what".
 5. Write `research/drafts/<YYYY-MM-DD>.json` (format below), then
    `node tools/build-research.ts <YYYY-MM-DD>` and fix every problem it reports until it prints ✓.
 6. Commit **both** files with message `research: <date> <TICKERS>` and push to `main`.
@@ -93,7 +97,9 @@ researching** a stock get a new chapter on it that day **instead of** a new pick
     "sources": [ { "title": "FY2025 annual report", "url": "https://…" } ]   // at least 3, real URLs you opened
   } } ],
   "deepDives": [
-    { "reportId": "2026-11-26-XXXX", "title": "Management: who runs it and how they're paid",
+    { "reportId": "2026-11-26-XXXX", "angle": "management",   // management · moat · bear · customers · valuation · news
+      "title": "Management: who runs it and how they're paid",
+      "answer": "1–2 plain sentences: the straight answer to the question this angle asks (30–280 characters)",
       "body": "paragraphs separated by \n\n", "findings": ["new facts"], "scoreChange": 0.5,
       "newBull": [], "newBear": [], "sources": [ { "title": "…", "url": "https://…" } ] }
   ]

@@ -1,6 +1,7 @@
 import type { Report } from '@hb/shared';
 import { ANGLES, anglesCovered, changeWords, journeySummary, readyToDecide, scoreJourney, shortDate } from '../../lib/deepDives.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { DiveAnswer } from './DiveAnswer.tsx';
 import { SourceList } from './ResearchTrust.tsx';
 import { Paragraphs } from './StoryTab.tsx';
 
@@ -78,6 +79,7 @@ export function DeepDivesTab({ report }: { report: Report }) {
                 {!first && <span className={`chip ${w.tone === 'neutral' ? '' : w.tone}`} style={{ whiteSpace: 'nowrap' }}>{w.text}</span>}
               </div>
               <h3 className="title-m" style={{ marginBottom: 8 }}>{c.title}</h3>
+              <DiveAnswer chapter={c} />
               <Paragraphs text={c.body} />
               {c.findings.length > 0 && (
                 <>

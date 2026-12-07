@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { DIG_ANGLES, isDigAngle, tallyQuestions, type Chapter } from '@hb/shared';
-import { DIG_QUESTIONS, coveredOn, digOptions, digToast, questionText, storedQuestion } from './digQuestion.ts';
+import { answeredBy, chapterAngles, DIG_ANGLES, isDigAngle, tallyQuestions, type Chapter } from '@hb/shared';
+import { answerProblems, validateDraft, type ResearchDraft } from '@hb/shared/research';
+import { DIG_QUESTIONS, coveredOn, digOptions, digToast, pendingQuestion, questionText, storedQuestion } from './digQuestion.ts';
 
 const ch = (day: number, title: string, date = '2026-12-05'): Chapter => ({ day, date, title, body: '', findings: [], scoreChange: 0 });
 
@@ -60,5 +61,66 @@ describe('tallyQuestions (what the research run sees)', () => {
     expect(DIG_ANGLES.every(isDigAngle)).toBe(true);
     expect(isDigAngle('valuation ')).toBe(false);
     expect(isDigAngle(3)).toBe(false);
+  });
+});
+
+describe('answered questions', () => {
+  const asked = '2026-12-07T10:00:00.000Z';
+  const dive = (day: number, extra: Partial<Chapter>): Chapter => ({ ...ch(day, 'Something new', '2026-12-08'), ...extra });
+
+  it('a chapter’s own angle wins over its title; older dives are read from the title; day 1 has none', () => {
+    expect(chapterAngles(dive(2, { angle: 'valuation', title: 'Moat & competitors' }))).toEqual(['valuation']);
+    expect(chapterAngles(ch(2, 'Moat & competitors: can anyone copy it?'))).toEqual(['moat']);
+    expect(chapterAngles({ day: 1, title: 'Moat', angle: 'moat' })).toEqual([]);
+    expect(coveredOn([ch(1, 'x'), dive(2, { angle: 'customers' })], 'customers')).toBe('Dec 8');
+  });
+
+  it('a dive on your angle added after you asked answers it; earlier or other angles do not', () => {
+    const before = dive(2, { angle: 'moat', addedAt: '2026-12-07T05:00:00.000Z' });
+    const other = dive(3, { angle: 'bear', addedAt: '2026-12-08T05:00:00.000Z' });
+    const after = dive(4, { angle: 'moat', addedAt: '2026-12-08T05:00:00.000Z' });
+    expect(answeredBy('moat', asked, [before, other])).toBeUndefined();
+    expect(answeredBy('moat', asked, [before, other, after])).toBe(after);
+    expect(answeredBy(undefined, asked, [after])).toBeUndefined();
+    expect(answeredBy('moat', undefined, [after])).toBeUndefined();
+  });
+
+  it('without addedAt, a dive counts from the day after its date', () => {
+    expect(answeredBy('moat', asked, [ch(2, 'Moat & competitors', '2026-12-07')])).toBeUndefined();
+    expect(answeredBy('moat', asked, [ch(2, 'Moat & competitors', '2026-12-08')])?.day).toBe(2);
+  });
+
+  it('pendingQuestion: only while researching, and only until it is answered', () => {
+    const r = { status: 'researching' as const, question: 'moat' as const, decidedAt: asked, chapters: [ch(1, 'Why Claude picked it')] };
+    expect(pendingQuestion(r)).toBe('moat');
+    expect(pendingQuestion({ ...r, status: 'watchlist' })).toBeUndefined();
+    expect(pendingQuestion({ ...r, chapters: [...r.chapters, dive(2, { angle: 'moat', addedAt: '2026-12-08T05:00:00.000Z' })] })).toBeUndefined();
+    expect(pendingQuestion({ ...r, chapters: [...r.chapters, dive(2, { angle: 'bear', addedAt: '2026-12-08T05:00:00.000Z' })] })).toBe('moat');
+  });
+});
+
+describe('deep-dive drafts (research/GUIDE.md)', () => {
+  const base = { date: '2026-12-08', picks: [], deepDives: [{
+    reportId: '2026-12-01-PDEX', angle: 'moat' as const, title: 'Moat & competitors: who else makes the drills?',
+    answer: 'Not easily. Switching a surgical drill supplier takes years of approvals, and no rival has tried.',
+    body: 'x'.repeat(400), findings: [], scoreChange: 0.3,
+  }] };
+  const problems = (patch: object) => validateDraft({ ...base, deepDives: [{ ...base.deepDives[0]!, ...patch }] } as ResearchDraft);
+
+  it('accepts a dive with an angle and a 1–2 sentence answer', () => {
+    expect(validateDraft(base)).toEqual([]);
+  });
+
+  it('needs a known angle', () => {
+    expect(problems({ angle: undefined })[0]).toMatch(/angle must be one of/);
+    expect(problems({ angle: 'price' })[0]).toMatch(/angle must be one of/);
+  });
+
+  it('needs a short, straight answer', () => {
+    expect(problems({ answer: undefined })[0]).toMatch(/answer must be a string/);
+    expect(problems({ answer: 'Yes.' })[0]).toMatch(/min 30/);
+    expect(problems({ answer: 'a'.repeat(300) })[0]).toMatch(/under 280/);
+    expect(problems({ answer: 'Yes, mostly. The moat is real. But the price is high.' })[0]).toMatch(/1–2 sentences \(found 3\)/);
+    expect(answerProblems('Mostly yes: U.S. hospitals rarely switch, and its 41 ports take years to copy.', 'a')).toEqual([]);
   });
 });

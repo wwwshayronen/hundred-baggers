@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
-import { normalizeSettings, tallyQuestions, type ResearchSettings } from '@hb/shared';
+import { answeredBy, isDigAngle, normalizeSettings, tallyQuestions, type Chapter, type ResearchSettings } from '@hb/shared';
 import { paths } from '../firebase.ts';
 
 /** Same filters → same group → one shared pick. */
@@ -40,6 +40,14 @@ export async function loadAudience(db: Firestore): Promise<Audience[]> {
   });
 }
 
+/** The user's question unless a deep dive added since they asked has answered it. */
+function openQuestion(decision: { get(field: string): unknown } | undefined, chapters: Chapter[]) {
+  const q = decision?.get('question');
+  if (!isDigAngle(q)) return undefined;
+  const at = (decision?.get('at') as { toDate?: () => Date } | undefined)?.toDate?.().toISOString();
+  return answeredBy(q, at, chapters) ? undefined : q;
+}
+
 /** What the daily research run needs: one job per filter group, plus deep dives. No user ids leave the server. */
 export async function researchQueue(db: Firestore) {
   const audience = await loadAudience(db);
@@ -53,13 +61,18 @@ export async function researchQueue(db: Firestore) {
   }
   const requests = await db.collection(paths.deepDiveRequests).get();
   // What each requester asked Claude to dig into (users/{uid}/decisions/{reportId}.question) — counted, never named.
+  // A question a deep dive has already answered counts as "any": the next dive takes a new angle unless asked again.
   const questions = new Map<string, ReturnType<typeof tallyQuestions>>();
   await Promise.all(requests.docs.map(async (d) => {
     const uids = (d.get('requestedBy') as string[] | undefined) ?? [];
     if (!uids.length) return;
     const refs = uids.map((uid) => db.doc(`users/${uid}/decisions/${d.id}`));
-    const snaps = await db.getAll(...refs).catch(() => []);
-    questions.set(d.id, tallyQuestions(uids.map((_, i) => snaps[i]?.get('question'))));
+    const [snaps, report] = await Promise.all([
+      db.getAll(...refs).catch(() => []),
+      db.doc(paths.report(d.id)).get().catch(() => undefined),
+    ]);
+    const chapters = (report?.get('chapters') as Chapter[] | undefined) ?? [];
+    questions.set(d.id, tallyQuestions(uids.map((_, i) => openQuestion(snaps[i], chapters))));
   }));
   return {
     groups: [...groups.values()]

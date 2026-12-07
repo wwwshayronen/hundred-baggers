@@ -812,3 +812,11 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .dig-pending b { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; }
 .dig-pending-icon { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
 .dig-pending .btn.small { min-height: 44px; padding: 0 14px; flex: none; }
+
+/* A deep dive's question and its short answer, before the detail */
+.dive-answer {
+  margin: 0 0 12px; padding: 12px 14px; border-left: 3px solid var(--accent);
+  background: var(--accent-soft); border-radius: 0 12px 12px 0;
+}
+.dive-answer-q { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--accent); }
+.dive-answer-a { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.5; color: var(--text); }

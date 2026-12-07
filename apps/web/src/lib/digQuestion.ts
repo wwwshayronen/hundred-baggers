@@ -1,5 +1,5 @@
-import { DIG_ANGLES, type Chapter, type DigAngle } from '@hb/shared';
-import { ANGLES, shortDate } from './deepDives.ts';
+import { answeredBy, chapterAngles, DIG_ANGLES, type Chapter, type DigAngle, type Report } from '@hb/shared';
+import { shortDate } from './deepDives.ts';
 
 /**
  * "What should Claude dig into?" — when you're not sure about a stock, you say what you're unsure about,
@@ -21,11 +21,19 @@ export const ANY_QUESTION = { q: 'Not sure — let Claude choose', hint: 'Claude
 
 export interface DigOption { key: DigChoice; q: string; hint: string; /** Date a deep dive already looked at this. */ coveredOn?: string }
 
-/** When an earlier deep dive (day 2+) already looked at this angle — read from its title. */
+/** When an earlier deep dive (day 2+) already looked at this angle — its `angle`, or its title for older dives. */
 export function coveredOn(chapters: Chapter[], key: DigAngle): string | undefined {
-  const angle = ANGLES.find((a) => a.key === key);
-  const hit = chapters.find((c) => c.day > 1 && angle?.match.test(c.title));
+  const hit = chapters.find((c) => chapterAngles(c).includes(key));
   return hit ? shortDate(hit.date) : undefined;
+}
+
+/**
+ * Your question while it still waits for its answer. Once a deep dive on that angle arrives after you asked,
+ * it's answered — the next dive is Claude's choice until you ask again (the server counts it the same way).
+ */
+export function pendingQuestion(r: Pick<Report, 'status' | 'question' | 'decidedAt' | 'chapters'>): DigAngle | undefined {
+  if (r.status !== 'researching' || !r.question) return undefined;
+  return answeredBy(r.question, r.decidedAt, r.chapters) ? undefined : r.question;
 }
 
 /**

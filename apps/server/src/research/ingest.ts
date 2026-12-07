@@ -94,7 +94,13 @@ async function appendChapter(db: Firestore, date: string, dive: ResearchDrop['de
     const r = snap.data() as Report;
     const known = new Set(r.sources.map((s) => s.url));
     tx.update(ref, {
-      chapters: [...r.chapters, { day: r.chapters.length + 1, date, title: dive.title, body: dive.body, findings: dive.findings, scoreChange: dive.scoreChange }],
+      chapters: [...r.chapters, {
+        day: r.chapters.length + 1, date, title: dive.title, body: dive.body, findings: dive.findings, scoreChange: dive.scoreChange,
+        addedAt: new Date().toISOString(),
+        // Older drops have neither; Firestore rejects undefined fields.
+        ...(dive.angle ? { angle: dive.angle } : {}),
+        ...(dive.answer ? { answer: dive.answer } : {}),
+      }],
       fitScore: Math.min(10, Math.max(0, Math.round((r.fitScore + dive.scoreChange) * 10) / 10)),
       bull: [...r.bull, ...(dive.newBull ?? [])],
       bear: [...r.bear, ...(dive.newBear ?? [])],
