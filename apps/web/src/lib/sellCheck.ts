@@ -100,7 +100,7 @@ export function sellGuide(reason: SellReason, ctx: SellContext, now = Date.now()
       return {
         leaning: 'hold',
         title: 'A lower price alone isn’t a reason to sell',
-        body: 'Almost every 100-bagger fell by half at least once on the way — some several times. People who sold in those drops missed the rest. What matters is whether the business changed, not the price.',
+        body: 'Many of the biggest winners fell by half or more on the way up — some several times. People who sold in those drops missed the rest. What matters is whether the business changed, not the price.',
         questions: [
           'Has anything on the “Rethink if this happens” list actually happened?',
           'If you didn’t own it, would you buy it today at this lower price?',
@@ -196,6 +196,49 @@ export function soldNote(reason: SellReason, words: string, max = 300, detail = 
   const extra = words.trim().replace(/\s+/g, ' ');
   const out = extra ? `${base}. ${extra}` : `${base}.`;
   return out.length > max ? `${out.slice(0, max - 1).trimEnd()}…` : out;
+}
+
+/** Names of the steps, for the progress bar ("Step 2 of 3: think it through"). */
+export const STEP_NAME: Record<'why' | 'think' | 'decide', string> = { why: 'your reason', think: 'think it through', decide: 'your call' };
+
+export interface RecapRow { label: string; value: string; tone?: 'good' | 'ok' | 'bad' }
+
+/**
+ * A short recap on the "your call" step, so the decision is made with what you just looked at
+ * in view (recognition, not recall): your reason, how the method sees it, and what you found.
+ */
+export function sellRecap(reason: SellReason, found: { ticked: number; changedOther: boolean; other: string | null; listLen?: number }): RecapRow[] {
+  if (reason === 'mistake') return [];
+  const g = sellGuide(reason, { reportId: '', addedAt: new Date().toISOString(), keepLen: 0, rethinkLen: 0 });
+  const rows: RecapRow[] = [
+    { label: 'Your reason', value: findReason(reason)!.label },
+    { label: 'How the method sees it', value: LEANING_LABEL[g.leaning], tone: g.leaning === 'hold' ? 'good' : g.leaning === 'depends' ? 'ok' : undefined },
+  ];
+  // No "rethink if" list to tick (research not loaded): nothing was asked, so nothing to recap.
+  if (reason === 'story-broke' && (found.ticked > 0 || found.changedOther || found.listLen !== 0)) {
+    const t = found.ticked;
+    const value = t > 0 ? (t === 1 ? '1 thing on its “rethink if” list' : `${t} things on its “rethink if” list`)
+      : found.changedOther ? 'Something not on the research’s list' : 'Nothing ticked yet';
+    rows.push({ label: 'What happened', value, tone: t > 0 ? 'bad' : found.changedOther ? 'ok' : undefined });
+  }
+  if (reason === 'better-idea') rows.push({ label: 'Instead', value: found.other ?? 'No stock picked yet' });
+  return rows;
+}
+
+/**
+ * Arrow-key movement inside a radio group (WAI-ARIA radio pattern): Down/Right next, Up/Left previous,
+ * wrapping; Home/End jump. Returns null for keys the group doesn't handle.
+ */
+export function radioMove(key: string, index: number, count: number): number | null {
+  if (count <= 0) return null;
+  const i = index < 0 ? -1 : index;
+  switch (key) {
+    case 'ArrowDown': case 'ArrowRight': return (i + 1) % count;
+    case 'ArrowUp': case 'ArrowLeft': return i <= 0 ? count - 1 : i - 1;
+    case 'Home': return 0;
+    case 'End': return count - 1;
+    default: return null;
+  }
 }
 
 /* ---------- Sharper per reason (M3) ---------- */

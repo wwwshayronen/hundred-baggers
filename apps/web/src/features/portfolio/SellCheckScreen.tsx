@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { Report } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import { href, navigate } from '../../app/router.ts';
 import {
-  LEANING_LABEL, NO_CHANGE, SELL_REASONS, canSellPart, changedDetail, changedVerdict, lastKeptLine, readDraft, sellGuide, sellSteps,
+  LEANING_LABEL, NO_CHANGE, SELL_REASONS, STEP_NAME, radioMove, sellRecap, canSellPart, changedDetail, changedVerdict, lastKeptLine, readDraft, sellGuide, sellSteps,
   soldNote, swapCompareLink, toggleTick, type ChangedPick, type GuideLink, type Leaning, type SellDraft, type SellReason,
 } from '../../lib/sellCheck.ts';
 import { ComparePicker } from '../compare/ComparePicker.tsx';
@@ -20,6 +20,18 @@ const loadDraft = (slot: number, reportId: string) => {
   try { return readDraft(sessionStorage.getItem(draftKey(slot)), reportId); } catch { return null; }
 };
 const LEANING_CHIP: Record<Leaning, string> = { hold: 'good', 'sell-ok': '', depends: 'ok' };
+
+/** Arrow keys move (and select) within a radio group, like native radios; Tab enters on the chosen one. */
+function onRadioKeys(e: ReactKeyboardEvent<HTMLElement>) {
+  const radios = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+  const next = radioMove(e.key, radios.indexOf(document.activeElement as HTMLButtonElement), radios.length);
+  if (next === null) return;
+  e.preventDefault();
+  radios[next]!.focus();
+  radios[next]!.click();
+}
+/** Roving tab stop: the chosen radio, or the first one while nothing is chosen. */
+const tabStop = (chosen: string | null, id: string, first: boolean) => (chosen ? (chosen === id ? 0 : -1) : first ? 0 : -1);
 
 /**
  * "Thinking of selling?" — a calm two-minute check before a holding leaves your 10:
@@ -142,7 +154,7 @@ function SellFlow({ holding: h }: { holding: PortfolioItem }) {
       <header className="lesson-top">
         <CloseButton onClose={close} />
         <div className="lesson-progress" role="progressbar" aria-label="Sell check progress"
-          aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1} aria-valuetext={`Step ${step + 1} of ${steps.length}`}>
+          aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1} aria-valuetext={`Step ${step + 1} of ${steps.length}: ${STEP_NAME[page]}`}>
           {steps.map((s, i) => <span key={s} className={i <= step ? 'on' : undefined} />)}
         </div>
       </header>
@@ -156,9 +168,9 @@ function SellFlow({ holding: h }: { holding: PortfolioItem }) {
               No wrong answers. You’ve held {h.name} for {heldFor(h.addedAt)} — your reason decides what’s worth checking before you decide.
             </p>
             {before && <p className="sell-before"><Icon name="anchor" size={16} /><span>{before}</span></p>}
-            <div className="lesson-options" role="radiogroup" aria-label="Your reason">
-              {SELL_REASONS.map((r) => (
-                <button key={r.id} type="button" role="radio" aria-checked={reason === r.id}
+            <div className="lesson-options" role="radiogroup" aria-label="Your reason" onKeyDown={onRadioKeys}>
+              {SELL_REASONS.map((r, i) => (
+                <button key={r.id} type="button" role="radio" aria-checked={reason === r.id} tabIndex={tabStop(reason, r.id, i === 0)}
                   className={`lesson-option sell-option${reason === r.id ? ' on' : ''}`} onClick={() => { if (r.id !== reason) { setReason(r.id); setChoice(null); setChanged(NO_CHANGE); setOther(null); } }}>
                   <span className="sell-radio" aria-hidden="true" />
                   <span style={{ flex: 1, minWidth: 0 }}>
@@ -218,21 +230,22 @@ function SellFlow({ holding: h }: { holding: PortfolioItem }) {
             <h1 ref={headingRef} tabIndex={-1} className="lesson-title">
               {reason === 'mistake' ? `Take ${h.ticker} out of your 10?` : 'What do you want to do?'}
             </h1>
+            {reason !== 'mistake' && <Recap rows={sellRecap(reason, { ticked: changed.ticked.filter((i) => i < rethinkItems.length).length, changedOther: changed.other, other: other?.ticker ?? null, listLen: rethinkItems.length })} />}
             {reason !== 'mistake' && (
-              <div className="lesson-options" role="radiogroup" aria-label="Your call">
-                <button type="button" role="radio" aria-checked={choice === 'keep'}
+              <div className="lesson-options" role="radiogroup" aria-label="Your call" onKeyDown={onRadioKeys}>
+                <button type="button" role="radio" aria-checked={choice === 'keep'} tabIndex={tabStop(choice, 'keep', true)}
                   className={`lesson-option sell-option${choice === 'keep' ? ' on' : ''}`} onClick={() => setChoice('keep')}>
                   <span className="sell-radio" aria-hidden="true" />
                   <span style={{ flex: 1 }}><b>Keep holding</b><span className="faint">Your reasons stay, and this moment is saved in its check-up</span></span>
                 </button>
                 {canSellPart(reason) && (
-                  <button type="button" role="radio" aria-checked={choice === 'part'}
+                  <button type="button" role="radio" aria-checked={choice === 'part'} tabIndex={tabStop(choice, 'part', false)}
                     className={`lesson-option sell-option${choice === 'part' ? ' on' : ''}`} onClick={() => setChoice('part')}>
                     <span className="sell-radio" aria-hidden="true" />
                     <span style={{ flex: 1 }}><b>Sell only part — keep it in my 10</b><span className="faint">Take out what you need; the rest keeps working</span></span>
                   </button>
                 )}
-                <button type="button" role="radio" aria-checked={choice === 'sell'}
+                <button type="button" role="radio" aria-checked={choice === 'sell'} tabIndex={tabStop(choice, 'sell', false)}
                   className={`lesson-option sell-option${choice === 'sell' ? ' on' : ''}`} onClick={() => setChoice('sell')}>
                   <span className="sell-radio" aria-hidden="true" />
                   <span style={{ flex: 1 }}><b>Sell and free the slot</b><span className="faint">It moves to your watchlist marked “Sold”, with your reason</span></span>
@@ -274,6 +287,23 @@ function SellFlow({ holding: h }: { holding: PortfolioItem }) {
         </div>
       </footer>
     </main>
+  );
+}
+
+/** What you looked at, in view while you decide. */
+function Recap({ rows }: { rows: ReturnType<typeof sellRecap> }) {
+  if (!rows.length) return null;
+  return (
+    <section className="sell-recap" aria-label="What you looked at">
+      <dl>
+        {rows.map((r) => (
+          <div key={r.label} className="sell-recap-row">
+            <dt>{r.label}</dt>
+            <dd className={r.tone ? `tone-text-${r.tone}` : undefined}>{r.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 

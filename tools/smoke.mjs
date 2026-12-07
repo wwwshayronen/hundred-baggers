@@ -302,6 +302,7 @@ await page.screenshot({ path: `${out}/my10-bench.png`, fullPage: true });
   await page.getByLabel(/Why, in a few words/).fill('Lost their biggest grocery chain');
   await page.getByText('Kept on your watchlist as “Sold — something about the company changed. Lost their biggest grocery chain”', { exact: false }).waitFor();
   await page.getByText(/This app never trades/).waitFor();
+  await page.getByRole('region', { name: 'What you looked at' }).getByText('A sound reason to sell').waitFor();
   await page.waitForTimeout(3000); // let the "kept" toast go
   await page.screenshot({ path: `${out}/sell-decide.png` });
   await page.getByRole('button', { name: 'Sell — free slot 4' }).click();
@@ -425,6 +426,55 @@ await page.screenshot({ path: `${out}/my10-bench.png`, fullPage: true });
   if (wide2 > 321) errors.push(`sell: tick list is ${wide2}px wide at 320px`);
   await page.getByRole('button', { name: 'Close — keep everything as it is' }).click();
   await page.setViewportSize({ width: 390, height: 844 });
+}
+// "Thinking of selling?" — polish (M4): keyboard radios, step names for screen readers, a recap at the call, text spacing
+{
+  await page.goto(`${url}/#/portfolio`);
+  const left = await page.evaluate(() => sessionStorage.getItem('hb:sell:1'));
+  if (left) errors.push(`sell: ✕ left a draft behind (${left.slice(0, 80)})`);
+  await page.reload();
+  await page.goto(`${url}/#/sell/1`);
+  const why = page.getByRole('radiogroup', { name: 'Your reason' });
+  await why.waitFor();
+  const tabbable = await why.locator('[role="radio"][tabindex="0"]').count();
+  if (tabbable !== 1) errors.push(`sell: reason group has ${tabbable} tab stops (want 1)`);
+  await page.getByRole('radio', { name: /The price dropped a lot/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  if ((await page.getByRole('radio', { name: /It went up a lot/ }).getAttribute('aria-checked')) !== 'true') errors.push('sell: ArrowDown did not pick the next reason');
+  await page.keyboard.press('End');
+  if ((await page.getByRole('radio', { name: /added it by mistake/ }).getAttribute('aria-checked')) !== 'true') errors.push('sell: End did not pick the last reason');
+  await page.keyboard.press('Home');
+  const focused = await page.evaluate(() => document.activeElement?.textContent ?? '');
+  if (!focused.includes('The price dropped a lot')) errors.push('sell: Home did not move focus to the first reason');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'A lower price alone isn’t a reason to sell' }).waitFor();
+  const vt = await page.getByRole('progressbar', { name: 'Sell check progress' }).getAttribute('aria-valuetext');
+  if (vt !== 'Step 2 of 3: think it through') errors.push(`sell: progress reads "${vt}"`);
+  if (await page.getByText(/Almost every 100-bagger/).count()) errors.push('sell: overclaims that almost every 100-bagger crashed');
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  const recap = page.getByRole('region', { name: 'What you looked at' });
+  await recap.getByText('The price dropped a lot').waitFor();
+  await recap.getByText('Usually a reason to hold').waitFor();
+  await page.getByRole('radio', { name: /Keep holding/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  if ((await page.getByRole('radio', { name: /Sell and free the slot/ }).getAttribute('aria-checked')) !== 'true') errors.push('sell: ArrowDown did not move the call to Sell');
+  await page.keyboard.press('ArrowUp');
+  await page.getByRole('button', { name: 'Keep TIDE' }).waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/sell-recap.png` });
+  // WCAG 1.4.12 text spacing at 320px: nothing spills sideways on the call or the think step
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }' });
+  await page.getByRole('radio', { name: /Sell and free the slot/ }).click();
+  const wide3 = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide3 > 321) errors.push(`sell: call step is ${wide3}px wide at 320px with wide text spacing`);
+  await page.getByRole('button', { name: 'Previous step' }).click();
+  await page.locator('.lesson-title').waitFor();
+  const wide4 = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide4 > 321) errors.push(`sell: think step is ${wide4}px wide at 320px with wide text spacing`);
+  await page.getByRole('button', { name: 'Close — keep everything as it is' }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
 }
 // Add sheet: one-tap reasons from the research
 await page.goto(`${url}/#/today`);

@@ -1,6 +1,6 @@
 # Week of 2026-12-04 — feature plan
 
-## Current feature: "Thinking of selling?" — a calm check before you sell
+## Feature 2 (done): "Thinking of selling?" — a calm check before you sell
 
 ### Problem & job to be done
 *"When a stock I own drops (or jumps), I want a quick, honest way to tell whether I have a real reason to sell,
@@ -52,7 +52,7 @@ so I don't throw away a future winner in a panic — and if I do sell, I want to
       on 3 Dec and kept it"); demo data for both.
 - [x] M3 — Make each reason sharper: "something changed" lets you tick which "rethink if" item happened; "better
       idea" lets you pick the other stock and opens Compare with both; "need the money" mentions selling part.
-- [ ] M4 — Polish: copy review against the research guide, a11y (screen reader, keyboard, 200% zoom), motion,
+- [x] M4 — Polish: copy review against the research guide, a11y (screen reader, keyboard, 200% zoom), motion,
       final screenshots.
 
 ### Non-goals
@@ -129,3 +129,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-06 — Feature 2 "Thinking of selling?" M1: `lib/sellCheck.ts` + tests; full-screen check at `#/sell/<slot>` (why → think it through with your own reasons, the story check and the right links → keep or sell with a reason kept on the watchlist); replaces one-tap "Remove from my 10"; smoke steps incl. 320px. Next: M2 remember sells and "kept it" moments.
 - 2026-12-06 — Feature 2 M2: sells are remembered — a "Sold" chip and "Sold after 5 months" in History, "Sold after … · … ago" on the watchlist, and on the report "You sold it today, after 5 months · Still on your watchlist" with "Why you sold" (buy back or pass still one tap). "Kept it" moments are saved on the holding (newest 10) and shown in its sheet ("Times you thought about selling"), and the next sell check opens with "You were here on Nov 13 too (the price dropped a lot) and kept it." Stored as `sold` on `users/{uid}/decisions/{id}` (survives watchlist↔pass, cleared on buying again) and `kept` on `users/{uid}/holdings/{slot}` — existing rules cover both. Demo data: HALO (sold) and a past drop on TIDE. Tests + smoke. Next: M3 sharper per reason (tick which "rethink if" happened; pick the better idea → Compare).
 - 2026-12-06 — Feature 2 M3: each reason got its own sharp step — “something changed” shows the research’s “rethink if” list as tick boxes (ticked → “That’s on your ‘rethink if’ list”, the method’s own sell signal; “something else” → weigh it against why you bought it) and what you ticked goes into the sold note; “a better idea” picks the other stock (only ones outside your 10) and opens Compare with both; “need the money” adds “Sell only part — keep it in my 10”, remembered as “Kept some” on the holding (`part` on the kept moment, no rules change). The check now resumes where you left it after a trip to Compare/a lesson (30-min session draft; ✕ clears it). Fixed “Sold — i found a better idea” lower-casing. Tests + smoke (incl. 320px). Mobbin still needs a paid plan. Next: M4 polish (copy review, a11y, final shots).
+- 2026-12-07 — Feature 2 M4 (feature complete): “Your call” now opens with a short recap of what you just looked at (your reason · how the method sees it · what you ticked / the stock you'd swap to), so the decision is made with it in view; radio groups work like native radios (one Tab stop, arrow keys/Home/End move and pick); the progress bar reads “Step 2 of 3: think it through”; copy no longer overclaims (“Many of the biggest winners fell by half or more”, matching lesson 6); smoke-checked keyboard, step names, the recap, and WCAG text spacing at 320px on the think and call steps. Tests for the recap and arrow-key logic. Mobbin still needs a paid plan. Next: pick the week's next feature.

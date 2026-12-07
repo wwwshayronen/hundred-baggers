@@ -194,3 +194,34 @@ describe('coming back to an unfinished check', () => {
     expect(d.changed).toEqual({ ticked: [1], other: true });
   });
 });
+
+describe('sell check — polish (M4)', () => {
+  it('recaps your reason, the method’s lean and what you found', async () => {
+    const { sellRecap } = await import('./sellCheck.ts');
+    expect(sellRecap('mistake', { ticked: 0, changedOther: false, other: null })).toEqual([]);
+    const drop = sellRecap('price-drop', { ticked: 0, changedOther: false, other: null });
+    expect(drop.map((r) => r.value)).toEqual(['The price dropped a lot', 'Usually a reason to hold']);
+    expect(drop[1]!.tone).toBe('good');
+    expect(sellRecap('story-broke', { ticked: 2, changedOther: false, other: null })[2]).toEqual({ label: 'What happened', value: '2 things on its “rethink if” list', tone: 'bad' });
+    expect(sellRecap('story-broke', { ticked: 0, changedOther: true, other: null })[2]!.value).toBe('Something not on the research’s list');
+    expect(sellRecap('story-broke', { ticked: 0, changedOther: false, other: null, listLen: 0 })).toHaveLength(2);
+    expect(sellRecap('better-idea', { ticked: 0, changedOther: false, other: 'QUIL' })[2]).toEqual({ label: 'Instead', value: 'QUIL' });
+  });
+
+  it('moves through radios with arrow keys, wrapping, and ignores other keys', async () => {
+    const { radioMove } = await import('./sellCheck.ts');
+    expect(radioMove('ArrowDown', 0, 3)).toBe(1);
+    expect(radioMove('ArrowDown', 2, 3)).toBe(0);
+    expect(radioMove('ArrowUp', 0, 3)).toBe(2);
+    expect(radioMove('ArrowLeft', -1, 3)).toBe(2);
+    expect(radioMove('ArrowRight', -1, 3)).toBe(0);
+    expect(radioMove('End', 0, 7)).toBe(6);
+    expect(radioMove('Home', 5, 7)).toBe(0);
+    expect(radioMove('Enter', 0, 3)).toBeNull();
+    expect(radioMove('ArrowDown', 0, 0)).toBeNull();
+  });
+
+  it('never claims every big winner crashed', () => {
+    expect(sellGuide('price-drop', base, now).body).not.toMatch(/almost every|every 100-bagger/i);
+  });
+});
