@@ -1,5 +1,5 @@
 import type { CourseProgress } from '../lib/course.ts';
-import type { DigAngle, Holding, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck } from '@hb/shared';
+import type { DigQuestion, Holding, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck } from '@hb/shared';
 
 export interface ReportSummary {
   id: string;
@@ -32,7 +32,7 @@ export interface TodayData {
 export type Decision =
   | { action: 'add'; replaceSlot?: number; note?: string }
   /** question: what you're unsure about — the next deep dive digs into it (none = Claude chooses). */
-  | { action: 'keep-researching'; question?: DigAngle }
+  | { action: 'keep-researching'; question?: DigQuestion }
   | { action: 'watchlist'; note?: string }
   | { action: 'pass'; note?: string };
 

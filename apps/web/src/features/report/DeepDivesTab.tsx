@@ -1,6 +1,6 @@
 import type { Report } from '@hb/shared';
 import { ANGLES, anglesCovered, changeWords, journeySummary, scoreJourney, shortDate } from '../../lib/deepDives.ts';
-import { answeredQuestion, DIG_QUESTIONS, readyReason } from '../../lib/digQuestion.ts';
+import { answeredQuestion, questionText, readyReason } from '../../lib/digQuestion.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { DiveAnswer } from './DiveAnswer.tsx';
 import { SourceList } from './ResearchTrust.tsx';
@@ -64,7 +64,7 @@ export function DeepDivesTab({ report }: { report: Report }) {
           <h3 id="dive-ready-title" className="title-m" style={{ marginBottom: 4 }}>Ready to decide?</h3>
           {ready === 'answered' && answered
             ? <p className="body" style={{ fontSize: 14 }}>
-                Claude answered your question — <b>{DIG_QUESTIONS[answered.question].q}</b> If that was what held you back, you may have what you need. <b>Watchlist</b> is a fine answer too.
+                Claude answered your question — <b>{questionText(answered.question, report.mustGoRight)}</b> If that was what held you back, you may have what you need. <b>Watchlist</b> is a fine answer too.
               </p>
             : <p className="body" style={{ fontSize: 14 }}>
                 Claude has dug into {report.ticker} {dives} times. More research rarely removes every doubt — if your big questions are answered, make your call. <b>Watchlist</b> is a fine answer too.
@@ -85,7 +85,7 @@ export function DeepDivesTab({ report }: { report: Report }) {
                 {!first && <span className={`chip ${w.tone === 'neutral' ? '' : w.tone}`} style={{ whiteSpace: 'nowrap' }}>{w.text}</span>}
               </div>
               <h3 className="title-m" style={{ marginBottom: 8 }}>{c.title}</h3>
-              <DiveAnswer chapter={c} asked={answered?.chapter.day === c.day} />
+              <DiveAnswer chapter={c} asked={answered?.chapter.day === c.day} goals={report.mustGoRight} />
               <Paragraphs text={c.body} />
               {c.findings.length > 0 && (
                 <>

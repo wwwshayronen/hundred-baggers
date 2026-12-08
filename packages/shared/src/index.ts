@@ -74,6 +74,8 @@ export interface Chapter {
   answer?: string;
   /** When the server added it (ISO datetime) — tells which users' questions it answered. */
   addedAt?: string;
+  /** Deep dives: the report's "must go right" item (0-based) this dive checked — answers `goal:<n>`. */
+  goal?: number;
 }
 
 export type ReportStatus = 'new' | 'researching' | 'added' | 'watchlist' | 'passed';
@@ -116,7 +118,7 @@ export interface Report {
   /** Set when you sold it out of your 10 (per user). */
   sold?: SoldRecord;
   /** While you're researching it: the question you asked Claude to dig into next (per user). */
-  question?: DigAngle;
+  question?: DigQuestion;
 }
 
 /**
@@ -126,6 +128,25 @@ export interface Report {
 export const DIG_ANGLES = ['management', 'moat', 'bear', 'customers', 'valuation', 'news'] as const;
 export type DigAngle = (typeof DIG_ANGLES)[number];
 export const isDigAngle = (x: unknown): x is DigAngle => typeof x === 'string' && (DIG_ANGLES as readonly string[]).includes(x);
+
+/**
+ * A question about this company in particular: "is <must-go-right item n> still on track?" (`goal:0` = the first item).
+ * The research answers it as a `news` dive (latest results and filings) with `goal: n`.
+ */
+export type GoalQuestion = `goal:${number}`;
+export type DigQuestion = DigAngle | GoalQuestion;
+/** Most reports list 2–4 things that must go right; only the first few become questions. */
+export const MAX_GOAL_QUESTIONS = 4;
+export const goalQuestion = (n: number): GoalQuestion => `goal:${n}`;
+/** The must-go-right index a question asks about, or undefined for an angle question. */
+export function goalIndex(q: unknown): number | undefined {
+  const m = typeof q === 'string' ? /^goal:(\d)$/.exec(q) : null;
+  const n = m ? Number(m[1]) : NaN;
+  return n >= 0 && n < MAX_GOAL_QUESTIONS ? n : undefined;
+}
+export const isDigQuestion = (x: unknown): x is DigQuestion => isDigAngle(x) || goalIndex(x) !== undefined;
+/** The angle a question is researched from: a goal check reads the latest results (`news`). */
+export const questionAngle = (q: DigQuestion): DigAngle => (isDigAngle(q) ? q : 'news');
 
 /** How older deep dives named their angle — in the title (research/GUIDE.md asked for the angle's name first). */
 const ANGLE_IN_TITLE: Record<DigAngle, RegExp> = {
@@ -148,19 +169,25 @@ export function chapterAngles(c: Pick<Chapter, 'day' | 'title' | 'angle'>): DigA
  * The deep dive that answered a question asked at `askedAt` (ISO): the first chapter on that angle added after it.
  * Chapters without `addedAt` count from the day after their date (the run happens early in the morning).
  */
-export function answeredBy<C extends Pick<Chapter, 'day' | 'title' | 'angle' | 'date' | 'addedAt'>>(
-  question: DigAngle | undefined, askedAt: string | undefined, chapters: C[],
+export function answeredBy<C extends Pick<Chapter, 'day' | 'title' | 'angle' | 'date' | 'addedAt' | 'goal'>>(
+  question: DigQuestion | undefined, askedAt: string | undefined, chapters: C[],
 ): C | undefined {
   if (!question || !askedAt) return undefined;
-  return chapters.find((c) => chapterAngles(c).includes(question)
-    && (c.addedAt ? c.addedAt > askedAt : c.date > askedAt.slice(0, 10)));
+  return chapters.find((c) => answers(c, question) && (c.addedAt ? c.addedAt > askedAt : c.date > askedAt.slice(0, 10)));
+}
+
+/** Does this chapter answer the question? A goal question needs a dive on that very item; an angle, any dive on it. */
+export function answers(c: Pick<Chapter, 'day' | 'title' | 'angle' | 'goal'>, question: DigQuestion): boolean {
+  const g = goalIndex(question);
+  if (g !== undefined) return c.day > 1 && c.goal === g;
+  return chapterAngles(c).includes(question as DigAngle);
 }
 
 /** How many people asked each question about one report. No question (or an unknown one) counts as "any". */
-export function tallyQuestions(asked: unknown[]): Partial<Record<DigAngle | 'any', number>> {
-  const out: Partial<Record<DigAngle | 'any', number>> = {};
+export function tallyQuestions(asked: unknown[]): Partial<Record<DigQuestion | 'any', number>> {
+  const out: Partial<Record<DigQuestion | 'any', number>> = {};
   for (const q of asked) {
-    const k = isDigAngle(q) ? q : 'any';
+    const k = isDigQuestion(q) ? q : 'any';
     out[k] = (out[k] ?? 0) + 1;
   }
   return out;

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import type { DigAngle, Report } from '@hb/shared';
+import type { DigQuestion, Report } from '@hb/shared';
 import { api, invalidate } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
-import { answeredQuestion, answeredWhen, DIG_QUESTIONS, digToast, pendingQuestion, questionText } from '../../lib/digQuestion.ts';
+import { answeredQuestion, answeredWhen, digToast, pendingQuestion, questionText } from '../../lib/digQuestion.ts';
 import { changeOptions, decidedLine, type SoftCall } from '../../lib/decisionNote.ts';
 import { soldLine, soldReasonText } from '../../lib/sellCheck.ts';
 import { Icon } from '../../ui/Icon.tsx';
@@ -20,14 +20,14 @@ export function DecisionBar({ report }: { report: Report }) {
 
   const refresh = () => invalidate('today', 'reports', `report:${report.id}`);
 
-  const keepResearching = async (question: DigAngle | undefined) => {
+  const keepResearching = async (question: DigQuestion | undefined) => {
     // Replacing a question still waiting for its answer is a change; asking again after an answer is a new question.
     const changed = report.status === 'researching' && !answeredQuestion(report);
     try {
       await api.decide(report.id, { action: 'keep-researching', question });
       refresh();
       setDigging(false);
-      toast(digToast(report.ticker, question, changed));
+      toast(digToast(report.ticker, question, changed, report.mustGoRight));
     } catch (e) {
       toast((e as Error).message);
     }
@@ -100,7 +100,7 @@ export function DecisionBar({ report }: { report: Report }) {
             <span className="decided-icon good" aria-hidden><Icon name="check" size={16} /></span>
             <span style={{ minWidth: 0 }}>
               <span className="faint">Your question · answered {answeredWhen(chapter.date)}</span>
-              <b>{DIG_QUESTIONS[answered.question].q}</b>
+              <b>{questionText(answered.question, report.mustGoRight)}</b>
             </span>
           </div>
           {chapter.answer && <p className="dig-answered-a"><span className="sr-only">Short answer: </span>{chapter.answer}</p>}
@@ -130,7 +130,7 @@ export function DecisionBar({ report }: { report: Report }) {
           <span className="dig-pending-icon" aria-hidden><Icon name="search" size={16} strokeWidth={2.2} /></span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <span className="faint">Tomorrow’s deep dive</span>
-            <b>{questionText(pendingQuestion(report))}</b>
+            <b>{questionText(pendingQuestion(report), report.mustGoRight)}</b>
           </span>
           <button className="btn ghost small" onClick={() => setDigging(true)} aria-label={`Change the question for ${report.ticker}`}>Change</button>
         </div>

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
-import { answeredBy, isDigAngle, normalizeSettings, tallyQuestions, type Chapter, type ResearchSettings } from '@hb/shared';
+import { answeredBy, goalIndex, isDigQuestion, normalizeSettings, tallyQuestions, type Chapter, type ResearchSettings } from '@hb/shared';
 import { paths } from '../firebase.ts';
 
 /** Same filters → same group → one shared pick. */
@@ -43,7 +43,7 @@ export async function loadAudience(db: Firestore): Promise<Audience[]> {
 /** The user's question unless a deep dive added since they asked has answered it. */
 function openQuestion(decision: { get(field: string): unknown } | undefined, chapters: Chapter[]) {
   const q = decision?.get('question');
-  if (!isDigAngle(q)) return undefined;
+  if (!isDigQuestion(q)) return undefined;
   const at = (decision?.get('at') as { toDate?: () => Date } | undefined)?.toDate?.().toISOString();
   return answeredBy(q, at, chapters) ? undefined : q;
 }
@@ -63,6 +63,8 @@ export async function researchQueue(db: Firestore) {
   // What each requester asked Claude to dig into (users/{uid}/decisions/{reportId}.question) — counted, never named.
   // A question a deep dive has already answered counts as "any": the next dive takes a new angle unless asked again.
   const questions = new Map<string, ReturnType<typeof tallyQuestions>>();
+  // For "goal:<n>" questions: the report's own words, so the research run knows what to check.
+  const goals = new Map<string, Record<string, string>>();
   await Promise.all(requests.docs.map(async (d) => {
     const uids = (d.get('requestedBy') as string[] | undefined) ?? [];
     if (!uids.length) return;
@@ -72,7 +74,14 @@ export async function researchQueue(db: Firestore) {
       db.doc(paths.report(d.id)).get().catch(() => undefined),
     ]);
     const chapters = (report?.get('chapters') as Chapter[] | undefined) ?? [];
-    questions.set(d.id, tallyQuestions(uids.map((_, i) => openQuestion(snaps[i], chapters))));
+    const tally = tallyQuestions(uids.map((_, i) => openQuestion(snaps[i], chapters)));
+    questions.set(d.id, tally);
+    const mustGoRight = (report?.get('mustGoRight') as string[] | undefined) ?? [];
+    const asked = Object.keys(tally).flatMap((k) => {
+      const n = goalIndex(k);
+      return n !== undefined && mustGoRight[n] ? [[k, mustGoRight[n]] as const] : [];
+    });
+    if (asked.length) goals.set(d.id, Object.fromEntries(asked));
   }));
   return {
     groups: [...groups.values()]
@@ -83,6 +92,8 @@ export async function researchQueue(db: Firestore) {
         reportId: d.id, ticker: d.get('ticker') as string, requests: ((d.get('requestedBy') as string[]) ?? []).length,
         /** e.g. { moat: 2, any: 1 } — answer the most-asked angle ("any" = Claude chooses). */
         questions: questions.get(d.id) ?? {},
+        /** Only when someone asked "is it on track?": e.g. { "goal:1": "Fuel cards reach 20% of sales by 2030" }. */
+        ...(goals.has(d.id) ? { goals: goals.get(d.id) } : {}),
       }))
       .filter((d) => d.requests > 0)
       .sort((a, b) => b.requests - a.requests),

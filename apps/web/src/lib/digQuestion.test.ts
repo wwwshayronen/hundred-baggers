@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { answeredBy, chapterAngles, DIG_ANGLES, isDigAngle, tallyQuestions, type Chapter } from '@hb/shared';
+import { answeredBy, answers, chapterAngles, DIG_ANGLES, goalIndex, isDigAngle, isDigQuestion, questionAngle, tallyQuestions, type Chapter } from '@hb/shared';
 import { answerProblems, validateDraft, type ResearchDraft } from '@hb/shared/research';
-import { DIG_QUESTIONS, answeredQuestion, answeredWhen, coveredOn, digOptions, digToast, pendingQuestion, questionText, readyReason, storedQuestion } from './digQuestion.ts';
-import { nwndDives } from '../api/demoData.ts';
+import { DIG_QUESTIONS, GOAL_HINT, answeredQuestion, answeredWhen, chapterQuestion, coveredOn, digOptions, digToast, goalText, pendingQuestion, questionText, readyReason, storedQuestion, type DigChoice } from './digQuestion.ts';
+import { nwndDives, nwndGoalDives } from '../api/demoData.ts';
 
 const ch = (day: number, title: string, date = '2026-12-05'): Chapter => ({ day, date, title, body: '', findings: [], scoreChange: 0 });
 
@@ -161,5 +161,98 @@ describe('deep-dive drafts (research/GUIDE.md)', () => {
     expect(problems({ answer: 'a'.repeat(300) })[0]).toMatch(/under 280/);
     expect(problems({ answer: 'Yes, mostly. The moat is real. But the price is high.' })[0]).toMatch(/1–2 sentences \(found 3\)/);
     expect(answerProblems('Mostly yes: U.S. hospitals rarely switch, and its 41 ports take years to copy.', 'a')).toEqual([]);
+  });
+});
+
+describe('questions about this company’s own plan (“Still on track: …?”)', () => {
+  const goals = ['Keep growing 25%+ for 10 years', 'Fuel cards reach 20% of sales by 2030.', 'Founders stay in charge'];
+  const dive = (day: number, extra: Partial<Chapter>): Chapter => ({ ...ch(day, 'Latest filings & news', '2026-12-06'), ...extra });
+
+  it('turns each “must go right” item into a question, keeping its own capitals', () => {
+    expect(goalText('Fuel cards reach 20% of sales by 2030.')).toBe('Still on track: Fuel cards reach 20% of sales by 2030?');
+    expect(questionText('goal:2', goals)).toBe('Still on track: Founders stay in charge?');
+    expect(questionText('goal:2')).toBe('Is the plan still on track?');
+    expect(questionText('goal:9' as DigChoice, goals)).toBe('Whatever matters most next');
+  });
+
+  it('lists the company’s questions first, under their own group, then the six angles', () => {
+    const opts = digOptions([ch(1, 'Why Claude picked it')], goals);
+    expect(opts.map((o) => o.key)).toEqual(['goal:0', 'goal:1', 'goal:2', ...DIG_ANGLES, 'any']);
+    expect(opts.map((o) => o.group)).toEqual(['company', 'company', 'company', ...DIG_ANGLES.map(() => 'general'), 'any']);
+    expect(opts[0]!.hint).toBe(GOAL_HINT);
+  });
+
+  it('skips blank items, caps the list, and works with no list at all', () => {
+    expect(digOptions([], ['A', '  ', 'C', 'D', 'E', 'F']).filter((o) => o.group === 'company').map((o) => o.key)).toEqual(['goal:0', 'goal:2', 'goal:3']);
+    expect(digOptions([]).some((o) => o.group === 'company')).toBe(false);
+  });
+
+  it('a goal is “checked” only by a dive on that very item — a plain news dive covers news, not the goal', () => {
+    const chapters = [ch(1, 'Why Claude picked it'), dive(2, { angle: 'news' }), dive(3, { angle: 'news', goal: 1, date: '2026-12-07' })];
+    const opts = digOptions(chapters, goals);
+    expect(opts.find((o) => o.key === 'goal:1')?.coveredOn).toBe('Dec 7');
+    expect(opts.find((o) => o.key === 'goal:0')?.coveredOn).toBeUndefined();
+    expect(opts.filter((o) => o.group === 'company').map((o) => o.key)).toEqual(['goal:0', 'goal:2', 'goal:1']);
+  });
+
+  it('answeredBy / answers: only the dive on that item answers a goal question; it also counts as a news dive', () => {
+    const asked = '2026-12-06T10:00:00Z';
+    const news = dive(2, { angle: 'news', addedAt: '2026-12-07T03:00:00Z' });
+    const goal1 = dive(3, { angle: 'news', goal: 1, addedAt: '2026-12-08T03:00:00Z' });
+    expect(answeredBy('goal:1', asked, [news])).toBeUndefined();
+    expect(answeredBy('goal:1', asked, [news, goal1])).toBe(goal1);
+    expect(answeredBy('goal:0', asked, [news, goal1])).toBeUndefined();
+    expect(answers(goal1, 'news')).toBe(true);
+    expect(answers({ ...goal1, day: 1 }, 'goal:1')).toBe(false);
+  });
+
+  it('goalIndex / isDigQuestion accept only goal:0..3', () => {
+    expect(goalIndex('goal:0')).toBe(0);
+    expect(goalIndex('goal:3')).toBe(3);
+    expect(goalIndex('goal:4')).toBeUndefined();
+    expect(goalIndex('goal:-1')).toBeUndefined();
+    expect(goalIndex('goal:1x')).toBeUndefined();
+    expect(isDigQuestion('goal:1')).toBe(true);
+    expect(isDigQuestion('moat')).toBe(true);
+    expect(isDigQuestion('price')).toBe(false);
+    expect(questionAngle('goal:1')).toBe('news');
+  });
+
+  it('the queue counts goal questions by item; the words are quoted everywhere the question shows', () => {
+    expect(tallyQuestions(['goal:1', 'goal:1', 'moat', 'goal:7'])).toEqual({ 'goal:1': 2, moat: 1, any: 1 });
+    expect(digToast('NWND', 'goal:1', false, goals)).toBe('Tomorrow Claude digs into NWND: “Still on track: Fuel cards reach 20% of sales by 2030?”');
+    expect(storedQuestion('goal:1')).toBe('goal:1');
+    expect(chapterQuestion({ angle: 'news', goal: 1 }, goals)).toBe('Still on track: Fuel cards reach 20% of sales by 2030?');
+    expect(chapterQuestion({ angle: 'news' }, goals)).toBe(DIG_QUESTIONS.news.q);
+    expect(chapterQuestion({})).toBeUndefined();
+  });
+
+  it('the pending → answered flow works for a goal question', () => {
+    const r = { status: 'researching' as const, question: 'goal:1' as const, decidedAt: '2026-12-06T10:00:00Z', chapters: [ch(1, 'Why Claude picked it')] };
+    expect(pendingQuestion(r)).toBe('goal:1');
+    const answer = dive(2, { angle: 'news', goal: 1, addedAt: '2026-12-07T03:00:00Z' });
+    expect(answeredQuestion({ ...r, chapters: [...r.chapters, answer] })?.chapter).toBe(answer);
+    expect(readyReason({ ...r, chapters: [...r.chapters, answer] })).toBe('answered');
+  });
+
+  it('the demo has a valid on-track answer for each of Northwind’s items', () => {
+    nwndGoalDives.forEach((d, i) => {
+      expect(d.goal).toBe(i);
+      expect(d.angle).toBe('news');
+      expect(answerProblems(d.answer!, `goal ${i}`)).toEqual([]);
+    });
+  });
+
+  it('drafts: goal needs angle news and a valid index', () => {
+    const base = { date: '2026-12-09', picks: [], deepDives: [{
+      reportId: '2026-12-01-PDEX', angle: 'news' as const, goal: 1, title: 'On track? Hospital wins',
+      answer: 'Behind: it won 3 new hospitals this year, not the 8 the plan needs, but the pipeline doubled.',
+      body: 'x'.repeat(400), findings: [], scoreChange: 0,
+    }] };
+    const problems = (patch: object) => validateDraft({ ...base, deepDives: [{ ...base.deepDives[0]!, ...patch }] } as ResearchDraft);
+    expect(validateDraft(base)).toEqual([]);
+    expect(problems({ angle: 'moat' })[0]).toMatch(/needs angle "news"/);
+    expect(problems({ goal: 4 })[0]).toMatch(/goal must be 0\.\.3/);
+    expect(problems({ goal: 1.5 })[0]).toMatch(/goal must be/);
   });
 });

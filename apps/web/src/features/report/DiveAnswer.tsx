@@ -1,14 +1,18 @@
 import type { Chapter } from '@hb/shared';
-import { DIG_QUESTIONS } from '../../lib/digQuestion.ts';
+import { chapterQuestion } from '../../lib/digQuestion.ts';
 
 /**
  * The question a deep dive answers and its straight answer, before the full chapter
  * ("the question, then the short answer, then the detail"). Older dives have no answer: nothing shows.
  * `asked`: this dive answered the question *you* asked — it says so.
  */
-export function DiveAnswer({ chapter, asked }: { chapter: Pick<Chapter, 'angle' | 'answer'>; asked?: boolean }) {
+export function DiveAnswer({ chapter, asked, goals }: {
+  chapter: Pick<Chapter, 'angle' | 'answer' | 'goal'>; asked?: boolean;
+  /** The report's "must go right" list — a dive that checked one of them quotes it. */
+  goals?: readonly string[];
+}) {
   if (!chapter.answer) return null;
-  const q = chapter.angle ? DIG_QUESTIONS[chapter.angle]?.q : undefined;
+  const q = chapterQuestion(chapter, goals);
   return (
     <div className={`dive-answer${asked ? ' asked' : ''}`}>
       <p className="dive-answer-q">

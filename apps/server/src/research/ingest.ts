@@ -100,6 +100,7 @@ async function appendChapter(db: Firestore, date: string, dive: ResearchDrop['de
         // Older drops have neither; Firestore rejects undefined fields.
         ...(dive.angle ? { angle: dive.angle } : {}),
         ...(dive.answer ? { answer: dive.answer } : {}),
+        ...(Number.isInteger(dive.goal) ? { goal: dive.goal } : {}),
       }],
       fitScore: Math.min(10, Math.max(0, Math.round((r.fitScore + dive.scoreChange) * 10) / 10)),
       bull: [...r.bull, ...(dive.newBull ?? [])],

@@ -34,10 +34,10 @@ export function DeepDiveCard({ report: d }: { report: Report }) {
       <h2 className="title-m" style={{ marginBottom: 8 }}>{fresh ? last.title : `Claude is digging deeper into ${d.name}`}</h2>
       {fresh
         ? <>
-            <DiveAnswer chapter={last} asked={yours} />
+            <DiveAnswer chapter={last} asked={yours} goals={d.mustGoRight} />
             <Paragraphs text={last.body.split(/\n\s*\n/).slice(0, last.answer ? 1 : 2).join('\n\n')} />
           </>
-        : <p className="body">{pending ? <>Your question: <b>{questionText(pending)}</b> The answer arrives with tomorrow’s 9:00 research.</> : 'The next chapter arrives with tomorrow’s 9:00 research.'}</p>}
+        : <p className="body">{pending ? <>Your question: <b>{questionText(pending, d.mustGoRight)}</b> The answer arrives with tomorrow’s 9:00 research.</> : 'The next chapter arrives with tomorrow’s 9:00 research.'}</p>}
       {yours
         ? <div className="row" style={{ gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
             <a href={href({ name: 'report', id: d.id, tab: 'dives', focus: ['call'] })} className="btn small primary">Make your call <Icon name="chevron" size={16} /></a>

@@ -863,7 +863,12 @@ if (notifyLabel === 'Blocked') {
   // Keyboard: Tab lands on the first question, arrows move and pick, like native radios
   await sheet.getByRole('radio').first().focus();
   await page.keyboard.press('ArrowDown');
-  if ((await sheet.getByRole('radio', { checked: true }).textContent())?.includes('Could a bigger rival crush it?') !== true) errors.push('dig sheet: ArrowDown did not pick the second question');
+  if ((await sheet.getByRole('radio', { checked: true }).textContent())?.includes('Still on track: Fuel cards reach 20% of sales by 2030?') !== true) errors.push('dig sheet: ArrowDown did not pick the second question');
+  // Questions about NWND's own plan come first, under their own heading, before the six general angles
+  await sheet.getByText('NWND’s plan').waitFor();
+  await sheet.getByText('Any company').waitFor();
+  const firstQ = await sheet.getByRole('radio').first().textContent();
+  if (!firstQ?.startsWith('Still on track: Keep growing 25%+ for 10 years?')) errors.push(`dig sheet: first question is not the plan's first item (${firstQ?.slice(0, 60)})`);
   await page.keyboard.press('ArrowUp');
   await sheet.getByRole('radio', { name: /Not sure — let Claude choose/ }).waitFor();
   await page.waitForTimeout(400);
@@ -950,6 +955,40 @@ if (notifyLabel === 'Blocked') {
   if (await page.locator('.dig-answered').count()) errors.push('ask another: the old answer still shows on Your call');
   // The old dive no longer says "You asked" for the new question, but keeps its short answer
   if (await page.locator('[data-spot="day-2"] .dive-asked').count()) errors.push('ask another: old dive still marked “You asked”');
+}
+
+// "Still on track?" — a question about one of the research's own "must go right" items, asked and answered
+{
+  const goalQ = 'Still on track: Fuel cards reach 20% of sales by 2030?';
+  await page.goto(`${url}/#/today`);
+  await page.waitForTimeout(600);
+  await page.locator('.dig-pending').getByRole('button', { name: 'Change the question for NWND' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Change your question' });
+  await sheet.getByRole('radio', { name: new RegExp(goalQ.replace(/[?+]/g, '\\$&')) }).click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/dig-goal-sheet.png` });
+  await sheet.getByRole('button', { name: 'Save my question' }).click();
+  await page.getByText(`Question changed — tomorrow: “${goalQ}”`).waitFor();
+  await page.locator('.dig-pending').getByText(goalQ).waitFor();
+  await page.getByRole('button', { name: /Demo: skip to tomorrow’s deep dive/ }).click();
+  const card = page.locator('.card', { has: page.locator('.dive-asked') }).first();
+  await card.getByText(goalQ).waitFor();
+  await card.getByText(/Behind, but catching up/).waitFor();
+  await page.locator('.dig-answered').getByText(goalQ).waitFor();
+  await page.waitForTimeout(3200);
+  await card.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -12));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/dig-goal-answered.png` });
+  // The next sheet marks it as checked, with an update still askable
+  await page.locator('.dig-answered').getByRole('button', { name: 'Ask another question about NWND' }).click();
+  const another = page.getByRole('dialog', { name: 'Ask another question' });
+  await another.getByRole('radio', { name: /Fuel cards reach 20% of sales by 2030\?.*Checked on .* — ask again for an update/ }).waitFor();
+  await page.setViewportSize({ width: 320, height: 640 });
+  const overflow = await page.locator('.sheet').evaluate((el) => el.scrollWidth - el.clientWidth);
+  if (overflow > 1) errors.push(`goal question sheet scrolls sideways at 320px (${overflow}px)`);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
 }
 
 await browser.close();

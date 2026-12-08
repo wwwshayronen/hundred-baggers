@@ -21,7 +21,9 @@ researching** a stock get a new chapter on it that day **instead of** a new pick
    - `groups[]`: `{ group, users, settings, exclude }` — one job per group, biggest first. `settings` are that
      group's filters; `exclude` are tickers those users already got (never pick them again for that group).
    - `deepDives[]`: `{ reportId, ticker, requests, questions }` — reports users asked Claude to keep researching.
-     `questions` counts what those users said they're unsure about, e.g. `{ "moat": 2, "any": 1 }` (`any` = "you choose").
+     `questions` counts what those users said they're unsure about, e.g. `{ "moat": 2, "goal:1": 1, "any": 1 }`
+     (`any` = "you choose"; `goal:<n>` = "is the report's must-go-right item n still on track?", and `goals` gives
+     that item's words, e.g. `{ "goal:1": "Fuel cards reach 20% of sales by 2030" }`).
    If `groups` is empty (no users yet), research one pick for the default filters below with group `"default"`.
 3. **Picks** — one per group, **at most 4 new companies per day**. One company may serve several groups
    if it truly fits every one of their filters (list all those group ids in its `groups`). If there are more
@@ -44,6 +46,10 @@ researching** a stock get a new chapter on it that day **instead of** a new pick
    earlier dive covered it (then go deeper, or say what changed since). Only when everyone said `any` (or there
    are no counts), pick a NEW angle not yet covered (`node tools/research-context.ts` lists them per report).
    The queue already drops questions an earlier dive answered, so a count means someone is still waiting.
+   **A `goal:<n>` question** asks whether that one "must go right" item is still on track: check it against the
+   latest results, filings and news, set `"angle": "news"` and `"goal": n`, and answer on track / behind / too
+   early to tell, with the number that shows it ("Behind: fuel cards are 9% of sales, up from 7% — at this pace
+   20% comes around 2034, not 2030.").
    Set `angle` to the angle you answered and write `answer`: the straight answer to that question in 1–2 plain
    sentences, first thing the user reads ("Probably not soon: no rival covers more than 15 ports, and a new one
    would need years of data. The real risk is a big shipping line building its own."). Say yes / no / not yet /
@@ -100,6 +106,7 @@ researching** a stock get a new chapter on it that day **instead of** a new pick
     { "reportId": "2026-11-26-XXXX", "angle": "management",   // management · moat · bear · customers · valuation · news
       "title": "Management: who runs it and how they're paid",
       "answer": "1–2 plain sentences: the straight answer to the question this angle asks (30–280 characters)",
+      // "goal": 1,   // only when answering "goal:1" from the queue (then angle must be "news")
       "body": "paragraphs separated by \n\n", "findings": ["new facts"], "scoreChange": 0.5,
       "newBull": [], "newBear": [], "sources": [ { "title": "…", "url": "https://…" } ] }
   ]

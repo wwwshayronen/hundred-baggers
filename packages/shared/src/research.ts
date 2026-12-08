@@ -8,7 +8,7 @@
  */
 import { gradeMetric } from './grading.ts';
 import {
-  isDigAngle, METRIC_META, SECTION_TITLES,
+  isDigAngle, MAX_GOAL_QUESTIONS, METRIC_META, SECTION_TITLES,
   type ChecklistItem, type DigAngle, type Grade, type Metric, type MetricKey, type Report, type SectionId, type SeriesPoint,
 } from './index.ts';
 
@@ -49,6 +49,8 @@ export interface DeepDiveDraft {
   title: string;
   /** The straight answer to that question in 1–2 plain sentences, shown before the full chapter. Older drops lack it. */
   answer?: string;
+  /** Answering "is <must-go-right item n> still on track?" (`goal:<n>` in the queue): n, 0-based. Use with angle `news`. */
+  goal?: number;
   body: string;
   findings: string[];
   scoreChange: number;
@@ -111,6 +113,10 @@ export function validateDraft(d: ResearchDraft): string[] {
     if (!isDigAngle(x.angle)) e.push(`deepDives[${i}].angle must be one of management, moat, bear, customers, valuation, news`);
     str(x.title, `deepDives[${i}].title`);
     e.push(...answerProblems(x.answer, `deepDives[${i}].answer`));
+    if (x.goal !== undefined) {
+      if (!Number.isInteger(x.goal) || x.goal < 0 || x.goal >= MAX_GOAL_QUESTIONS) e.push(`deepDives[${i}].goal must be 0..${MAX_GOAL_QUESTIONS - 1} — the n of "goal:<n>" in the queue`);
+      else if (x.angle !== 'news') e.push(`deepDives[${i}].goal needs angle "news" — an on-track check reads the latest results`);
+    }
     str(x.body, `deepDives[${i}].body`, 400);
     if (typeof x.scoreChange !== 'number' || Math.abs(x.scoreChange) > 3) e.push(`deepDives[${i}].scoreChange must be -3..3`);
   });

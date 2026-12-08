@@ -8,7 +8,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chapterAngles, DIG_ANGLES } from '../packages/shared/src/index.ts';
+import { chapterAngles, DIG_ANGLES, MAX_GOAL_QUESTIONS } from '../packages/shared/src/index.ts';
 import type { ResearchDrop } from '../packages/shared/src/research.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -21,7 +21,8 @@ const angles = new Map<string, Set<string>>();
 for (const d of drops) {
   for (const x of d.deepDives) {
     const a = chapterAngles({ day: 2, title: x.title, angle: x.angle });
-    chapters.set(x.reportId, [...(chapters.get(x.reportId) ?? []), `${d.date} [${a.join(', ') || '?'}]: ${x.title}`]);
+    const goal = x.goal !== undefined ? ` · goal:${x.goal}` : '';
+    chapters.set(x.reportId, [...(chapters.get(x.reportId) ?? []), `${d.date} [${a.join(', ') || '?'}${goal}]: ${x.title}`]);
     angles.set(x.reportId, new Set([...(angles.get(x.reportId) ?? []), ...a]));
   }
 }
@@ -29,6 +30,7 @@ for (const d of drops) {
 console.log(`Reports so far (${picks.length}): ${picks.map((p) => p.ticker).join(', ') || 'none'}\n`);
 for (const p of picks) {
   console.log(`- ${p.id} · ${p.ticker} ${p.name} · fit ${p.fitScore}\n  ${p.oneLiner}`);
+  p.mustGoRight.slice(0, MAX_GOAL_QUESTIONS).forEach((g, i) => console.log(`  goal:${i} — must go right: ${g}`));
   for (const c of chapters.get(p.id) ?? []) console.log(`  deep dive ${c}`);
   if (chapters.has(p.id)) console.log(`  angles not covered yet: ${DIG_ANGLES.filter((a) => !angles.get(p.id)?.has(a)).join(', ') || 'none — go deeper on the most-asked'}`);
 }

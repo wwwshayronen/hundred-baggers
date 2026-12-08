@@ -1,5 +1,5 @@
-import { DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, chapterAngles, type Report, type ResearchSettings } from '@hb/shared';
-import { demoHistory, demoPortfolio, demoReport, demoTide, nwndDives } from './demoData.ts';
+import { DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, chapterAngles, goalIndex, isDigAngle, type Report, type ResearchSettings } from '@hb/shared';
+import { demoHistory, demoPortfolio, demoReport, demoTide, nwndDives, nwndGoalDives } from './demoData.ts';
 import type { CourseProgress } from '../lib/course.ts';
 import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import type { Api, PortfolioItem } from './types.ts';
@@ -26,8 +26,9 @@ export function demoAnswerTomorrow(id: string): boolean {
   const r = state.report;
   if (id !== r.id || r.status !== 'researching') return false;
   const seen = new Set(r.chapters.flatMap(chapterAngles));
-  const angle = r.question ?? DIG_ANGLES.find((a) => !seen.has(a)) ?? 'news';
-  const dive = nwndDives[angle];
+  const goal = goalIndex(r.question);
+  const angle = isDigAngle(r.question) ? r.question : DIG_ANGLES.find((a) => !seen.has(a)) ?? 'news';
+  const dive = (goal !== undefined ? nwndGoalDives[goal] : undefined) ?? nwndDives[angle];
   const now = new Date();
   r.chapters = [...r.chapters, { ...dive, day: r.chapters.length + 1, date: localDay(now), addedAt: now.toISOString() }];
   r.fitScore = Math.round(Math.min(10, Math.max(0, r.fitScore + dive.scoreChange)) * 10) / 10;

@@ -35,16 +35,22 @@ if (problems.length) {
 }
 
 // Deep dives must point at a report that exists in an earlier drop.
-const known = new Set<string>();
+const known = new Map<string, string[]>(); // report id → its "must go right" list
 for (const f of readdirSync(join(root, 'research'))) {
   if (/^\d{4}-\d{2}-\d{2}\.json$/.test(f)) {
     const drop = JSON.parse(readFileSync(join(root, 'research', f), 'utf8')) as ResearchDrop;
-    for (const e of drop.picks ?? []) known.add(e.pick.id);
+    for (const e of drop.picks ?? []) known.set(e.pick.id, e.pick.mustGoRight ?? []);
   }
 }
 const unknown = draft.deepDives.filter((d) => !known.has(d.reportId));
 if (unknown.length) {
   console.error(`✗ deep dive for unknown reportId: ${unknown.map((d) => d.reportId).join(', ')}`);
+  process.exit(1);
+}
+// An on-track check must point at an item the report actually lists.
+const badGoal = draft.deepDives.filter((d) => d.goal !== undefined && d.goal >= (known.get(d.reportId)?.length ?? 0));
+if (badGoal.length) {
+  console.error(`✗ goal points past the report's mustGoRight list: ${badGoal.map((d) => `${d.reportId} goal ${d.goal}`).join(', ')}`);
   process.exit(1);
 }
 

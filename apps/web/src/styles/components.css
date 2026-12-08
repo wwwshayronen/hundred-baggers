@@ -799,6 +799,10 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .dig-option { background: var(--surface-2); min-height: 52px; padding: 11px 14px; }
 .dig-option.any { border-style: dashed; margin-top: 4px; }
 .dig-option.any.on { border-style: solid; }
+.dig-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 8px 2px 0; font-size: 13px; }
+.dig-group:first-child { margin-top: 0; }
+.dig-group b { font-weight: 600; color: var(--text); }
+.dig-group .faint { font-size: 12px; }
 .dig-covered { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 12px; font-weight: 500; color: var(--good); }
 .dig-footer {
   position: sticky; bottom: calc(-24px - var(--safe-b)); margin: 0 -20px calc(-24px - var(--safe-b));

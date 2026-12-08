@@ -224,3 +224,31 @@ export const nwndDives: Record<DigAngle, Omit<Chapter, 'day' | 'date' | 'addedAt
     scoreChange: 0.2,
   },
 };
+
+/**
+ * Demo only: tomorrow's on-track check for each of Northwind's "must go right" items (`goal:<n>` questions) —
+ * the research reads the latest results against that one item. Fictional, like the rest of the demo.
+ */
+export const nwndGoalDives: Omit<Chapter, 'day' | 'date' | 'addedAt'>[] = [
+  {
+    title: 'Growth check: still above 25% a year', angle: 'news', goal: 0,
+    answer: 'On track so far: sales grew 29% last quarter and 31% over the past year. Too early to say for 10 years — the next test is a freight slowdown.',
+    body: 'Over the last four quarters sales grew 31% and the latest quarter 29% — comfortably above the 25% the 100× case needs.\n\nThe pace has eased from 38% two years ago, mostly because the company is bigger. The real test is the next freight recession, when small fleets stop signing up (in 2023 sign-ups fell by a third).',
+    findings: ['Sales +31% over the past year, +29% last quarter', 'Down from 38% two years ago — normal as it grows', 'Watch: sign-ups in the next freight slowdown'],
+    scoreChange: 0.2,
+  },
+  {
+    title: 'Fuel cards: 5% of sales today, growing 70% a year', angle: 'news', goal: 1,
+    answer: 'Behind, but catching up: fuel cards are 5% of sales, growing 70% a year. At that pace they reach about 20% around 2029 — if growth holds above 50%.',
+    body: 'Fuel cards were 2% of sales two years ago and 5% now, growing about 70% a year while the software grows near 30%.\n\nIf fuel cards keep growing above 50% a year they pass 20% of sales around 2029. If growth fades to 35%, it slips to 2032 — the 100× case gets later, not broken.',
+    findings: ['Fuel cards ~5% of sales, +70% a year', '20% by ~2029 needs 50%+ growth to continue', 'One in four customers now uses fuel cards, up from one in ten'],
+    scoreChange: 0.1,
+  },
+  {
+    title: 'The founders: new four-year terms, no shares sold', angle: 'news', goal: 2,
+    answer: 'Yes: both founders are still in their roles, signed new four-year terms in March and haven’t sold a share.',
+    body: 'The chief executive and the product chief — the two founders — signed new four-year terms this spring. Filings show no share sales by either.\n\nThe board added an outside chair last year, which is healthy, and nothing in the filings hints at a sale of the company.',
+    findings: ['New four-year terms signed in March', 'No insider sales filed', 'Outside chair added in 2025'],
+    scoreChange: 0,
+  },
+];
