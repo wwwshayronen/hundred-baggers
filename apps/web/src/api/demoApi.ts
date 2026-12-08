@@ -1,6 +1,7 @@
 import { DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, chapterAngles, goalIndex, isDigAngle, type Report, type ResearchSettings } from '@hb/shared';
 import { demoHistory, demoPortfolio, demoReport, demoTide, nwndDives, nwndGoalDives } from './demoData.ts';
 import type { CourseProgress } from '../lib/course.ts';
+import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
@@ -12,6 +13,7 @@ const state = {
   focus: null as null | { reportId: string; ticker: string; day: number },
   settings: { ...DEFAULT_RESEARCH_SETTINGS } as ResearchSettings,
   course: {} as CourseProgress,
+  plan: null as MoneyPlan | null,
 };
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
@@ -113,4 +115,7 @@ export const demoApi: Api = {
   testPush: () => wait(undefined),
   courseProgress: () => wait({ ...state.course }),
   saveCourseProgress: async (p) => { state.course = { ...state.course, ...p }; await wait(null); },
+  // The demo keeps its plan on the device (separately from yours); this is here so the Api is complete.
+  moneyPlan: () => wait(state.plan),
+  saveMoneyPlan: async (p) => { state.plan = p; await wait(null); },
 };

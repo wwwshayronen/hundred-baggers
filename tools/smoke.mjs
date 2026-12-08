@@ -489,7 +489,24 @@ await page.waitForTimeout(1000);
   await hero.screenshot({ path: `${out}/today-glance.png` });
   await chrome.evaluate((el) => el.remove());
 }
-// Today: the course's first lesson is offered to people who haven't started
+// Today: someone who already tracks stocks but has no money plan is invited to make one — one card at a time
+{
+  const invite = page.locator('section.next-lesson', { has: page.getByRole('heading', { name: 'How much should go into each stock?' }) });
+  await invite.waitFor();
+  if ((await invite.getByRole('link', { name: 'Make my money plan' }).getAttribute('href')) !== '#/plan') errors.push('plan M3: Today invite does not open the plan');
+  if ((await page.locator('section.next-lesson').count()) !== 1) errors.push('plan M3: Today shows more than one next-step card');
+  await invite.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 120));
+  await page.waitForTimeout(400);
+  const pill = await page.addStyleTag({ content: '.demo-pill { visibility: hidden !important; }' });
+  await page.screenshot({ path: `${out}/today-plan-invite.png` });
+  await pill.evaluate((el) => el.remove());
+  await invite.getByRole('button', { name: 'Not now' }).click();
+  await page.getByRole('status').getByText(/your money plan is always in My 10/).waitFor();
+  await invite.waitFor({ state: 'detached' });
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+// Today: the course's first lesson is offered to people who haven't started (the plan invite is gone for good now)
 {
   const card = page.locator('section.next-lesson');
   await card.getByText('New to investing? Start here').waitFor();
@@ -1108,6 +1125,61 @@ if (notifyLabel === 'Blocked') {
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${out}/plan-sell-cushion.png` });
   await page.keyboard.press('Escape');
+}
+
+// Money plan M3: "Not now" on the invite is for good; a "not yet" plan gets a "ready now?" check-in after 30 days
+{
+  await page.goto(`${url}/#/today`);
+  await page.locator('.hero').first().waitFor();
+  await page.waitForTimeout(600);
+  if (await page.getByRole('heading', { name: 'How much should go into each stock?' }).count()) errors.push('plan M3: invite shown with a plan saved / after Not now');
+  // A plan made 40 days ago that said "not yet" on the cushion
+  const old = new Date(Date.now() - 40 * 86_400_000).toISOString();
+  const stale = { v: 1, ready: { cushion: 'no', debt: 'yes', horizon: 'yes', stomach: 'yes' }, total: 5000, monthly: 200, rules: ['explain'], savedAt: old };
+  await page.evaluate((p) => localStorage.setItem('hb.plan.demo', JSON.stringify(p)), stale);
+  await page.reload();
+  const card = page.locator('section.next-lesson', { has: page.getByRole('heading', { name: 'Ready now?' }) });
+  await card.waitFor();
+  await card.getByText('Build a safety cushion first').waitFor();
+  await card.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 120));
+  await page.waitForTimeout(400);
+  const pill = await page.addStyleTag({ content: '.demo-pill { visibility: hidden !important; }' });
+  await page.screenshot({ path: `${out}/today-plan-recheck.png` });
+  await pill.evaluate((el) => el.remove());
+  // "Not yet": same answers, asked again in 30 days
+  await card.getByRole('button', { name: 'Not yet' }).click();
+  await page.getByRole('status').getByText(/ask again in 30 days/).waitFor();
+  await card.waitFor({ state: 'detached' });
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('hb.plan.demo') || 'null'));
+  if (!kept?.checkedAt || kept.ready.cushion !== 'no' || kept.total !== 5000) errors.push('plan M3: "Not yet" changed the plan or did not remember the check-in');
+  // "Update my answers": the questions, pre-filled; now ready → saved, card gone
+  await page.evaluate((p) => localStorage.setItem('hb.plan.demo', JSON.stringify(p)), stale);
+  await page.reload();
+  await card.getByRole('link', { name: 'Update my answers' }).click();
+  await page.getByRole('heading', { name: 'Anything changed?' }).waitFor();
+  if ((await page.getByRole('radiogroup', { name: 'Do you have a safety cushion?' }).getByRole('radio', { name: 'Not yet' }).getAttribute('aria-checked')) !== 'true') errors.push('plan M3: check-in did not pre-fill the answers');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/plan-recheck-questions.png` });
+  await page.getByRole('radiogroup', { name: 'Do you have a safety cushion?' }).getByRole('radio', { name: 'Yes' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'See my plan' }).click();
+  await page.getByText('You’re in a good place to start').waitFor();
+  await page.getByText(/Kept with the demo only/).waitFor();
+  await page.getByRole('button', { name: 'Save my plan' }).click();
+  await page.getByRole('status').getByText('Plan updated — you’re ready to start').waitFor();
+  await page.goto(`${url}/#/today`);
+  await page.locator('.hero').first().waitFor();
+  await page.waitForTimeout(600);
+  if (await page.getByRole('heading', { name: 'Ready now?' }).count()) errors.push('plan M3: check-in still shown after updating the answers');
+  // At 320px the check-in card doesn't scroll sideways
+  await page.evaluate((p) => localStorage.setItem('hb.plan.demo', JSON.stringify(p)), stale);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.reload();
+  await card.waitFor();
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide > 321) errors.push(`plan M3: Today is ${wide}px wide at 320px with the check-in`);
+  await page.setViewportSize({ width: 390, height: 844 });
 }
 
 await browser.close();

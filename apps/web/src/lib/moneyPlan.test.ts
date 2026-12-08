@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addPlanNote, amountIssue, buyAmountCopy, makePlan, needMoneyNote, simFromPlan, simMatchesPlan, monthsPerStock, pacingLine, parseAmount, perStock, planProgress, readiness, readPlan, slotMath,
+  addPlanNote, amountIssue, buyAmountCopy, makePlan, markChecked, needMoneyNote, newerPlan, planNudge, recheckCopy, recheckDue, simFromPlan, simMatchesPlan, monthsPerStock, pacingLine, parseAmount, perStock, planProgress, readiness, readPlan, slotMath,
 } from './moneyPlan.ts';
 
 const all = (a: 'yes' | 'no' | 'unsure') => ({ cushion: a, debt: a, horizon: a, stomach: a });
@@ -144,5 +144,51 @@ describe('moneyPlan', () => {
       const soon = makePlan({ ready: { ...all('yes'), horizon: 'unsure' }, total: 5000, monthly: 0, rules: [] });
       expect(needMoneyNote(soon)!.text).toContain('within 10 years');
     });
+  });
+});
+
+describe('money plan M3: follows you, checks in', () => {
+  const notYet = makePlan({ ready: { cushion: 'no', debt: 'yes', horizon: 'unsure', stomach: 'no' }, total: 5000, monthly: 0, rules: [] }, new Date('2026-11-01T10:00:00Z'));
+  const ready = makePlan({ ready: { cushion: 'yes', debt: 'yes', horizon: 'yes', stomach: 'yes' }, total: 5000, monthly: 0, rules: [] }, new Date('2026-11-01T10:00:00Z'));
+  const at = (iso: string) => Date.parse(iso);
+
+  it('the copy touched last wins, whole', () => {
+    const newer = makePlan({ ready: {}, total: 9000, monthly: 0, rules: [] }, new Date('2026-11-05T00:00:00Z'));
+    expect(newerPlan(notYet, newer)?.total).toBe(9000);
+    expect(newerPlan(newer, notYet)?.total).toBe(9000);
+    expect(newerPlan(null, notYet)).toBe(notYet);
+    expect(newerPlan(notYet, null)).toBe(notYet);
+    // "still working on it" later than another device's save counts as the newer touch
+    expect(newerPlan(newer, markChecked(notYet, new Date('2026-11-20T00:00:00Z')))?.total).toBe(5000);
+  });
+
+  it('asks "ready now?" 30 days after a not-yet plan, and again 30 days after "not yet"', () => {
+    expect(recheckDue(notYet, at('2026-11-30T00:00:00Z'))).toBe(false);
+    expect(recheckDue(notYet, at('2026-12-01T10:00:00Z'))).toBe(true);
+    const checked = markChecked(notYet, new Date('2026-12-02T00:00:00Z'));
+    expect(recheckDue(checked, at('2026-12-20T00:00:00Z'))).toBe(false);
+    expect(recheckDue(checked, at('2027-01-01T00:00:00Z'))).toBe(true);
+    expect(recheckDue(ready, at('2027-06-01T00:00:00Z'))).toBe(false);
+    expect(recheckDue(null)).toBe(false);
+  });
+
+  it('Today: lesson first for brand-new people, then the plan invite once, then the check-in', () => {
+    expect(planNudge({ plan: null, dismissed: false, owned: 0, lessonsDone: 0 })).toBeNull();
+    expect(planNudge({ plan: null, dismissed: false, owned: 0, lessonsDone: 1 })).toBe('make');
+    expect(planNudge({ plan: null, dismissed: false, owned: 2, lessonsDone: 0 })).toBe('make');
+    expect(planNudge({ plan: null, dismissed: true, owned: 2, lessonsDone: 3 })).toBeNull();
+    expect(planNudge({ plan: ready, dismissed: false, owned: 2, lessonsDone: 0 })).toBeNull();
+    expect(planNudge({ plan: notYet, dismissed: true, owned: 0, lessonsDone: 0, now: at('2026-12-05T00:00:00Z') })).toBe('recheck');
+  });
+
+  it('the check-in names the safety steps you said come first (not the "start small" one)', () => {
+    expect(recheckCopy(notYet)).toEqual({ when: 'Nov 1', steps: ['Build a safety cushion first', 'Keep money you need soon somewhere steadier'] });
+  });
+
+  it('reads checkedAt back, and drops a broken date instead of crashing', () => {
+    const c = markChecked(notYet, new Date('2026-12-02T00:00:00Z'));
+    expect(readPlan(JSON.parse(JSON.stringify(c)))?.checkedAt).toBe('2026-12-02T00:00:00.000Z');
+    expect(readPlan({ ...c, checkedAt: 'nope' })?.checkedAt).toBeUndefined();
+    expect(readPlan({ ...c, savedAt: 'nope' })).toBeNull();
   });
 });

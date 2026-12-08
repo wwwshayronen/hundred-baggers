@@ -4,31 +4,32 @@ import { href, navigate } from '../../app/router.ts';
 import { money } from '../../lib/format.ts';
 import {
   AMOUNT_PRESETS, DEFAULT_RULES, PLAN_STEPS, READINESS_COPY, READY_ANSWERS, READY_CHECKS, RULES, SMALL_BUY, STEP_NAME,
-  amountIssue, makePlan, pacingLine, parseAmount, perStock, readiness, slotMath, type MoneyPlan, type ReadyAnswer, type ReadyId, type RuleId,
+  RECHECK_DAYS, amountIssue, makePlan, recheckDue, pacingLine, parseAmount, perStock, readiness, slotMath, type MoneyPlan, type ReadyAnswer, type ReadyId, type RuleId,
 } from '../../lib/moneyPlan.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 import { useToast } from '../../ui/Toast.tsx';
-import { saveMoneyPlan, useMoneyPlan } from './planStore.ts';
+import { keepPlanAsIs, saveMoneyPlan, useMoneyPlan } from './planStore.ts';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'portfolio' }));
 const usd = (n: number) => money(n, { compact: false });
+const shortDay = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const toText = (n: number) => (n > 0 ? n.toLocaleString('en-US') : '');
 
 /**
  * "Your money plan" — before money goes in: are you ready → how much for your 10 → your plan and your own rules.
- * Full screen, one job at a time, like a lesson. Kept on this device.
+ * Full screen, one job at a time, like a lesson. Saved on the device and, when signed in, in the account.
  */
-export function PlanScreen() {
+export function PlanScreen({ step }: { step?: 'ready' }) {
   const saved = useMoneyPlan();
-  return <PlanFlow saved={saved} key={saved?.savedAt ?? 'new'} />;
+  return <PlanFlow saved={saved} recheck={step === 'ready'} key={`${saved?.savedAt ?? 'new'}${step ?? ''}`} />;
 }
 
-function PlanFlow({ saved }: { saved: MoneyPlan | null }) {
+function PlanFlow({ saved, recheck }: { saved: MoneyPlan | null; recheck: boolean }) {
   const demo = useDemo();
   const toast = useToast();
   const { data: holdings } = useResource('portfolio', api.portfolio);
-  const [step, setStep] = useState(saved ? 2 : 0);
+  const [step, setStep] = useState(saved && !recheck ? 2 : 0);
   const [ready, setReady] = useState<MoneyPlan['ready']>(saved?.ready ?? {});
   const [amountText, setAmountText] = useState(toText(saved?.total ?? 0));
   const [monthlyText, setMonthlyText] = useState(toText(saved?.monthly ?? 0));
@@ -65,7 +66,15 @@ function PlanFlow({ saved }: { saved: MoneyPlan | null }) {
     if (!plan) return;
     if (dirty) {
       saveMoneyPlan(plan, demo);
-      toast('Your plan is saved on this device');
+      const now = readiness(plan.ready).level;
+      const was = saved ? readiness(saved.ready).level : null;
+      toast(
+        was === 'not-yet' && now !== 'not-yet' ? 'Plan updated — you’re ready to start'
+        : demo ? 'Your plan is saved for the demo' : 'Your plan is saved — on any device you sign in to',
+      );
+    } else if (saved && recheckDue(saved)) {
+      keepPlanAsIs(saved, demo);
+      toast(`Got it — we’ll check in again in ${RECHECK_DAYS} days`);
     }
     navigate({ name: 'portfolio' });
   };
@@ -88,10 +97,12 @@ function PlanFlow({ saved }: { saved: MoneyPlan | null }) {
       <div className="lesson-page" key={page}>
         {page === 'ready' && (
           <>
-            <div className="eyebrow lesson-eyebrow">Your money plan · 2 min</div>
-            <h1 ref={headingRef} tabIndex={-1} className="lesson-title">Before any money goes in</h1>
+            <div className="eyebrow lesson-eyebrow">{recheck && saved ? 'Your money plan · checking in' : 'Your money plan · 2 min'}</div>
+            <h1 ref={headingRef} tabIndex={-1} className="lesson-title">{recheck && saved ? 'Anything changed?' : 'Before any money goes in'}</h1>
             <p className="muted plan-lead">
-              Four honest questions. Small companies swing hard — these decide whether you can hold on long enough for a winner to grow.
+              {recheck && saved
+                ? `Your answers from ${shortDay(saved.savedAt)} are filled in. Change any that are different now — the rest of your plan stays as it is.`
+                : 'Four honest questions. Small companies swing hard — these decide whether you can hold on long enough for a winner to grow.'}
             </p>
             <div className="plan-checks">
               {READY_CHECKS.map((c) => (
@@ -179,6 +190,7 @@ function PlanSummary({ plan, owned, headingRef, rules, onToggleRule, onEdit }: {
   plan: MoneyPlan; owned: number | null; headingRef: RefObject<HTMLHeadingElement | null>;
   rules: RuleId[]; onToggleRule: (id: RuleId) => void; onEdit: (step: number) => void;
 }) {
+  const demo = useDemo();
   const verdict = readiness(plan.ready);
   const copy = verdict.level === 'unanswered' ? null : READINESS_COPY[verdict.level];
   const m = slotMath(plan.total);
@@ -246,7 +258,7 @@ function PlanSummary({ plan, owned, headingRef, rules, onToggleRule, onEdit }: {
 
       <p className="sell-note">
         <Icon name="info" size={16} />
-        <span>Your plan, in your words — not advice. The app never trades or sees your money; you buy in your own broker app. Saved on this device.</span>
+        <span>Your plan, in your words — not advice. The app never trades or sees your money; you buy in your own broker app. {demo ? 'Kept with the demo only.' : 'Saved to your account so it’s on every device you use; never shared.'}</span>
       </p>
     </>
   );

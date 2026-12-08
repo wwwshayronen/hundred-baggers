@@ -21,6 +21,7 @@ import type { Api, PortfolioItem } from './types.ts';
  *   users/{uid}/holdings/{slot}      Holding
  *   users/{uid}/pushSubs/{id}        PushSubscription
  *   users/{uid}/learn/course         { lessons: { [lessonId]: { doneAt, firstTry } }, updatedAt } — course progress
+ *   users/{uid}/plan/current         { plan: MoneyPlan, updatedAt } — "Your money plan" (readiness answers, amount, rules)
  */
 
 type UserStatus = Exclude<ReportStatus, 'new'>;
@@ -236,6 +237,18 @@ export const firestoreApi: Api = {
     const { db, uid } = await ctx();
     // merge: lessons saved from another device in the meantime are kept, never wiped.
     await setDoc(doc(db, `users/${uid}/learn/course`), { lessons, updatedAt: serverTimestamp() }, { merge: true });
+  },
+
+  async moneyPlan() {
+    const { db, uid } = await ctx();
+    const snap = await getDoc(doc(db, `users/${uid}/plan/current`));
+    return snap.exists() ? (snap.get('plan') as unknown) ?? null : null;
+  },
+
+  async saveMoneyPlan(plan) {
+    const { db, uid } = await ctx();
+    // Plain JSON: drop undefined fields Firestore would reject.
+    await setDoc(doc(db, `users/${uid}/plan/current`), { plan: JSON.parse(JSON.stringify(plan)), updatedAt: serverTimestamp() });
   },
 };
 

@@ -1,4 +1,5 @@
 import type { CourseProgress } from '../lib/course.ts';
+import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { DigQuestion, Holding, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck } from '@hb/shared';
 
 export interface ReportSummary {
@@ -64,4 +65,8 @@ export interface Api {
   courseProgress(): Promise<CourseProgress>;
   /** Add finished lessons to the account (never removes any). */
   saveCourseProgress(p: CourseProgress): Promise<void>;
+  /** "Your money plan" as saved in the account (raw: read it with `readPlan`), or null if there is none. */
+  moneyPlan(): Promise<unknown>;
+  /** Replace the account's money plan (a plan is saved whole). */
+  saveMoneyPlan(plan: MoneyPlan): Promise<void>;
 }

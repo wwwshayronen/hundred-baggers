@@ -114,6 +114,8 @@ export interface MoneyPlan {
   monthly: number;
   rules: RuleId[];
   savedAt: string;
+  /** Set when a "not yet" plan was looked at again without changes ("still working on it"). */
+  checkedAt?: string;
 }
 
 /** "12,500" / "$12.5k" / "12 500" → 12500; anything unreadable → null. */
@@ -198,7 +200,12 @@ export function readPlan(raw: unknown): MoneyPlan | null {
     }
   }
   const rules = Array.isArray(p.rules) ? (p.rules.filter((r) => RULE_IDS.has(r as RuleId)) as RuleId[]) : [];
-  return makePlan({ ready, total: p.total, monthly: typeof p.monthly === 'number' ? p.monthly : 0, rules }, new Date(p.savedAt));
+  const savedAt = new Date(p.savedAt);
+  if (Number.isNaN(savedAt.getTime())) return null;
+  const plan = makePlan({ ready, total: p.total, monthly: typeof p.monthly === 'number' ? p.monthly : 0, rules }, savedAt);
+  const checked = typeof p.checkedAt === 'string' ? new Date(p.checkedAt) : null;
+  if (checked && !Number.isNaN(checked.getTime())) plan.checkedAt = checked.toISOString();
+  return plan;
 }
 
 export const STEP_NAME: Record<PlanStep, string> = { ready: 'are you ready?', amount: 'how much', plan: 'your plan' };
@@ -293,4 +300,58 @@ export function needMoneyNote(plan: Pick<MoneyPlan, 'ready' | 'savedAt'> | null)
     tone: 'ok',
     text: `${when} you said your safety cushion wasn’t in place yet — that’s exactly how a need ends up landing on your stocks. Taking out only what you need, then building the cushion, keeps the rest of your 10 working.`,
   };
+}
+
+/* ── M3: the plan follows you ──────────────────────────────────────────────────────────────────────── */
+
+/** "Not yet" plans get a gentle "ready now?" on Today after this many days. */
+export const RECHECK_DAYS = 30;
+const DAY_MS = 86_400_000;
+
+/** When the plan last changed or was last looked at again — the later of the two decides which copy wins. */
+export function planStamp(p: Pick<MoneyPlan, 'savedAt' | 'checkedAt'>): number {
+  const saved = Date.parse(p.savedAt);
+  const checked = p.checkedAt ? Date.parse(p.checkedAt) : NaN;
+  return Math.max(Number.isFinite(saved) ? saved : 0, Number.isFinite(checked) ? checked : 0);
+}
+
+/** This device's plan and the account's as one: the one touched last wins, whole (a plan is one decision). */
+export function newerPlan(a: MoneyPlan | null, b: MoneyPlan | null): MoneyPlan | null {
+  if (!a) return b;
+  if (!b) return a;
+  return planStamp(b) > planStamp(a) ? b : a;
+}
+
+export function samePlan(a: MoneyPlan | null, b: MoneyPlan | null): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** "Still working on it": ask again in another RECHECK_DAYS, answers unchanged. */
+export function markChecked(plan: MoneyPlan, now = new Date()): MoneyPlan {
+  return { ...plan, checkedAt: now.toISOString() };
+}
+
+/** A "not yet" plan that hasn't been looked at again for RECHECK_DAYS. */
+export function recheckDue(plan: MoneyPlan | null, now = Date.now()): boolean {
+  if (!plan || readiness(plan.ready).level !== 'not-yet') return false;
+  return now - planStamp(plan) >= RECHECK_DAYS * DAY_MS;
+}
+
+export type PlanNudge = 'make' | 'recheck' | null;
+
+/**
+ * The one money-plan card Today may show. Brand-new people get the first lesson instead; the "make a plan" invite
+ * appears once they've started (a lesson done or a stock in their 10) and goes away for good on "Not now".
+ */
+export function planNudge(ctx: { plan: MoneyPlan | null; dismissed: boolean; owned: number; lessonsDone: number; now?: number }): PlanNudge {
+  if (ctx.plan) return recheckDue(ctx.plan, ctx.now) ? 'recheck' : null;
+  if (ctx.dismissed) return null;
+  return ctx.owned > 0 || ctx.lessonsDone > 0 ? 'make' : null;
+}
+
+/** Copy for the "ready now?" card: when you made the plan and the steps you said came first. */
+export function recheckCopy(plan: MoneyPlan): { when: string; steps: string[] } {
+  const r = readiness(plan.ready);
+  const steps = r.todo.filter((c) => c.id !== 'stomach').map((c) => c.todo.title);
+  return { when: day(plan.savedAt), steps };
 }

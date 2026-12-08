@@ -899,3 +899,11 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .sim-plan .btn.small { min-height: 44px; padding: 0 14px; }
 @media (hover: hover) { .plan-line:hover { background: var(--surface-3); } .plan-preset:hover { border-color: var(--accent); } }
 .plan-sub .nowrap { white-space: nowrap; }
+
+/* Your money plan — "ready now?" check-in on Today */
+.plan-recheck-steps { list-style: none; margin: 10px 0 0; padding: 0 0 0 52px; display: flex; flex-direction: column; gap: 6px; }
+.plan-recheck-steps li { position: relative; padding-left: 16px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.plan-recheck-steps li::before {
+  content: ''; position: absolute; left: 0; top: 0.55em; width: 6px; height: 6px; border-radius: 50%; background: var(--ok);
+}
+@media (max-width: 340px) { .plan-recheck-steps { padding-left: 0; } }

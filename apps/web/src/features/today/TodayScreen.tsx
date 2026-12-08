@@ -8,7 +8,7 @@ import { ScoreRing } from '../../ui/ScoreRing.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { CopyOverviewButton } from '../report/ReportScreen.tsx';
-import { NextLessonCard } from '../learn/NextLessonCard.tsx';
+import { NextStepCard } from '../plan/PlanNudgeCard.tsx';
 import { NotifyPrompt } from './NotifyPrompt.tsx';
 import { DeepDiveCard } from './DeepDiveCard.tsx';
 
@@ -159,7 +159,7 @@ export function TodayScreen() {
 
       {dives.map((d) => <DeepDiveCard key={d.id} report={d} />)}
 
-      <NextLessonCard />
+      <NextStepCard owned={data?.portfolioCount ?? 0} />
 
       <NotifyPrompt compact />
     </main>
