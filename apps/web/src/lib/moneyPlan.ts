@@ -3,6 +3,8 @@
  * Pure: no storage or window access, so it can be tested. General education, never advice for one person.
  */
 
+import { money } from './format.ts';
+
 export type ReadyId = 'cushion' | 'debt' | 'horizon' | 'stomach';
 export type ReadyAnswer = 'yes' | 'no' | 'unsure';
 export type RuleId = 'explain' | 'no-panic' | 'story' | 'equal' | 'no-borrow';
@@ -201,3 +203,94 @@ export function readPlan(raw: unknown): MoneyPlan | null {
 
 export const STEP_NAME: Record<PlanStep, string> = { ready: 'are you ready?', amount: 'how much', plan: 'your plan' };
 export const PLAN_STEPS: readonly PlanStep[] = ['ready', 'amount', 'plan'];
+
+/* ── M2: the plan where decisions happen ───────────────────────────────────────────────────────────── */
+
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+export interface AddPlanNote {
+  /** 'none' = no plan yet: the line invites you to make one. */
+  kind: 'none' | 'plan';
+  tone: 'good' | 'ok' | 'none';
+  title: string;
+  body: string;
+}
+
+/**
+ * The "how much?" line in the Add sheet. Adding only tracks the stock in the app, so the line never blocks:
+ * it says what your own plan says, and — if you told the plan you weren't ready — reminds you, gently.
+ */
+export function addPlanNote(
+  plan: Pick<MoneyPlan, 'total' | 'ready'> | null,
+  ctx: { ticker: string; owned: number; replacing?: string | null },
+): AddPlanNote {
+  if (!plan) {
+    return { kind: 'none', tone: 'none', title: 'How much to put in?', body: 'Make your money plan — are you ready, and how much per stock? · 2 min' };
+  }
+  const each = money(perStock(plan.total));
+  const r = readiness(plan.ready);
+  const title = ctx.replacing ? `Your plan: move about ${each} from ${ctx.replacing} to ${ctx.ticker}` : `Your plan: about ${each} in ${ctx.ticker}`;
+  if (r.level === 'not-yet') {
+    const first = r.todo.find((c) => c.id !== 'stomach') ?? r.todo[0]!;
+    return {
+      kind: 'plan', tone: 'ok', title,
+      body: `Your plan says a step comes first: ${lowerFirst(first.todo.title)}. Adding here only tracks ${ctx.ticker} — buy when you’re ready.`,
+    };
+  }
+  let body: string;
+  if (ctx.replacing) {
+    body = `Selling ${ctx.replacing} and putting the same amount into ${ctx.ticker} keeps your 10 about equal.`;
+  } else {
+    const after = Math.min(10, ctx.owned + 1);
+    const left = planProgress(plan.total, after).setAsideLeft;
+    body = `A tenth of your ${money(plan.total, { compact: false })}. Stock ${after} of 10${after < 10 ? ` · about ${money(left, { compact: false })} still set aside after this` : ' — your 10 is full'}.`;
+  }
+  if (r.level === 'start-small') body += ' You said drops would be hard — starting with less is fine.';
+  return { kind: 'plan', tone: 'good', title, body };
+}
+
+/** How to buy, step "how much": your own number when you have a plan, the general rule when you don't. */
+export function buyAmountCopy(plan: Pick<MoneyPlan, 'total'> | null): { title: string; detail: string } {
+  if (!plan) {
+    return {
+      title: 'Put in about a tenth',
+      detail: 'The 100-bagger way is 10 roughly equal bets. Use about a tenth of the money you’ve set aside for this — money you won’t need for 10+ years. Never borrowed money: small companies can fall 50% or more.',
+    };
+  }
+  return {
+    title: `Put in about ${money(perStock(plan.total))} — your plan`,
+    detail: `Your money plan sets aside ${money(plan.total, { compact: false })} for 10 roughly equal bets, so about ${money(perStock(plan.total))} each. If the price means you can’t hit it exactly, round down. Never borrowed money: small companies can fall 50% or more.`,
+  };
+}
+
+/** The Simulator's money inputs, taken from the plan. */
+export function simFromPlan(plan: Pick<MoneyPlan, 'total' | 'monthly'>): { start: number; monthly: number } {
+  return { start: plan.total, monthly: plan.monthly };
+}
+
+export function simMatchesPlan(inputs: { start: number; monthly: number }, plan: Pick<MoneyPlan, 'total' | 'monthly'> | null): boolean {
+  return !!plan && inputs.start === plan.total && inputs.monthly === plan.monthly;
+}
+
+/**
+ * Sell check, "I need the money": what you told your plan about your cushion and time horizon.
+ * Never says what to do — it only puts your own earlier answers next to the moment.
+ */
+export function needMoneyNote(plan: Pick<MoneyPlan, 'ready' | 'savedAt'> | null): { tone: 'good' | 'ok'; text: string } | null {
+  if (!plan) return null;
+  const when = `In your money plan (${day(plan.savedAt)})`;
+  const cushion = plan.ready.cushion;
+  const soon = plan.ready.horizon && plan.ready.horizon !== 'yes';
+  if (cushion === 'yes') {
+    return {
+      tone: 'good',
+      text: `${when} you said you have a safety cushion for 3–6 months of costs. If this is the kind of need it’s for, using it first lets this stock keep working${soon ? ' — though you also said this money might be needed within 10 years' : ''}.`,
+    };
+  }
+  if (!cushion) return null;
+  return {
+    tone: 'ok',
+    text: `${when} you said your safety cushion wasn’t in place yet — that’s exactly how a need ends up landing on your stocks. Taking out only what you need, then building the cushion, keeps the rest of your 10 working.`,
+  };
+}

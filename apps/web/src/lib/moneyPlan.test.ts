@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  amountIssue, makePlan, monthsPerStock, pacingLine, parseAmount, perStock, planProgress, readiness, readPlan, slotMath,
+  addPlanNote, amountIssue, buyAmountCopy, makePlan, needMoneyNote, simFromPlan, simMatchesPlan, monthsPerStock, pacingLine, parseAmount, perStock, planProgress, readiness, readPlan, slotMath,
 } from './moneyPlan.ts';
 
 const all = (a: 'yes' | 'no' | 'unsure') => ({ cushion: a, debt: a, horizon: a, stomach: a });
@@ -79,5 +79,70 @@ describe('moneyPlan', () => {
     expect(readPlan(null)).toBeNull();
     expect(readPlan({ ...p, v: 2 })).toBeNull();
     expect(readPlan({ ...p, total: 0 })).toBeNull();
+  });
+
+  describe('M2 — the plan where decisions happen', () => {
+    const plan = makePlan({ ready: all('yes'), total: 5000, monthly: 200, rules: [] }, new Date('2026-12-08T10:00:00Z'));
+
+    it('Add sheet invites you to make a plan when there is none', () => {
+      const n = addPlanNote(null, { ticker: 'NWND', owned: 3 });
+      expect(n.kind).toBe('none');
+      expect(n.title).toBe('How much to put in?');
+    });
+
+    it('Add sheet says your amount, which stock of 10 this is, and what stays set aside', () => {
+      const n = addPlanNote(plan, { ticker: 'NWND', owned: 3 });
+      expect(n).toMatchObject({ kind: 'plan', tone: 'good', title: 'Your plan: about $500 in NWND' });
+      expect(n.body).toContain('Stock 4 of 10');
+      expect(n.body).toContain('$3,000 still set aside');
+    });
+
+    it('a swap moves the same amount from the old stock to the new one', () => {
+      const n = addPlanNote(plan, { ticker: 'NWND', owned: 10, replacing: 'BKTI' });
+      expect(n.title).toBe('Your plan: move about $500 from BKTI to NWND');
+      expect(n.body).toContain('keeps your 10 about equal');
+    });
+
+    it('the 10th stock says the 10 is full', () => {
+      expect(addPlanNote(plan, { ticker: 'NWND', owned: 9 }).body).toContain('your 10 is full');
+    });
+
+    it('"not yet" reminds you of the first safety step, never blocks', () => {
+      const p = makePlan({ ready: { ...all('yes'), debt: 'no', stomach: 'no' }, total: 5000, monthly: 0, rules: [] });
+      const n = addPlanNote(p, { ticker: 'NWND', owned: 0 });
+      expect(n.tone).toBe('ok');
+      expect(n.body).toContain('pay off expensive debt first');
+      expect(n.body).toContain('only tracks NWND');
+    });
+
+    it('"start small" adds a gentle note', () => {
+      const p = makePlan({ ready: { ...all('yes'), stomach: 'unsure' }, total: 5000, monthly: 0, rules: [] });
+      expect(addPlanNote(p, { ticker: 'NWND', owned: 0 }).body).toContain('starting with less is fine');
+    });
+
+    it('How to buy uses your number, or the general rule without a plan', () => {
+      expect(buyAmountCopy(null).title).toBe('Put in about a tenth');
+      expect(buyAmountCopy(plan).title).toBe('Put in about $500 — your plan');
+      expect(buyAmountCopy(plan).detail).toContain('$5,000');
+    });
+
+    it('Simulator starts from the plan and knows when it still matches', () => {
+      const s = simFromPlan(plan);
+      expect(s).toEqual({ start: 5000, monthly: 200 });
+      expect(simMatchesPlan(s, plan)).toBe(true);
+      expect(simMatchesPlan({ start: 5000, monthly: 300 }, plan)).toBe(false);
+      expect(simMatchesPlan(s, null)).toBe(false);
+    });
+
+    it('"I need the money" puts your cushion answer next to the moment', () => {
+      expect(needMoneyNote(null)).toBeNull();
+      expect(needMoneyNote(plan)).toMatchObject({ tone: 'good' });
+      expect(needMoneyNote(plan)!.text).toContain('Dec 8');
+      const noCushion = makePlan({ ready: { ...all('yes'), cushion: 'no' }, total: 5000, monthly: 0, rules: [] });
+      expect(needMoneyNote(noCushion)).toMatchObject({ tone: 'ok' });
+      expect(needMoneyNote(noCushion)!.text).toContain('wasn’t in place yet');
+      const soon = makePlan({ ready: { ...all('yes'), horizon: 'unsure' }, total: 5000, monthly: 0, rules: [] });
+      expect(needMoneyNote(soon)!.text).toContain('within 10 years');
+    });
   });
 });

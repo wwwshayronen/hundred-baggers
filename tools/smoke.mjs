@@ -504,6 +504,8 @@ await page.waitForTimeout(1000);
 }
 await page.getByRole('button', { name: 'Add to my 10' }).first().click();
 await page.getByRole('dialog', { name: 'Add NWND' }).waitFor();
+// No money plan yet: the Add sheet invites you to make one (it never blocks adding)
+await page.getByRole('dialog', { name: 'Add NWND' }).getByRole('link', { name: /How much to put in\?/ }).waitFor();
 await page.getByRole('button', { name: /Return on capital ~27%/ }).click();
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${out}/add-reasons.png` });
@@ -1053,6 +1055,59 @@ if (notifyLabel === 'Blocked') {
   await page.keyboard.press('Escape');
   await page.getByRole('heading', { name: 'My 10' }).waitFor();
   await page.getByText('Your plan: $5,000 for the 10').waitFor();
+}
+
+// Money plan M2: the plan where decisions happen — Add sheet, How to buy, Simulator, "I need the money"
+{
+  await page.goto(`${url}/#/today`);
+  await page.getByRole('button', { name: /Add to my 10/ }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Add NWND' });
+  await sheet.waitFor();
+  const line = sheet.locator('.plan-add');
+  await line.getByText('Your plan: about $500 in NWND').waitFor();
+  await line.getByText(/A tenth of your \$5,000\. Stock \d+ of 10( · about \$[\d,]+ still set aside after this| — your 10 is full)/).waitFor();
+  await line.getByText(/starting with less is fine/).waitFor();
+  if ((await line.getAttribute('href')) !== '#/plan') errors.push('plan M2: Add sheet line does not open the plan');
+  await sheet.getByRole('button', { name: 'Add to my 10' }).evaluate((el) => el.scrollIntoView({ block: 'end' }));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/plan-add.png` });
+  await sheet.getByText(/How to buy NWND/).click();
+  await sheet.getByText('Put in about $500 — your plan').waitFor();
+  await sheet.getByText('Put in about $500 — your plan').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/plan-howtobuy.png` });
+  // Swapping: the same amount moves from the old stock to the new one
+  await sheet.getByRole('tab', { name: 'Replace a stock' }).click();
+  await line.getByText(/Your plan: move about \$500 from \w+ to NWND/).waitFor();
+  await page.keyboard.press('Escape');
+
+  // Simulator: your plan's numbers, one tap away (it had made-up ones saved from before)
+  await page.goto(`${url}/#/simulate`);
+  const use = page.getByRole('button', { name: 'Use my plan' });
+  await page.getByText('$5,000 + $200/mo').waitFor();
+  await use.click();
+  await page.getByText('From your money plan').waitFor();
+  if ((await page.getByLabel('Starting amount ($)').inputValue()) !== '5000') errors.push('plan M2: simulator start not from the plan');
+  await page.getByText('$5,000 to start + $200/month').waitFor();
+  await page.getByLabel('Starting amount ($)').fill('8000');
+  await use.waitFor(); // editing breaks the match; the button comes back
+  await use.click();
+  await page.locator('.sim-plan').evaluate((el) => el.closest('section').scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -12));
+  await page.waitForTimeout(400);
+  const fixed = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+  await page.screenshot({ path: `${out}/plan-simulate.png` });
+  await fixed.evaluate((el) => el.remove());
+
+  // "I need the money": your cushion answer, next to the moment
+  await page.goto(`${url}/#/sell/3`);
+  await page.getByRole('radio', { name: /I need the money/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  const note = page.locator('.plan-note');
+  await note.getByText(/you said you have a safety cushion/).waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/plan-sell-cushion.png` });
+  await page.keyboard.press('Escape');
 }
 
 await browser.close();

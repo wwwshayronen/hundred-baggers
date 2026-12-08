@@ -13,6 +13,7 @@ import { Icon } from '../../ui/Icon.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 import { useToast } from '../../ui/Toast.tsx';
 import { StoryCheckCard } from './StoryCheckCard.tsx';
+import { NeedMoneyNote } from '../plan/PlanNotes.tsx';
 
 const toMy10 = () => navigate({ name: 'portfolio' });
 const draftKey = (slot: number) => `hb:sell:${slot}`;
@@ -177,6 +178,8 @@ function SellFlow({ holding: h }: { holding: PortfolioItem }) {
             <span className={`chip ${LEANING_CHIP[guide.leaning]} sell-leaning`}>{LEANING_LABEL[guide.leaning]}</span>
             <h1 ref={headingRef} tabIndex={-1} className="lesson-title">{guide.title}</h1>
             <p className="lesson-body">{guide.body}</p>
+
+            {reason === 'need-money' && <NeedMoneyNote />}
 
             <WhyYouBought holding={h} />
 
