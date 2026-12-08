@@ -843,3 +843,48 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
   vertical-align: 1px;
 }
 .demo-skip { display: flex; margin-top: 10px; color: var(--muted); }
+
+/* "Your money plan" — are you ready, how much for your 10, your own rules (full screen) */
+.plan-lead { font-size: 15px; line-height: 1.5; margin-top: -4px; }
+.plan-checks { display: flex; flex-direction: column; gap: 10px; }
+.plan-check { padding: 14px 16px; border-radius: var(--radius); background: var(--surface); }
+.plan-hint { font-size: 13px; line-height: 1.4; margin-top: 2px; }
+.plan-label { color: var(--text) !important; font-size: 15px !important; }
+.plan-money { position: relative; }
+.plan-money > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 18px; font-weight: 600; pointer-events: none; }
+.plan-money .input { width: 100%; padding-left: 30px; min-height: 52px; font-size: 20px; font-weight: 700; }
+.plan-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-preset { min-height: 44px; padding: 0 16px; font-size: 14px; font-weight: 600; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); cursor: pointer; }
+.plan-preset.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.plan-each { font-size: 14px; color: var(--muted); }
+.plan-each b { color: var(--text); }
+.plan-warn > svg { color: var(--ok); }
+.plan-verdict { margin-top: 0; }
+.plan-todo { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.plan-todo li { padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); color: var(--text); }
+.plan-todo b { font-size: 14px; }
+.plan-todo span { display: block; font-size: 13px; line-height: 1.45; opacity: 0.85; margin-top: 2px; }
+.plan-edit { margin-top: 8px; min-height: 44px; padding: 0; background: none; border: 0; font: inherit; font-size: 14px; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.plan-card { padding: 16px; border-radius: var(--radius); background: linear-gradient(160deg, var(--accent-soft), var(--surface) 60%); border: 1px solid var(--line); }
+.plan-card-label { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+.plan-big { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 4px; }
+.plan-sub { font-size: 14px; margin-top: 4px; }
+.plan-owned, .plan-pace { font-size: 14px; line-height: 1.45; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.plan-owned + .plan-pace { border-top: 0; padding-top: 0; margin-top: 8px; }
+.plan-math { margin: 8px 0 0; padding: 2px 16px; border-radius: var(--radius); background: var(--surface); }
+.plan-math > div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap; padding: 12px 0; }
+.plan-math > div + div { border-top: 1px solid var(--line); }
+.plan-math dt { font-size: 14px; color: var(--muted); }
+.plan-math dd { margin: 0; font-size: 16px; font-weight: 700; }
+.plan-math dd.tone-text-good { color: var(--good); }
+.plan-math dd.tone-text-bad { color: var(--bad); }
+.plan-math dd .faint { font-size: 13px; font-weight: 400; }
+.plan-foot { font-size: 13px; line-height: 1.45; margin: 8px 0 12px; }
+/* My 10: the plan in one line */
+.plan-line { display: flex; align-items: center; gap: 12px; min-height: 56px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); color: var(--text); }
+.plan-line > svg:first-child { color: var(--accent); flex: none; }
+.plan-line > svg:last-child { color: var(--faint); flex: none; }
+.plan-line b { display: block; font-size: 14px; font-weight: 600; }
+.plan-line .faint { display: block; font-size: 12px; margin-top: 1px; }
+@media (hover: hover) { .plan-line:hover { background: var(--surface-3); } .plan-preset:hover { border-color: var(--accent); } }
+.plan-sub .nowrap { white-space: nowrap; }

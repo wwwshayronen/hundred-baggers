@@ -9,6 +9,7 @@ import { LessonScreen } from '../features/learn/LessonScreen.tsx';
 import { LearnScreen } from '../features/learn/LearnScreen.tsx';
 import { HistoryScreen } from '../features/history/HistoryScreen.tsx';
 import { PortfolioScreen } from '../features/portfolio/PortfolioScreen.tsx';
+import { PlanScreen } from '../features/plan/PlanScreen.tsx';
 import { SellCheckScreen } from '../features/portfolio/SellCheckScreen.tsx';
 import { ReportScreen } from '../features/report/ReportScreen.tsx';
 import { SetupScreen } from '../features/setup/SetupScreen.tsx';
@@ -30,7 +31,7 @@ const TABS: { route: Route; label: string; icon: IconName }[] = [
 ];
 
 /** Screens that take the whole page for one job (no tab bar). */
-const FULL_SCREEN = new Set<Route['name']>(['lesson', 'sell']);
+const FULL_SCREEN = new Set<Route['name']>(['lesson', 'sell', 'plan']);
 
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
@@ -43,6 +44,7 @@ function Screen({ route }: { route: Route }) {
     case 'setup': return <SetupScreen section={route.section} />;
     case 'lesson': return <LessonScreen id={route.id} key={route.id} />;
     case 'sell': return <SellCheckScreen slot={route.slot} key={route.slot} />;
+    case 'plan': return <PlanScreen />;
     case 'learn': return <LearnScreen term={route.term} key={route.term ?? ''} />;
   }
 }

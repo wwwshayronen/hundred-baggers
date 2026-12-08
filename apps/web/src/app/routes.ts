@@ -14,7 +14,9 @@ export type Route =
   | { name: 'learn'; term?: string }
   | { name: 'lesson'; id: string }
   /** "Thinking of selling?" for the holding in this slot of My 10. */
-  | { name: 'sell'; slot: number };
+  | { name: 'sell'; slot: number }
+  /** "Your money plan": are you ready, how much for your 10, your own rules. */
+  | { name: 'plan' };
 
 const dec = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
 const list = (s: string | undefined) => {
@@ -43,6 +45,7 @@ export function parse(hash: string): Route {
     case 'simulate': { const focus = list(id); return focus ? { name: 'simulate', focus } : { name: 'simulate' }; }
     case 'portfolio':
     case 'history':
+    case 'plan':
       return { name };
     case 'setup': return id === 'notify' ? { name: 'setup', section: 'notify' } : { name: 'setup' };
     default: return { name: 'today' };

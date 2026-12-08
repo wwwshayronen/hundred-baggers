@@ -1,5 +1,71 @@
 # Week of 2026-12-04 — feature plan
 
+## Feature 4 (in progress): "Your money plan" — ready? how much? your rules
+
+### Problem & job to be done
+*"Before I put real money into tiny companies, I want to know I'm not about to hurt myself — and how much to put in
+each — so I can start calmly and stick with it when a stock halves."*
+
+### Evidence from the current app
+- The app tells you **what** to buy and **how** (How to buy, Before you add), but never **whether you're ready** or
+  **how much**. "How much" is one sentence buried in How to buy ("about a tenth of the money you've set aside").
+- My 10 shows "Each stock 10%" — a percentage of nothing: the user never says what the 10 is worth to them.
+- The Simulator asks for "Starting amount" and "Added every month" with made-up defaults; the sell check and lesson 6
+  rely on "money you won't need for 10+ years" and "could you hold through a 50% drop" — never asked up front.
+- Beginners' classic mistakes (investing the emergency fund, investing while carrying card debt, sizing so big a drop
+  forces a sale) are exactly what breaks the hold-for-years method.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **"Your money plan": readiness check → amount → per-stock size, pacing, your own rules; shown where you decide** | 8 | 2.5 | 0.7 | 4 | **3.5** |
+| Decision journal timeline (every call with your words) — History + sell check cover most of it | 6 | 2 | 0.6 | 3 | 2.4 |
+| Weekly "your 10" ritual card — Portfolio health already lists these | 5 | 1 | 0.6 | 2 | 1.5 |
+| Portfolio performance in money (buy price, gain vs index) | 6 | 2 | 0.4 | 4 | 1.2 — no live price feed |
+
+### The experience
+1. Entry: My 10 hero → **"Make your money plan · Are you ready, and how much per stock? · 2 min"** (and Setup →
+   New to investing). Full screen, no tab bar, 3-step progress.
+2. **Before any money goes in** — four honest questions, each Yes / Not yet / Not sure: safety cushion (3–6 months),
+   expensive debt paid off, money can stay 10+ years, could watch it halve and not sell.
+3. **How much for your 10?** — total set aside (typed or $1K/$5K/$10K/$25K), optional monthly top-up; live
+   "About $500 per stock". Tiny buys → note on fees / fractional shares. "Start small" nudge if drops scare you.
+4. **Your plan for the 10** — readiness verdict (*You're in a good place* / *Ready — start small* / *A step or two
+   first* with what to do first and why), each stock in dollars, how much you already hold, pacing from the monthly
+   top-up, the honest math of one stock (−$500 if it goes to zero · $500 → $50,000 as a 100-bagger), and **your
+   rules** (tick the promises you'll keep). Never blocks: "not yet" still lets you save the plan for later.
+5. My 10 then shows **Each stock $500** and "Your plan: $5,000 for the 10".
+- States: unanswered → disabled "Answer all 4 · n done"; no/unreadable amount → disabled + "Type a number, like 5000
+  or 5k"; absurd amount → "more than this plan handles"; ✕/Esc keeps the old plan; demo keeps its own plan.
+
+### Success signal
+- ≥ 35% of active users make a plan in their first two weeks; ≥ 20% of those answer "not yet" on a safety question
+  (the check is catching real cases, not a formality).
+- Users with a plan sell during a drop less often (sell check "price dropped" → Keep rate higher than without a plan).
+- Fewer adds that would exceed the 10 equal slots' size (M2 measures "bigger than your plan" warnings).
+
+### Milestones (one run each)
+- [x] M1 — Pure `moneyPlan` logic (readiness, amount parsing, per-stock rounding, pacing, slot math, defensive read)
+      + tests; full-screen `#/plan` (ready → amount → your plan & rules), saved on the device (demo separate);
+      My 10 shows the plan and "Each stock $500"; Setup entry; smoke (keyboard radios, invalid amount, not-yet, 320px).
+- [ ] M2 — The plan where decisions happen: Add to my 10 / How to buy's "how much" step say "your plan: about $500";
+      the Simulator starts from your plan's amounts ("from your plan" + reset); a sell check for "I need the money"
+      reminds you of your cushion answer.
+- [ ] M3 — Follows you: saved to the account (`users/{uid}/plan/current` — inside `users/{uid}/**`, no rules change),
+      merged with the device copy; Today nudge for people who have no plan yet (once, dismissible); "not yet" users
+      get a gentle "ready now?" re-check after 30 days.
+- [ ] M4 — Polish: copy review (never advice), a11y (screen reader, 200% zoom), motion, final shots.
+
+### Non-goals
+Connecting bank or broker accounts; tracking real balances or prices; telling anyone what amount is right for them;
+budgeting tools.
+
+### References
+Mobbin still needs a paid plan (checked 2026-12-08). Patterns from well-known apps: Wealthfront's and Betterment's
+onboarding questions (one plain question at a time, answers that change the plan), Robinhood's investing-readiness
+"before you invest" cards, Monzo/YNAB-style "set aside" pots (one big number, what it's for), Duolingo-style
+segmented progress. Adapted to the app's calm, dark style; nothing is blocked, only explained.
+
 ## Feature 3 (done): "Ask Claude" — deep dives that answer *your* question
 
 ### Problem & job to be done
@@ -204,3 +270,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-07 — Feature 3 M2: deep dives now carry `angle` + `answer` (validated: a known angle; 30–280 chars, 1–2 sentences), ingest stores both plus `addedAt` on the chapter; shared `chapterAngles` / `answeredBy` (angle field first, title for older dives) — the queue no longer counts a question a later dive already answered, and Your call / Today stop saying "tomorrow: <question>" once it's answered; research-context lists each dive's angle and the angles not covered; GUIDE asks for a straight answer (yes / no / not yet / it depends on X). The chapter shows the question and its short answer before the detail (Deep dives tab; Today's fresh dive leads with it). Tests for angles, answered questions, the draft validator. Next: M3 "You asked" + answered state on Your call.
 - 2026-12-07 — Feature 3 M3: your question, answered — Your call swaps “Tomorrow’s deep dive” for *Your question · answered today* with the short answer, **Read the dive** (opens Deep dives with that dive pointed out) and **Ask another**, then “Ready to decide?” right above Add / Watchlist / Pass; the dive that answered you says **You asked** (Deep dives tab + Today, where the card leads with *Make your call*); the Deep dives “Ready to decide?” card appears as soon as your question is answered (not only after 2 dives); asking again after an answer is a fresh question (“Ask another question” sheet, no “Question changed” toast). Demo: “skip to tomorrow’s deep dive” on Today answers NWND's question with one of six fictional dives. Tests (`answeredQuestion`, `answeredWhen`, `readyReason`, demo answers pass the draft validator) + smoke (answer → read → ask another, 320px). Next: M4 sharper questions from the research's own “must go right” list + polish.
 - 2026-12-08 — Feature 3 M4 (feature complete): sharper questions from the stock's own research — the sheet opens with **<TICKER>'s plan**: each "must go right" item as *Still on track: <item>?* (up to 4; stored as `question: "goal:<n>"` on the decision, existing rules), then **Any company** with the six angles. Shared `goalIndex` / `isDigQuestion` / `answers`: only a dive with `goal: n` answers `goal:<n>` (it also counts as a `news` dive); the queue counts `goal:<n>` and adds `goals` with the item's words; drafts take optional `goal` (needs angle `news`, build-research checks it points at a real item); ingest stores it on the chapter; research-context lists each report's `goal:<n>` items; GUIDE step 4 says how to answer (on track / behind / too early, with the number). Everywhere the question shows (Your call, Today, toasts, "You asked", Ready to decide) quotes the item. A11y: the plan heading describes its radios (`aria-describedby`); one shared hint instead of three repeated ones. Demo: an on-track answer for each NWND item. Tests + smoke (pick → answered → "Checked on … — ask again for an update", 320px). Mobbin still needs a paid plan. Next: pick the week's next feature (Friday review is close — a small polish run or a new feature's M1).
+- 2026-12-08 — Feature 4 "Your money plan" M1: `lib/moneyPlan.ts` + tests; full-screen `#/plan` — four readiness questions (Yes / Not yet / Not sure, arrow-key radios) → how much for your 10 (presets, monthly top-up, live per-stock amount, small-buy fee note) → your plan (readiness verdict with what to do first, each stock in $, what you already hold, pacing, the honest math of one stock, your rules); saved on the device (demo keeps its own); My 10 shows "Each stock $500" and the plan line; Setup entry. Smoke incl. invalid amount, not-yet path, 320px. Next: M2 plan in Add / How to buy / Simulator.

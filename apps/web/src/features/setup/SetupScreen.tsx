@@ -46,10 +46,11 @@ export function SetupScreen({ section }: { section?: 'notify' }) {
       <section className="card stack" style={{ gap: 10 }}>
         <h2 className="title-m">New to investing?</h2>
         <p className="muted" style={{ fontSize: 13 }}>
-          A one-minute tour of how the app works, a short course on the 100-bagger way, and a plain-words guide to every number and idea in the research.
+          A one-minute tour of how the app works, a short course on the 100-bagger way, a plain-words guide to every number and idea in the research, and a two-minute money plan before you buy.
         </p>
         <button className="btn" onClick={reopenIntro}><Icon name="sparkle" size={18} />How this app works</button>
         <a className="btn" href={href({ name: 'learn' })}><Icon name="book" size={18} />Learn: a short course &amp; investing words</a>
+        <a className="btn" href={href({ name: 'plan' })}><Icon name="shield" size={18} />Your money plan: ready? how much?</a>
       </section>
 
       <section className="card stack" style={{ gap: 10 }}>

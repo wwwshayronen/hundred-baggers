@@ -991,6 +991,70 @@ if (notifyLabel === 'Blocked') {
   await page.setViewportSize({ width: 390, height: 844 });
 }
 
+// "Your money plan": are you ready → how much → your plan (from My 10), then it shows on My 10
+{
+  await page.goto(`${url}/#/portfolio`);
+  await page.getByRole('link', { name: /Make your money plan/ }).click();
+  await page.getByRole('heading', { name: 'Before any money goes in' }).waitFor();
+  if (await page.locator('.tabbar').count()) errors.push('plan: tab bar shown in the plan');
+  if (!(await page.getByRole('button', { name: /Answer all 4/ }).isDisabled())) errors.push('plan: could continue without answers');
+  for (const q of ['Do you have a safety cushion?', 'Is any expensive debt paid off?', 'Can this money stay put for 10 years or more?']) {
+    await page.getByRole('radiogroup', { name: q }).getByRole('radio', { name: 'Yes' }).click();
+  }
+  // Keyboard: arrow keys move within a question like native radios
+  const stomach = page.getByRole('radiogroup', { name: 'Could you watch it fall by half — and not sell?' });
+  await stomach.getByRole('radio', { name: 'Yes' }).focus();
+  await page.keyboard.press('ArrowRight');
+  if ((await stomach.getByRole('radio', { name: 'Not yet' }).getAttribute('aria-checked')) !== 'true') errors.push('plan: arrow key did not pick the next answer');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/plan-ready.png` });
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'How much for your 10?' }).waitFor();
+  await page.getByText(/could see halved and still sleep/).waitFor();
+  if (!(await page.getByRole('button', { name: 'Type an amount' }).isDisabled())) errors.push('plan: could continue without an amount');
+  await page.getByLabel('Money set aside for your 10').fill('abc');
+  await page.getByText('Type a number, like 5000 or 5k.').waitFor();
+  await page.getByRole('button', { name: '$5,000' }).click();
+  await page.getByText(/About \$500 per stock/).waitFor();
+  await page.getByLabel(/Added every month/).fill('200');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/plan-amount.png` });
+  await page.getByRole('button', { name: 'See my plan' }).click();
+  await page.getByRole('heading', { name: 'Your plan for the 10' }).waitFor();
+  await page.getByText('Ready — start small').waitFor();
+  await page.getByText(/one more stock about every 3 months/).waitFor();
+  await page.getByText(/You already own 6 of 10/).waitFor();
+  await page.getByText('$500 → $50,000').waitFor();
+  await page.getByRole('checkbox', { name: 'I keep the 10 about the same size' }).click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/plan-summary.png`, fullPage: true });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide > 321) errors.push(`plan: summary is ${wide}px wide at 320px`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Save my plan' }).click();
+  await page.getByRole('heading', { name: 'My 10' }).waitFor();
+  await page.getByText('Your plan: $5,000 for the 10').waitFor();
+  await page.locator('.hero').getByText('$500', { exact: true }).waitFor();
+  await page.waitForTimeout(3200);
+  await page.screenshot({ path: `${out}/plan-my10.png` });
+  // Reopening shows the saved plan; changing an answer to "not yet" turns it into a to-do first
+  await page.getByRole('link', { name: /Your plan: \$5,000/ }).click();
+  await page.getByRole('heading', { name: 'Your plan for the 10' }).waitFor();
+  await page.getByRole('button', { name: 'Done' }).waitFor();
+  await page.getByRole('button', { name: 'Change answers' }).click();
+  await page.getByRole('radiogroup', { name: 'Is any expensive debt paid off?' }).getByRole('radio', { name: 'Not yet' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'See my plan' }).click();
+  await page.getByText('A step or two first').waitFor();
+  await page.getByText('Pay off expensive debt first').waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/plan-not-yet.png` });
+  await page.keyboard.press('Escape');
+  await page.getByRole('heading', { name: 'My 10' }).waitFor();
+  await page.getByText('Your plan: $5,000 for the 10').waitFor();
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);
