@@ -1,0 +1,395 @@
+{
+  "date": "2026-12-09",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-12-09-TRAK",
+        "createdAt": "2026-12-09T06:00:00.000Z",
+        "ticker": "TRAK",
+        "name": "ReposiTrak, Inc.",
+        "exchange": "NYSE",
+        "sector": "Food-safety record keeping",
+        "whatTheyDo": "Supermarkets tell their food suppliers to sign up to ReposiTrak's website, where suppliers keep their safety papers and record where every case of food came from and went. ReposiTrak charges regular fees for this, so the money repeats every year.",
+        "oneLiner": "A tiny, very profitable keeper of supermarket food-safety records, now cheap after a 70%+ fall, waiting for a 2028 government rule while its founder makes a risky side bet.",
+        "story": "ReposiTrak (it used to be called Park City Group) runs an online network for the food business. Grocery chains and wholesalers sign up, then require their suppliers to join. Suppliers upload safety certificates and insurance papers, and record key details about where food came from, so that when there is a recall a store can find the bad batch fast instead of throwing everything away.\n\nIt is a small, quiet business: $23.3M of sales in the year to June 2026, about 69 staff in 2025, and $7.6M of profit. Because the software is already built, most extra sales turn into profit: operating profit was about 34 cents of every sales dollar last year, and it has no bank debt.\n\nThe big hope is a US food-tracing rule (FSMA 204). It requires many foods, like leafy greens, eggs and fish, to be traceable step by step. The deadline was pushed from January 2026 to July 20, 2028, and management says another delay is 'quite unlikely'. If thousands of suppliers have to comply, a network that stores already use is a natural place to do it.\n\nWhy the market may be missing it: the stock is tiny ($107M), followed by almost nobody, and has fallen hard because sales stopped growing when the rule was delayed (up just 3% last year, down 3% last quarter). About $24.5M of the market value is cash, roughly $1.35 a share.\n\nThe biggest worry is what the founder does with that cash. In 2026 ReposiTrak lent money to and took shares in SPAR Group, a much larger, struggling company that sends workers into stores to stock shelves, and now plans to own about half of it. That is a very different, low-margin business. Add a founder-CEO who earned $1.94M last year and has been selling shares, and you must trust management a lot.",
+        "fitScore": 4.4,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About $107M stock market value at $5.89 a share (December 8, 2026)."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "About 27% a year on the money used in the business (StockAnalysis, September 2026), helped by software that is already built."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "The 2028 food-tracing rule could bring many new suppliers, but sales grew only 3% last year and fell 3% last quarter."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Founder-CEO Randall Fields owns about 29% and all directors about 37% (2026 proxy), though Fields sold shares through early 2026."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 15× profit and 15× last year's free cash flow, with about $1.35 a share in cash."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Once a supermarket makes all its suppliers join, switching is a hassle, but bigger software companies sell similar tools and none are named in filings."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "The core business is steady, but the move into SPAR Group and heavy dependence on one founder make the next ten years hard to predict."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Slow: sales grew about 7% a year from 2022 to 2026, only 3% last year, and dipped 3% last quarter.",
+            "grade": "bad",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 3,
+                "grade": "bad",
+                "explain": "Sales rose 3% in the year to June 2026, to $23.3M, and the last 12 months to September 2026 slipped to $23.1M. Management blames customers waiting because the government delayed the food-tracing deadline to 2028.",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 18050000
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 19100000
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 20450000
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 22606066
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 23287319
+                  },
+                  {
+                    "label": "TTM Sep 2026",
+                    "value": 23100000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Very profitable: about $86 of every $100 of sales is left after direct costs, and about a third of sales becomes operating profit.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 7207800,
+                "grade": "ok",
+                "explain": "About $7.2M of spare cash in the year to June 2026 (cash from operations minus equipment and $1.0M of new software it built), about $31 of every $100 of sales. Earlier years had no software spending. In the 12 months to September 2026 it was only about $5.0M, because of a $1.6M tax bill in one quarter (our math from the filings).",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 6050000
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 8730000
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 6890000
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 8404167
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 7207800
+                  },
+                  {
+                    "label": "TTM Sep 2026",
+                    "value": 4976595
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 27.1,
+                "grade": "good",
+                "explain": "For every $100 tied up in the business, it earns about $27 a year (StockAnalysis, September 2026). We could not find a reliable year-by-year history, so only today's figure is shown.",
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 85.8,
+                "grade": "good",
+                "explain": "About $86 of every $100 of sales is left after the cost of running and supporting the service, and it has crept up every year since 2022.",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 82.3
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 82.7
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 83.3
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 83.7
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 85.8
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "No bank debt and $24.5M of cash at September 30, 2026, though some cash went into SPAR Group.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": 21706520,
+                "grade": "good",
+                "explain": "Cash minus all debt, USD. $24.5M of cash minus $2.8M owed (mostly a note it signed to buy SPAR shares) at September 30, 2026. It fell from $27.0M in June because money went to SPAR Group and taxes.",
+                "series": [
+                  {
+                    "label": "FY2025",
+                    "value": 28058832
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 26961668
+                  },
+                  {
+                    "label": "Sep 2026",
+                    "value": 21706520
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": -0.8,
+                "grade": "good",
+                "explain": "Yearly % change in diluted shares: down about 0.8% in fiscal 2026 thanks to buybacks (about 2.3M shares bought back since it started, ~$6M of the $21M plan left). No buybacks last quarter. Chart shows diluted shares in millions.",
+                "series": [
+                  {
+                    "label": "FY2025",
+                    "value": 19.141
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 18.981
+                  },
+                  {
+                    "label": "Q1 FY2027",
+                    "value": 18.77
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "Cheap-looking: about 15× profit after the share price fell more than half in a year.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 107230000,
+                "grade": "good",
+                "explain": "The whole company is valued at about $107M at $5.89 a share (December 8, 2026), down about 57% in a year. About $24.5M of that is cash.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 14.9,
+                "grade": "good",
+                "explain": "You pay about $15 for each $1 of yearly spare cash, based on fiscal 2026's $7.2M. On the weaker last 12 months (about $5.0M) it is about 21×.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 15.5,
+                "grade": "good",
+                "explain": "The price is about 15.5× the last 12 months' profit of $0.38 a share (StockAnalysis, December 8, 2026), cheap for a business with these margins, because growth has stalled.",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "The founder owns a big stake, but he is well paid, has been selling, and is making a related bet on SPAR Group.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 37,
+                "grade": "good",
+                "explain": "All directors and officers own about 37%, mostly founder-CEO Randall Fields at about 29% (2026 proxy, as summarized by Panabee). Fields made about 22 small sales from January to March 2026; no insider buys were found this year.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 10,
+          "multipleNow": 15,
+          "multipleFair": 20,
+          "explain": "If profit grew 10% a year for 20 years it would rise about 6.7×; if the price rose from 15× to 20× profit, that lifts the result to about 9×. Reaching 100× would need profit growth near 25% a year for two decades, which would need the 2028 food-tracing rule to bring a huge wave of new suppliers. Possible, not likely."
+        },
+        "priceHistory": [],
+        "bull": [
+          "A US rule from July 20, 2028 forces many food suppliers to trace their products step by step, and supermarkets already send suppliers to ReposiTrak's network.",
+          "Very high margins (about 86% gross, about 34% operating) and no bank debt mean extra sales turn mostly into profit.",
+          "Cheap after a big fall: about 15× profit, with about $1.35 a share in cash and a stated goal of returning about half of yearly operating cash to owners.",
+          "New 'touchless retail' service with SPAR: early store tests lifted a dairy supplier's sales 17% and a greeting-card line about 26%, and two tests became rollouts."
+        ],
+        "bear": [
+          "Sales growth has stalled: +3% last year, -3% last quarter, so the business may simply be mature until 2028 or beyond.",
+          "The SPAR Group deal moves cash into a bigger, low-margin, struggling store-services company, and ReposiTrak expects to own about half of it, which is far outside its software niche.",
+          "Key-person and governance risk: the founder is chairman and CEO, earned $1.94M last year (about a quarter of net profit), and sold shares through early 2026.",
+          "If the FDA delays or softens the 2028 tracing rule again, the main growth story weakens."
+        ],
+        "mustGoRight": [
+          "The July 2028 tracing deadline sticks, and thousands of suppliers sign up through ReposiTrak rather than a rival.",
+          "The SPAR investment pays off or at least doesn't drain the cash pile that protects the business."
+        ],
+        "killSwitches": [
+          "More cash poured into SPAR Group, or ReposiTrak taking on SPAR's losses or debts.",
+          "Recurring sales falling for several quarters in a row as the 2028 deadline gets closer.",
+          "Another delay or weakening of the FDA food-tracing rule.",
+          "Cash falling well below management's own $25M target without a clear payoff."
+        ],
+        "sources": [
+          {
+            "title": "ReposiTrak fiscal 2026 results press release (8-K Ex. 99.1, Sept 2026)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000050471/000143774926031604/ex_1020954.htm"
+          },
+          {
+            "title": "ReposiTrak Q4 fiscal 2026 earnings call transcript (8-K Ex. 99.2)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000050471/000143774926031604/ex_1020955.htm"
+          },
+          {
+            "title": "ReposiTrak Q1 fiscal 2027 results and SPAR Group transaction (8-K Ex. 99.1, Nov 2026)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000050471/000143774926037543/ex_1048114.htm"
+          },
+          {
+            "title": "ReposiTrak Q1 fiscal 2027 earnings call transcript (8-K Ex. 99.2)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000050471/000143774926037543/ex_1048115.htm"
+          },
+          {
+            "title": "ReposiTrak 10-Q for the quarter ended Sept 30, 2026",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000050471/000143774926037248/trak20260930_10q.htm"
+          },
+          {
+            "title": "ReposiTrak FY2025 10-K",
+            "url": "https://www.sec.gov/Archives/edgar/data/50471/000143774925030050/trak20250930_10k.htm"
+          },
+          {
+            "title": "StockAnalysis: TRAK financials",
+            "url": "https://stockanalysis.com/stocks/trak/financials/"
+          },
+          {
+            "title": "StockAnalysis: TRAK statistics",
+            "url": "https://stockanalysis.com/stocks/trak/statistics/"
+          },
+          {
+            "title": "StockAnalysis: TRAK quote",
+            "url": "https://stockanalysis.com/stocks/trak/"
+          },
+          {
+            "title": "ReposiTrak 8-K: SPAR Group stock instead of $2.3M cash (StockTitan)",
+            "url": "https://www.stocktitan.net/sec-filings/TRAK/8-k-reposi-trak-inc-reports-material-event-7d3afaab7c3e.html"
+          },
+          {
+            "title": "ReposiTrak CEO pay and ownership from the 2026 proxy (Panabee)",
+            "url": "https://www.panabee.com/news/repositrak-ceo-salary"
+          },
+          {
+            "title": "TRAK insider trades (InsiderTrades)",
+            "url": "https://www.insidertrades.com/repositrak-inc-stock/"
+          },
+          {
+            "title": "Motley Fool: ReposiTrak Q1 2027 earnings call transcript",
+            "url": "https://www.fool.com/earnings/call-transcripts/2026/11/17/repositrak-trak-q1-2027-earnings-call-transcript/"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-09",
+            "title": "Why Claude picked it",
+            "body": "The share price has fallen from about $22 at the end of 2024 to $5.89, so you now pay about 15× profit for a debt-free business that keeps $86 of every $100 of sales after direct costs. A US food-tracing rule kicks in in July 2028 and could push many more suppliers onto its network. But sales have stalled, and the founder has just steered the company into a big stake in a struggling store-services firm, so this is a cheap, risky bet, not a clean compounder.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
