@@ -3,27 +3,31 @@ import type { Report } from '@hb/shared';
 import { api } from '../../api/index.ts';
 import { href, navigate } from '../../app/router.ts';
 import { findTerm } from '../../lib/learn.ts';
-import { buildRound, MIN_ROUND, readPractice, recordRound, rightAnswerLine, roundVerdict, skillName, type PracticeQuestion } from '../../lib/practice.ts';
+import { buildRound, isAbout, MIN_ROUND, readPractice, recordRound, rightAnswerLine, roundVerdict, skillName, type PracticeQuestion } from '../../lib/practice.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Benchmark } from '../report/Benchmark.tsx';
 
-const toLearn = () => navigate({ name: 'learn' });
+/** Where ✕ / Esc go: back to Today for a "today's pick" round, otherwise Learn. */
+let closeTo: 'today' | 'learn' = 'learn';
+const toLearn = () => navigate({ name: closeTo });
 
 type Load =
   | { state: 'loading' }
   | { state: 'error' }
-  | { state: 'ready'; questions: PracticeQuestion[] };
+  | { state: 'ready'; questions: PracticeQuestion[]; lead?: string };
 
-/** The newest reports with full research (up to 8). A report that fails to load is just left out. */
-async function loadReports(): Promise<Report[]> {
+/** The newest reports with full research (up to 8, plus `lead` if it's older). A report that fails to load is left out. */
+async function loadReports(lead?: string): Promise<Report[]> {
   const list = await api.reports();
   const ids = [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 8).map((r) => r.id);
+  if (lead && !ids.includes(lead)) ids.unshift(lead);
   const got = await Promise.allSettled(ids.map((id) => api.report(id)));
   return got.flatMap((g) => (g.status === 'fulfilled' ? [g.value] : []));
 }
 
 /** "Practice with real research": a round of 5 quick questions built from the reports Claude wrote for you. */
-export function PracticeScreen() {
+export function PracticeScreen({ lead }: { lead?: string }) {
+  closeTo = lead ? 'today' : 'learn';
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   // `focus`: "Practice your misses" — the skills missed in the round just played.
   const [round, setRound] = useState<{ n: number; focus: string[] }>({ n: 0, focus: [] });
@@ -31,14 +35,17 @@ export function PracticeScreen() {
   useEffect(() => {
     let alive = true;
     setLoad({ state: 'loading' });
-    loadReports()
+    // Only the first round opens with today's pick; "Practice again" / "what you missed" are ordinary rounds.
+    const opening = round.n === 0 ? lead : undefined;
+    loadReports(lead)
       .then((reports) => {
         const p = readPractice();
-        if (alive) setLoad({ state: 'ready', questions: buildRound(reports, { recent: p.recent, skills: p.skills, focus: round.focus }) });
+        const questions = buildRound(reports, { recent: p.recent, skills: p.skills, focus: round.focus, lead: opening });
+        if (alive) setLoad({ state: 'ready', questions, lead: opening && questions.some((q) => isAbout(q, opening)) ? opening : undefined });
       })
       .catch(() => alive && setLoad({ state: 'error' }));
     return () => { alive = false; };
-  }, [round]);
+  }, [round, lead]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') toLearn(); };
@@ -49,7 +56,7 @@ export function PracticeScreen() {
   const again = useCallback((focus: string[] = []) => setRound((r) => ({ n: r.n + 1, focus })), []);
 
   if (load.state === 'ready' && load.questions.length >= MIN_ROUND) {
-    return <Round key={round.n} questions={load.questions} onAgain={again} focus={round.focus} />;
+    return <Round key={round.n} questions={load.questions} onAgain={again} focus={round.focus} lead={load.lead} />;
   }
   return (
     <main className="screen lesson">
@@ -93,7 +100,7 @@ export function PracticeScreen() {
 /** Short answers sit side by side (Strong / Okay / Weak, Passes / Doesn't pass, About ×4 …). */
 const SIDE_BY_SIDE = (q: PracticeQuestion) => q.kind === 'grade' || q.kind === 'check' || q.skill === 'compound';
 
-function Round({ questions, onAgain, focus }: { questions: PracticeQuestion[]; onAgain: (focus?: string[]) => void; focus: string[] }) {
+function Round({ questions, onAgain, focus, lead }: { questions: PracticeQuestion[]; onAgain: (focus?: string[]) => void; focus: string[]; lead?: string }) {
   const misses = focus.length > 0;
   const [i, setI] = useState(0);
   const [picks, setPicks] = useState<(number | null)[]>(() => questions.map(() => null));
@@ -115,11 +122,11 @@ function Round({ questions, onAgain, focus }: { questions: PracticeQuestion[]; o
   };
   const next = () => {
     if (i < total - 1) { setI(i + 1); return; }
-    recordRound(questions, results);
+    recordRound(questions, results, Date.now(), lead);
     setDone(true);
   };
 
-  if (done) return <Results questions={questions} results={results} onAgain={onAgain} headingRef={headingRef} misses={misses} />;
+  if (done) return <Results questions={questions} results={results} onAgain={onAgain} headingRef={headingRef} misses={misses} lead={lead} />;
 
   const right = picked !== null && !!q.options[picked]?.correct;
   const answer = q.options.find((o) => o.correct)!;
@@ -136,7 +143,7 @@ function Round({ questions, onAgain, focus }: { questions: PracticeQuestion[]; o
       </header>
 
       <div className="lesson-page" key={i}>
-        <div className="eyebrow lesson-eyebrow">{focus.includes(q.skill) ? <span className="practice-tag">A skill you missed</span> : null}{q.eyebrow}</div>
+        <div className="eyebrow lesson-eyebrow">{focus.includes(q.skill) ? <span className="practice-tag">A skill you missed</span> : lead && isAbout(q, lead) ? <span className="practice-tag">Today’s pick</span> : null}{q.eyebrow}</div>
         <h1 ref={headingRef} tabIndex={-1} className="lesson-title practice-prompt">{q.prompt}</h1>
         <div className={`lesson-options${SIDE_BY_SIDE(q) ? ' practice-grades' : ''}`} role="group" aria-label="Answers">
           {q.options.map((o, n) => {
@@ -186,10 +193,13 @@ function Round({ questions, onAgain, focus }: { questions: PracticeQuestion[]; o
   );
 }
 
-function Results({ questions, results, onAgain, headingRef, misses }: {
+function Results({ questions, results, onAgain, headingRef, misses, lead }: {
   questions: PracticeQuestion[]; results: boolean[]; onAgain: (focus?: string[]) => void;
-  headingRef: RefObject<HTMLHeadingElement | null>; misses: boolean;
+  headingRef: RefObject<HTMLHeadingElement | null>; misses: boolean; lead?: string;
 }) {
+  const onPick = lead ? questions.filter((q) => isAbout(q, lead)) : [];
+  const pickRight = onPick.filter((q) => results[questions.indexOf(q)]).length;
+  const pickTicker = questions.find((q) => q.see.reportId === lead)?.see.ticker;
   const right = results.filter(Boolean).length;
   const v = roundVerdict(right, questions.length);
   const missed = [...new Set(questions.filter((_, n) => !results[n]).map((q) => q.skill))];
@@ -203,6 +213,15 @@ function Results({ questions, results, onAgain, headingRef, misses }: {
         <div className="eyebrow lesson-eyebrow">Practice · round done<span className="sr-only"> · {right} of {questions.length} right</span></div>
         <h1 ref={headingRef} tabIndex={-1} className="lesson-title">{v.title}</h1>
         <p className="lesson-body">{v.body}</p>
+        {lead && pickTicker && onPick.length > 0 && (
+          <a className="practice-pick" href={href({ name: 'report', id: lead })}>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              On today’s pick, {pickTicker}: <b>{pickRight} of {onPick.length} right</b>
+              <span className="muted">Read {pickTicker}’s full research</span>
+            </span>
+            <Icon name="chevron" size={16} />
+          </a>
+        )}
         {missed.length > 0 && (
           <p className="practice-next">
             <Icon name="sparkle" size={16} />
@@ -247,7 +266,7 @@ function Results({ questions, results, onAgain, headingRef, misses }: {
         ) : (
           <>
             <button className="btn primary block" onClick={() => onAgain()}>Practice again</button>
-            <a className="btn ghost block" href={href({ name: 'learn' })}>Back to Learn</a>
+            <a className="btn ghost block" href={href({ name: lead ? 'today' : 'learn' })}>{lead ? 'Back to Today' : 'Back to Learn'}</a>
           </>
         )}
       </footer>

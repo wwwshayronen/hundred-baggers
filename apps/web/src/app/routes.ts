@@ -13,8 +13,8 @@ export type Route =
   | { name: 'setup'; section?: 'notify' }
   | { name: 'learn'; term?: string }
   | { name: 'lesson'; id: string }
-  /** "Practice with real research": a round of quick questions from your reports. */
-  | { name: 'practice' }
+  /** "Practice with real research": a round of quick questions from your reports; `lead` opens with that report (Today's pick). */
+  | { name: 'practice'; lead?: string }
   /** "Thinking of selling?" for the holding in this slot of My 10. */
   | { name: 'sell'; slot: number }
   /** "Your money plan": are you ready, how much for your 10, your own rules. `step: 'ready'` reopens the questions. */
@@ -46,9 +46,9 @@ export function parse(hash: string): Route {
     case 'learn': return id ? { name: 'learn', term: dec(id) } : { name: 'learn' };
     case 'simulate': { const focus = list(id); return focus ? { name: 'simulate', focus } : { name: 'simulate' }; }
     case 'plan': return id === 'ready' ? { name: 'plan', step: 'ready' } : { name: 'plan' };
+    case 'practice': return id ? { name: 'practice', lead: dec(id) } : { name: 'practice' };
     case 'portfolio':
     case 'history':
-    case 'practice':
       return { name };
     case 'setup': return id === 'notify' ? { name: 'setup', section: 'notify' } : { name: 'setup' };
     default: return { name: 'today' };
@@ -68,5 +68,6 @@ export function href(r: Route): string {
   if (r.name === 'simulate') return `#/simulate${focusPart(r.focus)}`;
   if (r.name === 'setup' && r.section) return `#/setup/${r.section}`;
   if (r.name === 'plan' && r.step) return `#/plan/${r.step}`;
+  if (r.name === 'practice' && r.lead) return `#/practice/${encodeURIComponent(r.lead)}`;
   return `#/${r.name}`;
 }

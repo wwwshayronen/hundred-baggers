@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Report } from '@hb/shared';
 import { demoReport, demoTide } from '../api/demoData.ts';
-import { buildRound, checkQuestions, cleanPractice, engineQuestions, gradeQuestions, gradeRule, MIN_ROUND, pairQuestions, readPractice, recordRound, resetPracticeCache, riskQuestions, rightAnswerLine, roundVerdict, ROUND_SIZE, seeded, skillName, weakness, weakSkills } from './practice.ts';
+import { buildRound, checkQuestions, cleanPractice, emptyPractice, isAbout, LEAD_QUESTIONS, leadQuestions, mergePractice, offerTodayPractice, questionsOn, samePractice, MIN_LEAD, type PracticeProgress, engineQuestions, gradeQuestions, gradeRule, MIN_ROUND, pairQuestions, readPractice, recordRound, resetPracticeCache, riskQuestions, rightAnswerLine, roundVerdict, ROUND_SIZE, seeded, skillName, weakness, weakSkills } from './practice.ts';
 
 const mem = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = {
@@ -210,5 +210,100 @@ describe('progress', () => {
     expect(cleanPractice('junk')).toEqual({ rounds: 0, recent: [], skills: {} });
     expect(cleanPractice({ rounds: -3, last: { at: 5, right: 9, total: 5 }, recent: [1, 'a'], skills: { roic: { seen: 2, right: 7 }, x: null } }))
       .toEqual({ rounds: 0, recent: ['a'], skills: { roic: { seen: 2, right: 2 } } });
+  });
+});
+
+describe('practice on today’s pick', () => {
+  it('opens with up to three questions on that report — different kinds and skills — then mixes in the others', () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const qs = buildRound([nwnd, tide], { lead: tide.id, rng: seeded(seed) });
+      expect(qs).toHaveLength(ROUND_SIZE);
+      const head = qs.slice(0, LEAD_QUESTIONS);
+      for (const q of head) expect(isAbout(q, tide.id)).toBe(true);
+      expect(new Set(head.map((q) => q.skill)).size).toBe(head.length);
+      expect(new Set(head.map((q) => q.kind)).size).toBe(head.length);
+      expect(qs.slice(LEAD_QUESTIONS).some((q) => isAbout(q, nwnd.id))).toBe(true);
+    }
+  });
+
+  it('opens with exactly what the Today card promised, whatever else is in the pool', () => {
+    const progress = { recent: ['x1', 'x2'], skills: { roic: { seen: 4, right: 0 } } };
+    const promised = leadQuestions(tide, progress).map((q) => q.id);
+    expect(promised.length).toBeGreaterThanOrEqual(2);
+    for (const seed of [1, 9, 42]) {
+      const qs = buildRound([nwnd, tide], { ...progress, lead: tide.id, rng: seeded(seed) });
+      expect(qs.slice(0, promised.length).map((q) => q.id)).toEqual(promised);
+      expect(new Set(qs.map((q) => q.id)).size).toBe(qs.length);
+    }
+    // After another round, the opening can move on
+    expect(leadQuestions(tide, { recent: [...progress.recent, ...promised] }).map((q) => q.id)).not.toEqual(promised);
+  });
+
+  it('brings today’s pick into the round even when it is older than the newest eight', () => {
+    const many = Array.from({ length: 9 }, (_, n) => ({ ...structuredClone(nwnd), id: `n${n}` }));
+    const qs = buildRound([...many, tide], { lead: tide.id, rng: seeded(7) });
+    expect(isAbout(qs[0]!, tide.id)).toBe(true);
+  });
+
+  it('knows a pair is about both of its companies', () => {
+    const pair = pairQuestions(nwnd, tide)[0]!;
+    expect(isAbout(pair, nwnd.id)).toBe(true);
+    expect(isAbout(pair, tide.id)).toBe(true);
+    expect(isAbout(gradeQuestions(nwnd)[0]!, tide.id)).toBe(false);
+  });
+
+  it('remembers which pick was practised', () => {
+    const qs = buildRound([nwnd, tide], { lead: nwnd.id, rng: seeded(3) });
+    expect(recordRound(qs, qs.map(() => true), 10, nwnd.id).lastLead).toBe(nwnd.id);
+    expect(recordRound(qs, qs.map(() => true), 20).lastLead).toBe(nwnd.id); // an ordinary round keeps it
+    resetPracticeCache();
+    expect(readPractice().lastLead).toBe(nwnd.id);
+  });
+
+  it('offers it once per pick, to course finishers or people who have practised', () => {
+    const none: PracticeProgress = { rounds: 0, recent: [], skills: {} };
+    const base = { reportId: nwnd.id, questions: questionsOn(nwnd), courseDone: true, progress: none, skipped: null };
+    expect(questionsOn(nwnd)).toBeGreaterThanOrEqual(MIN_LEAD);
+    expect(offerTodayPractice(base)).toBe(true);
+    expect(offerTodayPractice({ ...base, courseDone: false })).toBe(false);
+    expect(offerTodayPractice({ ...base, courseDone: false, progress: { ...none, rounds: 2 } })).toBe(true);
+    expect(offerTodayPractice({ ...base, progress: { ...none, rounds: 1, lastLead: nwnd.id } })).toBe(false);
+    expect(offerTodayPractice({ ...base, progress: { ...none, rounds: 1, lastLead: 'yesterday' } })).toBe(true);
+    expect(offerTodayPractice({ ...base, skipped: nwnd.id })).toBe(false);
+    expect(offerTodayPractice({ ...base, questions: 1 })).toBe(false);
+    expect(offerTodayPractice({ ...base, reportId: undefined })).toBe(false);
+  });
+});
+
+describe('merging practice from two devices', () => {
+  const phone: PracticeProgress = { rounds: 3, last: { at: 300, right: 4, total: 5 }, recent: ['a', 'b', 'c'], skills: { roic: { seen: 3, right: 1 }, risk: { seen: 1, right: 1 } }, lastLead: 'p2' };
+  const laptop: PracticeProgress = { rounds: 2, last: { at: 200, right: 2, total: 5 }, recent: ['b', 'x'], skills: { roic: { seen: 2, right: 2 }, marketCap: { seen: 2, right: 0 } }, lastLead: 'p1' };
+
+  it('keeps everything played on either, newest round leading', () => {
+    const m = mergePractice(laptop, phone);
+    expect(m.rounds).toBe(3);
+    expect(m.last).toEqual(phone.last);
+    expect(m.lastLead).toBe('p2');
+    expect(m.recent).toEqual(['x', 'a', 'b', 'c']);
+    expect(m.skills).toEqual({ roic: { seen: 3, right: 1 }, risk: { seen: 1, right: 1 }, marketCap: { seen: 2, right: 0 } });
+  });
+
+  it('gives the same result in either order, and merging again changes nothing', () => {
+    const m = mergePractice(laptop, phone);
+    expect(samePractice(m, mergePractice(phone, laptop))).toBe(true);
+    expect(samePractice(mergePractice(m, phone), m)).toBe(true);
+    expect(samePractice(mergePractice(m, laptop), m)).toBe(true);
+  });
+
+  it('an empty copy adds nothing', () => {
+    const none = cleanPractice(null);
+    expect(emptyPractice(none)).toBe(true);
+    expect(samePractice(mergePractice(none, phone), phone)).toBe(true);
+    expect(samePractice(mergePractice(phone, none), phone)).toBe(true);
+  });
+
+  it('reads a saved last pick and ignores a broken one', () => {
+    expect(cleanPractice({ lastLead: 'r1' }).lastLead).toBe('r1');
+    expect(cleanPractice({ lastLead: 42 }).lastLead).toBeUndefined();
   });
 });

@@ -1,6 +1,7 @@
 import { api, resetCache, useDemo } from '../api/index.ts';
 import { startCourseSync } from '../lib/courseSync.ts';
 import { startPlanSync } from '../lib/planSync.ts';
+import { startPracticeSync } from '../lib/practiceSync.ts';
 import { devicePlanStore } from '../features/plan/planStore.ts';
 import { useEffect } from 'react';
 import { SignInScreen } from '../features/auth/SignInScreen.tsx';
@@ -46,7 +47,7 @@ function Screen({ route }: { route: Route }) {
     case 'history': return <HistoryScreen />;
     case 'setup': return <SetupScreen section={route.section} />;
     case 'lesson': return <LessonScreen id={route.id} key={route.id} />;
-    case 'practice': return <PracticeScreen />;
+    case 'practice': return <PracticeScreen lead={route.lead} key={route.lead ?? ''} />;
     case 'sell': return <SellCheckScreen slot={route.slot} key={route.slot} />;
     case 'plan': return <PlanScreen step={route.step} />;
     case 'learn': return <LearnScreen term={route.term} key={route.term ?? ''} />;
@@ -67,6 +68,7 @@ export function App() {
   useEffect(() => (uid && !demo ? startCourseSync(api, uid) : undefined), [uid, demo]);
   // So does the money plan (the demo keeps its own on the device).
   useEffect(() => (uid && !demo ? startPlanSync(api, uid, devicePlanStore) : undefined), [uid, demo]);
+  useEffect(() => (uid && !demo ? startPracticeSync(api, uid) : undefined), [uid, demo]);
   return (
     <ToastProvider>
       <div className={`app${demo ? ' is-demo' : ''}`}>

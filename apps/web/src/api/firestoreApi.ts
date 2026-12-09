@@ -21,6 +21,7 @@ import type { Api, PortfolioItem } from './types.ts';
  *   users/{uid}/holdings/{slot}      Holding
  *   users/{uid}/pushSubs/{id}        PushSubscription
  *   users/{uid}/learn/course         { lessons: { [lessonId]: { doneAt, firstTry } }, updatedAt } — course progress
+ *   users/{uid}/learn/practice       { progress: PracticeProgress, updatedAt } — practice rounds, skills, last pick practised
  *   users/{uid}/plan/current         { plan: MoneyPlan, updatedAt } — "Your money plan" (readiness answers, amount, rules)
  */
 
@@ -249,6 +250,17 @@ export const firestoreApi: Api = {
     const { db, uid } = await ctx();
     // Plain JSON: drop undefined fields Firestore would reject.
     await setDoc(doc(db, `users/${uid}/plan/current`), { plan: JSON.parse(JSON.stringify(plan)), updatedAt: serverTimestamp() });
+  },
+
+  async practiceProgress() {
+    const { db, uid } = await ctx();
+    const snap = await getDoc(doc(db, `users/${uid}/learn/practice`));
+    return snap.exists() ? (snap.get('progress') as unknown) ?? null : null;
+  },
+
+  async savePracticeProgress(progress) {
+    const { db, uid } = await ctx();
+    await setDoc(doc(db, `users/${uid}/learn/practice`), { progress: JSON.parse(JSON.stringify(progress)), updatedAt: serverTimestamp() });
   },
 };
 

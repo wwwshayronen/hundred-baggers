@@ -1,5 +1,6 @@
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
+import type { PracticeProgress } from '../lib/practice.ts';
 import type { DigQuestion, Holding, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck } from '@hb/shared';
 
 export interface ReportSummary {
@@ -69,4 +70,8 @@ export interface Api {
   moneyPlan(): Promise<unknown>;
   /** Replace the account's money plan (a plan is saved whole). */
   saveMoneyPlan(plan: MoneyPlan): Promise<void>;
+  /** "Practice with real research" progress as saved in the account (raw: read it with `cleanPractice`), or null. */
+  practiceProgress(): Promise<unknown>;
+  /** Replace the account's practice progress (already merged with this device's). */
+  savePracticeProgress(p: PracticeProgress): Promise<void>;
 }

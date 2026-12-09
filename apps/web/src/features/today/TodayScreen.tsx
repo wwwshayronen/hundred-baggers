@@ -159,7 +159,7 @@ export function TodayScreen() {
 
       {dives.map((d) => <DeepDiveCard key={d.id} report={d} />)}
 
-      <NextStepCard owned={data?.portfolioCount ?? 0} />
+      <NextStepCard owned={data?.portfolioCount ?? 0} report={report} />
 
       <NotifyPrompt compact />
     </main>

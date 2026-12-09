@@ -315,7 +315,51 @@ export interface RoundOptions {
   skills?: PracticeProgress['skills'];
   /** "Practice your misses": these skills go first (on a different question when there is one). */
   focus?: string[];
+  /** "Practice on today's pick": the round opens with up to LEAD_QUESTIONS questions on this report. */
+  lead?: string;
   rng?: () => number;
+}
+
+/** How many questions a "today's pick" round asks on that pick before mixing in your other research. */
+export const LEAD_QUESTIONS = 3;
+
+/** A small stable number from a string (so the same pick + the same progress → the same opening questions). */
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/**
+ * The questions a "today's pick" round opens with: up to `size` on that report alone — different kinds and skills,
+ * numbers first, not seen lately, shakier skills first. Deterministic for the same report and progress, so the
+ * Today card can say what the round will ask about and the round then asks exactly that.
+ */
+export function leadQuestions(r: Report, opts: { recent?: string[]; skills?: PracticeProgress['skills']; size?: number } = {}): PracticeQuestion[] {
+  const { recent = [], skills = {}, size = LEAD_QUESTIONS } = opts;
+  const rng = seeded(hash(`${r.id}|${recent.length}|${recent[recent.length - 1] ?? ''}`));
+  const seen = new Set(recent);
+  const out: PracticeQuestion[] = [];
+  const kinds: [PracticeKind, PracticeQuestion[]][] = [
+    ['grade', gradeQuestions(r)], ['check', checkQuestions(r)], ['engines', engineQuestions(r)], ['risk', riskQuestions(r, rng)],
+  ];
+  for (const [, qs] of kinds) {
+    if (out.length >= size) break;
+    const pick = shuffle(qs, rng)
+      .filter((q) => !out.some((o) => o.skill === q.skill))
+      .map((q, n) => ({ q, n, s: seen.has(q.id) ? 1 : 0, w: weakness(skills[q.skill]) > 0.5 ? 0 : 1 }))
+      .sort((a, b) => a.s - b.s || a.w - b.w || a.n - b.n)[0];
+    if (pick) out.push(pick.q);
+  }
+  return out;
+}
+
+/** Is this question about that report? (A pair is about both of its companies.) */
+export function isAbout(q: PracticeQuestion, reportId: string): boolean {
+  if (q.see.reportId === reportId) return true;
+  if (q.kind !== 'pair') return false;
+  const ids = q.id.slice('pair:'.length, q.id.lastIndexOf(':'));
+  return ids.split('+').includes(reportId);
 }
 
 /**
@@ -323,8 +367,10 @@ export interface RoundOptions {
  * enough others, leaning toward weak skills, and not asking about the same number twice in a round.
  */
 export function buildRound(reports: Report[], opts: RoundOptions = {}): PracticeQuestion[] {
-  const { size = ROUND_SIZE, recent = [], skills = {}, focus = [], rng = Math.random } = opts;
-  const pool = reports.slice(0, 8);
+  const { size = ROUND_SIZE, recent = [], skills = {}, focus = [], lead, rng = Math.random } = opts;
+  // Today's pick may be older than the newest 8 (or not in the list yet): it always joins the pool.
+  const leadReport = lead ? reports.find((r) => r.id === lead) : undefined;
+  const pool = leadReport ? [leadReport, ...reports.filter((r) => r !== leadReport).slice(0, 7)] : reports.slice(0, 8);
   const seen = new Set(recent);
   // Order inside each kind: not seen lately first, then shakier skills first; shuffled within equals.
   const order = (qs: PracticeQuestion[]) => shuffle(qs, rng)
@@ -362,6 +408,17 @@ export function buildRound(reports: Report[], opts: RoundOptions = {}): Practice
     return true;
   };
 
+  // "Practice on today's pick": open with the same questions the Today card promised (see `leadQuestions`).
+  if (leadReport) {
+    for (const x of leadQuestions(leadReport, { recent, skills, size: Math.min(LEAD_QUESTIONS, size) })) {
+      for (const q of Object.values(queues)) { const k = q.findIndex((y) => y.id === x.id); if (k >= 0) q.splice(k, 1); }
+      out.push(x);
+      usedSkill.add(x.skill);
+      usedReportSkill.add(`${x.see.reportId}:${x.skill}`);
+    }
+  }
+  const opening = out.length;
+
   // "Practice your misses": one question per missed skill first, any kind — a fresh one when there is one.
   for (const skill of focus) {
     if (out.length >= size || usedSkill.has(skill)) continue;
@@ -379,15 +436,17 @@ export function buildRound(reports: Report[], opts: RoundOptions = {}): Practice
   const plan: PracticeKind[] = ['grade', 'pair', 'check', 'risk', 'engines'];
   for (const kind of plan) if (out.length < size && !out.some((x) => x.kind === kind)) take(kind);
   for (const kind of ['grade', 'pair', 'engines', 'check', 'risk'] as PracticeKind[]) while (out.length < size && take(kind)) { /* fill */ }
-  return focus.length ? out : spreadKinds(out);
+  if (focus.length) return out;
+  const head = out.slice(0, opening);
+  return [...head, ...spreadKinds(out.slice(opening), head[head.length - 1]?.kind)];
 }
 
 /** Keep two questions of the same kind apart where possible (the plan already alternates; fills may not). */
-function spreadKinds(qs: PracticeQuestion[]): PracticeQuestion[] {
+function spreadKinds(qs: PracticeQuestion[], before?: PracticeKind): PracticeQuestion[] {
   const out: PracticeQuestion[] = [];
   const rest = qs.slice();
   while (rest.length) {
-    const prev = out[out.length - 1]?.kind;
+    const prev = out.length ? out[out.length - 1]!.kind : before;
     const i = rest.findIndex((q) => q.kind !== prev);
     out.push(rest.splice(i >= 0 ? i : 0, 1)[0]!);
   }
@@ -444,7 +503,7 @@ function shuffle<T>(xs: T[], rng: () => number): T[] {
 }
 const pick = <T,>(xs: T[], rng: () => number): T => xs[Math.floor(rng() * xs.length)]!;
 
-// ---------------------------------------------------------------- progress (this device; the account comes later)
+// ---------------------------------------------------------------- progress (this device; `practiceSync` keeps the account in step)
 
 export interface PracticeProgress {
   rounds: number;
@@ -454,6 +513,8 @@ export interface PracticeProgress {
   recent: string[];
   /** Per skill: how often asked, how often right first time. */
   skills: Record<string, { seen: number; right: number }>;
+  /** The last "today's pick" a round was played on (so Today stops offering it). */
+  lastLead?: string;
 }
 
 const KEY = 'hb.practice';
@@ -473,6 +534,7 @@ export function cleanPractice(raw: unknown): PracticeProgress {
   if (l && typeof l === 'object' && num(l.at) > 0 && num(l.total) > 0 && num(l.right) <= num(l.total)) {
     out.last = { at: num(l.at), right: num(l.right), total: num(l.total) };
   }
+  if (typeof r.lastLead === 'string' && r.lastLead) out.lastLead = r.lastLead;
   if (Array.isArray(r.recent)) out.recent = r.recent.filter((x): x is string => typeof x === 'string').slice(-MAX_RECENT);
   if (r.skills && typeof r.skills === 'object' && !Array.isArray(r.skills)) {
     for (const [k, v] of Object.entries(r.skills as Record<string, unknown>)) {
@@ -489,14 +551,15 @@ export function readPractice(): PracticeProgress {
   return cache;
 }
 
-function writePractice(p: PracticeProgress) {
+/** Replace this device's progress (account sync). */
+export function writePractice(p: PracticeProgress) {
   cache = p;
   storage.set(KEY, p);
   listeners.forEach((l) => l());
 }
 
 /** A finished round: `results` = for each question, right on the first try or not. */
-export function recordRound(questions: PracticeQuestion[], results: boolean[], now = Date.now()): PracticeProgress {
+export function recordRound(questions: PracticeQuestion[], results: boolean[], now = Date.now(), lead?: string): PracticeProgress {
   const prev = readPractice();
   const skills = { ...prev.skills };
   questions.forEach((q, i) => {
@@ -510,8 +573,83 @@ export function recordRound(questions: PracticeQuestion[], results: boolean[], n
     recent: [...prev.recent.filter((id) => !questions.some((q) => q.id === id)), ...questions.map((q) => q.id)].slice(-MAX_RECENT),
     skills,
   };
+  const lastLead = lead ?? prev.lastLead;
+  if (lastLead) next.lastLead = lastLead;
   writePractice(next);
   return next;
+}
+
+/**
+ * Two copies of practice progress (this device and the account) → one. Nothing played on either is lost:
+ * the copy with the newer round leads (its last round, its recent questions last), and each skill keeps the
+ * copy that has seen it more often. Same inputs in any order give the same result.
+ */
+export function mergePractice(a: PracticeProgress, b: PracticeProgress): PracticeProgress {
+  const at = (p: PracticeProgress) => p.last?.at ?? 0;
+  const [older, newer] = at(a) > at(b) || (at(a) === at(b) && a.rounds > b.rounds) ? [b, a] : [a, b];
+  const skills: PracticeProgress['skills'] = {};
+  for (const k of new Set([...Object.keys(older.skills), ...Object.keys(newer.skills)])) {
+    const x = older.skills[k], y = newer.skills[k];
+    const best = !x ? y! : !y ? x : y.seen > x.seen || (y.seen === x.seen && y.right >= x.right) ? y : x;
+    skills[k] = { ...best };
+  }
+  const out: PracticeProgress = {
+    rounds: Math.max(older.rounds, newer.rounds),
+    recent: [...older.recent.filter((id) => !newer.recent.includes(id)), ...newer.recent].slice(-MAX_RECENT),
+    skills,
+  };
+  const last = newer.last ?? older.last;
+  if (last) out.last = { ...last };
+  const lead = newer.lastLead ?? older.lastLead;
+  if (lead) out.lastLead = lead;
+  return out;
+}
+
+/** Same progress? (Skill order doesn't matter.) */
+export function samePractice(a: PracticeProgress, b: PracticeProgress): boolean {
+  const canon = (p: PracticeProgress) => JSON.stringify([
+    p.rounds, p.last ? [p.last.at, p.last.right, p.last.total] : null, p.recent, p.lastLead ?? null,
+    Object.keys(p.skills).sort().map((k) => [k, p.skills[k]!.seen, p.skills[k]!.right]),
+  ]);
+  return canon(a) === canon(b);
+}
+
+/** Has nothing been played yet? */
+export const emptyPractice = (p: PracticeProgress) => p.rounds === 0 && !p.recent.length && !Object.keys(p.skills).length;
+
+// ---------------------------------------------------------------- "Practice on today's pick" (Today)
+
+/** How many practice questions a report can give on its own (a "today's pick" round needs a few). */
+export function questionsOn(r: Report): number {
+  return gradeQuestions(r).length + checkQuestions(r).length + engineQuestions(r).length + (r.bear.some((b) => b.trim()) ? 1 : 0);
+}
+
+/** The fewest questions on today's pick worth offering a round for. */
+export const MIN_LEAD = 2;
+
+/**
+ * Offer "Practice on today's pick" on Today? For people who've finished the course or played a round already —
+ * once per pick: not after a round on it, not after "Not now" on it, and only when the pick gives a few questions.
+ */
+export function offerTodayPractice(ctx: { reportId: string | undefined; questions: number; courseDone: boolean; progress: PracticeProgress; skipped: string | null }): boolean {
+  if (!ctx.reportId || ctx.questions < MIN_LEAD) return false;
+  if (!ctx.courseDone && ctx.progress.rounds === 0) return false;
+  return ctx.progress.lastLead !== ctx.reportId && ctx.skipped !== ctx.reportId;
+}
+
+const SKIP_KEY = 'hb.practice.skip';
+const skipListeners = new Set<() => void>();
+/** "Not now" on Today hides the offer for this pick only (on this device). */
+export function skipTodayPractice(reportId: string) {
+  storage.set(SKIP_KEY, reportId);
+  skipListeners.forEach((l) => l());
+}
+export function readSkippedPractice(): string | null {
+  const v = storage.get<unknown>(SKIP_KEY, null);
+  return typeof v === 'string' ? v : null;
+}
+export function useSkippedPractice(): string | null {
+  return useSyncExternalStore((l) => { skipListeners.add(l); return () => void skipListeners.delete(l); }, readSkippedPractice);
 }
 
 /** For tests. */

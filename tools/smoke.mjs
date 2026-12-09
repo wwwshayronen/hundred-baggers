@@ -682,7 +682,7 @@ await page.screenshot({ path: `${out}/course.png` });
   await page.screenshot({ path: `${out}/course-cheatsheet.png` });
   await page.goto(`${url}/#/today`);
   await page.waitForTimeout(800);
-  if (await page.locator('section.next-lesson').count()) errors.push('today: next-lesson card still shown after the course is done');
+  if (await page.locator('#next-lesson-title').count()) errors.push('today: next-lesson card still shown after the course is done');
   await page.goto(`${url}/#/lesson/nope`);
   await page.getByText('We couldn’t find that lesson').waitFor();
   await page.goto(`${url}/#/learn`);
@@ -1275,6 +1275,78 @@ if (notifyLabel === 'Blocked') {
   await page.evaluate(() => window.scrollBy(0, -80));
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/practice-card.png` });
+}
+
+// Practice on today's pick (M3): Today offers a round that opens with today's report, once per pick
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/today`);
+  await page.evaluate(() => {
+    const p = JSON.parse(localStorage.getItem('hb.course') || '{}');
+    for (const id of ['what-is-a-100-bagger', 'two-engines', 'real-money', 'owners-and-survival', 'price-you-pay', 'holding-and-selling']) p[id] ??= { doneAt: Date.now(), firstTry: true };
+    localStorage.setItem('hb.course', JSON.stringify(p));
+    localStorage.setItem('hb.plan.nudgeOff.demo', 'true');
+    localStorage.removeItem('hb.plan.demo');
+    localStorage.removeItem('hb.practice.skip');
+    const pr = JSON.parse(localStorage.getItem('hb.practice') || '{}');
+    delete pr.lastLead;
+    localStorage.setItem('hb.practice', JSON.stringify(pr));
+  });
+  await page.reload();
+  const card = page.locator('section', { has: page.getByRole('heading', { name: /Can you read .+’s numbers\?/ }) });
+  await card.waitFor();
+  if (await page.locator('#next-lesson-title').count()) errors.push('practice M3: next lesson shown to a course finisher');
+  if ((await card.locator('.today-practice-skills li').count()) < 2) errors.push('practice M3: Today card does not say what it asks about');
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/practice-today-card.png` });
+  const ticker = ((await card.getByRole('link', { name: /^Practice on / }).textContent()) ?? '').replace('Practice on ', '').trim();
+  await card.getByRole('link', { name: /^Practice on / }).click();
+  await page.locator('.practice-prompt').waitFor();
+  if (!/^#\/practice\/.+/.test(await page.evaluate(() => location.hash))) errors.push('practice M3: Today link does not name the pick');
+  let onPick = 0;
+  for (let n = 0; n < 5; n++) {
+    const tagged = await page.locator('.practice-tag', { hasText: 'Today’s pick' }).count();
+    if (n === 0 && !tagged) errors.push('practice M3: round does not open with today’s pick');
+    if (tagged) onPick++;
+    if (n === 0) { await page.waitForTimeout(300); await page.screenshot({ path: `${out}/practice-today-question.png` }); }
+    await page.getByRole('group', { name: 'Answers' }).getByRole('button').first().click();
+    await page.locator('.lesson-feedback').waitFor();
+    await page.getByRole('button', { name: n < 4 ? 'Next question' : 'See how you did' }).click();
+  }
+  // The round opens with 2–3 on the pick; with only two demo reports, later ones (pairs) can be about it too.
+  if (onPick < 2) errors.push(`practice M3: only ${onPick} question on today’s pick`);
+  const pickLine = page.locator('a.practice-pick');
+  await pickLine.waitFor();
+  if (!new RegExp(`On today’s pick, ${ticker}: \\d of ${onPick} right`).test((await pickLine.textContent()) ?? '')) errors.push(`practice M3: results line wrong (${await pickLine.textContent()})`);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/practice-today-results.png` });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('hb.practice') || 'null'));
+  if (!saved?.lastLead) errors.push('practice M3: the practised pick is not remembered');
+  // ✕ goes back to Today, where the offer is gone for this pick
+  await page.getByRole('button', { name: 'Close practice' }).click();
+  await page.locator('.hero').first().waitFor();
+  if (!/^#\/today/.test(await page.evaluate(() => location.hash))) errors.push('practice M3: closing a today’s-pick round does not go back to Today');
+  await page.waitForTimeout(500);
+  if (await card.count()) errors.push('practice M3: Today still offers the pick after practising it');
+  // "Not now" hides it for this pick; at 320px the card doesn't scroll sideways
+  await page.evaluate(() => {
+    const pr = JSON.parse(localStorage.getItem('hb.practice') || '{}');
+    pr.lastLead = 'an-older-pick';
+    localStorage.setItem('hb.practice', JSON.stringify(pr));
+  });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.reload();
+  await card.waitFor();
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide > 321) errors.push(`practice M3: Today is ${wide}px wide at 320px with the practice card`);
+  await card.getByRole('button', { name: 'Not now' }).click();
+  await page.getByText('Hidden for today · practice is always in Learn').waitFor();
+  await page.reload();
+  await page.locator('.hero').first().waitFor();
+  await page.waitForTimeout(500);
+  if (await card.count()) errors.push('practice M3: "Not now" did not hide the card for this pick');
+  await page.setViewportSize({ width: 390, height: 844 });
 }
 
 await browser.close();

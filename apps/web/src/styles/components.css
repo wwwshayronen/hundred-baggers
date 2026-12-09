@@ -945,3 +945,18 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .practice-row.good .practice-row-mark { background: var(--good-soft); color: var(--good); }
 .practice-row.bad .practice-row-mark { background: var(--bad-soft); color: var(--bad); }
 @media (hover: hover) { .practice-row:hover { background: var(--surface-2); } }
+/* "Today's pick" line on a practice round's results */
+.practice-pick {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 16px 0 22px; padding: 12px 14px;
+  border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--text); font-size: 14px; line-height: 1.4;
+}
+.practice-pick b { font-weight: 600; }
+.practice-pick .muted { display: block; font-size: 13px; margin-top: 2px; }
+.practice-pick > svg { flex: none; color: var(--faint); }
+.practice-pick:has(+ .practice-next) { margin-bottom: 0; }
+.practice-pick + .practice-next { margin-top: 10px; }
+/* Today: "Practice on today's pick" — the skills it will ask about */
+.today-practice-asks { margin-top: 14px; }
+.today-practice-asks > span { display: block; font-size: 12px; margin-bottom: 6px; }
+.today-practice-skills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.today-practice-skills li { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: var(--surface-3); color: var(--muted); }

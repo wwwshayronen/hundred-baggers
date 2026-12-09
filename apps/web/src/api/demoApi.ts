@@ -2,6 +2,7 @@ import { DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, chapterAngles, goalIndex, isDigA
 import { demoHistory, demoPortfolio, demoReport, demoTide, nwndDives, nwndGoalDives } from './demoData.ts';
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
+import type { PracticeProgress } from '../lib/practice.ts';
 import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
@@ -14,6 +15,7 @@ const state = {
   settings: { ...DEFAULT_RESEARCH_SETTINGS } as ResearchSettings,
   course: {} as CourseProgress,
   plan: null as MoneyPlan | null,
+  practice: null as PracticeProgress | null,
 };
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
@@ -118,4 +120,7 @@ export const demoApi: Api = {
   // The demo keeps its plan on the device (separately from yours); this is here so the Api is complete.
   moneyPlan: () => wait(state.plan),
   saveMoneyPlan: async (p) => { state.plan = p; await wait(null); },
+  // Practice progress isn't synced in the demo (it stays on the device); here so the Api is complete.
+  practiceProgress: () => wait(state.practice),
+  savePracticeProgress: async (p) => { state.practice = p; await wait(null); },
 };
