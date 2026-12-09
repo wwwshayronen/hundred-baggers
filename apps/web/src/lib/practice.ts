@@ -2,16 +2,21 @@ import { METRIC_META, type Grade, type Metric, type MetricKey, type Report } fro
 import { gradeMetric } from '@hb/shared/grading';
 import { useSyncExternalStore } from 'react';
 import { BENCHMARKS } from './benchmark.ts';
+import { times } from './twinEngines.ts';
 import { formatValue, gradeLabel } from './format.ts';
 import { storage } from './storage.ts';
 
 /*
  * "Practice with real research": short rounds of questions built from the reports Claude wrote for you.
- * Three kinds — is this number strong (grade), which of two looks better for a 100-bagger (pair),
- * and which line is a reason it could fail (risk). Pure question building + a small progress store.
+ * Five kinds — is this number strong (grade), which of two looks better for a 100-bagger (pair), which line is a
+ * reason it could fail (risk), does it pass a checklist line (check), and the two engines (engines: how growth
+ * compounds, and whether the price investors pay helps or hurts). Rounds lean toward the skills you miss most.
+ * Pure question building + a small progress store.
  */
 
-export type PracticeKind = 'grade' | 'pair' | 'risk';
+export type PracticeKind = 'grade' | 'pair' | 'risk' | 'check' | 'engines';
+/** What a question trains: a metric key, "risk", or one of the two-engine ideas. */
+export type PracticeSkill = MetricKey | 'risk' | 'compound' | 'engine2';
 
 export interface PracticeOption {
   text: string;
@@ -21,14 +26,14 @@ export interface PracticeOption {
 }
 
 /** Where "see it in the research" goes after the round. */
-export interface PracticeSee { reportId: string; ticker: string; tab: 'numbers' | 'risks'; focus?: string[] }
+export interface PracticeSee { reportId: string; ticker: string; tab: 'numbers' | 'risks' | 'story'; focus?: string[] }
 
 export interface PracticeQuestion {
   /** Stable id: same question on the same research → same id (used to avoid repeats). */
   id: string;
   kind: PracticeKind;
-  /** What the question trains: a metric key, or "risk". */
-  skill: MetricKey | 'risk';
+  /** What the question trains (results per skill decide what the next rounds lean on). */
+  skill: PracticeSkill;
   eyebrow: string;
   prompt: string;
   /** Grade questions: the research's number, for the "how it measures up" ruler after answering. */
@@ -170,55 +175,241 @@ export function riskQuestions(r: Report, rng: () => number = Math.random): Pract
   }];
 }
 
+/** Checklist lines a single number decides — the same "Strong" line as the number's own rule. */
+const CHECK_METRIC: Record<string, MetricKey> = { smallCap: 'marketCap', highRoic: 'roic', ownerOperator: 'insiderOwnership', valuation: 'priceToFcf' };
+/** When each of those lines passes, in words (thresholds = the "Strong" band in benchmark.ts). */
+const CHECK_WHEN: Record<string, string> = {
+  smallCap: 'the whole company is worth under $1B',
+  highRoic: 'it earns 15% or more a year on the money it puts in',
+  ownerOperator: 'founders and bosses own 15% or more',
+  valuation: 'the price is 20× its yearly free cash flow or less',
+};
+const CHECK_PASS = 'Passes', CHECK_FAIL = 'Doesn’t pass';
+
 /**
- * One round: up to `size` questions from these reports, mixing kinds (grade, pair, risk), skipping the ones in
- * `recent` when there are enough others, and not asking about the same number twice in a round.
+ * "Does it pass this checklist line?" — the number behind a line of the 100-bagger checklist. Only asked where the
+ * research gave a clear pass or fail and it agrees with the plain rule (passes = the number is Strong).
  */
-export function buildRound(reports: Report[], opts: { size?: number; recent?: string[]; rng?: () => number } = {}): PracticeQuestion[] {
-  const { size = ROUND_SIZE, recent = [], rng = Math.random } = opts;
+export function checkQuestions(r: Report): PracticeQuestion[] {
+  const ctx = fcfCtx(r);
+  const ms = new Map(metricsOf(r).map((m) => [m.key, m]));
+  return r.checklist.flatMap((c) => {
+    const key = CHECK_METRIC[c.key];
+    const m = key ? ms.get(key) : undefined;
+    if (!key || !m || m.value === null || !Number.isFinite(m.value) || (c.status !== 'pass' && c.status !== 'fail')) return [];
+    const strong = gradeMetric(key, m.value, ctx) === 'good';
+    if (strong !== (c.status === 'pass') || strong !== (m.grade === 'good')) return []; // the rule wouldn't explain it
+    const passes = c.status === 'pass';
+    return [{
+      id: `check:${r.id}:${c.key}`,
+      kind: 'check' as const,
+      skill: key,
+      eyebrow: `${r.ticker} · The 100‑bagger checklist`,
+      prompt: `${gradePrompt(key, r.ticker, m.value)} Does it pass “${c.label}”?`,
+      options: [
+        { text: CHECK_PASS, correct: passes },
+        { text: CHECK_FAIL, correct: !passes },
+      ],
+      metric: m,
+      rule: `“${c.label}” passes when ${CHECK_WHEN[c.key]} — the same line as “Strong” for that number.`,
+      detail: c.note.trim() || undefined,
+      recap: `${r.ticker} — “${c.label}”: ${passes ? 'passes' : 'doesn’t pass'}`,
+      see: { reportId: r.id, ticker: r.ticker, tab: 'story', focus: [`check-${c.key}`] },
+      term: 'checklist',
+    }];
+  });
+}
+
+/** Years used for the "how growth compounds" question — long enough to show it, short enough to picture. */
+export const COMPOUND_YEARS = 10;
+/** Engine 2 counts as helping or hurting beyond these; questions in the grey zone between are skipped. */
+const ENGINE2_HELPS = 1.15, ENGINE2_HURTS = 0.87, ENGINE2_FLAT = 0.08;
+export const ENGINE2_ANSWERS = ['It helps', 'It hurts', 'Barely changes it'] as const;
+
+/**
+ * The two engines, from the research's own rough math:
+ * - compound: "profits grow 30% a year for 10 years — about how many times bigger?" (≈14×, not the 4× that
+ *   adding 30% ten times suggests);
+ * - engine2: "investors pay 27× profit today, the research thinks 35× is fair — does that help or hurt?"
+ */
+export function engineQuestions(r: Report): PracticeQuestion[] {
+  const t = r.twinEngines;
+  const out: PracticeQuestion[] = [];
+  const see: PracticeSee = { reportId: r.id, ticker: r.ticker, tab: 'story', focus: ['engines'] };
+  const g = t.earningsGrowthPct;
+  if (g !== null && Number.isFinite(g) && g >= 8 && g <= 45) {
+    const y = COMPOUND_YEARS;
+    const real = Math.pow(1 + g / 100, y);
+    const added = 1 + (g / 100) * y; // the common mistake: adding instead of compounding
+    const over = real * real / added; // as far above as the mistake is below
+    if (real / added >= 1.5) {
+      const pct = `${Math.round(g)}%`;
+      out.push({
+        id: `compound:${r.id}`,
+        kind: 'engines',
+        skill: 'compound',
+        eyebrow: `${r.ticker} · Engine 1: growing profits`,
+        prompt: `The research’s rough math has ${r.ticker}’s profits growing about ${pct} a year. Kept up for ${y} years, they’d be about how many times bigger?`,
+        options: [added, real, over].map((v) => ({ text: `About ${times(v)}`, correct: v === real })),
+        rule: `Growth compounds: each year’s ${pct} builds on the last, so ${y} years makes about ${times(real)} — not the ${times(added)} you get by adding ${pct} ten times. That’s engine 1, and why years of steady growth matter most.`,
+        recap: `${pct} a year for ${y} years ≈ ${times(real)} bigger profits`,
+        see,
+        term: 'compounding',
+      });
+    }
+  }
+  const now = t.multipleNow, fair = t.multipleFair;
+  if (now && fair && now > 0 && fair > 0 && Number.isFinite(now) && Number.isFinite(fair)) {
+    const ch = fair / now;
+    const answer = ch >= ENGINE2_HELPS ? 0 : ch <= ENGINE2_HURTS ? 1 : Math.abs(ch - 1) <= ENGINE2_FLAT ? 2 : -1;
+    if (answer >= 0) {
+      const x = (v: number) => `${v.toFixed(v < 10 ? 1 : 0).replace(/\.0$/, '')}×`;
+      out.push({
+        id: `engine2:${r.id}`,
+        kind: 'engines',
+        skill: 'engine2',
+        eyebrow: `${r.ticker} · Engine 2: the price investors pay`,
+        prompt: `Investors pay about ${x(now)} ${r.ticker}’s yearly profit today. The research thinks ${x(fair)} would be fair. If that happens, what does it do to your return?`,
+        options: ENGINE2_ANSWERS.map((text, i) => ({ text, correct: i === answer })),
+        rule: 'Engine 2 is what investors pay for each dollar of profit. Paying more later multiplies your return; paying less eats into it — even if the business does well.',
+        detail: answer === 0 ? `From ${x(now)} to ${x(fair)} adds about ${times(ch)} on top of what the business itself does.`
+          : answer === 1 ? `From ${x(now)} to ${x(fair)} takes away about ${Math.round((1 - ch) * 100)}% — the business has to make up for it.`
+            : `From ${x(now)} to ${x(fair)} is about the same — almost all of the return would have to come from the business growing.`,
+        recap: `${r.ticker}: ${x(now)} → ${x(fair)} — engine 2 ${answer === 0 ? 'helps' : answer === 1 ? 'hurts' : 'barely changes it'}`,
+        see,
+        term: 'twin-engines',
+      });
+    }
+  }
+  return out;
+}
+
+/** How shaky a skill is, 0–1, from first-try results (smoothed so one miss doesn't dominate). */
+export function weakness(s: { seen: number; right: number } | undefined): number {
+  if (!s || s.seen <= 0) return 0.5;
+  return (s.seen - s.right + 1) / (s.seen + 2);
+}
+
+/** The skills to lean on next: missed more often than not lately, weakest first. */
+export function weakSkills(skills: PracticeProgress['skills']): string[] {
+  return Object.entries(skills)
+    .filter(([, s]) => s.seen > 0 && weakness(s) > 0.5)
+    .sort((a, b) => weakness(b[1]) - weakness(a[1]) || b[1].seen - a[1].seen)
+    .map(([k]) => k);
+}
+
+/** Plain name of a skill for the Learn card ("company size", "how growth compounds"). */
+export function skillName(skill: string): string {
+  if (skill === 'risk') return 'spotting the risks';
+  if (skill === 'compound') return 'how growth compounds';
+  if (skill === 'engine2') return 'the price investors pay';
+  const m = (METRIC_META as Record<string, { label: string } | undefined>)[skill];
+  return m ? m.label.replace(/ \/ yr$/, '').toLowerCase() : skill;
+}
+
+export interface RoundOptions {
+  size?: number;
+  /** Ids asked lately: they come last. */
+  recent?: string[];
+  /** First-try results per skill: weaker skills come first within each kind. */
+  skills?: PracticeProgress['skills'];
+  /** "Practice your misses": these skills go first (on a different question when there is one). */
+  focus?: string[];
+  rng?: () => number;
+}
+
+/**
+ * One round: up to `size` questions from these reports, mixing kinds, skipping the ones in `recent` when there are
+ * enough others, leaning toward weak skills, and not asking about the same number twice in a round.
+ */
+export function buildRound(reports: Report[], opts: RoundOptions = {}): PracticeQuestion[] {
+  const { size = ROUND_SIZE, recent = [], skills = {}, focus = [], rng = Math.random } = opts;
   const pool = reports.slice(0, 8);
   const seen = new Set(recent);
-  const fresh = (qs: PracticeQuestion[]) => {
-    const shuffled = shuffle(qs, rng);
-    return [...shuffled.filter((q) => !seen.has(q.id)), ...shuffled.filter((q) => seen.has(q.id))];
-  };
-  const grade = fresh(pool.flatMap(gradeQuestions));
+  // Order inside each kind: not seen lately first, then shakier skills first; shuffled within equals.
+  const order = (qs: PracticeQuestion[]) => shuffle(qs, rng)
+    .map((q, n) => ({ q, n, s: seen.has(q.id) ? 1 : 0, w: weakness(skills[q.skill]) > 0.5 ? 0 : 1 }))
+    .sort((a, b) => a.s - b.s || a.w - b.w || a.n - b.n)
+    .map((x) => x.q);
   const pairs: PracticeQuestion[] = [];
   for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) pairs.push(...pairQuestions(pool[i]!, pool[j]!));
-  const pair = fresh(pairs);
-  const risk = fresh(pool.flatMap((r) => riskQuestions(r, rng)));
+  const queues: Record<PracticeKind, PracticeQuestion[]> = {
+    grade: order(pool.flatMap(gradeQuestions)),
+    pair: order(pairs),
+    check: order(pool.flatMap(checkQuestions)),
+    risk: order(pool.flatMap((r) => riskQuestions(r, rng))),
+    engines: order(pool.flatMap(engineQuestions)),
+  };
 
-  // A mix: grade, pair, grade, risk, pair — then whatever is left.
-  const plan: PracticeKind[] = ['grade', 'pair', 'grade', 'risk', 'pair'];
-  const queues: Record<PracticeKind, PracticeQuestion[]> = { grade, pair, risk };
   const out: PracticeQuestion[] = [];
   const usedSkill = new Set<string>();
   const usedReportSkill = new Set<string>();
-  const take = (kind: PracticeKind): boolean => {
-    const q = queues[kind];
-    // Prefer a skill not asked yet this round; never the same number on the same company twice.
-    const ok = (x: PracticeQuestion) => !usedReportSkill.has(`${x.see.reportId}:${x.skill}`);
-    const idx = q.findIndex((x) => ok(x) && !usedSkill.has(x.skill) && !(kind === 'grade' && answerOf(x) === lastGradeAnswer(out)));
-    const i = idx >= 0 ? idx : q.findIndex((x) => ok(x) && !usedSkill.has(x.skill));
-    const k = i >= 0 ? i : q.findIndex(ok);
-    if (k < 0) return false;
-    const [x] = q.splice(k, 1);
+  const ok = (x: PracticeQuestion) => !usedReportSkill.has(`${x.see.reportId}:${x.skill}`);
+  const add = (kind: PracticeKind, k: number) => {
+    const [x] = queues[kind].splice(k, 1);
     out.push(x!);
     usedSkill.add(x!.skill);
     usedReportSkill.add(`${x!.see.reportId}:${x!.skill}`);
+  };
+  const take = (kind: PracticeKind): boolean => {
+    const q = queues[kind];
+    // Prefer a skill not asked yet this round, and not the same answer as the last question of this kind.
+    const idx = q.findIndex((x) => ok(x) && !usedSkill.has(x.skill) && answerOf(x) !== lastAnswer(out, kind));
+    const i = idx >= 0 ? idx : q.findIndex((x) => ok(x) && !usedSkill.has(x.skill));
+    const k = i >= 0 ? i : q.findIndex(ok);
+    if (k < 0) return false;
+    add(kind, k);
     return true;
   };
-  for (const kind of plan) if (out.length < size) take(kind);
-  for (const kind of ['grade', 'pair', 'risk'] as PracticeKind[]) while (out.length < size && take(kind)) { /* fill */ }
+
+  // "Practice your misses": one question per missed skill first, any kind — a fresh one when there is one.
+  for (const skill of focus) {
+    if (out.length >= size || usedSkill.has(skill)) continue;
+    let best: { kind: PracticeKind; k: number; s: number } | null = null;
+    for (const kind of Object.keys(queues) as PracticeKind[]) {
+      const k = queues[kind].findIndex((x) => x.skill === skill && ok(x));
+      if (k < 0) continue;
+      const s = seen.has(queues[kind][k]!.id) ? 1 : 0;
+      if (!best || s < best.s) best = { kind, k, s };
+    }
+    if (best) add(best.kind, best.k);
+  }
+
+  // A mix: grade, pair, check, risk, engines — then whatever is left, numbers first.
+  const plan: PracticeKind[] = ['grade', 'pair', 'check', 'risk', 'engines'];
+  for (const kind of plan) if (out.length < size && !out.some((x) => x.kind === kind)) take(kind);
+  for (const kind of ['grade', 'pair', 'engines', 'check', 'risk'] as PracticeKind[]) while (out.length < size && take(kind)) { /* fill */ }
+  return focus.length ? out : spreadKinds(out);
+}
+
+/** Keep two questions of the same kind apart where possible (the plan already alternates; fills may not). */
+function spreadKinds(qs: PracticeQuestion[]): PracticeQuestion[] {
+  const out: PracticeQuestion[] = [];
+  const rest = qs.slice();
+  while (rest.length) {
+    const prev = out[out.length - 1]?.kind;
+    const i = rest.findIndex((q) => q.kind !== prev);
+    out.push(rest.splice(i >= 0 ? i : 0, 1)[0]!);
+  }
   return out;
 }
 
 const answerOf = (q: PracticeQuestion) => q.options.find((o) => o.correct)?.text;
-/** So two grade questions in a row don't share the same answer (people would learn "it's always Strong"). */
-const lastGradeAnswer = (qs: PracticeQuestion[]) => {
-  const g = qs.filter((q) => q.kind === 'grade');
-  return g.length ? answerOf(g[g.length - 1]!) : undefined;
+/** So two questions of a kind don't share the same answer (people would learn "it's always Strong"). */
+const lastAnswer = (qs: PracticeQuestion[], kind: PracticeKind) => {
+  const g = qs.filter((q) => q.kind === kind);
+  return g.length && kind !== 'pair' && kind !== 'risk' ? answerOf(g[g.length - 1]!) : undefined;
 };
+
+/** "it’s Strong", "it hurts", "it doesn’t pass", "it’s about ×14" — the right answer inside a sentence. */
+export function rightAnswerLine(text: string): string {
+  if (text === 'Passes') return 'it passes';
+  if (/^Doesn/.test(text)) return 'it doesn’t pass';
+  if (/^It /.test(text)) return text.replace(/^It /, 'it ');
+  if (/^About /.test(text)) return `it’s ${text.replace(/^About /, 'about ')}`;
+  if (/^Barely/.test(text)) return 'it barely changes your return';
+  return `it’s ${text}`;
+}
 
 /** Fewer than this and a round isn't worth starting. */
 export const MIN_ROUND = 3;

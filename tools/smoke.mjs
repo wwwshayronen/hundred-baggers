@@ -1212,33 +1212,46 @@ if (notifyLabel === 'Blocked') {
   if (!(await page.getByRole('button', { name: 'Pick an answer' }).isDisabled())) errors.push('practice: could move on without answering');
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/practice-question.png` });
+  const kindsSeen = new Set();
   for (let n = 0; n < 5; n++) {
     const prompt = await page.locator('.practice-prompt').textContent();
+    const eyebrow = (await page.locator('.lesson-eyebrow').first().textContent()) ?? '';
     const opts = page.getByRole('group', { name: 'Answers' }).getByRole('button');
-    await opts.nth(n % 2).click();
+    // The first answer is picked last-option (usually wrong on NWND), so the round has a miss to practise.
+    await opts.nth(n === 0 ? (await opts.count()) - 1 : n % 2).click();
     await page.locator('.lesson-feedback').waitFor();
     if ((await page.locator('.lesson-option.good').count()) !== 1) errors.push(`practice: question ${n + 1} did not show exactly one right answer`);
-    if (n === 0) {
-      if (!(await page.locator('.practice-bench .bench').count())) errors.push('practice: grade question did not show the "how it measures up" ruler');
-      await page.waitForTimeout(300);
-      await page.screenshot({ path: `${out}/practice-answer.png` });
-    }
-    if (/which looks better/.test(prompt ?? '') && n > 0) {
-      await page.waitForTimeout(200);
-      await page.screenshot({ path: `${out}/practice-pair.png` });
+    const kind = /checklist/.test(eyebrow) ? 'check' : /Engine/.test(eyebrow) ? 'engines' : /which looks better/.test(prompt ?? '') ? 'pair' : /fail\?/.test(prompt ?? '') ? 'risk' : 'grade';
+    kindsSeen.add(kind);
+    if ((kind === 'grade' || kind === 'check') && !(await page.locator('.practice-bench .bench').count())) errors.push(`practice: ${kind} question did not show the "how it measures up" ruler`);
+    if (n === 0) { await page.waitForTimeout(300); await page.screenshot({ path: `${out}/practice-answer.png` }); }
+    if (kind === 'check' || kind === 'engines') {
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: `${out}/practice-${kind}.png` });
     }
     await page.getByRole('button', { name: n < 4 ? 'Next question' : 'See how you did' }).click();
   }
+  if (kindsSeen.size < 5) errors.push(`practice: round mixed only ${[...kindsSeen].join(', ')}`);
   await page.getByText(/round done · \d of 5 right/).waitFor();
   if ((await page.locator('.practice-row').count()) !== 5) errors.push('practice: results do not list all 5 questions');
-  const link = await page.locator('.practice-row').first().getAttribute('href');
-  if (!/^#\/report\/[^/]+\/(numbers|risks)/.test(link ?? '')) errors.push(`practice: results row does not open the research (${link})`);
+  const links = await page.locator('.practice-row').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  for (const link of links) if (!/^#\/report\/[^/]+\/(numbers|risks|story)\/?/.test(link ?? '')) errors.push(`practice: results row does not open the research (${link})`);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${out}/practice-results.png` });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('hb.practice') || 'null'));
   if (saved?.rounds !== 1 || saved?.recent?.length !== 5) errors.push('practice: round not remembered');
-  // A second round starts fresh; Escape leaves to Learn, where the card shows the last round
-  await page.getByRole('button', { name: 'Practice again' }).click();
+  const missedRows = await page.locator('.practice-row.bad').count();
+  if (missedRows) {
+    // "Practice what you missed": a round that opens with the missed skills
+    await page.getByText(/Your next rounds lean on/).waitFor();
+    await page.getByRole('button', { name: 'Practice what you missed' }).click();
+    await page.locator('.practice-tag', { hasText: 'A skill you missed' }).waitFor();
+    await page.locator('.skeleton').waitFor({ state: 'detached' });
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: `${out}/practice-misses.png` });
+  } else {
+    await page.getByRole('button', { name: 'Practice again' }).click();
+  }
   await page.getByRole('button', { name: 'Pick an answer' }).waitFor();
   // At 320px nothing scrolls sideways — on a question and after answering
   await page.setViewportSize({ width: 320, height: 640 });
@@ -1247,6 +1260,14 @@ if (notifyLabel === 'Blocked') {
   const wide = await page.evaluate(() => document.documentElement.scrollWidth);
   if (wide > 321) errors.push(`practice: ${wide}px wide at 320px`);
   await page.setViewportSize({ width: 390, height: 844 });
+  // A checklist row in the results opens the Story tab with that line pointed out
+  if (links.some((l) => /\/story\/check-/.test(l ?? ''))) {
+    const l = links.find((x) => /\/story\/check-/.test(x ?? ''));
+    await page.goto(`${url}/${l}`);
+    await page.locator('[data-spot^="check-"].spotlight').waitFor({ timeout: 5000 }).catch(() => errors.push('practice: checklist line not pointed out on the report'));
+    await page.goto(`${url}/#/practice`);
+    await page.locator('.practice-prompt').waitFor();
+  }
   await page.keyboard.press('Escape');
   await card.getByText(/Last round: \d of 5 right · 1 round so far/).waitFor();
   await card.getByRole('link', { name: 'Practice again' }).waitFor();

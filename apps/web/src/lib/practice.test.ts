@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Report } from '@hb/shared';
 import { demoReport, demoTide } from '../api/demoData.ts';
-import { buildRound, cleanPractice, gradeQuestions, gradeRule, MIN_ROUND, pairQuestions, readPractice, recordRound, resetPracticeCache, riskQuestions, roundVerdict, ROUND_SIZE, seeded } from './practice.ts';
+import { buildRound, checkQuestions, cleanPractice, engineQuestions, gradeQuestions, gradeRule, MIN_ROUND, pairQuestions, readPractice, recordRound, resetPracticeCache, riskQuestions, rightAnswerLine, roundVerdict, ROUND_SIZE, seeded, skillName, weakness, weakSkills } from './practice.ts';
 
 const mem = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = {
@@ -77,6 +77,80 @@ describe('risk questions', () => {
   });
 });
 
+describe('checklist questions', () => {
+  it('asks only clear passes and fails a number decides, in step with the number’s rule', () => {
+    const n = checkQuestions(nwnd);
+    expect(n.map((q) => q.id).sort()).toEqual(['check:d1:highRoic', 'check:d1:ownerOperator', 'check:d1:smallCap'].map((x) => x.replace('d1', nwnd.id)).sort());
+    const owner = checkQuestions(tide).find((q) => q.id.endsWith(':ownerOperator'))!;
+    expect(owner.prompt).toBe('TIDE’s founders and bosses own 9.0% of the company. Does it pass “Founders run it and own a lot”?');
+    expect(right(owner)[0]!.text).toBe('Doesn’t pass');
+    expect(owner.rule).toBe('“Founders run it and own a lot” passes when founders and bosses own 15% or more — the same line as “Strong” for that number.');
+    expect(owner.see).toMatchObject({ tab: 'story', focus: ['check-ownerOperator'] });
+    expect(owner.skill).toBe('insiderOwnership'); // same skill as the number, so a round never asks it twice on TIDE
+    // a pass the rule wouldn't give is skipped
+    const odd = structuredClone(tide);
+    odd.checklist = odd.checklist.map((c) => (c.key === 'ownerOperator' ? { ...c, status: 'pass' as const } : c));
+    expect(checkQuestions(odd).some((q) => q.id.endsWith(':ownerOperator'))).toBe(false);
+  });
+});
+
+describe('two-engine questions', () => {
+  it('teaches compounding with the adding mistake as a wrong answer', () => {
+    const c = engineQuestions(nwnd).find((q) => q.skill === 'compound')!;
+    expect(c.options.map((o) => o.text)).toEqual(['About ×4.0', 'About ×14', 'About ×48']);
+    expect(right(c)[0]!.text).toBe('About ×14');
+    expect(c.see).toMatchObject({ tab: 'story', focus: ['engines'] });
+    // too little growth to tell compounding from adding → no question
+    expect(engineQuestions({ ...nwnd, twinEngines: { ...nwnd.twinEngines, earningsGrowthPct: 4 } }).some((q) => q.skill === 'compound')).toBe(false);
+  });
+
+  it('says whether the price investors pay helps, hurts or barely matters — and skips the grey zone', () => {
+    const e2 = (r: Report) => engineQuestions(r).find((q) => q.skill === 'engine2');
+    expect(right(e2(nwnd)!)[0]!.text).toBe('It helps'); // 26.7× → 35×
+    expect(right(e2(tide)!)[0]!.text).toBe('It hurts'); // 29.4× → 25×
+    expect(e2(tide)!.detail).toMatch(/takes away about 15%/);
+    const at = (now: number, fair: number) => e2({ ...nwnd, twinEngines: { ...nwnd.twinEngines, multipleNow: now, multipleFair: fair } });
+    expect(right(at(20, 21)!)[0]!.text).toBe('Barely changes it');
+    expect(at(20, 22.5)).toBeUndefined(); // ×1.125 — neither clearly
+    expect(at(0, 20)).toBeUndefined();
+    expect(e2({ ...nwnd, twinEngines: { ...nwnd.twinEngines, multipleNow: null } })).toBeUndefined();
+  });
+});
+
+describe('leaning on your misses', () => {
+  it('scores how shaky a skill is', () => {
+    expect(weakness(undefined)).toBe(0.5);
+    expect(weakness({ seen: 3, right: 0 })).toBeGreaterThan(weakness({ seen: 1, right: 0 }));
+    expect(weakness({ seen: 4, right: 4 })).toBeLessThan(0.5);
+    expect(weakSkills({ roic: { seen: 3, right: 0 }, marketCap: { seen: 2, right: 2 }, risk: { seen: 1, right: 0 } })).toEqual(['roic', 'risk']);
+    expect(skillName('revenueGrowth')).toBe('sales growth');
+    expect(skillName('compound')).toBe('how growth compounds');
+  });
+
+  it('puts weak skills into the round more often', () => {
+    let withWeak = 0, without = 0;
+    for (let seed = 1; seed < 60; seed++) {
+      if (buildRound([nwnd, tide], { rng: seeded(seed), skills: { shareCount: { seen: 4, right: 0 } } }).some((q) => q.skill === 'shareCount')) withWeak++;
+      if (buildRound([nwnd, tide], { rng: seeded(seed) }).some((q) => q.skill === 'shareCount')) without++;
+    }
+    expect(withWeak).toBeGreaterThan(without);
+    expect(withWeak).toBeGreaterThanOrEqual(50);
+  });
+
+  it('“practice what you missed” opens with those skills, on a fresh question when there is one', () => {
+    const first = buildRound([nwnd, tide], { rng: seeded(4) });
+    const missed = [first[0]!.skill, first[3]!.skill];
+    const again = buildRound([nwnd, tide], { rng: seeded(9), focus: missed, recent: first.map((q) => q.id) });
+    expect(again).toHaveLength(ROUND_SIZE);
+    expect(again.slice(0, 2).map((q) => q.skill)).toEqual(missed);
+    for (const q of again.slice(0, 2)) {
+      const others = first.filter((f) => f.skill === q.skill);
+      // a different question on the same skill whenever one exists
+      expect(others.every((f) => f.id !== q.id) || q.kind === 'risk').toBe(true);
+    }
+  });
+});
+
 describe('a round', () => {
   it('mixes kinds, never repeats a number on a company, and avoids two “Strong” answers in a row', () => {
     for (let seed = 1; seed < 40; seed++) {
@@ -84,9 +158,10 @@ describe('a round', () => {
       expect(qs).toHaveLength(ROUND_SIZE);
       expect(new Set(qs.map((q) => q.id)).size).toBe(qs.length);
       expect(new Set(qs.map((q) => `${q.see.reportId}:${q.skill}`)).size).toBe(qs.length);
-      expect(new Set(qs.map((q) => q.kind))).toEqual(new Set(['grade', 'pair', 'risk']));
+      expect(new Set(qs.map((q) => q.kind))).toEqual(new Set(['grade', 'pair', 'check', 'risk', 'engines']));
       const g = qs.filter((q) => q.kind === 'grade').map((q) => right(q)[0]!.text);
       for (let i = 1; i < g.length; i++) expect(g[i]).not.toBe(g[i - 1]);
+      for (let i = 1; i < qs.length; i++) expect(qs[i]!.kind).not.toBe(qs[i - 1]!.kind);
     }
   });
 
@@ -101,6 +176,11 @@ describe('a round', () => {
     expect(one.length).toBeGreaterThanOrEqual(MIN_ROUND);
     expect(one.some((q) => q.kind === 'pair')).toBe(false);
     expect(buildRound([])).toEqual([]);
+  });
+
+  it('puts the right answer into a readable sentence', () => {
+    expect(['Strong', 'Passes', 'Doesn’t pass', 'It hurts', 'Barely changes it', 'About ×14', 'TIDE'].map(rightAnswerLine))
+      .toEqual(['it’s Strong', 'it passes', 'it doesn’t pass', 'it hurts', 'it barely changes your return', 'it’s about ×14', 'it’s TIDE']);
   });
 
   it('gives a kind verdict for every score', () => {

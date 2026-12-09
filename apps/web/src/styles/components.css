@@ -918,11 +918,18 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 
 /* Practice with real research — a round of quick questions (reuses the lesson player) */
 .practice-card-icon { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.practice-card-focus { font-size: 13px; color: var(--muted); margin-top: -4px; }
+.practice-card-focus b { color: var(--text); font-weight: 600; }
 .practice-card-meta { font-size: 12px; font-variant-numeric: tabular-nums; }
 .practice-prompt { font-size: 22px; line-height: 1.25; }
 .practice-sub { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
 .practice-grades { flex-direction: row; }
 .practice-grades .lesson-option { flex: 1; min-width: 0; justify-content: center; flex-direction: column; gap: 6px; padding: 12px 6px; text-align: center; }
+.practice-detail { display: block; margin-top: 6px; opacity: 0.85; }
+.practice-tag { display: table; margin-bottom: 8px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.practice-next { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 22px; padding: 12px 14px; border-radius: var(--radius); background: var(--surface); font-size: 14px; line-height: 1.45; color: var(--muted); }
+.practice-next > svg { flex: none; margin-top: 2px; color: var(--accent); }
+.practice-next b { color: var(--text); font-weight: 600; }
 .practice-bench { padding: 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); animation: lesson-fade 180ms var(--ease) both; }
 .practice-score { font-size: 44px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; animation: lesson-pop 240ms var(--ease) both; }
 .practice-score b { color: var(--accent); }

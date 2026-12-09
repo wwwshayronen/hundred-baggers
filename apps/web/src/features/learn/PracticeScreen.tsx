@@ -3,7 +3,7 @@ import type { Report } from '@hb/shared';
 import { api } from '../../api/index.ts';
 import { href, navigate } from '../../app/router.ts';
 import { findTerm } from '../../lib/learn.ts';
-import { buildRound, MIN_ROUND, readPractice, recordRound, roundVerdict, type PracticeQuestion } from '../../lib/practice.ts';
+import { buildRound, MIN_ROUND, readPractice, recordRound, rightAnswerLine, roundVerdict, skillName, type PracticeQuestion } from '../../lib/practice.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Benchmark } from '../report/Benchmark.tsx';
 
@@ -25,13 +25,17 @@ async function loadReports(): Promise<Report[]> {
 /** "Practice with real research": a round of 5 quick questions built from the reports Claude wrote for you. */
 export function PracticeScreen() {
   const [load, setLoad] = useState<Load>({ state: 'loading' });
-  const [round, setRound] = useState(0);
+  // `focus`: "Practice your misses" — the skills missed in the round just played.
+  const [round, setRound] = useState<{ n: number; focus: string[] }>({ n: 0, focus: [] });
 
   useEffect(() => {
     let alive = true;
     setLoad({ state: 'loading' });
     loadReports()
-      .then((reports) => alive && setLoad({ state: 'ready', questions: buildRound(reports, { recent: readPractice().recent }) }))
+      .then((reports) => {
+        const p = readPractice();
+        if (alive) setLoad({ state: 'ready', questions: buildRound(reports, { recent: p.recent, skills: p.skills, focus: round.focus }) });
+      })
       .catch(() => alive && setLoad({ state: 'error' }));
     return () => { alive = false; };
   }, [round]);
@@ -42,10 +46,10 @@ export function PracticeScreen() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  const again = useCallback(() => setRound((r) => r + 1), []);
+  const again = useCallback((focus: string[] = []) => setRound((r) => ({ n: r.n + 1, focus })), []);
 
   if (load.state === 'ready' && load.questions.length >= MIN_ROUND) {
-    return <Round key={round} questions={load.questions} onAgain={again} />;
+    return <Round key={round.n} questions={load.questions} onAgain={again} focus={round.focus} />;
   }
   return (
     <main className="screen lesson">
@@ -67,7 +71,7 @@ export function PracticeScreen() {
             <div className="eyebrow lesson-eyebrow">Practice</div>
             <h1 className="lesson-title">We couldn’t load the research</h1>
             <p className="lesson-body">Practice uses the reports Claude wrote for you. Check your connection and try again.</p>
-            <button className="btn primary" onClick={again}>Try again</button>
+            <button className="btn primary" onClick={() => again(round.focus)}>Try again</button>
           </>
         )}
         {load.state === 'ready' && (
@@ -86,7 +90,11 @@ export function PracticeScreen() {
   );
 }
 
-function Round({ questions, onAgain }: { questions: PracticeQuestion[]; onAgain: () => void }) {
+/** Short answers sit side by side (Strong / Okay / Weak, Passes / Doesn't pass, About ×4 …). */
+const SIDE_BY_SIDE = (q: PracticeQuestion) => q.kind === 'grade' || q.kind === 'check' || q.skill === 'compound';
+
+function Round({ questions, onAgain, focus }: { questions: PracticeQuestion[]; onAgain: (focus?: string[]) => void; focus: string[] }) {
+  const misses = focus.length > 0;
   const [i, setI] = useState(0);
   const [picks, setPicks] = useState<(number | null)[]>(() => questions.map(() => null));
   const [done, setDone] = useState(false);
@@ -111,7 +119,7 @@ function Round({ questions, onAgain }: { questions: PracticeQuestion[]; onAgain:
     setDone(true);
   };
 
-  if (done) return <Results questions={questions} results={results} onAgain={onAgain} headingRef={headingRef} />;
+  if (done) return <Results questions={questions} results={results} onAgain={onAgain} headingRef={headingRef} misses={misses} />;
 
   const right = picked !== null && !!q.options[picked]?.correct;
   const answer = q.options.find((o) => o.correct)!;
@@ -128,9 +136,9 @@ function Round({ questions, onAgain }: { questions: PracticeQuestion[]; onAgain:
       </header>
 
       <div className="lesson-page" key={i}>
-        <div className="eyebrow lesson-eyebrow">{q.eyebrow}</div>
+        <div className="eyebrow lesson-eyebrow">{focus.includes(q.skill) ? <span className="practice-tag">A skill you missed</span> : null}{q.eyebrow}</div>
         <h1 ref={headingRef} tabIndex={-1} className="lesson-title practice-prompt">{q.prompt}</h1>
-        <div className={`lesson-options${q.kind === 'grade' ? ' practice-grades' : ''}`} role="group" aria-label="Answers">
+        <div className={`lesson-options${SIDE_BY_SIDE(q) ? ' practice-grades' : ''}`} role="group" aria-label="Answers">
           {q.options.map((o, n) => {
             const chosen = picked === n;
             const tone = picked === null ? '' : o.correct ? 'good' : chosen ? 'bad' : '';
@@ -153,11 +161,12 @@ function Round({ questions, onAgain }: { questions: PracticeQuestion[]; onAgain:
         <div aria-live="polite" className="stack" style={{ gap: 12 }}>
           {picked !== null && (
             <div className={`lesson-feedback ${right ? 'good' : 'bad'}`}>
-              <b>{right ? 'Right.' : `Not quite — it’s ${answer.text}.`}</b>{' '}
+              <b>{right ? 'Right.' : `Not quite — ${rightAnswerLine(answer.text)}.`}</b>{' '}
               {q.kind === 'grade' ? q.detail ?? '' : q.rule}
+              {q.kind !== 'grade' && q.detail && <span className="practice-detail">{q.kind === 'check' ? `The research: ${q.detail}` : q.detail}</span>}
             </div>
           )}
-          {picked !== null && q.kind === 'grade' && q.metric && (
+          {picked !== null && q.metric && (
             <div className="practice-bench"><Benchmark metric={q.metric} ticker={q.see.ticker} /></div>
           )}
           {picked !== null && q.kind !== 'grade' && term && (
@@ -177,11 +186,13 @@ function Round({ questions, onAgain }: { questions: PracticeQuestion[]; onAgain:
   );
 }
 
-function Results({ questions, results, onAgain, headingRef }: {
-  questions: PracticeQuestion[]; results: boolean[]; onAgain: () => void; headingRef: RefObject<HTMLHeadingElement | null>;
+function Results({ questions, results, onAgain, headingRef, misses }: {
+  questions: PracticeQuestion[]; results: boolean[]; onAgain: (focus?: string[]) => void;
+  headingRef: RefObject<HTMLHeadingElement | null>; misses: boolean;
 }) {
   const right = results.filter(Boolean).length;
   const v = roundVerdict(right, questions.length);
+  const missed = [...new Set(questions.filter((_, n) => !results[n]).map((q) => q.skill))];
   return (
     <main className="screen lesson practice">
       <header className="lesson-top">
@@ -192,6 +203,15 @@ function Results({ questions, results, onAgain, headingRef }: {
         <div className="eyebrow lesson-eyebrow">Practice · round done<span className="sr-only"> · {right} of {questions.length} right</span></div>
         <h1 ref={headingRef} tabIndex={-1} className="lesson-title">{v.title}</h1>
         <p className="lesson-body">{v.body}</p>
+        {missed.length > 0 && (
+          <p className="practice-next">
+            <Icon name="sparkle" size={16} />
+            <span>
+              {misses ? 'Still shaky' : 'To practice'}: <b>{missed.slice(0, 3).map(skillName).join(', ')}</b>
+              {missed.length > 3 ? ` and ${missed.length - 3} more` : ''}. Your next rounds lean on {missed.length === 1 ? 'it' : 'these'} until {missed.length === 1 ? 'it sticks' : 'they stick'}.
+            </span>
+          </p>
+        )}
 
         <section aria-labelledby="practice-review">
           <h2 id="practice-review" className="title-m">What each one taught</h2>
@@ -217,8 +237,19 @@ function Results({ questions, results, onAgain, headingRef }: {
         </section>
       </div>
       <footer className="lesson-foot">
-        <button className="btn primary block" onClick={onAgain}>Practice again</button>
-        <a className="btn ghost block" href={href({ name: 'learn' })}>Back to Learn</a>
+        {missed.length > 0 ? (
+          <>
+            <button className="btn primary block" onClick={() => onAgain(missed)}>
+              Practice what you missed
+            </button>
+            <button className="btn ghost block" onClick={() => onAgain()}>New round</button>
+          </>
+        ) : (
+          <>
+            <button className="btn primary block" onClick={() => onAgain()}>Practice again</button>
+            <a className="btn ghost block" href={href({ name: 'learn' })}>Back to Learn</a>
+          </>
+        )}
       </footer>
     </main>
   );

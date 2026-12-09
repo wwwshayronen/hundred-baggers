@@ -118,6 +118,10 @@ export const demoTide: Report = {
     'Its data gets better as more ports join, which makes it hard for a newcomer to catch up. In 2023 it borrowed to buy its closest rival.\n\n' +
     'Growth has slowed from 25% to about 18% a year. Reaching 100× would need both a return to faster growth and a much larger market.',
   fitScore: 8.2,
+  twinEngines: {
+    earningsGrowthPct: 18, multipleNow: 29.4, multipleFair: 25,
+    explain: 'If cash flow grows 18% a year for 12 years it becomes ~7× bigger. If the market pays 25× instead of 29× today, that takes away ~15%. Together ≈ 6× — so 100× needs growth to speed up again.',
+  },
   checklist: [
     { key: 'smallCap', label: 'Small company (under $1B)', status: 'pass', note: 'Worth $910M today.' },
     { key: 'highRoic', label: 'Earns a lot on its money', status: 'pass', note: 'Return on capital ~19%.' },
