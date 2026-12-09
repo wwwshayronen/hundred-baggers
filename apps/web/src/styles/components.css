@@ -915,3 +915,26 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
   content: ''; position: absolute; left: 0; top: 0.55em; width: 6px; height: 6px; border-radius: 50%; background: var(--ok);
 }
 @media (max-width: 340px) { .plan-recheck-steps { padding-left: 0; } }
+
+/* Practice with real research — a round of quick questions (reuses the lesson player) */
+.practice-card-icon { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.practice-card-meta { font-size: 12px; font-variant-numeric: tabular-nums; }
+.practice-prompt { font-size: 22px; line-height: 1.25; }
+.practice-sub { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.practice-grades { flex-direction: row; }
+.practice-grades .lesson-option { flex: 1; min-width: 0; justify-content: center; flex-direction: column; gap: 6px; padding: 12px 6px; text-align: center; }
+.practice-bench { padding: 16px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); animation: lesson-fade 180ms var(--ease) both; }
+.practice-score { font-size: 44px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; animation: lesson-pop 240ms var(--ease) both; }
+.practice-score b { color: var(--accent); }
+.practice-review { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.practice-row {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 14px;
+  border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--text);
+}
+.practice-row b { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.practice-row .muted { display: block; font-size: 13px; margin-top: 4px; line-height: 1.4; }
+.practice-row > svg { flex: none; color: var(--faint); }
+.practice-row-mark { flex: none; width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; }
+.practice-row.good .practice-row-mark { background: var(--good-soft); color: var(--good); }
+.practice-row.bad .practice-row-mark { background: var(--bad-soft); color: var(--bad); }
+@media (hover: hover) { .practice-row:hover { background: var(--surface-2); } }

@@ -3,6 +3,7 @@ import { navigate } from '../../app/router.ts';
 import { ALL_TERMS, findTerm, searchLearn, type LearnTerm } from '../../lib/learn.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { CourseCard } from './CourseCard.tsx';
+import { PracticeCard } from './PracticeCard.tsx';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'setup' }));
 
@@ -36,11 +37,12 @@ export function LearnScreen({ term }: { term?: string }) {
         <div className="eyebrow">Plain language, no jargon</div>
         <h1 className="title-xl">Learn</h1>
         <p className="muted" style={{ marginTop: 6 }}>
-          A short course on the 100-bagger way, and every investing word the research uses.
+          A short course on the 100-bagger way, practice on real research, and every investing word it uses.
         </p>
       </div>
 
       <CourseCard />
+      <PracticeCard />
 
       <div style={{ marginTop: 8 }}>
         <h2 className="title-l">Investing words</h2>

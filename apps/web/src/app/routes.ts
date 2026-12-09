@@ -13,6 +13,8 @@ export type Route =
   | { name: 'setup'; section?: 'notify' }
   | { name: 'learn'; term?: string }
   | { name: 'lesson'; id: string }
+  /** "Practice with real research": a round of quick questions from your reports. */
+  | { name: 'practice' }
   /** "Thinking of selling?" for the holding in this slot of My 10. */
   | { name: 'sell'; slot: number }
   /** "Your money plan": are you ready, how much for your 10, your own rules. `step: 'ready'` reopens the questions. */
@@ -46,6 +48,7 @@ export function parse(hash: string): Route {
     case 'plan': return id === 'ready' ? { name: 'plan', step: 'ready' } : { name: 'plan' };
     case 'portfolio':
     case 'history':
+    case 'practice':
       return { name };
     case 'setup': return id === 'notify' ? { name: 'setup', section: 'notify' } : { name: 'setup' };
     default: return { name: 'today' };

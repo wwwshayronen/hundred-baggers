@@ -1200,6 +1200,62 @@ if (notifyLabel === 'Blocked') {
   await page.setViewportSize({ width: 390, height: 844 });
 }
 
+// Practice with real research: Learn card → a round of 5 → answer each → results → card remembers it
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/learn`);
+  const card = page.locator('section.practice-card');
+  await card.getByRole('heading', { name: 'Read real research' }).waitFor();
+  await card.getByRole('link', { name: 'Start a round' }).click();
+  await page.locator('.practice-prompt').waitFor();
+  if (await page.locator('.tabbar').count()) errors.push('practice: tab bar shown inside practice');
+  if (!(await page.getByRole('button', { name: 'Pick an answer' }).isDisabled())) errors.push('practice: could move on without answering');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/practice-question.png` });
+  for (let n = 0; n < 5; n++) {
+    const prompt = await page.locator('.practice-prompt').textContent();
+    const opts = page.getByRole('group', { name: 'Answers' }).getByRole('button');
+    await opts.nth(n % 2).click();
+    await page.locator('.lesson-feedback').waitFor();
+    if ((await page.locator('.lesson-option.good').count()) !== 1) errors.push(`practice: question ${n + 1} did not show exactly one right answer`);
+    if (n === 0) {
+      if (!(await page.locator('.practice-bench .bench').count())) errors.push('practice: grade question did not show the "how it measures up" ruler');
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: `${out}/practice-answer.png` });
+    }
+    if (/which looks better/.test(prompt ?? '') && n > 0) {
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: `${out}/practice-pair.png` });
+    }
+    await page.getByRole('button', { name: n < 4 ? 'Next question' : 'See how you did' }).click();
+  }
+  await page.getByText(/round done · \d of 5 right/).waitFor();
+  if ((await page.locator('.practice-row').count()) !== 5) errors.push('practice: results do not list all 5 questions');
+  const link = await page.locator('.practice-row').first().getAttribute('href');
+  if (!/^#\/report\/[^/]+\/(numbers|risks)/.test(link ?? '')) errors.push(`practice: results row does not open the research (${link})`);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/practice-results.png` });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('hb.practice') || 'null'));
+  if (saved?.rounds !== 1 || saved?.recent?.length !== 5) errors.push('practice: round not remembered');
+  // A second round starts fresh; Escape leaves to Learn, where the card shows the last round
+  await page.getByRole('button', { name: 'Practice again' }).click();
+  await page.getByRole('button', { name: 'Pick an answer' }).waitFor();
+  // At 320px nothing scrolls sideways — on a question and after answering
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.getByRole('group', { name: 'Answers' }).getByRole('button').first().click();
+  await page.locator('.lesson-feedback').waitFor();
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide > 321) errors.push(`practice: ${wide}px wide at 320px`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.keyboard.press('Escape');
+  await card.getByText(/Last round: \d of 5 right · 1 round so far/).waitFor();
+  await card.getByRole('link', { name: 'Practice again' }).waitFor();
+  await card.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, -80));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/practice-card.png` });
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

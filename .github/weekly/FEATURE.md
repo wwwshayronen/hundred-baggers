@@ -1,5 +1,72 @@
 # Week of 2026-12-04 — feature plan
 
+## Feature 5 (in progress): "Practice with real research" — learn to read the numbers by doing
+
+### Problem & job to be done
+*"I've done the course and I understand the ideas — but when I open a report I still can't tell at a glance whether
+31% growth or 27× free cash flow is good. I want to get confident reading these numbers myself, so I trust my own
+call instead of just the fit score."*
+
+### Evidence from the current app
+- The course teaches the six ideas with one made-up check question each; once finished there is nothing to *practise*
+  (the course card just says "Retake any of them").
+- Every report already has graded numbers, "How it measures up" rulers, a bull and a bear list — real material for
+  practice that today is only read passively.
+- Beginners lean on the single fit score (Today ring, My 10 "Avg 100× fit"); the sell check and "Ask Claude" both
+  assume people can read a report's numbers and risks on their own.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **Practice with real research: quick rounds built from your own reports (strong/okay/weak? which looks better? which line is a risk?)** | 7 | 2 | 0.8 | 3 | **3.7** |
+| "What's new on your stocks" inbox + a personal line in the 9:00 push — touches the push pipeline; dives only exist for "researching" stocks | 6 | 2 | 0.5 | 4 | 1.5 |
+| Watchlist "buy when…" conditions checked by the research — overlaps "second look" + Ask Claude | 5 | 2 | 0.5 | 3 | 1.7 |
+| Decision journal timeline — History, sold/kept moments already cover most of it | 5 | 1 | 0.6 | 3 | 1.0 |
+| Portfolio value in money — no live price feed | 6 | 2 | 0.3 | 5 | 0.7 |
+
+### The experience
+1. Entry: Learn → **Practice · Read real research** card under the course ("5 quick questions on the companies Claude
+   researched for you… · About 2 min"; after a round: "Last round: 4 of 5 right · 3 rounds so far" + Practice again).
+2. Full screen, no tab bar, 5-segment progress (same player as lessons). A round mixes three kinds, built from the
+   newest 8 reports with full research:
+   - **Strong, okay or weak?** — "NWND adds 2.1% more shares every year. For a 100-bagger, is that…" Only asked where
+     the plain rule really gives the research's grade. After answering: right/not quite + the research's own sentence,
+     and the report's **How it measures up** ruler with the rules.
+   - **Which looks better?** — two of your companies, one number ("Looking only at cash minus debt…"). Teaches the
+     direction (lower P/E, fewer new shares, smaller size are better). Skipped when too close to call.
+   - **Which is a reason it could fail?** — one line from the bear list hidden among two from the bull list.
+3. The first answer counts; the right one is always shown. No two grade answers in a row are the same, the same
+   number on the same company is never asked twice in a round, and questions seen lately come last.
+4. Results: "3/5", a kind verdict, and **What each one taught** — each question as one line (missed ones with their
+   rule) that opens the exact spot in the research (Numbers with the metric pointed out, or Risks).
+- States: loading skeleton; can't load → "Try again"; fewer than 3 questions → "Not enough research yet" + course
+  link; Esc / ✕ leaves to Learn; works the same in demo (NWND + TIDE).
+
+### Success signal
+- ≥ 30% of people who finished the course play a round within a week; ≥ 40% of those play 3+ rounds.
+- First-try accuracy per skill rises from round 1 to round 3 (stored per skill).
+- More report opens of Numbers/Risks after a round (rows tapped from results).
+
+### Milestones (one run each)
+- [x] M1 — Pure `practice` logic (grade / pair / risk questions from real reports, round builder with variety and
+      "seen lately", verdict, progress store) + tests; full-screen `#/practice` (question → feedback with the ruler →
+      results that open the research); Learn card; smoke (answer all, results links, remembered, 320px).
+- [ ] M2 — Smarter rounds: more question kinds (twin engines — "which engine is doing the work?", checklist "does it
+      pass?"), weighted toward skills you miss most; "Practice your misses" right after a round.
+- [ ] M3 — Bring it to people: practice follows the account (`users/{uid}/learn/practice`, no rules change); Today
+      offers "Practice on today's pick" for course finishers (a round that starts with today's report).
+- [ ] M4 — Polish: copy review (never advice), a11y (screen reader, keyboard, 200% zoom), motion, final shots.
+
+### Non-goals
+Streaks, points, leaderboards or anything that rewards playing over understanding; made-up companies (practice uses
+only research Claude actually wrote for you); any change to the research pipeline.
+
+### References
+Mobbin still needs a paid plan, so from known patterns: Duolingo (one question per screen, segmented progress, answer
+feedback right under the options, sticky Continue), Brilliant (explain *why* after every answer, with a visual),
+Khan Academy (review list of what you missed at the end), Morningstar / Seeking Alpha (grade + ruler for each number —
+already our "How it measures up").
+
 ## Feature 4 (done): "Your money plan" — ready? how much? your rules
 
 ### Problem & job to be done
@@ -275,3 +342,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-08 — Feature 4 M2: the plan where decisions happen. Add sheet ends with *Your plan: about $500 in NWND* (stock n of 10, what stays set aside; a swap says "move about $500 from X to NWND"; "not yet" plans gently name the first safety step; no plan → "How much to put in?" invite); How to buy's step 2 becomes *Put in about $500 — your plan*; Simulator starts from your plan on a first visit, shows *From your money plan* or *Use my plan*; sell check "I need the money" shows what you told the plan about your cushion (and 10-year horizon). Pure helpers + 9 tests, smoke covers each. Next: M3 saved to the account + Today nudge + 30-day re-check.
 - 2026-12-08 — Feature 4 M3: the plan follows you — saved to the account at `users/{uid}/plan/current` (inside `users/{uid}/**`, no rules change) and kept in step with the device copy (`lib/planSync.ts`: whichever copy was touched last wins, whole; read again before each save; a different account on the same device gets its own plan or none; offline keeps the device copy). Today shows one next-step card: people who've started (a lesson done or a stock in their 10) without a plan get *How much should go into each stock?* ("Not now" hides it for good), and a "not yet" plan gets *Ready now?* after 30 days with the steps you said came first → **Update my answers** (`#/plan/ready`, answers pre-filled, "Anything changed?") or **Not yet** (asks again in 30 days, `checkedAt`). Also: a broken saved date no longer crashes reading a plan. 11 new tests (merge, recheck timing, Today priority, sync incl. offline/other account) + smoke (invite → Not now, check-in → Not yet / update → ready, 320px). Mobbin still needs a paid plan. Next: M4 polish (copy review, a11y, final shots).
 - 2026-12-09 — Feature 4 M4 (feature complete): copy review — the debt question now reads *Are you free of expensive debt?* (“No debt at all is a yes”, so “Yes” is never ambiguous), the verdicts speak from the person's own answers (“By your own answers…”, “most money guides put these steps before investing”) instead of telling them what to do; the honest math gains the line beginners meet first — *If it halves · common, even for winners −$250* — next to zero and the 100-bagger (“rare — and usually over 10+ years”), rows aligned the same at 390 and 320px; amount step: a total too small to split (under $100 → “A tenth of that is too small to buy”) and an unreadable or huge monthly amount are now caught instead of silently becoming $1 / $0, fields get `aria-invalid` + live help, quick amounts share one style ($1K $5K $10K $25K), Enter moves on; the plan card shows total and monthly on their own lines (no dangling “·”). Motion unchanged (existing ≤250ms page fade, off with reduced motion). 3 new tests + smoke (too small, bad monthly, Enter, 320px amount step). Mobbin still needs a paid plan. Next: Friday review — or a new feature's M1 if a build run comes first.
+- 2026-12-09 — Feature 5 "Practice with real research" M1: `lib/practice.ts` + 12 tests — grade questions (only where the plain rule from "How it measures up" gives the research's grade), pair questions (direction-aware, skips near-ties), risk questions (one bear line among two bull lines), a round builder (mix of kinds, no repeats, no two same grade answers in a row, seen-lately last, works with one report), progress on the device; full-screen `#/practice` reusing the lesson player — answer → feedback with the report's ruler → results that open the exact spot in the research; Learn card with last round. Smoke: whole round, results links, remembered, Esc, 320px. Next: M2 more question kinds + practise your misses.
