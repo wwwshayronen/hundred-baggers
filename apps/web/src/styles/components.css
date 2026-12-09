@@ -898,7 +898,15 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .sim-plan .chip { gap: 6px; }
 .sim-plan .btn.small { min-height: 44px; padding: 0 14px; }
 @media (hover: hover) { .plan-line:hover { background: var(--surface-3); } .plan-preset:hover { border-color: var(--accent); } }
-.plan-sub .nowrap { white-space: nowrap; }
+.plan-sub-2 { margin-top: 0; }
+.plan-each.plan-error { color: var(--ok); }
+.plan-math > div { flex-wrap: nowrap; align-items: center; }
+.plan-math dt .faint { display: block; font-size: 13px; margin-top: 1px; }
+.plan-math dd { text-align: right; white-space: nowrap; }
+.plan-math dt { min-width: 0; }
+.plan-math > .plan-math-win { flex-direction: column; align-items: flex-start; gap: 6px; }
+.plan-math-win dd { text-align: left; font-size: 20px; }
+.plan .lesson-page form { display: contents; }
 
 /* Your money plan — "ready now?" check-in on Today */
 .plan-recheck-steps { list-style: none; margin: 10px 0 0; padding: 0 0 0 52px; display: flex; flex-direction: column; gap: 6px; }

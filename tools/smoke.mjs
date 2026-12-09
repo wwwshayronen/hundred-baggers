@@ -1017,7 +1017,7 @@ if (notifyLabel === 'Blocked') {
   await page.getByRole('heading', { name: 'Before any money goes in' }).waitFor();
   if (await page.locator('.tabbar').count()) errors.push('plan: tab bar shown in the plan');
   if (!(await page.getByRole('button', { name: /Answer all 4/ }).isDisabled())) errors.push('plan: could continue without answers');
-  for (const q of ['Do you have a safety cushion?', 'Is any expensive debt paid off?', 'Can this money stay put for 10 years or more?']) {
+  for (const q of ['Do you have a safety cushion?', 'Are you free of expensive debt?', 'Can this money stay put for 10 years or more?']) {
     await page.getByRole('radiogroup', { name: q }).getByRole('radio', { name: 'Yes' }).click();
   }
   // Keyboard: arrow keys move within a question like native radios
@@ -1033,23 +1033,41 @@ if (notifyLabel === 'Blocked') {
   if (!(await page.getByRole('button', { name: 'Type an amount' }).isDisabled())) errors.push('plan: could continue without an amount');
   await page.getByLabel('Money set aside for your 10').fill('abc');
   await page.getByText('Type a number, like 5000 or 5k.').waitFor();
-  await page.getByRole('button', { name: '$5,000' }).click();
+  if ((await page.getByLabel('Money set aside for your 10').getAttribute('aria-invalid')) !== 'true') errors.push('plan M4: unreadable amount not marked invalid');
+  // Too small to split ten ways: say so instead of "About $1 per stock"
+  await page.getByLabel('Money set aside for your 10').fill('5');
+  await page.getByText(/too small to buy — try at least \$100/).waitFor();
+  if (!(await page.getByRole('button', { name: 'Try a bigger amount' }).isDisabled())) errors.push('plan M4: could continue with $5 for 10 stocks');
+  if ((await page.locator('.plan-presets button').allTextContents()).join(' ') !== '$1K $5K $10K $25K') errors.push('plan M4: quick amounts not in one style');
+  await page.getByRole('button', { name: '$5K' }).click();
   await page.getByText(/About \$500 per stock/).waitFor();
+  // The optional monthly amount is checked too (it used to turn junk into $0 silently)
+  await page.getByLabel(/Added every month/).fill('two hundred');
+  await page.getByText('Type a number, like 200 — or leave it empty.').waitFor();
+  if (!(await page.getByRole('button', { name: 'Check the monthly amount' }).isDisabled())) errors.push('plan M4: could continue with an unreadable monthly amount');
   await page.getByLabel(/Added every month/).fill('200');
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/plan-amount.png` });
-  await page.getByRole('button', { name: 'See my plan' }).click();
+  await page.setViewportSize({ width: 320, height: 640 });
+  const wideAmount = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wideAmount > 321) errors.push(`plan M4: amount step is ${wideAmount}px wide at 320px`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Enter in the amount field moves on, like a form
+  await page.getByLabel(/Added every month/).press('Enter');
   await page.getByRole('heading', { name: 'Your plan for the 10' }).waitFor();
   await page.getByText('Ready — start small').waitFor();
   await page.getByText(/one more stock about every 3 months/).waitFor();
   await page.getByText(/You already own 6 of 10/).waitFor();
   await page.getByText('$500 → $50,000').waitFor();
+  await page.getByText('−$250').waitFor();
+  await page.getByText('+$200', { exact: true }).waitFor();
   await page.getByRole('checkbox', { name: 'I keep the 10 about the same size' }).click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/plan-summary.png`, fullPage: true });
   await page.setViewportSize({ width: 320, height: 640 });
   const wide = await page.evaluate(() => document.documentElement.scrollWidth);
   if (wide > 321) errors.push(`plan: summary is ${wide}px wide at 320px`);
+  await page.screenshot({ path: `${out}/plan-summary-320.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: 'Save my plan' }).click();
   await page.getByRole('heading', { name: 'My 10' }).waitFor();
@@ -1062,7 +1080,7 @@ if (notifyLabel === 'Blocked') {
   await page.getByRole('heading', { name: 'Your plan for the 10' }).waitFor();
   await page.getByRole('button', { name: 'Done' }).waitFor();
   await page.getByRole('button', { name: 'Change answers' }).click();
-  await page.getByRole('radiogroup', { name: 'Is any expensive debt paid off?' }).getByRole('radio', { name: 'Not yet' }).click();
+  await page.getByRole('radiogroup', { name: 'Are you free of expensive debt?' }).getByRole('radio', { name: 'Not yet' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'See my plan' }).click();
   await page.getByText('A step or two first').waitFor();

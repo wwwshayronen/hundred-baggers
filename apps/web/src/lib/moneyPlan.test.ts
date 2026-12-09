@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  addPlanNote, amountIssue, buyAmountCopy, makePlan, markChecked, needMoneyNote, newerPlan, planNudge, recheckCopy, recheckDue, simFromPlan, simMatchesPlan, monthsPerStock, pacingLine, parseAmount, perStock, planProgress, readiness, readPlan, slotMath,
+  AMOUNT_PRESETS, READINESS_COPY, addPlanNote, amountIssue, monthlyIssue, presetLabel, buyAmountCopy, makePlan, markChecked, needMoneyNote, newerPlan, planNudge, recheckCopy, recheckDue, simFromPlan, simMatchesPlan, monthsPerStock, pacingLine, parseAmount, perStock, planProgress, readiness, readPlan, slotMath,
 } from './moneyPlan.ts';
 
 const all = (a: 'yes' | 'no' | 'unsure') => ({ cushion: a, debt: a, horizon: a, stomach: a });
@@ -43,6 +43,9 @@ describe('moneyPlan', () => {
     expect(amountIssue(0)).toBe('empty');
     expect(amountIssue(5000)).toBeNull();
     expect(amountIssue(20_000_000)).toBe('too-big');
+    expect(amountIssue(5)).toBe('too-small');
+    expect(amountIssue(99)).toBe('too-small');
+    expect(amountIssue(100)).toBeNull();
   });
 
   it('splits into about a tenth each, rounded to friendly numbers', () => {
@@ -54,7 +57,7 @@ describe('moneyPlan', () => {
   });
 
   it('shows what one slot can lose and win', () => {
-    expect(slotMath(5000)).toEqual({ each: 500, worstOne: 500, oneHundredBagger: 50_000, wholeIf100: 54_500 });
+    expect(slotMath(5000)).toEqual({ each: 500, halved: 250, worstOne: 500, oneHundredBagger: 50_000, wholeIf100: 54_500 });
   });
 
   it('paces new stocks from the monthly top-up', () => {
@@ -190,5 +193,25 @@ describe('money plan M3: follows you, checks in', () => {
     expect(readPlan(JSON.parse(JSON.stringify(c)))?.checkedAt).toBe('2026-12-02T00:00:00.000Z');
     expect(readPlan({ ...c, checkedAt: 'nope' })?.checkedAt).toBeUndefined();
     expect(readPlan({ ...c, savedAt: 'nope' })).toBeNull();
+  });
+});
+
+describe('money plan polish', () => {
+  it('monthly top-up: blank is fine, junk and huge amounts are flagged', () => {
+    expect(monthlyIssue('')).toBeNull();
+    expect(monthlyIssue('  ')).toBeNull();
+    expect(monthlyIssue('200')).toBeNull();
+    expect(monthlyIssue('$1.5k')).toBeNull();
+    expect(monthlyIssue('two hundred')).toBe('unreadable');
+    expect(monthlyIssue('-50')).toBe('unreadable');
+    expect(monthlyIssue('500k')).toBe('too-big');
+  });
+  it('quick amounts share one style', () => {
+    expect(AMOUNT_PRESETS.map(presetLabel)).toEqual(['$1K', '$5K', '$10K', '$25K']);
+    expect(presetLabel(1500)).toBe('$1,500');
+  });
+  it('readiness copy reflects the person’s own answers and never tells them what to do', () => {
+    for (const c of Object.values(READINESS_COPY)) expect(c.body).not.toMatch(/\byou should\b|\bbuy\b/i);
+    expect(READINESS_COPY.ready.body).toContain('By your own answers');
   });
 });

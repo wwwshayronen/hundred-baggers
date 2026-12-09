@@ -30,8 +30,8 @@ export const READY_CHECKS: readonly ReadyCheck[] = [
   },
   {
     id: 'debt',
-    question: 'Is any expensive debt paid off?',
-    hint: 'Credit cards, overdrafts, payday or store loans — anything costing more than about 8% a year',
+    question: 'Are you free of expensive debt?',
+    hint: 'Credit cards, overdrafts, payday or store loans — anything over about 8% a year. No debt at all is a yes.',
     todo: {
       title: 'Pay off expensive debt first',
       body: 'Clearing a card that charges 20% a year is a sure 20% “return”. No stock can promise that — and small stocks can fall while the interest keeps growing.',
@@ -77,17 +77,17 @@ export const READINESS_COPY: Record<Exclude<Readiness, 'unanswered'>, { tone: 'g
   ready: {
     tone: 'good',
     title: 'You’re in a good place to start',
-    body: 'Cushion in place, no expensive debt, money that can wait, and the stomach for drops. Now: how much?',
+    body: 'By your own answers: a cushion in place, no expensive debt, money that can wait, and the stomach for drops.',
   },
   'start-small': {
     tone: 'good',
     title: 'Ready — start small',
-    body: 'The basics are in place. Drops will happen, so begin with an amount you could see halved and still sleep.',
+    body: 'By your own answers the basics are in place. Drops will happen, so many people begin with an amount they could see halved and still sleep.',
   },
   'not-yet': {
     tone: 'ok',
     title: 'A step or two first',
-    body: 'That’s common, and it’s the smart order. You can still make your plan now — it’ll be ready when you are.',
+    body: 'That’s common — most money guides put these steps before investing. You can still make your plan now; it’ll be ready when you are.',
   },
 };
 
@@ -102,6 +102,8 @@ export const RULES: readonly { id: RuleId; label: string }[] = [
 export const DEFAULT_RULES: readonly RuleId[] = ['explain', 'no-panic', 'no-borrow'];
 
 export const AMOUNT_PRESETS: readonly number[] = [1_000, 5_000, 10_000, 25_000];
+/** Below this, a tenth per stock is too small to buy (about $10). */
+export const MIN_TOTAL = 100;
 export const MAX_TOTAL = 10_000_000;
 export const MAX_MONTHLY = 100_000;
 
@@ -128,12 +130,26 @@ export function parseAmount(raw: string): number | null {
   return Number.isFinite(n) ? Math.round(n) : null;
 }
 
-export type AmountIssue = 'empty' | 'too-big' | null;
+export type AmountIssue = 'empty' | 'too-small' | 'too-big' | null;
 export function amountIssue(total: number | null): AmountIssue {
   if (!total || total <= 0) return 'empty';
+  if (total < MIN_TOTAL) return 'too-small';
   if (total > MAX_TOTAL) return 'too-big';
   return null;
 }
+
+/** The optional monthly top-up: blank is fine (none); anything typed must be readable and sensible. */
+export type MonthlyIssue = 'unreadable' | 'too-big' | null;
+export function monthlyIssue(raw: string): MonthlyIssue {
+  if (!raw.trim()) return null;
+  const n = parseAmount(raw);
+  if (n === null) return 'unreadable';
+  if (n > MAX_MONTHLY) return 'too-big';
+  return null;
+}
+
+/** "$1K", "$5K", "$10K", "$25K" — one style for every quick amount. */
+export const presetLabel = (n: number) => (n >= 1_000 && n % 1_000 === 0 ? `$${n / 1_000}K` : money(n, { compact: false }));
 
 /** About a tenth each, rounded to something a person would actually type at a broker. */
 export function perStock(total: number): number {
@@ -155,7 +171,7 @@ export function monthsPerStock(total: number, monthly: number): number | null {
 /** The honest math of one slot: what one stock can lose, and what one 100-bagger would be worth. */
 export function slotMath(total: number) {
   const each = perStock(total);
-  return { each, worstOne: each, oneHundredBagger: each * 100, wholeIf100: total - each + each * 100 };
+  return { each, halved: Math.round(each / 2), worstOne: each, oneHundredBagger: each * 100, wholeIf100: total - each + each * 100 };
 }
 
 /** Owned stocks already "use" part of the plan (each about one share of it). */

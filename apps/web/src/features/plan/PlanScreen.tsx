@@ -4,7 +4,7 @@ import { href, navigate } from '../../app/router.ts';
 import { money } from '../../lib/format.ts';
 import {
   AMOUNT_PRESETS, DEFAULT_RULES, PLAN_STEPS, READINESS_COPY, READY_ANSWERS, READY_CHECKS, RULES, SMALL_BUY, STEP_NAME,
-  RECHECK_DAYS, amountIssue, makePlan, recheckDue, pacingLine, parseAmount, perStock, readiness, slotMath, type MoneyPlan, type ReadyAnswer, type ReadyId, type RuleId,
+  MIN_TOTAL, RECHECK_DAYS, amountIssue, monthlyIssue, presetLabel, makePlan, recheckDue, pacingLine, parseAmount, perStock, readiness, slotMath, type MoneyPlan, type ReadyAnswer, type ReadyId, type RuleId,
 } from '../../lib/moneyPlan.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
@@ -42,6 +42,8 @@ function PlanFlow({ saved, recheck }: { saved: MoneyPlan | null; recheck: boolea
   const total = parseAmount(amountText);
   const monthly = parseAmount(monthlyText) ?? 0;
   const issue = amountIssue(total);
+  const monthlyBad = monthlyIssue(monthlyText);
+  const unreadable = !!amountText.trim() && total === null;
   const answered = READY_CHECKS.filter((c) => ready[c.id]).length;
   const plan = useMemo(() => (total && !issue ? makePlan({ ready, total, monthly, rules }) : null), [ready, total, issue, monthly, rules]);
   const dirty = !saved || !plan || JSON.stringify({ ...saved, savedAt: '' }) !== JSON.stringify({ ...plan, savedAt: '' });
@@ -81,7 +83,11 @@ function PlanFlow({ saved, recheck }: { saved: MoneyPlan | null; recheck: boolea
 
   const primary =
     page === 'ready' ? { label: answered < READY_CHECKS.length ? `Answer all 4 · ${answered} done` : 'Continue', disabled: answered < READY_CHECKS.length, onClick: () => go(1) }
-    : page === 'amount' ? { label: issue === 'empty' ? 'Type an amount' : issue === 'too-big' ? 'That’s more than this plan handles' : 'See my plan', disabled: !!issue, onClick: () => go(2) }
+    : page === 'amount' ? {
+      label: issue === 'empty' ? 'Type an amount' : issue === 'too-small' ? 'Try a bigger amount' : issue === 'too-big' ? 'That’s more than this plan handles'
+        : monthlyBad ? 'Check the monthly amount' : 'See my plan',
+      disabled: !!issue || !!monthlyBad, onClick: () => go(2),
+    }
     : { label: saved && !dirty ? 'Done' : 'Save my plan', disabled: !plan, onClick: save };
 
   return (
@@ -125,7 +131,8 @@ function PlanFlow({ saved, recheck }: { saved: MoneyPlan | null; recheck: boolea
         )}
 
         {page === 'amount' && (
-          <>
+          <form noValidate onSubmit={(e) => { e.preventDefault(); if (!primary.disabled) primary.onClick(); }}>
+            <button type="submit" hidden tabIndex={-1} aria-hidden="true" />
             <div className="eyebrow lesson-eyebrow">Your money plan</div>
             <h1 ref={headingRef} tabIndex={-1} className="lesson-title">How much for your 10?</h1>
             <p className="muted plan-lead">
@@ -140,20 +147,22 @@ function PlanFlow({ saved, recheck }: { saved: MoneyPlan | null; recheck: boolea
               <div className="plan-money">
                 <span aria-hidden="true">$</span>
                 <input id="plan-total" className="input num" inputMode="decimal" autoComplete="off" placeholder="5,000"
-                  aria-describedby="plan-total-help" value={amountText} onChange={(e) => setAmountText(e.target.value)} />
+                  aria-describedby="plan-total-help" aria-invalid={unreadable || issue === 'too-small' || issue === 'too-big'} value={amountText} onChange={(e) => setAmountText(e.target.value)} />
               </div>
               <div className="plan-presets" role="group" aria-label="Quick amounts">
                 {AMOUNT_PRESETS.map((n) => (
                   <button key={n} type="button" className={`chip plan-preset${total === n ? ' on' : ''}`} aria-pressed={total === n} onClick={() => setAmountText(toText(n))}>
-                    {money(n)}
+                    {presetLabel(n)}
                   </button>
                 ))}
               </div>
-              <p id="plan-total-help" className="plan-each" aria-live="polite">
+              <p id="plan-total-help" className={`plan-each${unreadable || issue === 'too-small' || issue === 'too-big' ? ' plan-error' : ''}`} aria-live="polite">
                 {total && !issue ? (
                   <>About <b className="num">{usd(perStock(total))}</b> per stock — a tenth each.</>
                 ) : issue === 'too-big' ? 'That’s more than this plan is built for — try a smaller number.'
-                  : amountText.trim() && total === null ? 'Type a number, like 5000 or 5k.' : 'Each stock gets about a tenth.'}
+                  : unreadable ? 'Type a number, like 5000 or 5k.'
+                  : issue === 'too-small' ? `A tenth of that is too small to buy — try at least ${usd(MIN_TOTAL)}.`
+                  : 'Each stock gets about a tenth.'}
               </p>
               {total && !issue && perStock(total) < SMALL_BUY && (
                 <p className="sell-note"><Icon name="info" size={16} /><span>Small buys are fine — check your broker has no fee per trade and lets you buy part of a share, or fees eat the gains.</span></p>
@@ -164,10 +173,15 @@ function PlanFlow({ saved, recheck }: { saved: MoneyPlan | null; recheck: boolea
               <div className="plan-money">
                 <span aria-hidden="true">$</span>
                 <input id="plan-monthly" className="input num" inputMode="decimal" autoComplete="off" placeholder="0"
-                  value={monthlyText} onChange={(e) => setMonthlyText(e.target.value)} />
+                  aria-describedby="plan-monthly-help" aria-invalid={!!monthlyBad} value={monthlyText} onChange={(e) => setMonthlyText(e.target.value)} />
               </div>
+              <p id="plan-monthly-help" className={`plan-each${monthlyBad ? ' plan-error' : ''}`} aria-live="polite">
+                {monthlyBad === 'unreadable' ? 'Type a number, like 200 — or leave it empty.'
+                  : monthlyBad === 'too-big' ? 'That’s more than this plan is built for — try a smaller number.'
+                  : 'Leave empty if you’ll add money now and then instead.'}
+              </p>
             </div>
-          </>
+          </form>
         )}
 
         {page === 'plan' && plan && (
@@ -217,7 +231,8 @@ function PlanSummary({ plan, owned, headingRef, rules, onToggleRule, onEdit }: {
           <div>
             <h2 id="plan-each-head" className="faint plan-card-label">Each stock</h2>
             <div className="plan-big num">{usd(m.each)}</div>
-            <p className="muted plan-sub"><span className="num">{usd(plan.total)}</span> for your 10{plan.monthly > 0 && <> · <span className="num nowrap">+{usd(plan.monthly)} a month</span></>}</p>
+            <p className="muted plan-sub"><span className="num">{usd(plan.total)}</span> for your 10</p>
+            {plan.monthly > 0 && <p className="muted plan-sub plan-sub-2"><span className="num">+{usd(plan.monthly)}</span> added each month</p>}
           </div>
           <button type="button" className="btn small ghost" onClick={() => onEdit(1)} aria-label="Change the amount">Change</button>
         </div>
@@ -230,10 +245,11 @@ function PlanSummary({ plan, owned, headingRef, rules, onToggleRule, onEdit }: {
       <section aria-labelledby="plan-math-head">
         <h2 id="plan-math-head" className="label-s">The honest math of one stock</h2>
         <dl className="plan-math">
-          <div><dt>If it goes to zero</dt><dd className="tone-text-bad"><span className="num">−{usd(m.worstOne)}</span></dd></div>
-          <div><dt>If it becomes a 100-bagger</dt><dd className="tone-text-good"><span className="num">{usd(m.each)} → {usd(m.oneHundredBagger)}</span></dd></div>
+          <div><dt>If it halves<span className="faint">Common, even for winners</span></dt><dd className="tone-text-bad"><span className="num">−{usd(m.halved)}</span></dd></div>
+          <div><dt>If it goes to zero<span className="faint">It happens to small companies</span></dt><dd className="tone-text-bad"><span className="num">−{usd(m.worstOne)}</span></dd></div>
+          <div className="plan-math-win"><dt>If it becomes a 100-bagger<span className="faint">Rare — and usually over 10+ years</span></dt><dd className="tone-text-good"><span className="num">{usd(m.each)} → {usd(m.oneHundredBagger)}</span></dd></div>
         </dl>
-        <p className="faint plan-foot">That’s why the 10 are equal: losing one costs a tenth, and one big winner can carry the rest. Most picks won’t be 100-baggers.</p>
+        <p className="faint plan-foot">That’s why the 10 are equal: losing one costs a tenth, and one big winner can carry the rest. Most picks won’t be 100-baggers, and the ones that do usually halve along the way.</p>
         <a className="sell-link" href={href({ name: 'simulate' })}>
           <span style={{ flex: 1, minWidth: 0 }}><b>See what 10 stocks could become</b><span className="faint">Best, mediocre and worst cases in the simulator</span></span>
           <Icon name="chevron" size={16} />
