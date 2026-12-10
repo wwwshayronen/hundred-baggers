@@ -37,7 +37,7 @@ export function TodayPracticeCard({ report }: { report: Report }) {
           </ul>
         </div>
       )}
-      <p className="faint next-lesson-meta">About 2 min · nothing is graded but you</p>
+      <p className="faint next-lesson-meta">About 2 min · only you see your score</p>
       <div className="row" style={{ gap: 8 }}>
         <a className="btn primary" style={{ flex: 1 }} href={href({ name: 'practice', lead: report.id })}>Practice on {report.ticker}</a>
         <button

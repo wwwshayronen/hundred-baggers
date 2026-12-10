@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Report } from '@hb/shared';
 import { demoReport, demoTide } from '../api/demoData.ts';
-import { buildRound, checkQuestions, cleanPractice, emptyPractice, isAbout, LEAD_QUESTIONS, leadQuestions, mergePractice, offerTodayPractice, questionsOn, samePractice, MIN_LEAD, type PracticeProgress, engineQuestions, gradeQuestions, gradeRule, MIN_ROUND, pairQuestions, readPractice, recordRound, resetPracticeCache, riskQuestions, rightAnswerLine, roundVerdict, ROUND_SIZE, seeded, skillName, weakness, weakSkills } from './practice.ts';
+import { buildRound, checkQuestions, cleanPractice, emptyPractice, isAbout, LEAD_QUESTIONS, leadQuestions, mergePractice, offerTodayPractice, questionsOn, samePractice, MIN_LEAD, type PracticeProgress, engineQuestions, gradeQuestions, gradeRule, MIN_ROUND, pairQuestions, readPractice, recordRound, resetPracticeCache, riskQuestions, rightAnswerLine, roundVerdict, yourAnswerLine, practiceKey, ROUND_SIZE, seeded, skillName, weakness, weakSkills } from './practice.ts';
 
 const mem = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = {
@@ -305,5 +305,40 @@ describe('merging practice from two devices', () => {
   it('reads a saved last pick and ignores a broken one', () => {
     expect(cleanPractice({ lastLead: 'r1' }).lastLead).toBe('r1');
     expect(cleanPractice({ lastLead: 42 }).lastLead).toBeUndefined();
+  });
+});
+
+describe('polish: what you said, keyboard', () => {
+  it('names a wrong pick on the results, and nothing for a right one', () => {
+    const g = gradeQuestions(demoReport)[0]!;
+    const right = g.options.findIndex((o) => o.correct);
+    const wrong = g.options.findIndex((o) => !o.correct);
+    expect(yourAnswerLine(g, right)).toBeUndefined();
+    expect(yourAnswerLine(g, null)).toBeUndefined();
+    expect(yourAnswerLine(g, wrong)).toBe(`You said ${g.options[wrong]!.text}`);
+    const r = riskQuestions(demoReport, seeded(1))[0]!;
+    expect(yourAnswerLine(r, r.options.findIndex((o) => !o.correct))).toBe('You picked a reason it could win');
+    const p = pairQuestions(demoReport, demoTide)[0]!;
+    const pw = p.options.findIndex((o) => !o.correct);
+    expect(yourAnswerLine(p, pw)).toBe(`You picked ${p.options[pw]!.text}`);
+    const c = engineQuestions(demoReport).find((q) => q.skill === 'compound')!;
+    expect(yourAnswerLine(c, c.options.findIndex((o) => !o.correct))).toMatch(/^You said about ×/);
+  });
+
+  it('A/B/C or 1/2/3 pick, Enter moves on only after answering, modifiers and typing are left alone', () => {
+    expect(practiceKey({ key: 'b' }, 3, false, false)).toEqual({ pick: 1 });
+    expect(practiceKey({ key: 'C' }, 3, false, false)).toEqual({ pick: 2 });
+    expect(practiceKey({ key: '1' }, 2, false, true)).toEqual({ pick: 0 });
+    expect(practiceKey({ key: 'c' }, 2, false, false)).toBeNull(); // only two answers
+    expect(practiceKey({ key: 'a' }, 3, true, true)).toBeNull(); // the first answer counts
+    expect(practiceKey({ key: 'a', metaKey: true }, 3, false, false)).toBeNull();
+    expect(practiceKey({ key: 'Enter' }, 3, false, true)).toBeNull();
+    expect(practiceKey({ key: 'Enter' }, 3, true, true)).toBe('next');
+    expect(practiceKey({ key: 'Enter' }, 3, true, false)).toBeNull(); // a focused link or button does its own thing
+  });
+
+  it('engine 2 asks about the price moving, not "if that happens"', () => {
+    const q = engineQuestions(demoReport).find((x) => x.skill === 'engine2');
+    if (q) expect(q.prompt).toMatch(/If the price moves there/);
   });
 });

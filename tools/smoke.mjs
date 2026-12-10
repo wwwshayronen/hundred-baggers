@@ -1241,6 +1241,8 @@ if (notifyLabel === 'Blocked') {
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('hb.practice') || 'null'));
   if (saved?.rounds !== 1 || saved?.recent?.length !== 5) errors.push('practice: round not remembered');
   const missedRows = await page.locator('.practice-row.bad').count();
+  // M4: each missed row says what you answered
+  if ((await page.locator('.practice-row.bad .practice-said').count()) !== missedRows) errors.push('practice M4: a missed row does not say what you answered');
   if (missedRows) {
     // "Practice what you missed": a round that opens with the missed skills
     await page.getByText(/Your next rounds lean on/).waitFor();
@@ -1275,6 +1277,50 @@ if (notifyLabel === 'Blocked') {
   await page.evaluate(() => window.scrollBy(0, -80));
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/practice-card.png` });
+}
+
+// Practice polish (M4): keyboard (A/B/C + Enter), the question number for screen readers, reduced motion
+{
+  // A desktop with a real keyboard and mouse (the phone context has a coarse pointer), reduced motion on
+  const dctx = await browser.newContext({ viewport: { width: 1024, height: 800 }, reducedMotion: 'reduce' });
+  // Same device state as the phone (demo on, intro seen, course done) — copied in before the app starts
+  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+  await dctx.addInitScript((json) => { for (const [k, v] of Object.entries(JSON.parse(json))) localStorage.setItem(k, v); }, stored);
+  const dpage = await dctx.newPage();
+  dpage.on('pageerror', (e) => errors.push(`practice M4 (desktop): ${e.message}`));
+  await dpage.goto(`${url}/#/practice`);
+  await dpage.locator('.practice-prompt').waitFor();
+  await dpage.locator('.skeleton').waitFor({ state: 'detached' });
+  if (!/^Question 1 of 5: /.test((await dpage.locator('.practice-prompt').textContent()) ?? '')) errors.push('practice M4: heading does not say which question it is');
+  if (!(await dpage.locator('.practice-keys').isVisible())) errors.push('practice M4: no keyboard hint on a desktop');
+  let benchChecked = false;
+  for (let n = 0; n < 4; n++) {
+    await dpage.keyboard.press('a');
+    await dpage.locator('.lesson-feedback').waitFor();
+    if ((await dpage.locator('.lesson-option[aria-pressed="true"]').count()) !== 1) errors.push(`practice M4: "A" did not pick an answer (question ${n + 1})`);
+    if (n === 0) await dpage.screenshot({ path: `${out}/practice-keyboard.png` });
+    if (await dpage.locator('[aria-live] .practice-bench').count()) errors.push('practice M4: the ruler is inside the live region');
+    if (!benchChecked && (await dpage.locator('.practice-bench').count())) {
+      benchChecked = true;
+      const anim = await dpage.locator('.practice-bench').evaluate((el) => getComputedStyle(el).animationName);
+      if (anim !== 'none') errors.push(`practice M4: the ruler animates with reduced motion (${anim})`);
+    }
+    await dpage.keyboard.press('b'); // the first answer counts
+    if ((await dpage.locator('.lesson-option[aria-pressed="true"]').count()) !== 1) errors.push('practice M4: a second key changed the answer');
+    await dpage.keyboard.press('Enter');
+    await dpage.locator(`.lesson-progress[aria-valuenow="${n + 2}"]`).waitFor({ timeout: 3000 }).catch(() => errors.push(`practice M4: Enter did not move on from question ${n + 1}`));
+    if (!/^Question \d of 5: /.test((await dpage.evaluate(() => document.activeElement?.textContent)) ?? '')) errors.push(`practice M4: focus not on the next question (${n + 2})`);
+  }
+  await dpage.keyboard.press('Escape');
+  await dpage.locator('section.practice-card').waitFor();
+  await dctx.close();
+}
+{
+  await page.goto(`${url}/#/practice`);
+  await page.locator('.practice-prompt').waitFor();
+  if (await page.locator('.practice-keys').isVisible()) errors.push('practice M4: keyboard hint shown on a phone');
+  await page.keyboard.press('Escape');
+  await page.locator('section.practice-card').waitFor();
 }
 
 // Practice on today's pick (M3): Today offers a round that opens with today's report, once per pick

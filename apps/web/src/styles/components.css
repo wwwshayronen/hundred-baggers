@@ -960,3 +960,13 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .today-practice-asks > span { display: block; font-size: 12px; margin-bottom: 6px; }
 .today-practice-skills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .today-practice-skills li { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; background: var(--surface-3); color: var(--muted); }
+/* Practice polish: what you said on a missed row; keyboard hint only where there is a keyboard; calm motion */
+.practice-row .practice-said { display: block; font-size: 13px; margin-top: 4px; color: var(--bad); font-weight: 500; }
+.practice-keys { display: none; margin: 0 0 10px; text-align: center; font-size: 12px; color: var(--faint); }
+.practice-keys kbd {
+  display: inline-block; min-width: 20px; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--muted); font: 600 11px/16px inherit; font-family: inherit;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 600px) { .practice-keys { display: block; } }
+@media (prefers-reduced-motion: reduce) { .practice-bench, .practice-score { animation: none; } }
+.practice-row-mark { align-self: flex-start; margin-top: 1px; }

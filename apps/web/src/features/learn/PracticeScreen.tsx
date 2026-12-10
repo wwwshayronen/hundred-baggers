@@ -3,7 +3,7 @@ import type { Report } from '@hb/shared';
 import { api } from '../../api/index.ts';
 import { href, navigate } from '../../app/router.ts';
 import { findTerm } from '../../lib/learn.ts';
-import { buildRound, isAbout, MIN_ROUND, readPractice, recordRound, rightAnswerLine, roundVerdict, skillName, type PracticeQuestion } from '../../lib/practice.ts';
+import { buildRound, isAbout, MIN_ROUND, practiceKey, readPractice, recordRound, rightAnswerLine, roundVerdict, skillName, yourAnswerLine, type PracticeQuestion } from '../../lib/practice.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Benchmark } from '../report/Benchmark.tsx';
 
@@ -126,7 +126,26 @@ function Round({ questions, onAgain, focus, lead }: { questions: PracticeQuestio
     setDone(true);
   };
 
-  if (done) return <Results questions={questions} results={results} onAgain={onAgain} headingRef={headingRef} misses={misses} lead={lead} />;
+  // A/B/C (or 1/2/3) answers, Enter moves on — links and other buttons keep their own keys.
+  const keys = useRef({ pick, next, options: q.options.length, answered: picked !== null, done });
+  keys.current = { pick, next, options: q.options.length, answered: picked !== null, done };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const k = keys.current;
+      if (k.done || e.defaultPrevented) return;
+      const t = e.target instanceof Element ? e.target : null;
+      if (t?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      const onOption = !t?.closest('a, button') || !!t.closest('.lesson-option');
+      const act = practiceKey(e, k.options, k.answered, onOption);
+      if (!act) return;
+      e.preventDefault();
+      if (act === 'next') k.next(); else k.pick(act.pick);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  if (done) return <Results questions={questions} results={results} picks={picks} onAgain={onAgain} headingRef={headingRef} misses={misses} lead={lead} />;
 
   const right = picked !== null && !!q.options[picked]?.correct;
   const answer = q.options.find((o) => o.correct)!;
@@ -144,13 +163,13 @@ function Round({ questions, onAgain, focus, lead }: { questions: PracticeQuestio
 
       <div className="lesson-page" key={i}>
         <div className="eyebrow lesson-eyebrow">{focus.includes(q.skill) ? <span className="practice-tag">A skill you missed</span> : lead && isAbout(q, lead) ? <span className="practice-tag">Today’s pick</span> : null}{q.eyebrow}</div>
-        <h1 ref={headingRef} tabIndex={-1} className="lesson-title practice-prompt">{q.prompt}</h1>
+        <h1 ref={headingRef} tabIndex={-1} className="lesson-title practice-prompt"><span className="sr-only">Question {i + 1} of {total}: </span>{q.prompt}</h1>
         <div className={`lesson-options${SIDE_BY_SIDE(q) ? ' practice-grades' : ''}`} role="group" aria-label="Answers">
           {q.options.map((o, n) => {
             const chosen = picked === n;
             const tone = picked === null ? '' : o.correct ? 'good' : chosen ? 'bad' : '';
             return (
-              <button key={o.text} className={`lesson-option ${tone}`} aria-pressed={chosen}
+              <button key={o.text} className={`lesson-option ${tone}`} aria-pressed={chosen} aria-keyshortcuts={`${String.fromCharCode(65 + n)} ${n + 1}`}
                 disabled={picked !== null && !chosen && !o.correct} onClick={() => pick(n)}>
                 <span className="lesson-option-mark" aria-hidden="true">
                   {tone === 'good' ? <Icon name="check" size={14} strokeWidth={2.4} /> : tone === 'bad' ? <Icon name="x" size={14} strokeWidth={2.4} /> : String.fromCharCode(65 + n)}
@@ -173,18 +192,22 @@ function Round({ questions, onAgain, focus, lead }: { questions: PracticeQuestio
               {q.kind !== 'grade' && q.detail && <span className="practice-detail">{q.kind === 'check' ? `The research: ${q.detail}` : q.detail}</span>}
             </div>
           )}
-          {picked !== null && q.metric && (
-            <div className="practice-bench"><Benchmark metric={q.metric} ticker={q.see.ticker} /></div>
-          )}
-          {picked !== null && q.kind !== 'grade' && term && (
-            <a className="lesson-term" href={href({ name: 'learn', term: term.id })}>
-              <Icon name="book" size={16} />More about “{term.title}”
-            </a>
-          )}
         </div>
+        {/* Outside the live region: the ruler is there to look at, not to be read out after every answer. */}
+        {picked !== null && q.metric && (
+          <div className="practice-bench"><Benchmark metric={q.metric} ticker={q.see.ticker} /></div>
+        )}
+        {picked !== null && q.kind !== 'grade' && term && (
+          <a className="lesson-term" href={href({ name: 'learn', term: term.id })}>
+            <Icon name="book" size={16} />More about “{term.title}”
+          </a>
+        )}
       </div>
 
       <footer className="lesson-foot">
+        <p className="practice-keys" aria-hidden="true">
+          {picked === null ? <>Press <kbd>A</kbd>–<kbd>{String.fromCharCode(64 + q.options.length)}</kbd> to answer</> : <>Press <kbd>Enter</kbd> for {i < total - 1 ? 'the next question' : 'your results'}</>}
+        </p>
         <button className="btn primary block" onClick={next} disabled={picked === null}>
           {picked === null ? 'Pick an answer' : i < total - 1 ? 'Next question' : 'See how you did'}
         </button>
@@ -193,8 +216,8 @@ function Round({ questions, onAgain, focus, lead }: { questions: PracticeQuestio
   );
 }
 
-function Results({ questions, results, onAgain, headingRef, misses, lead }: {
-  questions: PracticeQuestion[]; results: boolean[]; onAgain: (focus?: string[]) => void;
+function Results({ questions, results, picks, onAgain, headingRef, misses, lead }: {
+  questions: PracticeQuestion[]; results: boolean[]; picks: (number | null)[]; onAgain: (focus?: string[]) => void;
   headingRef: RefObject<HTMLHeadingElement | null>; misses: boolean; lead?: string;
 }) {
   const onPick = lead ? questions.filter((q) => isAbout(q, lead)) : [];
@@ -246,6 +269,7 @@ function Results({ questions, results, onAgain, headingRef, misses, lead }: {
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span className="sr-only">{results[n] ? 'Right: ' : 'Missed: '}</span>
                     <b>{q.recap}</b>
+                    {!results[n] && yourAnswerLine(q, picks[n] ?? null) && <span className="practice-said">{yourAnswerLine(q, picks[n] ?? null)}</span>}
                     {!results[n] && <span className="muted">{q.rule}</span>}
                   </span>
                   <Icon name="chevron" size={16} />

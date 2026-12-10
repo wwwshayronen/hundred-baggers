@@ -269,7 +269,7 @@ export function engineQuestions(r: Report): PracticeQuestion[] {
         kind: 'engines',
         skill: 'engine2',
         eyebrow: `${r.ticker} · Engine 2: the price investors pay`,
-        prompt: `Investors pay about ${x(now)} ${r.ticker}’s yearly profit today. The research thinks ${x(fair)} would be fair. If that happens, what does it do to your return?`,
+        prompt: `Investors pay about ${x(now)} ${r.ticker}’s yearly profit today. The research thinks ${x(fair)} would be fair. If the price moves there, what does that do to your return?`,
         options: ENGINE2_ANSWERS.map((text, i) => ({ text, correct: i === answer })),
         rule: 'Engine 2 is what investors pay for each dollar of profit. Paying more later multiplies your return; paying less eats into it — even if the business does well.',
         detail: answer === 0 ? `From ${x(now)} to ${x(fair)} adds about ${times(ch)} on top of what the business itself does.`
@@ -461,6 +461,34 @@ const lastAnswer = (qs: PracticeQuestion[], kind: PracticeKind) => {
 };
 
 /** "it’s Strong", "it hurts", "it doesn’t pass", "it’s about ×14" — the right answer inside a sentence. */
+/**
+ * What you answered, for a missed row on the results ("You said Weak", "You picked NWND"). A risk question's options
+ * are long sentences, so a wrong pick there is named for what it was: one of the reasons it could win.
+ */
+export function yourAnswerLine(q: PracticeQuestion, picked: number | null): string | undefined {
+  const o = picked === null ? undefined : q.options[picked];
+  if (!o || o.correct) return undefined;
+  if (q.kind === 'risk') return 'You picked a reason it could win';
+  if (q.kind === 'pair') return `You picked ${o.text}`;
+  return `You said ${o.text.replace(/^About /, 'about ')}`;
+}
+
+/**
+ * Keyboard shortcuts in a round: A/B/C (or 1/2/3) picks an answer, Enter moves on once you've answered.
+ * Returns what a key does, or null to leave it to the browser (typing, modifiers, links and other buttons).
+ */
+export function practiceKey(
+  e: { key: string; altKey?: boolean; ctrlKey?: boolean; metaKey?: boolean; shiftKey?: boolean },
+  options: number, answered: boolean, onOption: boolean,
+): { pick: number } | 'next' | null {
+  if (e.altKey || e.ctrlKey || e.metaKey) return null;
+  if (e.key === 'Enter') return answered && onOption ? 'next' : null;
+  if (answered || e.shiftKey) return null;
+  const k = e.key.toLowerCase();
+  const n = /^[1-9]$/.test(k) ? Number(k) - 1 : /^[a-i]$/.test(k) ? k.charCodeAt(0) - 97 : -1;
+  return n >= 0 && n < options ? { pick: n } : null;
+}
+
 export function rightAnswerLine(text: string): string {
   if (text === 'Passes') return 'it passes';
   if (/^Doesn/.test(text)) return 'it doesn’t pass';

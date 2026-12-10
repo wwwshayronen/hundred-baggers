@@ -23,7 +23,7 @@ export function PracticeCard() {
       <p className="faint practice-card-meta">
         {last
           ? `Last round: ${last.right} of ${last.total} right · ${p.rounds} round${p.rounds === 1 ? '' : 's'} so far`
-          : 'About 2 min · nothing is graded but you'}
+          : 'About 2 min · only you see your score'}
       </p>
       {weak.length > 0 && (
         <p className="practice-card-focus">Next round leans on <b>{weak.map(skillName).join(' and ')}</b> — the ones you’ve missed most.</p>
