@@ -1,0 +1,168 @@
+{
+  "date": "2026-12-10",
+  "picks": [
+    {
+      "groups": ["default"],
+      "pick": {
+        "ticker": "LGCY",
+        "name": "Legacy Education Inc.",
+        "exchange": "NYSE American",
+        "sector": "Healthcare career schools",
+        "why": "America keeps running short of nurses and medical assistants, and this small founder-run school group has grown sales from $31M to $80M in four years while staying debt-free and profitable. The shares (about $8.66) now cost roughly 15× the last year's profit after growth slowed to 3% last quarter and a legal settlement dented profit. The catch: about 80–88% of its money comes from US government student aid, so one rule change in Washington can hurt it badly.",
+        "whatTheyDo": "Runs six trade-school campuses in California (and soon one in Houston) that train people in about a year or two to become nurses, medical assistants, X-ray and ultrasound techs. Students pay tuition, mostly with US government grants and loans.",
+        "oneLiner": "A founder-run chain of nursing and medical-tech schools that tripled in size since 2022, now priced cheaply after a slow quarter, but living almost entirely on federal student aid.",
+        "story": "Legacy Education owns four private colleges: High Desert Medical College (Lancaster, Bakersfield, Temecula), Central Coast College (Salinas), Integrity College of Health (Pasadena) and Contra Costa Medical Career College (Antioch, bought in December 2024). They teach short, hands-on programs: vocational nursing, registered nursing, medical assisting, sonography, MRI and similar jobs that hospitals and clinics struggle to fill. At the end of September 2026 it had a record 3,684 students.\n\nStudents pay because these programs lead quickly to a paying job, often in a hospital near where they live. The founder, LeeAnn Rohmann, started the company in 2009 after years running sales at American Express and CIT's student-loan business, and has chaired it ever since. It listed on the stock market in September 2024 at $4 a share.\n\nWhy it could get much bigger: revenue went from $30.7M in fiscal 2022 to $80.1M in fiscal 2026 (year ends June 30), and profit from $2.3M to $9.1M. The playbook is simple and repeatable: add classroom space, add new programs (three new ones were just approved at Contra Costa), and open or buy campuses in new places. A Houston campus, its first outside California, is due to open around the end of 2026. If it can copy its California schools across Texas and other states, the company could be many times its size.\n\nWhy the market may be missing it: it is a $111M company with almost no analyst coverage, in a sector (for-profit colleges) that many investors avoid on principle after scandals at much bigger chains. The last quarter looked bad on the surface (profit down 60%), but part of that was a one-time $0.7M estimated legal settlement and spending on new space ahead of new students.\n\nThe biggest worry: Washington. In the 2024 tests, 80–88% of each school's revenue came from federal student aid, close to the 90% limit the law allows. New earnings tests for programs (from the 2025 budget law) could cut off aid to programs whose graduates earn too little. Add slowing growth, steady share sales by the founder, insider consulting fees paid to two directors, and weak cash generation last year, and this is a real business with real risk, not a sure thing.",
+        "fitScore": 5.3,
+        "checklist": [
+          { "key": "smallCap", "label": "Small company (under $1B)", "status": "pass", "note": "About $111M market value (12.8M shares at about $8.66, December 9, 2026)." },
+          { "key": "highRoic", "label": "Earns a lot on its money", "status": "pass", "note": "About 19% return on the money tied up in the business in fiscal 2026 by our math from its filings, counting its long rent contracts as debt." },
+          { "key": "runway", "label": "Long runway to grow", "status": "pass", "note": "Shortages of nurses and medical techs are long-lasting, and it is only now leaving California with a first campus in Houston." },
+          { "key": "ownerOperator", "label": "Founders/insiders own a lot", "status": "pass", "note": "The founder-CEO owns about 10% and directors and officers about 17% together, though the CEO sells 5,000 shares most months." },
+          { "key": "valuation", "label": "Reasonable price", "status": "pass", "note": "About 15× the last 12 months' profit, and roughly a fifth of its value is cash." },
+          { "key": "moat", "label": "Hard to copy", "status": "unclear", "note": "Accreditation, state approvals and hospital training partners take years to win, but other career colleges and community colleges compete for the same students." },
+          { "key": "coffeeCan", "label": "Could you hold it 10+ years?", "status": "unclear", "note": "Only if federal student-aid rules stay friendly; a single rule change could cut its revenue sharply." }
+        ],
+        "sections": [
+          { "id": "growth", "verdict": "Fast until recently: sales grew about 27% a year from 2022 to 2026, but only 3% in the latest quarter.", "grade": "ok" },
+          { "id": "profitability", "verdict": "Solid: about $46 of every $100 of tuition is left after teaching costs, and about $11 becomes profit.", "grade": "good" },
+          { "id": "safety", "verdict": "About $21.7M of cash and almost no bank loans, but heavy dependence on federal student aid.", "grade": "ok" },
+          { "id": "price", "verdict": "Cheap on profit (about 15×), but expensive on last year's weak spare cash.", "grade": "ok" },
+          { "id": "owners", "verdict": "Founder-led with insiders owning about 17%, but steady founder selling and consulting fees paid to two directors.", "grade": "ok" }
+        ],
+        "metrics": [
+          {
+            "key": "revenueGrowth",
+            "value": 24.8,
+            "explain": "Sales grew 24.8% to $80.1M in the year to June 2026, helped by more students and the Contra Costa college it bought. But the September 2026 quarter grew only 3.1%.",
+            "series": [
+              { "label": "FY2022", "value": 30700000 },
+              { "label": "FY2023", "value": 35460000 },
+              { "label": "FY2024", "value": 46000316 },
+              { "label": "FY2025", "value": 64168025 },
+              { "label": "FY2026", "value": 80056194 }
+            ]
+          },
+          {
+            "key": "freeCashFlow",
+            "value": 2680000,
+            "explain": "Only about $2.7M of spare cash in the year to June 2026, about $3 of every $100 of sales, down from $6.9M a year earlier, even though profit was $9.1M. Cash was negative $0.9M from operations in the September 2026 quarter. This gap between profit and cash is worth watching (figures from StockAnalysis and the 10-K).",
+            "series": [
+              { "label": "FY2022", "value": 790000 },
+              { "label": "FY2023", "value": 1570000 },
+              { "label": "FY2024", "value": 1230000 },
+              { "label": "FY2025", "value": 6923919 },
+              { "label": "FY2026", "value": 2680000 }
+            ]
+          },
+          {
+            "key": "roic",
+            "value": 18.6,
+            "explain": "For every $100 tied up in the schools, it earned about $19 after tax in fiscal 2026. Our own math from the filings: operating profit after tax divided by equity plus debt and lease obligations, minus cash. Without counting leases it would look higher.",
+            "series": [
+              { "label": "FY2024", "value": 27.0 },
+              { "label": "FY2025", "value": 17.8 },
+              { "label": "FY2026", "value": 18.6 }
+            ]
+          },
+          {
+            "key": "grossMargin",
+            "value": 46.4,
+            "explain": "Of every $100 of tuition, about $46 is left after paying teachers, classrooms and other teaching costs. That has risen from $41 in 2022, but slipped in the September 2026 quarter as new space opened ahead of students.",
+            "series": [
+              { "label": "FY2022", "value": 41.0 },
+              { "label": "FY2023", "value": 41.4 },
+              { "label": "FY2024", "value": 42.7 },
+              { "label": "FY2025", "value": 46.6 },
+              { "label": "FY2026", "value": 46.4 }
+            ]
+          },
+          {
+            "key": "netCash",
+            "value": 7110000,
+            "explain": "Cash minus all debt, counting long campus rent contracts as debt (StockAnalysis, June 2026): about $7.1M. Bank loans alone are tiny (about $0.1M in September 2026) against $21.7M of cash.",
+            "series": [
+              { "label": "FY2022", "value": 7810000 },
+              { "label": "FY2023", "value": 3740000 },
+              { "label": "FY2024", "value": 5540000 },
+              { "label": "FY2025", "value": 2640000 },
+              { "label": "FY2026", "value": 7110000 }
+            ]
+          },
+          {
+            "key": "shareCount",
+            "value": 9.9,
+            "explain": "Diluted shares rose about 9.9% in fiscal 2026, mostly from stock options. The big jump in 2025 was the stock market listing. Your slice of the company shrinks when this number grows.",
+            "series": [
+              { "label": "FY2024", "value": 9.69 },
+              { "label": "FY2025", "value": 12.69 },
+              { "label": "FY2026", "value": 13.94 }
+            ]
+          },
+          {
+            "key": "insiderOwnership",
+            "value": 16.9,
+            "explain": "Directors and officers own about 17% together (2026 proxy), and founder-CEO LeeAnn Rohmann about 10%. She has sold about 5,000 shares most months in 2026."
+          },
+          {
+            "key": "marketCap",
+            "value": 111000000,
+            "explain": "About $111M: 12.8M shares at about $8.66 (December 9, 2026). Roughly $21.7M of that is cash in the bank."
+          },
+          {
+            "key": "priceToFcf",
+            "value": 41.4,
+            "explain": "You pay about $41 for every $1 of spare cash it made in fiscal 2026, which is expensive. It looks much cheaper (about 16×) on fiscal 2025's stronger cash."
+          },
+          {
+            "key": "peRatio",
+            "value": 15.5,
+            "explain": "You pay about $15.50 for each $1 of profit over the last 12 months ($0.56 a share), which already includes a one-time legal settlement."
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 15,
+          "multipleNow": 15.5,
+          "multipleFair": 18,
+          "explain": "If profit grew 15% a year for 20 years it would rise about 16×; if the price rose from about 15× to 18× profit, the total is about 19×. Reaching 100× would need roughly 25% profit growth a year for 20 years, meaning dozens of new campuses across many states, without Washington cutting student aid. Possible, not likely."
+        },
+        "bull": [
+          "Sales grew from $30.7M to $80.1M in four years and profit from $2.3M to $9.1M, without taking on bank debt.",
+          "Demand for nurses and medical techs is long-lasting, and its programs lead to real jobs.",
+          "A Houston campus and three newly approved programs give it new room to grow beyond California.",
+          "About 15× profit with $21.7M of cash, for a company almost no analysts follow."
+        ],
+        "bear": [
+          "About 80–88% of revenue at its schools came from federal student aid in the 2024 tests, close to the 90% legal limit.",
+          "New federal earnings tests could cut aid to programs whose graduates earn too little.",
+          "Growth slowed to 3.1% in the September 2026 quarter, and profit fell 60% (partly a $0.7M legal settlement).",
+          "Spare cash was only $2.7M last year, far below profit, and the share count keeps rising.",
+          "The founder sells shares every month, two directors are paid consulting fees, and the company itself rated its internal accounting controls 'not effective' in 2025."
+        ],
+        "mustGoRight": [
+          "Houston must open on time and fill with students, proving the model works outside California.",
+          "Federal student-aid rules must stay workable for short healthcare programs.",
+          "Profit must turn back into cash, as it did in fiscal 2025."
+        ],
+        "killSwitches": [
+          "Any school goes over the 90% federal-aid limit or gets put on aid restrictions.",
+          "Student numbers fall year over year for two quarters in a row.",
+          "Houston slips well past mid-2027 or needs big losses to fill.",
+          "Insider selling speeds up or more payments flow to directors' own businesses."
+        ],
+        "sources": [
+          { "title": "Legacy Education fiscal 2026 results (8-K exhibit, Sept 24, 2026)", "url": "https://www.sec.gov/Archives/edgar/data/0001836754/000149315226044865/ex99-1.htm" },
+          { "title": "Legacy Education Q1 fiscal 2027 results (8-K exhibit, Nov 12, 2026)", "url": "https://www.sec.gov/Archives/edgar/data/0001836754/000149315226051430/ex99-1.htm" },
+          { "title": "Legacy Education 10-K for fiscal 2025", "url": "https://sec.gov/Archives/edgar/data/1836754/000149315225014945/form10-k.htm" },
+          { "title": "Legacy Education 2026 proxy statement (DEF 14A)", "url": "https://www.sec.gov/Archives/edgar/data/0001836754/000149315226048523/formdef14a.htm" },
+          { "title": "Fiscal 2025 results press release", "url": "https://ir.legacyed.com/news-events/press-releases/detail/24/legacy-education-reports-strong-fiscal-2025-results-with-40-revenue-growth-and-record-enrollment" },
+          { "title": "Houston campus announcement (Sept 15, 2026)", "url": "https://finviz.com/news/392134/legacy-education-expands-into-texas-with-new-central-coast-college-campus-in-houston" },
+          { "title": "StockAnalysis: LGCY income statement", "url": "https://stockanalysis.com/stocks/lgcy/financials/income-statement/" },
+          { "title": "StockAnalysis: LGCY balance sheet", "url": "https://stockanalysis.com/stocks/lgcy/financials/balance-sheet/" },
+          { "title": "Simply Wall St: LGCY ownership and insider trades", "url": "https://simplywall.st/stocks/us/consumer-services/nysemkt-lgcy/legacy-education/ownership" },
+          { "title": "Quartr: Q1 fiscal 2027 summary", "url": "https://quartr.com/events/legacy-education-inc-lgcy-q1-2027_F6v9Z1Hf" }
+        ]
+      }
+    }
+  ],
+  "deepDives": []
+}
