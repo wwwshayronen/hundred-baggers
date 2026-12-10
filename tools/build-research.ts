@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildPick, validateDraft, type ResearchDraft, type ResearchDrop } from '../packages/shared/src/research.ts';
+import { buildPick, reportIdFor, validateDraft, type ResearchDraft, type ResearchDrop } from '../packages/shared/src/research.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const date = process.argv[2];
@@ -54,11 +54,20 @@ if (badGoal.length) {
   process.exit(1);
 }
 
+// A "researched" tip answer must open a real report: an earlier one, or a pick in this draft.
+const todays = new Set(draft.picks.map((e) => reportIdFor(date, e.pick.ticker)));
+const noReport = (draft.tipAnswers ?? []).filter((t) => t.verdict === 'researched' && !known.has(t.reportId!) && !todays.has(t.reportId!));
+if (noReport.length) {
+  console.error(`✗ tip answer points at a report that doesn't exist: ${noReport.map((t) => t.reportId).join(', ')} — add the pick (groups may be []) or use an earlier report id`);
+  process.exit(1);
+}
+
 const drop: ResearchDrop = {
   date,
   picks: draft.picks.map((e) => ({ groups: e.groups, pick: buildPick(date, e.pick) })),
   deepDives: draft.deepDives,
+  ...(draft.tipAnswers?.length ? { tipAnswers: draft.tipAnswers } : {}),
 };
 const out = join(root, 'research', `${date}.json`);
 writeFileSync(out, JSON.stringify(drop, null, 2) + '\n');
-console.log(`✓ wrote research/${date}.json — ${drop.picks.map((e) => `${e.pick.ticker} (fit ${e.pick.fitScore}) for ${e.groups.join(', ')}`).join('; ') || 'no new picks'}; ${drop.deepDives.length} deep dive(s)`);
+console.log(`✓ wrote research/${date}.json — ${drop.picks.map((e) => `${e.pick.ticker} (fit ${e.pick.fitScore}) for ${e.groups.join(', ') || 'a tip'}`).join('; ') || 'no new picks'}; ${drop.deepDives.length} deep dive(s); ${drop.tipAnswers?.length ?? 0} tip answer(s)`);

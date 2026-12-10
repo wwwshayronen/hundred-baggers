@@ -290,3 +290,5 @@ export function normalizeSettings(s: Partial<ResearchSettings>): ResearchSetting
     avoidSectors: [...(s.avoidSectors ?? d.avoidSectors)].sort(),
   };
 }
+
+export * from './tips.ts';

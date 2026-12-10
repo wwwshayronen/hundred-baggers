@@ -2,7 +2,7 @@ import {
   arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query,
   serverTimestamp, setDoc, writeBatch, type DocumentSnapshot, type Firestore,
 } from 'firebase/firestore';
-import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, isDigQuestion, normalizeSettings, type DigQuestion, type Holding, type Report, type ReportStatus, type ResearchSettings, type SoldRecord } from '@hb/shared';
+import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, isDigQuestion, normalizeSettings, tipKey, type TipAnswer, type TipRequest, type DigQuestion, type Holding, type Report, type ReportStatus, type ResearchSettings, type SoldRecord } from '@hb/shared';
 import { currentUser } from '../firebase/auth.ts';
 import { getFb } from '../firebase/client.ts';
 import type { CourseProgress } from '../lib/course.ts';
@@ -23,6 +23,9 @@ import type { Api, PortfolioItem } from './types.ts';
  *   users/{uid}/learn/course         { lessons: { [lessonId]: { doneAt, firstTry } }, updatedAt } — course progress
  *   users/{uid}/learn/practice       { progress: PracticeProgress, updatedAt } — practice rounds, skills, last pick practised
  *   users/{uid}/plan/current         { plan: MoneyPlan, updatedAt } — "Your money plan" (readiness answers, amount, rules)
+ *   users/{uid}/tips/{key}           { key, query, source?, hooks, askedAt, answer?, answeredAt? } — "Heard about a stock?":
+ *                                    a company you asked Claude to look into; the queue counts them (no user ids), the
+ *                                    server writes `answer` after the daily run (see packages/shared/src/tips.ts)
  */
 
 type UserStatus = Exclude<ReportStatus, 'new'>;
@@ -262,7 +265,38 @@ export const firestoreApi: Api = {
     const { db, uid } = await ctx();
     await setDoc(doc(db, `users/${uid}/learn/practice`), { progress: JSON.parse(JSON.stringify(progress)), updatedAt: serverTimestamp() });
   },
+
+  async tips() {
+    const { db, uid } = await ctx();
+    const snap = await getDocs(query(collection(db, `users/${uid}/tips`), orderBy('askedAt', 'desc'), limit(50)));
+    return snap.docs.map(readTip);
+  },
+
+  async askTip({ query: text, source, hooks }) {
+    const { db, uid } = await ctx();
+    const key = tipKey(text);
+    if (!key) throw new Error('Type a company name or ticker');
+    // Whole document: asking again clears an earlier answer, so the next run looks at it fresh.
+    await setDoc(doc(db, `users/${uid}/tips/${key}`), {
+      key, query: text.trim().slice(0, 40), hooks: hooks ?? [], askedAt: serverTimestamp(), ...(source ? { source } : {}),
+    });
+  },
 };
+
+const isoOf = (v: unknown) => (v as { toDate?: () => Date } | undefined)?.toDate?.().toISOString();
+
+function readTip(d: DocumentSnapshot): TipRequest {
+  const answer = d.get('answer') as TipAnswer | undefined;
+  return {
+    key: d.id,
+    query: (d.get('query') as string | undefined) ?? d.id,
+    source: d.get('source') as TipRequest['source'],
+    hooks: (d.get('hooks') as string[] | undefined) ?? [],
+    // A request saved a moment ago has no server time yet.
+    askedAt: isoOf(d.get('askedAt')) ?? new Date().toISOString(),
+    ...(answer?.verdict ? { answer, answeredAt: isoOf(d.get('answeredAt')) } : {}),
+  };
+}
 
 /** Stable id per device (from its push endpoint) so re-subscribing doesn't duplicate. */
 async function deviceId(endpoint: string) {

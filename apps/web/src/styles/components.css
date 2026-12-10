@@ -998,3 +998,21 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .tip-again { align-self: center; }
 .tip-entry-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
 .history-tip-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--accent); }
+/* Tip check: ask Claude to research it */
+.tip-ask { display: flex; flex-direction: column; gap: 10px; }
+.tip-ask > div { display: flex; flex-direction: column; gap: 10px; }
+.tip-ask h2 { margin: 0; outline: none; }
+.tip-ask p { margin: 0; font-size: 15px; line-height: 1.5; }
+.tip-ask .btn { margin-top: 4px; }
+.tip-ask-loading { min-height: 148px; }
+.tip-ask-private { font-size: 13px !important; text-align: center; }
+.tip-ask-error { font-size: 14px !important; }
+.tip-ask-status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.tip-ask-status.tone-bad { color: var(--bad); }
+.tip-ask-status.tone-ok { color: var(--muted); }
+.tip-ask-dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.tip-ask.is-waiting { border-color: var(--accent-soft); }
+.tip-ask-reasons { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.tip-ask-known { display: flex; flex-direction: column; gap: 8px; }
+.tip-ask-known .sell-link { min-height: 64px; }
+.tip-ask-known .avatar { flex: none; }

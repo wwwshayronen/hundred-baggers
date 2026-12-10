@@ -1,7 +1,7 @@
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
-import type { DigQuestion, Holding, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck } from '@hb/shared';
+import type { DigQuestion, Holding, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck, TipRequest, TipSourceId } from '@hb/shared';
 
 export interface ReportSummary {
   id: string;
@@ -74,4 +74,8 @@ export interface Api {
   practiceProgress(): Promise<unknown>;
   /** Replace the account's practice progress (already merged with this device's). */
   savePracticeProgress(p: PracticeProgress): Promise<void>;
+  /** Companies you asked Claude to look into ("Heard about a stock?"), newest first, with answers once they come. */
+  tips(): Promise<TipRequest[]>;
+  /** Ask Claude to research a company you heard about; the next daily run answers. Asking again starts over. */
+  askTip(t: { query: string; source?: TipSourceId; hooks?: string[] }): Promise<void>;
 }

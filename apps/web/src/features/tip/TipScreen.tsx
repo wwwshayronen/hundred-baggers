@@ -3,9 +3,11 @@ import { api, useResource } from '../../api/index.ts';
 import { href, navigate, type Route } from '../../app/router.ts';
 import { relativeDay } from '../../lib/format.ts';
 import {
-  TIP_HOOKS, TIP_SOURCES, TIP_STEPS, TIP_STEP_NAME, cleanQuery, findResearched, queryIssue, tipNotes, tipSummary,
+  TIP_HOOKS, TIP_SOURCES, TIP_STEPS, TIP_STEP_NAME, VERDICT_LABEL, askState, cleanQuery, findResearched, queryIssue, tipNotes, tipSummary,
   type TipHook, type TipLearn, type TipNote, type TipSource,
 } from '../../lib/tipCheck.ts';
+import type { TipRequest } from '@hb/shared';
+import type { ReportSummary } from '../../api/types.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 
@@ -27,8 +29,8 @@ const researchedOn = (iso: string) => {
 };
 
 /**
- * "Heard about a stock?" — which company → how you heard about it → the tip check.
- * Full screen, one job at a time, like the money plan. Nothing is saved; it checks the tip, not the company.
+ * "Heard about a stock?" — which company → how you heard about it → the tip check, then (if you like) ask Claude
+ * to research the company in the next daily run. Full screen, one job at a time, like the money plan.
  */
 export function TipScreen({ q }: { q?: string }) {
   const { data: reports } = useResource('reports', api.reports);
@@ -67,7 +69,7 @@ export function TipScreen({ q }: { q?: string }) {
   const primary =
     page === 'which' ? { label: issue === 'empty' ? 'Type a name or ticker' : issue ? 'Use letters, like a name or ticker' : 'Continue', disabled: !!issue, onClick: () => go(1) }
     : page === 'heard' ? { label: source ? 'Check this tip' : 'Pick where you heard it', disabled: !source, onClick: () => go(2) }
-    : { label: 'Done', disabled: false, onClick: goBack };
+    : { label: 'Done', disabled: false, onClick: goBack, plain: true };
 
   return (
     <main className="screen lesson tip">
@@ -170,8 +172,10 @@ export function TipScreen({ q }: { q?: string }) {
               </section>
             )}
 
+            <AskClaude text={text} name={name} source={source} hooks={hooks} reports={reports} />
+
             <section className="sell-changed" aria-labelledby="tip-claude-head">
-              <h2 id="tip-claude-head" className="title-s">Then check the company, like Claude does</h2>
+              <h2 id="tip-claude-head" className="title-s">Check it yourself, like Claude does</h2>
               <p className="faint" style={{ fontSize: 13, marginTop: 2 }}>Four questions Claude asks of every pick. Look them up for {name}, or ask whoever tipped you.</p>
               <ol className="tip-checks">
                 {CLAUDE_CHECKS.map((c, i) => (
@@ -194,7 +198,7 @@ export function TipScreen({ q }: { q?: string }) {
 
             <p className="sell-note">
               <Icon name="info" size={16} />
-              <span>This checks how the tip reached you, not the company — it isn’t advice. Nothing is saved, and the app never trades.</span>
+              <span>The check looks at how the tip reached you, not the company — it isn’t advice, and the app never trades.</span>
             </p>
             <button type="button" className="btn ghost tip-again" onClick={restart}>Check another tip</button>
           </>
@@ -204,10 +208,106 @@ export function TipScreen({ q }: { q?: string }) {
       <footer className="lesson-foot">
         <div className="lesson-actions">
           {step > 0 && <button className="btn" onClick={() => go(step - 1)} aria-label="Previous step"><Icon name="back" size={18} /></button>}
-          <button className="btn block primary" onClick={primary.onClick} disabled={primary.disabled}>{primary.label}</button>
+          <button className={`btn block${'plain' in primary ? '' : ' primary'}`} onClick={primary.onClick} disabled={primary.disabled}>{primary.label}</button>
         </div>
       </footer>
     </main>
+  );
+}
+
+/**
+ * The next step after the check: ask Claude to research the company in the next daily run.
+ * Already researched → open it; asked → waiting (or the answer, once it's in).
+ */
+function AskClaude({ text, name, source, hooks, reports }: {
+  text: string; name: string; source: TipSource | null; hooks: TipHook[]; reports: ReportSummary[] | undefined;
+}) {
+  const { data: tips, error: loadError, reload } = useResource('tips', api.tips);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [justAsked, setJustAsked] = useState(false);
+  const headRef = useRef<HTMLHeadingElement>(null);
+  const known = tips ?? (loadError ? [] : undefined);
+  const state = known && reports ? askState(text, reports, known) : null;
+
+  const ask = async () => {
+    setSending(true);
+    setFailed(false);
+    try {
+      await api.askTip({ query: name, source: source ?? undefined, hooks });
+      setJustAsked(true);
+      reload();
+    } catch {
+      setFailed(true);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  // The button disappears once you've asked — keep focus on the card so keyboard and screen readers follow.
+  useEffect(() => { if (justAsked && state?.kind === 'waiting') headRef.current?.focus(); }, [justAsked, state?.kind]);
+
+  if (!state) return <div className="card tip-ask tip-ask-loading" aria-hidden="true" />;
+
+  if (state.kind === 'researched') {
+    const r = state.report;
+    return (
+      <section className="tip-ask-known" aria-labelledby="tip-ask-head">
+        <h2 id="tip-ask-head" className="label-s">Claude already researched {r.ticker}</h2>
+        <a className="sell-link" href={href({ name: 'report', id: r.id })}>
+          <span className="avatar">{r.ticker.slice(0, 4)}</span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <b>Read the research on {r.name}</b>
+            <span className="faint">{researchedOn(r.createdAt)} · 100× fit {r.fitScore.toFixed(1)}</span>
+          </span>
+          <Icon name="chevron" size={16} />
+        </a>
+      </section>
+    );
+  }
+
+  if (state.kind === 'answered') return <TipAnswerCard tip={state.tip} />;
+
+  const waiting = state.kind === 'waiting';
+  return (
+    <section className={`card tip-ask${waiting ? ' is-waiting' : ''}`} aria-labelledby="tip-ask-head">
+      <div aria-live="polite">
+        {waiting ? (
+          <>
+            <div className="tip-ask-status"><span className="tip-ask-dot" aria-hidden="true"><Icon name="check" size={14} strokeWidth={2.6} /></span>
+              {justAsked ? 'Asked' : `You asked ${relativeDay(state.tip.askedAt) === 'Today' ? 'today' : relativeDay(state.tip.askedAt) === 'Yesterday' ? 'yesterday' : `on ${relativeDay(state.tip.askedAt)}`}`}
+            </div>
+            <h2 id="tip-ask-head" ref={headRef} tabIndex={-1} className="title-s">Claude will look into {state.tip.query}</h2>
+            <p className="muted">In the next daily research, usually ready by morning: full research if it could be a 100-bagger, or a short answer why not.</p>
+          </>
+        ) : (
+          <>
+            <h2 id="tip-ask-head" className="title-s">Want Claude to look into {name}?</h2>
+            <p className="muted">It goes into the next daily research, usually ready by morning: full research if it could be a 100-bagger, or a short answer why not.</p>
+            <button type="button" className="btn primary block" onClick={ask} disabled={sending} aria-describedby="tip-ask-private">
+              {sending ? 'Asking…' : 'Ask Claude to research it'}
+            </button>
+            {failed && <p className="plan-error tip-ask-error" role="alert">Couldn’t send that — check your connection and try again.</p>}
+            <p id="tip-ask-private" className="faint tip-ask-private">The research only sees the company name — never who asked.</p>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Claude's answer to a tip you asked about (M2: the essentials; "Your tips" comes next). */
+function TipAnswerCard({ tip }: { tip: TipRequest }) {
+  const a = tip.answer!;
+  const tone = a.verdict === 'researched' ? 'good' : a.verdict === 'not-a-fit' ? 'bad' : 'ok';
+  return (
+    <section className="card tip-ask is-answered" aria-labelledby="tip-ask-head">
+      <div className={`tip-ask-status tone-${tone}`}>{VERDICT_LABEL[a.verdict]}</div>
+      <h2 id="tip-ask-head" className="title-s">Claude’s answer on {a.ticker ?? tip.query}</h2>
+      <p>{a.answer}</p>
+      {a.reasons && a.reasons.length > 0 && <ul className="tip-ask-reasons">{a.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
+      {a.reportId && <a className="btn primary block" href={href({ name: 'report', id: a.reportId })}>Read the research</a>}
+    </section>
   );
 }
 

@@ -34,3 +34,8 @@ for (const p of picks) {
   for (const c of chapters.get(p.id) ?? []) console.log(`  deep dive ${c}`);
   if (chapters.has(p.id)) console.log(`  angles not covered yet: ${DIG_ANGLES.filter((a) => !angles.get(p.id)?.has(a)).join(', ') || 'none — go deeper on the most-asked'}`);
 }
+
+// Tips answered so far: a repeat request within 30 days is answered from these automatically (and leaves the queue);
+// an older one is checked again — start from the earlier verdict.
+const tipLines = drops.flatMap((d) => (d.tipAnswers ?? []).map((t) => `- ${d.date} · ${t.keys.join(', ')} → ${t.verdict}${t.ticker ? ` (${t.ticker})` : ''}${t.reportId ? ` · ${t.reportId}` : ''}`));
+if (tipLines.length) console.log(`\nTips answered so far (${tipLines.length}):\n${tipLines.join('\n')}`);

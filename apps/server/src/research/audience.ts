@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
 import { answeredBy, goalIndex, isDigQuestion, normalizeSettings, tallyQuestions, type Chapter, type ResearchSettings } from '@hb/shared';
 import { paths } from '../firebase.ts';
+import { tipQueue } from './tips.ts';
 
 /** Same filters → same group → one shared pick. */
 export function groupId(settings: Partial<ResearchSettings> | undefined): string {
@@ -83,6 +84,8 @@ export async function researchQueue(db: Firestore) {
     });
     if (asked.length) goals.set(d.id, Object.fromEntries(asked));
   }));
+  // "Heard about a stock?" requests waiting for an answer — per company, counted, never named.
+  const tips = await tipQueue(db).catch((err) => (console.error('[queue] tips', err), []));
   return {
     groups: [...groups.values()]
       .sort((a, b) => b.users - a.users)
@@ -97,5 +100,6 @@ export async function researchQueue(db: Firestore) {
       }))
       .filter((d) => d.requests > 0)
       .sort((a, b) => b.requests - a.requests),
+    tips,
   };
 }

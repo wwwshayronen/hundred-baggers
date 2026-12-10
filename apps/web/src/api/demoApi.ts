@@ -1,4 +1,4 @@
-import { DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, chapterAngles, goalIndex, isDigAngle, type Report, type ResearchSettings } from '@hb/shared';
+import { DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, chapterAngles, goalIndex, isDigAngle, tipKey, type Report, type ResearchSettings, type TipRequest } from '@hb/shared';
 import { demoHistory, demoPortfolio, demoReport, demoTide, nwndDives, nwndGoalDives } from './demoData.ts';
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
@@ -16,6 +16,7 @@ const state = {
   course: {} as CourseProgress,
   plan: null as MoneyPlan | null,
   practice: null as PracticeProgress | null,
+  tips: [] as TipRequest[],
 };
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
@@ -123,4 +124,12 @@ export const demoApi: Api = {
   // Practice progress isn't synced in the demo (it stays on the device); here so the Api is complete.
   practiceProgress: () => wait(state.practice),
   savePracticeProgress: async (p) => { state.practice = p; await wait(null); },
+  tips: () => wait(state.tips.map((t) => ({ ...t }))),
+  async askTip({ query, source, hooks }) {
+    const key = tipKey(query);
+    if (!key) throw new Error('Type a company name or ticker');
+    const tip: TipRequest = { key, query: query.trim().slice(0, 40), source, hooks: hooks ?? [], askedAt: new Date().toISOString() };
+    state.tips = [tip, ...state.tips.filter((t) => t.key !== key)];
+    await wait(null);
+  },
 };

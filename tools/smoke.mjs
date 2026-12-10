@@ -1395,7 +1395,7 @@ if (notifyLabel === 'Blocked') {
   await page.setViewportSize({ width: 390, height: 844 });
 }
 
-// "Heard about a stock?" (tip check M1): Today and History open it; which company → how you heard → the check
+// "Heard about a stock?" (tip check M1–M2): Today and History open it; which company → how you heard → the check → ask Claude
 {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${url}/#/today`);
@@ -1433,12 +1433,40 @@ if (notifyLabel === 'Blocked') {
   }
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/tip-check.png`, fullPage: true });
+  // M2: ask Claude to research it → saved, waiting; one primary action on the screen
+  const askBtn = page.getByRole('button', { name: 'Ask Claude to research it' });
+  await askBtn.waitFor();
+  if ((await page.locator('.btn.primary').count()) !== 1) errors.push('tip: more than one primary action on the check');
+  await askBtn.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/tip-ask.png` });
+  await askBtn.click();
+  await page.getByRole('heading', { name: 'Claude will look into Acme Rockets' }).waitFor();
+  if (!(await page.evaluate(() => document.activeElement?.id === 'tip-ask-head'))) errors.push('tip: focus lost after asking');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/tip-asked.png` });
   await page.setViewportSize({ width: 320, height: 640 });
   const wide = await page.evaluate(() => document.documentElement.scrollWidth);
   if (wide > 321) errors.push(`tip: ${wide}px wide at 320px`);
   await page.getByRole('button', { name: 'Check another tip' }).click();
   await page.getByRole('heading', { name: 'Which company?' }).waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
+  // Asking about the same company again shows it's already on its way (any spelling of the key)
+  await page.getByLabel('Company name or ticker').fill('acme  rockets');
+  await page.keyboard.press('Enter');
+  await page.getByRole('radio', { name: 'I came across it myself' }).click();
+  await page.getByRole('button', { name: 'Check this tip' }).click();
+  await page.getByText('You asked today').waitFor({ timeout: 5000 }).catch(() => errors.push('tip: a second check does not show the earlier request'));
+  if (await page.getByRole('button', { name: /^Ask Claude to research/ }).count()) errors.push('tip: offers to ask again while waiting');
+  // A ticker Claude already researched opens the research instead of asking
+  await page.getByRole('button', { name: 'Check another tip' }).click();
+  await page.getByLabel('Company name or ticker').fill('NWND');
+  await page.keyboard.press('Enter');
+  await page.getByRole('radio', { name: 'A friend, family or someone at work' }).click();
+  await page.getByRole('button', { name: 'Check this tip' }).click();
+  await page.getByRole('heading', { name: 'Claude already researched NWND' }).waitFor({ timeout: 5000 }).catch(() => errors.push('tip: an already-researched ticker offers to ask instead of opening the research'));
+  await page.getByRole('button', { name: 'Check another tip' }).click();
+  await page.getByRole('heading', { name: 'Which company?' }).waitFor();
   await page.keyboard.press('Escape');
   await page.locator('.hero').first().waitFor();
   // History: a search with no match offers to check the tip, with the name filled in

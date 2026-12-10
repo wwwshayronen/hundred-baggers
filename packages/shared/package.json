@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./research": "./src/research.ts",
-    "./grading": "./src/grading.ts"
+    "./grading": "./src/grading.ts",
+    "./tips": "./src/tips.ts"
   }
 }

@@ -24,6 +24,9 @@ researching** a stock get a new chapter on it that day **instead of** a new pick
      `questions` counts what those users said they're unsure about, e.g. `{ "moat": 2, "goal:1": 1, "any": 1 }`
      (`any` = "you choose"; `goal:<n>` = "is the report's must-go-right item n still on track?", and `goals` gives
      that item's words, e.g. `{ "goal:1": "Fuel cards reach 20% of sales by 2030" }`).
+   - `tips[]`: `{ key, query, requests, heardFrom, since }` — companies people heard about somewhere else and asked
+     Claude to look into ("Heard about a stock?"). `query` is what they typed (a name or ticker, maybe misspelled);
+     `heardFrom` counts where they heard it, e.g. `{ "social": 2, "paid": 1 }`.
    If `groups` is empty (no users yet), research one pick for the default filters below with group `"default"`.
 3. **Picks** — one per group, **at most 4 new companies per day**. One company may serve several groups
    if it truly fits every one of their filters (list all those group ids in its `groups`). If there are more
@@ -54,9 +57,22 @@ researching** a stock get a new chapter on it that day **instead of** a new pick
    sentences, first thing the user reads ("Probably not soon: no rival covers more than 15 ports, and a new one
    would need years of data. The real risk is a big shipping line building its own."). Say yes / no / not yet /
    it depends on X — no hedging fog, no hype. Then the chapter gives the detail and the "so what".
-5. Write `research/drafts/<YYYY-MM-DD>.json` (format below), then
+5. **Tips** — answer up to 4 per day, most-requested first (`tips[]` is already sorted). First work out which
+   listed company `query` means (ticker, name, exchange). Then a quick check against the method — size, return on
+   capital, debt, insiders, price, runway (5–10 searches) — and pick one verdict:
+   - `researched` — it could plausibly be a 100-bagger: write a full pick for it in `picks` with `"groups": []`
+     (or the groups it also fits) and point `reportId` at it (`<date>-<TICKER>`). It counts toward the 4 new
+     companies a day. If Claude already researched it, use that earlier report's id instead — no new pick.
+   - `not-a-fit` — say plainly why it isn't a 100-bagger candidate in `answer`, then 2–4 `reasons` (one plain
+     sentence each, with the number: "It's worth $2.1 trillion — growing 100× would make it worth more than the
+     whole US stock market."), and at least 2 `sources`. Not a fit for *this* method is not "bad company".
+   - `not-found` — you can't tell which listed company they mean, or it isn't listed: say what you looked for.
+   If `heardFrom` shows `paid` or `social` and the stock looks promoted (sudden volume, paid newsletters, a tiny
+   company with a huge story), say so calmly in `answer` or `reasons`. Never say buy, sell, or "avoid" — describe.
+   One entry can answer several spellings of the same company: list every matching queue `key` in `keys`.
+6. Write `research/drafts/<YYYY-MM-DD>.json` (format below), then
    `node tools/build-research.ts <YYYY-MM-DD>` and fix every problem it reports until it prints ✓.
-6. Commit **both** files with message `research: <date> <TICKERS>` and push to `main`.
+7. Commit **both** files with message `research: <date> <TICKERS>` and push to `main`.
    Railway redeploys, loads the drop into Firestore, gives each user their own day, and the 9:00 push goes out.
 
 ## Draft format
@@ -109,6 +125,14 @@ researching** a stock get a new chapter on it that day **instead of** a new pick
       // "goal": 1,   // only when answering "goal:1" from the queue (then angle must be "news")
       "body": "paragraphs separated by \n\n", "findings": ["new facts"], "scoreChange": 0.5,
       "newBull": [], "newBear": [], "sources": [ { "title": "…", "url": "https://…" } ] }
+  ],
+  "tipAnswers": [                          // optional; up to 4, keys copied from the queue's tips[].key
+    { "keys": ["acme", "acme-corp"], "verdict": "not-a-fit",   // researched · not-a-fit · not-found
+      "ticker": "ACME", "name": "Acme Corp.",                  // needed for researched and not-a-fit
+      "answer": "1–2 plain sentences: the straight answer (30–280 characters)",
+      // "reportId": "2026-11-27-ACME",                        // researched only: a pick in this draft or an earlier report
+      "reasons": ["2–4 plain sentences, most important first"],  // not-a-fit only
+      "sources": [ { "title": "…", "url": "https://…" } ] }    // not-a-fit: at least 2
   ]
 }
 ```

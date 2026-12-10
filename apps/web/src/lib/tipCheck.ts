@@ -3,6 +3,7 @@
  * Pure logic: where the tip came from and what caught your eye → plain-words notes, most serious first;
  * plus matching what you typed against companies Claude already researched for you.
  */
+import { tipKey, type TipRequest, type TipVerdict } from '@hb/shared';
 
 export type TipSource = 'friend' | 'social' | 'news' | 'paid' | 'self';
 export type TipHook = 'price-up' | 'cheap' | 'story' | 'growing' | 'trusted' | 'urgent';
@@ -162,3 +163,36 @@ export function findResearched<T extends Researched>(text: string, reports: read
 export const TIP_STEPS = ['which', 'heard', 'check'] as const;
 export type TipStep = (typeof TIP_STEPS)[number];
 export const TIP_STEP_NAME: Record<TipStep, string> = { which: 'which company', heard: 'how you heard', check: 'the tip check' };
+
+/* ---------- Asking Claude to research it (the daily run answers; see packages/shared/src/tips.ts) ---------- */
+
+/** What the check's last step offers for this company. */
+export type AskState<R, T> =
+  | { kind: 'researched'; report: R }
+  | { kind: 'waiting'; tip: T }
+  | { kind: 'answered'; tip: T }
+  | { kind: 'ask'; key: string };
+
+/**
+ * Already researched (exact ticker) → open it; asked before → waiting or answered; otherwise offer to ask.
+ * A name match isn't enough to skip asking — "Apple" could match "Apple Hospitality".
+ */
+export function askState<R extends Researched, T extends Pick<TipRequest, 'key' | 'answer'>>(
+  text: string, reports: readonly R[], tips: readonly T[],
+): AskState<R, T> | null {
+  const key = tipKey(cleanQuery(text));
+  if (!key || queryIssue(text)) return null;
+  const q = cleanQuery(text).toLowerCase();
+  const report = reports.find((r) => r.ticker.toLowerCase() === q);
+  if (report) return { kind: 'researched', report };
+  const tip = tips.find((t) => t.key === key);
+  if (tip) return tip.answer ? { kind: 'answered', tip } : { kind: 'waiting', tip };
+  return { kind: 'ask', key };
+}
+
+/** A short label for how Claude answered. */
+export const VERDICT_LABEL: Record<TipVerdict, string> = {
+  researched: 'Could fit — Claude researched it',
+  'not-a-fit': 'Not a 100-bagger candidate',
+  'not-found': 'Couldn’t find it',
+};

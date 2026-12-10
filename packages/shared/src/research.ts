@@ -7,6 +7,7 @@
  * Dependency-free so it runs with plain `node` (type stripping).
  */
 import { gradeMetric } from './grading.ts';
+import { MAX_TIP_ANSWERS, TIP_VERDICTS, tipKey, type TipVerdict } from './tips.ts';
 import {
   isDigAngle, MAX_GOAL_QUESTIONS, METRIC_META, SECTION_TITLES,
   type ChecklistItem, type DigAngle, type Grade, type Metric, type MetricKey, type Report, type SectionId, type SeriesPoint,
@@ -59,8 +60,29 @@ export interface DeepDiveDraft {
   sources?: { title: string; url: string }[];
 }
 
+/**
+ * The answer to a tip people asked Claude to research ("Heard about a stock?"; the queue's `tips[]`).
+ * One entry can answer several spellings of the same company (`keys`).
+ */
+export interface TipAnswerDraft {
+  /** The queue's tip keys this answers, e.g. ["acme", "acme-corp"]. */
+  keys: string[];
+  verdict: TipVerdict;
+  ticker?: string;
+  name?: string;
+  /** 1–2 plain sentences, first thing the person reads (30–280 characters). */
+  answer: string;
+  /** `researched`: an earlier report's id, or `<date>-<TICKER>` of a pick in this draft. */
+  reportId?: string;
+  /** `not-a-fit`: 2–4 plain reasons, most important first. */
+  reasons?: string[];
+  /** `not-a-fit`: at least 2 sources you opened. */
+  sources?: { title: string; url: string }[];
+}
+
 /** One researched company and the user groups (from /api/public/queue) it is for. */
 export interface PickEntry<P> {
+  /** Filter groups that get it as their pick. Empty only for a pick made to answer a tip (`tipAnswers`). */
   groups: string[];
   pick: P;
 }
@@ -69,13 +91,15 @@ export interface ResearchDraft {
   date: string;
   picks: PickEntry<PickDraft>[];
   deepDives: DeepDiveDraft[];
+  tipAnswers?: TipAnswerDraft[];
 }
 
-/** The built file. Each pick is a complete Report; deep dives are appended at ingest. */
+/** The built file. Each pick is a complete Report; deep dives are appended and tip answers sent out at ingest. */
 export interface ResearchDrop {
   date: string;
   picks: PickEntry<Report>[];
   deepDives: DeepDiveDraft[];
+  tipAnswers?: TipAnswerDraft[];
 }
 
 const SECTION_IDS: SectionId[] = ['growth', 'profitability', 'safety', 'price', 'owners'];
@@ -94,11 +118,15 @@ export function validateDraft(d: ResearchDraft): string[] {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) e.push('date must be YYYY-MM-DD');
   arr(d.picks, 'picks', 0);
   arr(d.deepDives, 'deepDives', 0);
-  if (!d.picks?.length && !d.deepDives?.length) e.push('a draft needs at least one pick or deep dive');
+  if (d.tipAnswers !== undefined) arr(d.tipAnswers, 'tipAnswers', 0);
+  if (!d.picks?.length && !d.deepDives?.length && !d.tipAnswers?.length) e.push('a draft needs at least one pick, deep dive or tip answer');
+  // A pick may serve no group when it was made to answer a tip.
+  const tipReports = new Set((d.tipAnswers ?? []).filter((t) => t?.verdict === 'researched').map((t) => t.reportId));
   const seenGroups = new Set<string>();
   const seenTickers = new Set<string>();
   d.picks?.forEach((entry, i) => {
-    if (!Array.isArray(entry.groups) || entry.groups.length === 0) e.push(`picks[${i}].groups must list at least one group id`);
+    const forTip = typeof entry.pick?.ticker === 'string' && tipReports.has(reportIdFor(d.date, entry.pick.ticker));
+    if (!Array.isArray(entry.groups) || (entry.groups.length === 0 && !forTip)) e.push(`picks[${i}].groups must list at least one group id (or answer a tip: a tipAnswers entry with verdict "researched" and its reportId)`);
     for (const g of entry.groups ?? []) {
       if (seenGroups.has(g)) e.push(`group ${g} has more than one pick`);
       seenGroups.add(g);
@@ -119,6 +147,43 @@ export function validateDraft(d: ResearchDraft): string[] {
     }
     str(x.body, `deepDives[${i}].body`, 400);
     if (typeof x.scoreChange !== 'number' || Math.abs(x.scoreChange) > 3) e.push(`deepDives[${i}].scoreChange must be -3..3`);
+  });
+  e.push(...tipAnswerProblems(d.tipAnswers ?? []));
+  return e;
+}
+
+/** Problems with the draft's tip answers (whether a `researched` reportId exists is checked by build-research). */
+export function tipAnswerProblems(answers: readonly TipAnswerDraft[]): string[] {
+  const e: string[] = [];
+  if (answers.length > MAX_TIP_ANSWERS) e.push(`tipAnswers: at most ${MAX_TIP_ANSWERS} per day — answer the most-asked first`);
+  const seen = new Set<string>();
+  answers.forEach((t, i) => {
+    const at = `tipAnswers[${i}]`;
+    if (!t || typeof t !== 'object') return void e.push(`${at} is missing`);
+    if (!Array.isArray(t.keys) || t.keys.length === 0) e.push(`${at}.keys must list the queue's tip key(s) it answers`);
+    for (const k of t.keys ?? []) {
+      if (typeof k !== 'string' || !k || tipKey(k) !== k) e.push(`${at}.keys: "${k}" is not a tip key — copy it from the queue's tips[].key`);
+      else if (seen.has(k)) e.push(`tip key "${k}" is answered twice`);
+      seen.add(k);
+    }
+    if (!(TIP_VERDICTS as readonly string[]).includes(t.verdict)) e.push(`${at}.verdict must be one of ${TIP_VERDICTS.join(', ')}`);
+    e.push(...answerProblems(t.answer, `${at}.answer`));
+    const named = (k: 'ticker' | 'name') => {
+      if (typeof t[k] !== 'string' || !t[k]!.trim()) e.push(`${at}.${k} is needed for a "${t.verdict}" answer`);
+    };
+    if (t.verdict === 'researched') {
+      named('ticker'); named('name');
+      if (typeof t.reportId !== 'string' || !t.reportId) e.push(`${at}.reportId is needed: the report that answers it (an earlier one, or a pick in this draft)`);
+      else if (typeof t.ticker === 'string' && !t.reportId.endsWith(`-${t.ticker.toUpperCase().replace(/[^A-Z0-9.]/g, '')}`)) e.push(`${at}.reportId ${t.reportId} is not a report on ${t.ticker}`);
+    }
+    if (t.verdict === 'not-a-fit') {
+      named('ticker'); named('name');
+      if (!Array.isArray(t.reasons) || t.reasons.length < 2 || t.reasons.length > 4) e.push(`${at}.reasons must list 2–4 plain reasons`);
+      else t.reasons.forEach((r, j) => { if (typeof r !== 'string' || r.trim().length < 15 || r.length > 200) e.push(`${at}.reasons[${j}] must be one plain sentence (15–200 characters)`); });
+      if (!Array.isArray(t.sources) || t.sources.length < 2) e.push(`${at}.sources must list at least 2 sources you opened`);
+    }
+    if (t.verdict !== 'researched' && t.reportId !== undefined) e.push(`${at}.reportId only goes with verdict "researched"`);
+    t.sources?.forEach((s, j) => { if (!/^https?:\/\//.test(s?.url ?? '')) e.push(`${at}.sources[${j}].url must be http(s)`); });
   });
   return e;
 }
