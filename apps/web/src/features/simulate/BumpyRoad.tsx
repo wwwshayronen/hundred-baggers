@@ -47,7 +47,7 @@ export function BumpyRoad({ stake }: { stake: number }) {
   };
 
   return (
-    <section className="card stack road" style={{ gap: 14 }} aria-labelledby="road-title">
+    <section className="card stack road" data-spot="road" style={{ gap: 14 }} aria-labelledby="road-title">
       <div>
         <h2 className="title-m" id="road-title">The bumpy road to 100×</h2>
         <p className="muted" style={{ fontSize: 13, marginTop: 4 }}>

@@ -21,7 +21,7 @@ export function TwoEngines({ report }: { report: Report }) {
   const fill = progressTo100(total);
 
   return (
-    <section className="card rise stack engines" style={{ gap: 16 }} aria-labelledby="engines-title">
+    <section className="card rise stack engines" data-spot="engines" style={{ gap: 16 }} aria-labelledby="engines-title">
       <div>
         <h3 className="title-m" id="engines-title">How it could get to 100×</h3>
         <p className="muted" style={{ fontSize: 13, marginTop: 4 }}>

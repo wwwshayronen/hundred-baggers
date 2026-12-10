@@ -1,0 +1,101 @@
+/**
+ * "Your tips" — the companies you asked Claude to look into, waiting or answered.
+ * Pure helpers for the list (#/tips), one answer (#/tips/<key>), Today's "Claude answered your tip" card and History.
+ */
+import type { TipRequest, TipVerdict } from '@hb/shared';
+import type { Tone } from './tipCheck.ts';
+
+type Tip = Pick<TipRequest, 'key' | 'query' | 'askedAt' | 'answer' | 'answeredAt' | 'seenAt'>;
+
+/** Answered, and you haven't opened the answer yet. */
+export const isNewAnswer = (t: Pick<TipRequest, 'answer' | 'seenAt'>) => !!t.answer && !t.seenAt;
+
+/** When the answer came: the server's time if we have it, else the research day. */
+export const answeredOn = (t: Pick<TipRequest, 'answer' | 'answeredAt'>) => t.answeredAt ?? (t.answer ? `${t.answer.date}T09:00:00` : '');
+
+/** New answers first, then the ones still waiting, then answers you've read — newest first in each group. */
+export function orderTips<T extends Tip>(tips: readonly T[]): T[] {
+  const group = (t: T) => (isNewAnswer(t) ? 0 : t.answer ? 2 : 1);
+  const when = (t: T) => (t.answer ? answeredOn(t) : t.askedAt);
+  return [...tips].sort((a, b) => group(a) - group(b) || when(b).localeCompare(when(a)));
+}
+
+/** "1 new answer · 2 waiting", "3 answered", "1 waiting" — or '' when you haven't asked about anything. */
+export function tipsLine(tips: readonly Tip[]): string {
+  const fresh = tips.filter(isNewAnswer).length;
+  const waiting = tips.filter((t) => !t.answer).length;
+  const read = tips.length - fresh - waiting;
+  const parts: string[] = [];
+  if (fresh) parts.push(`${fresh} new answer${fresh > 1 ? 's' : ''}`);
+  if (waiting) parts.push(`${waiting} waiting`);
+  if (read && !fresh) parts.push(`${read} answered`);
+  return parts.join(' · ');
+}
+
+/** Whole calendar days between two times, on this device's calendar. */
+export function daysBetween(fromIso: string, now = new Date()): number {
+  const a = new Date(fromIso);
+  if (Number.isNaN(a.getTime())) return 0;
+  const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.max(0, Math.round((day(now) - day(a)) / 864e5));
+}
+
+const ago = (days: number) => (days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`);
+
+/**
+ * Where a waiting request stands, in plain words. The daily run answers up to 4 tips, most-asked first,
+ * so a request can wait more than one night — say so honestly instead of promising "tomorrow".
+ */
+export function waitingText(t: Pick<TipRequest, 'askedAt'>, now = new Date()): { status: string; detail: string } {
+  const days = daysBetween(t.askedAt, now);
+  if (days === 0) return { status: 'Asked today', detail: 'In the next daily research — usually ready by morning.' };
+  if (days === 1) return { status: 'Asked yesterday', detail: 'Should be in the next daily research.' };
+  return {
+    status: `Asked ${ago(days)}`,
+    detail: 'Still in the queue — each day’s research answers a few tips, the most-asked first.',
+  };
+}
+
+/** "Answered today", "Answered yesterday", "Answered 3 days ago". */
+export const answeredText = (t: Pick<TipRequest, 'answer' | 'answeredAt'>, now = new Date()) => `Answered ${ago(daysBetween(answeredOn(t), now))}`;
+
+/** Colour of a verdict: could fit = good, not a fit = bad, couldn't find = neutral. */
+export const VERDICT_TONE: Record<TipVerdict, Tone> = { researched: 'good', 'not-a-fit': 'bad', 'not-found': 'ok' };
+
+/** Short verdict words for a list row or chip. */
+export const VERDICT_SHORT: Record<TipVerdict, string> = {
+  researched: 'Could fit',
+  'not-a-fit': 'Not a fit',
+  'not-found': 'Couldn’t find it',
+};
+
+/** How to name the company: what Claude found ("ZPHR · Zephyr Hydrogen"), or what you typed. */
+export function tipTitle(t: Pick<TipRequest, 'query' | 'answer'>): string {
+  const a = t.answer;
+  if (a?.ticker && a.name) return `${a.ticker} · ${a.name}`;
+  return a?.name ?? a?.ticker ?? t.query;
+}
+
+/** The short name for sentences ("Claude answered your tip on Zephyr Hydrogen"). */
+export const tipName = (t: Pick<TipRequest, 'query' | 'answer'>) => t.answer?.name ?? t.answer?.ticker ?? t.query;
+
+/** Today's card: the newest answer you haven't opened, and how many more are waiting to be read. */
+export function todayTipAnswer<T extends Tip>(tips: readonly T[]): { tip: T; more: number } | null {
+  const fresh = orderTips(tips).filter(isNewAnswer);
+  return fresh.length ? { tip: fresh[0]!, more: fresh.length - 1 } : null;
+}
+
+/**
+ * A tip you asked about that matches a search ("zephyr", "ZPHR", "$zphr") — so a History search that finds no
+ * research can point at the answer you already have. Needs 2+ characters; ticker exact, or a word of the name.
+ */
+export function findTip<T extends Pick<TipRequest, 'key' | 'query' | 'answer'>>(search: string, tips: readonly T[]): T | undefined {
+  const q = search.trim().replace(/^\$+/, '').toLowerCase();
+  if (q.length < 2) return undefined;
+  const words = (s: string | undefined) => (s ?? '').toLowerCase();
+  return tips.find((t) => words(t.answer?.ticker) === q || words(t.key) === q)
+    ?? (q.length < 3 ? undefined : tips.find((t) => [t.query, t.answer?.name].some((n) => {
+      const name = words(n);
+      return name.startsWith(q) || name.includes(` ${q}`);
+    })));
+}

@@ -1,25 +1,36 @@
 import { useState } from 'react';
-import type { Report } from '@hb/shared';
+import type { DigQuestion, Report } from '@hb/shared';
 import { api, invalidate } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
+import { answeredQuestion, answeredWhen, digToast, pendingQuestion, questionText } from '../../lib/digQuestion.ts';
 import { changeOptions, decidedLine, type SoftCall } from '../../lib/decisionNote.ts';
+import { soldLine, soldReasonText } from '../../lib/sellCheck.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { CallSheet } from './CallSheet.tsx';
 import { DecideSheet } from './DecideSheet.tsx';
+import { DigSheet } from './DigSheet.tsx';
 
 /** The four choices after reading a report — and, once you've decided, your call with a way to change it. */
 export function DecisionBar({ report }: { report: Report }) {
   const [adding, setAdding] = useState(false);
   const [call, setCall] = useState<SoftCall | null>(null);
+  const [digging, setDigging] = useState(false);
   const toast = useToast();
 
   const refresh = () => invalidate('today', 'reports', `report:${report.id}`);
 
-  const keepResearching = async () => {
-    await api.decide(report.id, { action: 'keep-researching' });
-    refresh();
-    toast(`Tomorrow you get a deep dive on ${report.ticker} instead of a new pick`);
+  const keepResearching = async (question: DigQuestion | undefined) => {
+    // Replacing a question still waiting for its answer is a change; asking again after an answer is a new question.
+    const changed = report.status === 'researching' && !answeredQuestion(report);
+    try {
+      await api.decide(report.id, { action: 'keep-researching', question });
+      refresh();
+      setDigging(false);
+      toast(digToast(report.ticker, question, changed, report.mustGoRight));
+    } catch (e) {
+      toast((e as Error).message);
+    }
   };
 
   const confirmCall = async (c: SoftCall, note: string) => {
@@ -37,6 +48,7 @@ export function DecisionBar({ report }: { report: Report }) {
     <>
       <DecideSheet report={report} open={adding} onClose={() => setAdding(false)} />
       <CallSheet report={report} call={call} onClose={() => setCall(null)} onConfirm={confirmCall} />
+      <DigSheet report={report} open={digging} onClose={() => setDigging(false)} onConfirm={keepResearching} />
     </>
   );
 
@@ -52,14 +64,18 @@ export function DecisionBar({ report }: { report: Report }) {
   const options = changeOptions(report.status);
   if (options.length) {
     const watch = report.status === 'watchlist';
+    const sold = report.sold;
     return (
       <div className="decided">
         <div className="decided-head">
-          <span className={`decided-icon ${watch ? 'ok' : ''}`} aria-hidden><Icon name={watch ? 'bell' : 'x'} size={16} /></span>
-          <b>{decidedLine(report.status, report.decidedAt)}</b>
+          <span className={`decided-icon ${sold ? 'sold' : watch ? 'ok' : ''}`} aria-hidden><Icon name={sold ? 'exit' : watch ? 'bell' : 'x'} size={16} /></span>
+          <span style={{ minWidth: 0 }}>
+            <b>{sold ? soldLine(sold) : decidedLine(report.status, report.decidedAt)}</b>
+            {sold && <span className="faint" style={{ display: 'block', fontSize: 13 }}>{watch ? 'Still on your watchlist' : decidedLine(report.status, report.decidedAt)}</span>}
+          </span>
         </div>
         {report.decisionNote
-          ? <blockquote className="decided-note"><span className="faint">Your reason</span>{report.decisionNote}</blockquote>
+          ? <blockquote className="decided-note"><span className="faint">{sold ? 'Why you sold' : 'Your reason'}</span>{sold ? soldReasonText(report.decisionNote) : report.decisionNote}</blockquote>
           : <p className="faint" style={{ fontSize: 13, margin: 0 }}>No reason written down.</p>}
         <p className="muted" style={{ fontSize: 13, margin: '4px 0 0' }}>
           Changed your mind? That’s fine — new facts are a good reason to.
@@ -74,13 +90,55 @@ export function DecisionBar({ report }: { report: Report }) {
     );
   }
 
+  const answered = answeredQuestion(report);
+  if (answered) {
+    const { chapter } = answered;
+    return (
+      <div className="stack" style={{ gap: 10 }}>
+        <div className="dig-answered">
+          <div className="dig-answered-head">
+            <span className="decided-icon good" aria-hidden><Icon name="check" size={16} /></span>
+            <span style={{ minWidth: 0 }}>
+              <span className="faint">Your question · answered {answeredWhen(chapter.date)}</span>
+              <b>{questionText(answered.question, report.mustGoRight)}</b>
+            </span>
+          </div>
+          {chapter.answer && <p className="dig-answered-a"><span className="sr-only">Short answer: </span>{chapter.answer}</p>}
+          <div className="row" style={{ gap: 8 }}>
+            <a className="btn ghost small" style={{ flex: 1 }} href={href({ name: 'report', id: report.id, tab: 'dives', focus: [`day-${chapter.day}`] })}>
+              Read the dive
+            </a>
+            <button className="btn ghost small" style={{ flex: 1 }} onClick={() => setDigging(true)} aria-label={`Ask another question about ${report.ticker}`}>Ask another</button>
+          </div>
+        </div>
+        <p className="dig-ready"><b>Ready to decide?</b> If that settles it, make your call. Not sure yet is fine too — ask another question.</p>
+        <button className="btn primary block" onClick={() => setAdding(true)}><Icon name="plus" /> Add to my 10</button>
+        <div className="row">
+          <button className="btn ghost" style={{ flex: 1 }} onClick={() => setCall('watchlist')}>Watchlist</button>
+          <button className="btn ghost" style={{ flex: 1 }} onClick={() => setCall('pass')}>Pass</button>
+        </div>
+        {sheets}
+      </div>
+    );
+  }
+
   return (
     <div className="stack" style={{ gap: 10 }}>
       <button className="btn primary block" onClick={() => setAdding(true)}><Icon name="plus" /> Add to my 10</button>
-      <button className="btn block" onClick={keepResearching} disabled={report.status === 'researching'}>
-        <Icon name="layers" />
-        {report.status === 'researching' ? 'Claude keeps researching tomorrow' : 'Not sure yet — keep researching'}
-      </button>
+      {report.status === 'researching' ? (
+        <div className="dig-pending" aria-live="polite">
+          <span className="dig-pending-icon" aria-hidden><Icon name="search" size={16} strokeWidth={2.2} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span className="faint">Tomorrow’s deep dive</span>
+            <b>{questionText(pendingQuestion(report), report.mustGoRight)}</b>
+          </span>
+          <button className="btn ghost small" onClick={() => setDigging(true)} aria-label={`Change the question for ${report.ticker}`}>Change</button>
+        </div>
+      ) : (
+        <button className="btn block" onClick={() => setDigging(true)}>
+          <Icon name="layers" /> Not sure yet — keep researching
+        </button>
+      )}
       <div className="row">
         <button className="btn ghost" style={{ flex: 1 }} onClick={() => setCall('watchlist')}>Watchlist</button>
         <button className="btn ghost" style={{ flex: 1 }} onClick={() => setCall('pass')}>Pass</button>

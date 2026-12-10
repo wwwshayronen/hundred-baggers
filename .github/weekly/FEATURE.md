@@ -1,0 +1,416 @@
+# Week of 2026-12-04 — feature plan
+
+## Feature 6 (in progress): "Heard about a stock?" — check a tip before you trust it
+
+### Problem & job to be done
+*"A friend / a YouTuber / an ad mentioned a stock. I want to know if it's any good — without being fooled, and
+without knowing how to read filings."* Today the app only talks about companies Claude picked; the moment most
+beginners actually put money at risk — acting on a tip — has no help at all.
+
+### Evidence from the current app
+- Every screen starts from Claude's own pick; there's no way to bring a company you heard of. History search for
+  an unknown name just says "No companies match".
+- The course teaches what a 100-bagger looks like, but nothing connects it to a tip from outside the app.
+- Beginner losses often start with hype (paid promotions, "don't miss out", a price that already jumped) — the
+  app's honesty about risk stops at its own picks.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **Heard about a stock? — a tip check now, then ask Claude to research it in the daily run** | 7 | 2 | 0.7 | 3 | **3.3** |
+| "What's new on your stocks" inbox + a personal line in the 9:00 push — touches the push pipeline | 6 | 2 | 0.5 | 4 | 1.5 |
+| Watchlist "buy when…" conditions — overlaps "second look" + Ask Claude; no live prices | 5 | 2 | 0.5 | 3 | 1.7 |
+| Weekly recap ("your week": research, calls, learning) — nice, low decision value | 6 | 1 | 0.6 | 2 | 1.8 |
+
+### The experience
+1. Entry: Today (*Heard about a stock somewhere else?* under the day's cards), History (a permanent row, and a
+   search with no match offers *Heard about "Acme" somewhere? Check the tip* with the name filled in).
+2. Full screen `#/tip` (no tab bar, 3-step progress, Esc/✕ leaves):
+   - **Which company?** name or ticker. If Claude already researched it, the match shows right away with
+     *open the research* (ticker exact, or a word of the name, 3+ letters).
+   - **How did you hear about it?** one source (friend · social/YouTube/forum · news/TV/podcast · ad, newsletter or
+     paid tips · came across it myself) + *What caught your eye?* (price shot up · low share price · exciting
+     product · sales growing fast · someone I trust owns it · felt urgent), any or none.
+   - **The tip check:** a headline about the tip, never the company ("2 warning signs — slow down"), notes most
+     serious first (warning → keep in mind → good sign), each with a lesson or glossary link; then *Then check the
+     company, like Claude does* — 4 questions (still small? high return on capital? owners with skin in the game?
+     sensible price?) with glossary links; *Check another tip*.
+3. (M2+) **Ask Claude to research it** → saved to the account, the daily run answers requests (a full report if it
+   fits the profile, or a short plain "why it isn't a 100-bagger candidate"), the answer shows on Today and in
+   *Your tips*.
+- States: empty / numbers-only name caught with help text; nothing saved in M1.
+
+### Success signal
+- ≥ 15% of weekly active people run a tip check within 2 weeks; ≥ 50% of them reach the check step.
+- (M2+) Requests answered within 2 daily runs; ≥ 40% of answered requests get opened.
+- Qualitative: people who flagged a warning sign don't add that company within the same day.
+
+### Milestones (one run each)
+- [x] M1 — Pure `tipCheck` logic (notes per source/hook, ordering, summary, query cleaning, matching research) +
+      tests; full-screen `#/tip` (which → heard → check); entries on Today and History (incl. empty search); smoke.
+- [x] M2 — Ask Claude to research it: request saved at `users/{uid}/tips/{key}` (no rules change); `/api/public/queue`
+      adds `tips[]` (counts, no user ids); GUIDE + draft format for tip answers (fits → pick, doesn't → short verdict);
+      ingest writes the answer back to each requester; validator + tests.
+- [x] M3 — Your tips: list with waiting / answered states on the tip screen and Today ("Claude answered your tip on
+      ACME"), demo answers; smoke.
+- [ ] M4 — Polish: copy review (never advice), a11y, motion, final shots.
+
+### Non-goals
+Live prices or instant AI answers on the spot; judging the company from the tip alone; any "buy" or "sell" verdict;
+a social feed of what others ask.
+
+### References
+Mobbin still needs a paid plan, so from known patterns: Robinhood / Public search (type a name or ticker, matches
+appear right under the field), FINRA & SEC investor alerts on pump-and-dump red flags (paid promotion, urgency,
+"it already jumped"), Duolingo-style one-job-per-screen with segmented progress (our lesson player), Morningstar's
+"what to check" framing for the four questions.
+
+## Feature 5 (done): "Practice with real research" — learn to read the numbers by doing
+
+### Problem & job to be done
+*"I've done the course and I understand the ideas — but when I open a report I still can't tell at a glance whether
+31% growth or 27× free cash flow is good. I want to get confident reading these numbers myself, so I trust my own
+call instead of just the fit score."*
+
+### Evidence from the current app
+- The course teaches the six ideas with one made-up check question each; once finished there is nothing to *practise*
+  (the course card just says "Retake any of them").
+- Every report already has graded numbers, "How it measures up" rulers, a bull and a bear list — real material for
+  practice that today is only read passively.
+- Beginners lean on the single fit score (Today ring, My 10 "Avg 100× fit"); the sell check and "Ask Claude" both
+  assume people can read a report's numbers and risks on their own.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **Practice with real research: quick rounds built from your own reports (strong/okay/weak? which looks better? which line is a risk?)** | 7 | 2 | 0.8 | 3 | **3.7** |
+| "What's new on your stocks" inbox + a personal line in the 9:00 push — touches the push pipeline; dives only exist for "researching" stocks | 6 | 2 | 0.5 | 4 | 1.5 |
+| Watchlist "buy when…" conditions checked by the research — overlaps "second look" + Ask Claude | 5 | 2 | 0.5 | 3 | 1.7 |
+| Decision journal timeline — History, sold/kept moments already cover most of it | 5 | 1 | 0.6 | 3 | 1.0 |
+| Portfolio value in money — no live price feed | 6 | 2 | 0.3 | 5 | 0.7 |
+
+### The experience
+1. Entry: Learn → **Practice · Read real research** card under the course ("5 quick questions on the companies Claude
+   researched for you… · About 2 min"; after a round: "Last round: 4 of 5 right · 3 rounds so far" + Practice again).
+2. Full screen, no tab bar, 5-segment progress (same player as lessons). A round mixes three kinds, built from the
+   newest 8 reports with full research:
+   - **Strong, okay or weak?** — "NWND adds 2.1% more shares every year. For a 100-bagger, is that…" Only asked where
+     the plain rule really gives the research's grade. After answering: right/not quite + the research's own sentence,
+     and the report's **How it measures up** ruler with the rules.
+   - **Which looks better?** — two of your companies, one number ("Looking only at cash minus debt…"). Teaches the
+     direction (lower P/E, fewer new shares, smaller size are better). Skipped when too close to call.
+   - **Which is a reason it could fail?** — one line from the bear list hidden among two from the bull list.
+3. The first answer counts; the right one is always shown. No two grade answers in a row are the same, the same
+   number on the same company is never asked twice in a round, and questions seen lately come last.
+4. Results: "3/5", a kind verdict, and **What each one taught** — each question as one line (missed ones with their
+   rule) that opens the exact spot in the research (Numbers with the metric pointed out, or Risks).
+- States: loading skeleton; can't load → "Try again"; fewer than 3 questions → "Not enough research yet" + course
+  link; Esc / ✕ leaves to Learn; works the same in demo (NWND + TIDE).
+
+### Success signal
+- ≥ 30% of people who finished the course play a round within a week; ≥ 40% of those play 3+ rounds.
+- First-try accuracy per skill rises from round 1 to round 3 (stored per skill).
+- More report opens of Numbers/Risks after a round (rows tapped from results).
+
+### Milestones (one run each)
+- [x] M1 — Pure `practice` logic (grade / pair / risk questions from real reports, round builder with variety and
+      "seen lately", verdict, progress store) + tests; full-screen `#/practice` (question → feedback with the ruler →
+      results that open the research); Learn card; smoke (answer all, results links, remembered, 320px).
+- [x] M2 — Smarter rounds: more question kinds (twin engines — "which engine is doing the work?", checklist "does it
+      pass?"), weighted toward skills you miss most; "Practice your misses" right after a round.
+- [x] M3 — Bring it to people: practice follows the account (`users/{uid}/learn/practice`, no rules change); Today
+      offers "Practice on today's pick" for course finishers (a round that starts with today's report).
+- [x] M4 — Polish: copy review (never advice), a11y (screen reader, keyboard, 200% zoom), motion, final shots.
+
+### Non-goals
+Streaks, points, leaderboards or anything that rewards playing over understanding; made-up companies (practice uses
+only research Claude actually wrote for you); any change to the research pipeline.
+
+### References
+Mobbin still needs a paid plan, so from known patterns: Duolingo (one question per screen, segmented progress, answer
+feedback right under the options, sticky Continue), Brilliant (explain *why* after every answer, with a visual),
+Khan Academy (review list of what you missed at the end), Morningstar / Seeking Alpha (grade + ruler for each number —
+already our "How it measures up").
+
+## Feature 4 (done): "Your money plan" — ready? how much? your rules
+
+### Problem & job to be done
+*"Before I put real money into tiny companies, I want to know I'm not about to hurt myself — and how much to put in
+each — so I can start calmly and stick with it when a stock halves."*
+
+### Evidence from the current app
+- The app tells you **what** to buy and **how** (How to buy, Before you add), but never **whether you're ready** or
+  **how much**. "How much" is one sentence buried in How to buy ("about a tenth of the money you've set aside").
+- My 10 shows "Each stock 10%" — a percentage of nothing: the user never says what the 10 is worth to them.
+- The Simulator asks for "Starting amount" and "Added every month" with made-up defaults; the sell check and lesson 6
+  rely on "money you won't need for 10+ years" and "could you hold through a 50% drop" — never asked up front.
+- Beginners' classic mistakes (investing the emergency fund, investing while carrying card debt, sizing so big a drop
+  forces a sale) are exactly what breaks the hold-for-years method.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **"Your money plan": readiness check → amount → per-stock size, pacing, your own rules; shown where you decide** | 8 | 2.5 | 0.7 | 4 | **3.5** |
+| Decision journal timeline (every call with your words) — History + sell check cover most of it | 6 | 2 | 0.6 | 3 | 2.4 |
+| Weekly "your 10" ritual card — Portfolio health already lists these | 5 | 1 | 0.6 | 2 | 1.5 |
+| Portfolio performance in money (buy price, gain vs index) | 6 | 2 | 0.4 | 4 | 1.2 — no live price feed |
+
+### The experience
+1. Entry: My 10 hero → **"Make your money plan · Are you ready, and how much per stock? · 2 min"** (and Setup →
+   New to investing). Full screen, no tab bar, 3-step progress.
+2. **Before any money goes in** — four honest questions, each Yes / Not yet / Not sure: safety cushion (3–6 months),
+   expensive debt paid off, money can stay 10+ years, could watch it halve and not sell.
+3. **How much for your 10?** — total set aside (typed or $1K/$5K/$10K/$25K), optional monthly top-up; live
+   "About $500 per stock". Tiny buys → note on fees / fractional shares. "Start small" nudge if drops scare you.
+4. **Your plan for the 10** — readiness verdict (*You're in a good place* / *Ready — start small* / *A step or two
+   first* with what to do first and why), each stock in dollars, how much you already hold, pacing from the monthly
+   top-up, the honest math of one stock (−$500 if it goes to zero · $500 → $50,000 as a 100-bagger), and **your
+   rules** (tick the promises you'll keep). Never blocks: "not yet" still lets you save the plan for later.
+5. My 10 then shows **Each stock $500** and "Your plan: $5,000 for the 10".
+- States: unanswered → disabled "Answer all 4 · n done"; no/unreadable amount → disabled + "Type a number, like 5000
+  or 5k"; absurd amount → "more than this plan handles"; ✕/Esc keeps the old plan; demo keeps its own plan.
+
+### Success signal
+- ≥ 35% of active users make a plan in their first two weeks; ≥ 20% of those answer "not yet" on a safety question
+  (the check is catching real cases, not a formality).
+- Users with a plan sell during a drop less often (sell check "price dropped" → Keep rate higher than without a plan).
+- Adds made with a plan line showing ("Your plan: about $500 in X") vs. adds without a plan; Simulator "Use my plan" taps.
+  (The app doesn't track real amounts per holding, so "bigger than your plan" can't be measured — dropped.)
+
+### Milestones (one run each)
+- [x] M1 — Pure `moneyPlan` logic (readiness, amount parsing, per-stock rounding, pacing, slot math, defensive read)
+      + tests; full-screen `#/plan` (ready → amount → your plan & rules), saved on the device (demo separate);
+      My 10 shows the plan and "Each stock $500"; Setup entry; smoke (keyboard radios, invalid amount, not-yet, 320px).
+- [x] M2 — The plan where decisions happen: Add to my 10 / How to buy's "how much" step say "your plan: about $500";
+      the Simulator starts from your plan's amounts ("from your plan" + reset); a sell check for "I need the money"
+      reminds you of your cushion answer.
+- [x] M3 — Follows you: saved to the account (`users/{uid}/plan/current` — inside `users/{uid}/**`, no rules change),
+      merged with the device copy; Today nudge for people who have no plan yet (once, dismissible); "not yet" users
+      get a gentle "ready now?" re-check after 30 days.
+- [x] M4 — Polish: copy review (never advice), a11y (screen reader, 200% zoom), motion, final shots.
+
+### Non-goals
+Connecting bank or broker accounts; tracking real balances or prices; telling anyone what amount is right for them;
+budgeting tools.
+
+### References
+Mobbin still needs a paid plan (checked 2026-12-08). Patterns from well-known apps: Wealthfront's and Betterment's
+onboarding questions (one plain question at a time, answers that change the plan), Robinhood's investing-readiness
+"before you invest" cards, Monzo/YNAB-style "set aside" pots (one big number, what it's for), Duolingo-style
+segmented progress. Adapted to the app's calm, dark style; nothing is blocked, only explained.
+
+## Feature 3 (done): "Ask Claude" — deep dives that answer *your* question
+
+### Problem & job to be done
+*"When I'm not sure about a stock, I want Claude to look into the thing that's actually bothering me — the boss, a
+bigger rival, the price — and give me a straight answer, so I can make my call instead of waiting forever."*
+
+### Evidence from the current app
+- "Not sure yet — keep researching" is one tap with no way to say **what** you're unsure about. The daily run then
+  picks a random uncovered angle (research/GUIDE.md step 4), so a user worried about the price may get a chapter on
+  management.
+- The app already knows the six angles a deep dive can take (`lib/deepDives.ts` ANGLES, shown as chips on the Deep
+  dives tab) — but only as a passive "angles looked at" list, never as something the user chooses.
+- After 2 dives the app nudges "Ready to decide?" — a dive aimed at the real doubt makes that nudge land sooner.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **"Ask Claude": pick the question your next deep dive answers, get a short answer first** | 6 | 3 | 0.7 | 4 | **3.2** |
+| Decision journal timeline (every buy/watch/pass/sell/kept with your words) — History + sell check already cover most of it | 6 | 2 | 0.6 | 3 | 2.4 |
+| Weekly "your 10" ritual card (story checks, second looks, lesson) — Portfolio health already lists these | 5 | 1 | 0.6 | 2 | 1.5 |
+| Portfolio performance in money (buy price, gain vs index) | 6 | 2 | 0.4 | 4 | 1.2 — no live price feed |
+| Free-text questions to Claude | 6 | 3 | 0.4 | 5 | 1.4 — the research queue is a public endpoint: free text could leak personal details; structured questions only |
+
+### The experience
+1. On a pick (Today → Your call, or the report), **"Not sure yet — keep researching"** opens a sheet: *What's holding
+   you back?* Six plain questions, each with what Claude will look at — "Who runs it — can I trust them?", "Could a
+   bigger rival crush it?", "What's the worst that could happen?", "Do customers stay and pay more?", "Is the price
+   fair for what it could become?", "What's new in the latest results?" — plus "Not sure — let Claude choose".
+   Questions an earlier dive already covered move down with "Looked at on Dec 5 — ask again to go deeper".
+2. **Ask Claude to dig in** → Your call shows *Tomorrow's deep dive: Could a bigger rival crush it?* with **Change**;
+   the Researching card on Today says "Your question: …".
+3. The daily run sees, per report, how many users asked each question (`questions: { moat: 2, any: 1 }` — counts
+   only, never who) and answers the most-asked one.
+4. Next morning the deep dive opens with **You asked: Could a bigger rival crush it?** and a **short answer** in one
+   or two sentences, then the full chapter and what it means for your call.
+- States: nothing picked → button disabled with "Pick one — or let Claude choose"; save fails → toast with the error;
+  closing the sheet changes nothing; demo mode works the same.
+
+### Success signal
+- ≥ 60% of "keep researching" requests carry a specific question (not "let Claude choose").
+- Users who asked a question make a call (add / watch / pass) within 3 deep dives more often than before (baseline:
+  share of researching reports still undecided after 3 dives).
+- Fewer repeat "keep researching" on the same stock after a question was answered.
+
+### Milestones (one run each)
+- [x] M1 — Ask: pure `digQuestion` logic + tests; "What's holding you back?" sheet (keyboard radios, sticky action,
+      covered angles marked); the question saved on `users/{uid}/decisions/{id}.question` (cleared on any other call);
+      "Tomorrow's deep dive: …" with Change on Your call, "Your question" on Today's Researching card; the server
+      queue reports `questions` counts per deep dive; research/GUIDE.md answers the most-asked angle first. Smoke + 320px.
+- [x] M2 — Answer format: deep-dive drafts carry `angle` + `answer` (1–2 sentence straight answer); build-research
+      validates them; ingest stores them on the chapter (+ `addedAt`); answered questions stop counting in the queue
+      and on Your call; tools/research-context shows each dive's angle and the angles not covered yet; the chapter
+      shows the question + short answer before the detail; tests.
+- [x] M3 — Make it yours: "You asked" on the chapter that answered your question (Deep dives tab + Today's deep-dive
+      card, which leads with the short answer), Your call says "Answered on Dec 8 — read it · ask another" instead of
+      "Tomorrow's deep dive", "Ready to decide?" right after your question is answered; demo flow where NWND's
+      question gets answered so every state can be seen.
+- [x] M4 — Sharper questions + polish: report-specific questions from the research's own "must go right" list
+      ("Is <X> still on track?"), copy review, a11y, final shots.
+
+### Non-goals
+Free-text questions (privacy — the research queue is public); chat with Claude; more than one question per day per
+stock; changing how many deep dives run per day.
+
+### References
+Mobbin still needs a paid plan (checked again 2026-12-07). Patterns from well-known apps: Seeking Alpha's and
+Morningstar's analyst Q&A ("the question, then the short answer, then the detail"), Duolingo-style single-choice cards
+with a short hint under each option, Robinhood's bottom-sheet pickers with one sticky primary action. Adapted to the
+app's calm, dark style.
+
+## Feature 2 (done): "Thinking of selling?" — a calm check before you sell
+
+### Problem & job to be done
+*"When a stock I own drops (or jumps), I want a quick, honest way to tell whether I have a real reason to sell,
+so I don't throw away a future winner in a panic — and if I do sell, I want to remember why."*
+
+### Evidence from the current app
+- In a holding's sheet, **"Remove from my 10" was one tap** — no pause, no question, no record of why. The only
+  thing the app kept was "watchlist".
+- The app already has every ingredient for a good decision, but scattered: "Why you bought it" (holding sheet),
+  "Is the story still true?" (quarterly check), the bumpy road (Simulate), lesson 6 (holding through drops).
+  Nothing brings them together at the one moment they matter: when the user is about to sell.
+- The method's core claim (lesson 6, research guide): the biggest way to miss a 100-bagger is selling during a drop
+  or right after a gain; the right reason to sell is a broken story.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **"Thinking of selling?" guided check** — reason → what the method says + your own reasons & story check → your call, with a "why I sold" record | 6 | 3 | 0.8 | 3 | **4.8** |
+| Decision journal timeline (every buy/watch/pass/sell with your words, revisit later) | 6 | 2 | 0.7 | 3 | 2.8 |
+| Portfolio performance in money (buy price, gain vs index) | 6 | 2 | 0.4 | 4 | 1.2 — no live price feed |
+| Weekly recap notification ("what changed in your 10") | 6 | 1 | 0.5 | 3 | 1.0 — needs pipeline changes |
+
+### The experience
+1. In a holding (My 10 → tap a stock), the destructive "Remove from my 10" becomes **"Thinking of selling?"**.
+2. **Why** (full screen, no tab bar, 3-step progress): "What's making you think about selling?" — 7 plain reasons
+   (price dropped · went up a lot · something about the company changed · a better idea · I need the money ·
+   not sure anymore · added by mistake). One tap, then Continue.
+3. **Think it through**: a calm label for how the method treats that reason (*Usually a reason to hold* / *A sound
+   reason to sell* / *It depends*), one short explanation, **your own words from when you bought it**, 2–3 honest
+   questions, the **story check-up right there** (or a one-line status when the research can't load), and links that
+   help for that reason (bumpy road, lesson 6, Numbers → price, Compare).
+4. **Your call**: Keep holding, or Sell and free the slot — with an optional "why, in a few words" that is kept on the
+   watchlist as "Sold — <reason>. <your words>". Clear note: *the app never trades; sell in your broker app*.
+   "Added by mistake" skips step 3.
+- States: loading skeleton; empty/unknown slot → "That slot is empty now" + back; can't load → retry message;
+  close (✕ / Esc) keeps everything as it is. Works the same in demo mode.
+
+### Success signal
+- Share of sell checks that end in **Keep**, by reason — target ≥ 50% for "price dropped" (the panic case).
+- ≥ 70% of sells carry a reason; users who kept after a drop are still holding 3 months later.
+- No rise in "how do I remove a stock" confusion (the flow stays ≤ 3 taps for "added by mistake").
+
+### Milestones (one run each)
+- [x] M1 — Pure `sellCheck` logic (reasons, guidance per reason with this holding's own story, steps, "why I sold"
+      note) + tests; full-screen flow at `#/sell/<slot>` (why → think → call), entry from the holding sheet, sell
+      saves the reason to the watchlist note, keep changes nothing; smoke test + 320px check.
+- [x] M2 — Remember it: "Sold" shows as its own state on History / the report ("You sold after 5 months — reason"),
+      and "kept after a drop" moments are saved on the holding and shown in its sheet ("You thought about selling
+      on 3 Dec and kept it"); demo data for both.
+- [x] M3 — Make each reason sharper: "something changed" lets you tick which "rethink if" item happened; "better
+      idea" lets you pick the other stock and opens Compare with both; "need the money" mentions selling part.
+- [x] M4 — Polish: copy review against the research guide, a11y (screen reader, keyboard, 200% zoom), motion,
+      final screenshots.
+
+### Non-goals
+Trading or broker links; price alerts; telling anyone to buy or sell; scores for "good" decisions.
+
+### References
+Mobbin unavailable again (paid plan required). Patterns from well-known apps: Robinhood's and Public's sell order
+review (a dedicated full-screen confirm step with a clear, distinct sell button), Duolingo-style one-question-per-page
+with segmented progress, and the cooling-off pattern from Monzo's gambling block — gentle friction plus reflection, not a hard block. Adapted to the app's calm, dark style.
+
+## Feature 1 (done): The 100-bagger course
+
+### Problem & job to be done
+*"When I open a company's research and see 'return on capital 27%' or 'two engines', I want to understand the
+handful of ideas the whole method rests on, so I can judge a pick myself instead of trusting a score."*
+
+### Evidence from the current app
+- Everything a beginner can learn is **reference** material: the 4-page intro tour (once), ⓘ sheets, and a 27-word
+  glossary ("Investing words"). Nothing teaches the ideas *in order*, and nothing checks that they landed.
+- The glossary is reachable only from Setup and from ⓘ sheets — a beginner has no "start here".
+- The research leans on ideas (small size, compounding, the two engines, return on capital, free cash flow, owners,
+  price, holding through drops) that each need a few minutes of context before the numbers mean anything.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **The 100-bagger course** — short lessons + one check question each, linked to real screens | 10 | 2 | 0.8 | 3 | **5.3** |
+| "Thinking of selling?" guided flow in a holding (panic-drop help) | 5 | 2 | 0.7 | 2 | 3.5 |
+| Portfolio performance in money (buy price, gain vs index) | 6 | 2 | 0.4 | 4 | 1.2 — no live price feed yet |
+| Weekly recap notification ("what changed in your 10") | 6 | 1 | 0.5 | 3 | 1.0 — needs pipeline changes |
+
+### The experience
+1. **Learn** (from Setup → "Learn: a short course & investing words"; later also from Today) opens with the course
+   card: *Start here / Keep going / Course complete*, `done/total`, a progress bar, and the lessons with their state
+   (done ✓ · Next · minutes).
+2. A **lesson** is full-screen (no tab bar — one job at a time): a segmented progress bar, 3 short pages (title,
+   a number "figure" like `$100 → $10,000` or `40× × 2.5× = 100×`, a few plain sentences, optional checklist,
+   "More about <word>" into Investing words).
+3. **Quick check**: one question, 3 answers. A wrong answer explains why and asks for another try (no penalty,
+   no scores shown); the right answer explains why it's right. "Finish lesson" unlocks only after the right answer.
+4. **Done**: what to remember (one sentence), "Try it on a real stock" (deep link into the app), and the next lesson.
+- States: unknown lesson link → friendly "couldn't find that lesson" with a way back; progress survives reload;
+  retakes keep the first finish date. Works the same in demo mode.
+
+### Success signal
+- ≥ 40% of new users finish lesson 1 in their first week; ≥ 25% finish the whole course.
+- First-try right answers ≥ 60% per lesson (lower = the lesson needs rewriting).
+- Users who finished the course open "Full research" more often than those who didn't.
+
+### Milestones (one run each)
+- [x] M1 — Lesson engine + player screen, course card on Learn, lessons 1–3 (what a 100-bagger is, the two engines,
+      does it make real money), progress saved on the device, tests, smoke test.
+- [x] M2 — Lessons 4–6 (bosses with skin in the game & surviving bad times; the price you pay; holding through the
+      drops & when to actually sell). "Try it" opens the exact place (today's report → Numbers / Story tab).
+- [x] M3 — Bring it to people: a "Next lesson · 2 min" card on Today for people who haven't finished; progress saved
+      to the account (`users/{uid}/…`, already allowed by the rules) so it follows them across devices.
+- [x] M4 — Polish: copy review against the research guide, a11y pass (screen reader, keyboard, 200% zoom),
+      motion, empty/complete states, final screenshots.
+
+### Non-goals
+Streaks, points, leaderboards or anything that rewards time-in-app; advice on what to buy; video.
+
+### References
+Mobbin was unavailable on every run so far (the account needs a paid plan). Patterns drawn from well-known apps instead:
+Duolingo (one idea per page, segmented progress, instant right/wrong feedback, "continue" as the single primary
+action), Robinhood Learn & Public's "Learn" (short finance lessons in plain words), Coinbase Learn (a check question
+after each lesson). Adapted to the app's dark, calm style — no confetti, no gamified scores.
+
+## Log
+- 2026-12-04 — M1: course engine, lesson player, course card on Learn, lessons 1–3, tests + smoke. Next: M2 lessons 4–6 and precise "try it" links.
+- 2026-12-05 — M2: lessons 4–6 (owners who last, the price you pay, holding through the drops); every "Try it" now opens the exact spot (today's pick → Numbers/Story with the numbers pointed out, or Simulate → bumpy road) via `#/report/<id>/<tab>/<focus>` and `#/simulate/road`; routes split into a pure, tested `routes.ts`. Next: M3 "Next lesson" card on Today + progress saved to the account.
+- 2026-12-06 — M3: "Next lesson" card on Today (Start here → Keep learning · n of 6, one primary action, "Not now" hides it 3 days, gone once the course is done); progress now syncs to the account at `users/{uid}/learn/course` (merge-only, earliest finish wins; a different account on the same device starts from its own progress; works offline) — no rules change needed. Tests for merge/sync/snooze + smoke steps. Next: M4 polish (copy review, a11y at 200% zoom/screen reader, final shots).
+- 2026-12-06 — M4 (feature complete): a real "course complete" moment — the last lesson's done page says so and shows the whole course in 6 lines, and the finished course card keeps it as "All 6 ideas on one page"; after a lesson, "Next lesson" skips ones already done; screen readers hear figures as sentences ("26% growth a year for 20 years becomes ≈100× bigger") and the lesson count as words; no sideways scrolling at 320px / 200% zoom (smoke-checked on every page of every lesson), smaller figures on narrow screens; copy fix (the compounding figure no longer reads as a multiplication); readable answers after a right pick, hover states, a quick check-mark pop and feedback fade (off with reduced motion); fixed a console error when tapping between screens quickly (skipped view transitions). Next: pick the week's next feature.
+- 2026-12-06 — Feature 2 "Thinking of selling?" M1: `lib/sellCheck.ts` + tests; full-screen check at `#/sell/<slot>` (why → think it through with your own reasons, the story check and the right links → keep or sell with a reason kept on the watchlist); replaces one-tap "Remove from my 10"; smoke steps incl. 320px. Next: M2 remember sells and "kept it" moments.
+- 2026-12-06 — Feature 2 M2: sells are remembered — a "Sold" chip and "Sold after 5 months" in History, "Sold after … · … ago" on the watchlist, and on the report "You sold it today, after 5 months · Still on your watchlist" with "Why you sold" (buy back or pass still one tap). "Kept it" moments are saved on the holding (newest 10) and shown in its sheet ("Times you thought about selling"), and the next sell check opens with "You were here on Nov 13 too (the price dropped a lot) and kept it." Stored as `sold` on `users/{uid}/decisions/{id}` (survives watchlist↔pass, cleared on buying again) and `kept` on `users/{uid}/holdings/{slot}` — existing rules cover both. Demo data: HALO (sold) and a past drop on TIDE. Tests + smoke. Next: M3 sharper per reason (tick which "rethink if" happened; pick the better idea → Compare).
+- 2026-12-06 — Feature 2 M3: each reason got its own sharp step — “something changed” shows the research’s “rethink if” list as tick boxes (ticked → “That’s on your ‘rethink if’ list”, the method’s own sell signal; “something else” → weigh it against why you bought it) and what you ticked goes into the sold note; “a better idea” picks the other stock (only ones outside your 10) and opens Compare with both; “need the money” adds “Sell only part — keep it in my 10”, remembered as “Kept some” on the holding (`part` on the kept moment, no rules change). The check now resumes where you left it after a trip to Compare/a lesson (30-min session draft; ✕ clears it). Fixed “Sold — i found a better idea” lower-casing. Tests + smoke (incl. 320px). Mobbin still needs a paid plan. Next: M4 polish (copy review, a11y, final shots).
+- 2026-12-07 — Feature 2 M4 (feature complete): “Your call” now opens with a short recap of what you just looked at (your reason · how the method sees it · what you ticked / the stock you'd swap to), so the decision is made with it in view; radio groups work like native radios (one Tab stop, arrow keys/Home/End move and pick); the progress bar reads “Step 2 of 3: think it through”; copy no longer overclaims (“Many of the biggest winners fell by half or more”, matching lesson 6); smoke-checked keyboard, step names, the recap, and WCAG text spacing at 320px on the think and call steps. Tests for the recap and arrow-key logic. Mobbin still needs a paid plan. Next: pick the week's next feature.
+- 2026-12-07 — Feature 3 "Ask Claude" M1: "Not sure yet — keep researching" now asks *What's holding you back?* (6 plain questions + let Claude choose; covered angles marked; keyboard radios; sticky action); the question is saved on the decision (`question`, existing rules) and shown as "Tomorrow's deep dive: …" with Change, and on Today's Researching card; `/api/public/queue` adds per-report `questions` counts (no user ids); GUIDE step 4 answers the most-asked angle first. Radio keyboard helpers moved to `ui/radio.ts`. Tests + smoke (keyboard, change, 320px). Next: M2 answer format (`angle` + `answer` on deep dives).
+- 2026-12-07 — Feature 3 M2: deep dives now carry `angle` + `answer` (validated: a known angle; 30–280 chars, 1–2 sentences), ingest stores both plus `addedAt` on the chapter; shared `chapterAngles` / `answeredBy` (angle field first, title for older dives) — the queue no longer counts a question a later dive already answered, and Your call / Today stop saying "tomorrow: <question>" once it's answered; research-context lists each dive's angle and the angles not covered; GUIDE asks for a straight answer (yes / no / not yet / it depends on X). The chapter shows the question and its short answer before the detail (Deep dives tab; Today's fresh dive leads with it). Tests for angles, answered questions, the draft validator. Next: M3 "You asked" + answered state on Your call.
+- 2026-12-07 — Feature 3 M3: your question, answered — Your call swaps “Tomorrow’s deep dive” for *Your question · answered today* with the short answer, **Read the dive** (opens Deep dives with that dive pointed out) and **Ask another**, then “Ready to decide?” right above Add / Watchlist / Pass; the dive that answered you says **You asked** (Deep dives tab + Today, where the card leads with *Make your call*); the Deep dives “Ready to decide?” card appears as soon as your question is answered (not only after 2 dives); asking again after an answer is a fresh question (“Ask another question” sheet, no “Question changed” toast). Demo: “skip to tomorrow’s deep dive” on Today answers NWND's question with one of six fictional dives. Tests (`answeredQuestion`, `answeredWhen`, `readyReason`, demo answers pass the draft validator) + smoke (answer → read → ask another, 320px). Next: M4 sharper questions from the research's own “must go right” list + polish.
+- 2026-12-08 — Feature 3 M4 (feature complete): sharper questions from the stock's own research — the sheet opens with **<TICKER>'s plan**: each "must go right" item as *Still on track: <item>?* (up to 4; stored as `question: "goal:<n>"` on the decision, existing rules), then **Any company** with the six angles. Shared `goalIndex` / `isDigQuestion` / `answers`: only a dive with `goal: n` answers `goal:<n>` (it also counts as a `news` dive); the queue counts `goal:<n>` and adds `goals` with the item's words; drafts take optional `goal` (needs angle `news`, build-research checks it points at a real item); ingest stores it on the chapter; research-context lists each report's `goal:<n>` items; GUIDE step 4 says how to answer (on track / behind / too early, with the number). Everywhere the question shows (Your call, Today, toasts, "You asked", Ready to decide) quotes the item. A11y: the plan heading describes its radios (`aria-describedby`); one shared hint instead of three repeated ones. Demo: an on-track answer for each NWND item. Tests + smoke (pick → answered → "Checked on … — ask again for an update", 320px). Mobbin still needs a paid plan. Next: pick the week's next feature (Friday review is close — a small polish run or a new feature's M1).
+- 2026-12-08 — Feature 4 "Your money plan" M1: `lib/moneyPlan.ts` + tests; full-screen `#/plan` — four readiness questions (Yes / Not yet / Not sure, arrow-key radios) → how much for your 10 (presets, monthly top-up, live per-stock amount, small-buy fee note) → your plan (readiness verdict with what to do first, each stock in $, what you already hold, pacing, the honest math of one stock, your rules); saved on the device (demo keeps its own); My 10 shows "Each stock $500" and the plan line; Setup entry. Smoke incl. invalid amount, not-yet path, 320px. Next: M2 plan in Add / How to buy / Simulator.
+- 2026-12-08 — Feature 4 M2: the plan where decisions happen. Add sheet ends with *Your plan: about $500 in NWND* (stock n of 10, what stays set aside; a swap says "move about $500 from X to NWND"; "not yet" plans gently name the first safety step; no plan → "How much to put in?" invite); How to buy's step 2 becomes *Put in about $500 — your plan*; Simulator starts from your plan on a first visit, shows *From your money plan* or *Use my plan*; sell check "I need the money" shows what you told the plan about your cushion (and 10-year horizon). Pure helpers + 9 tests, smoke covers each. Next: M3 saved to the account + Today nudge + 30-day re-check.
+- 2026-12-08 — Feature 4 M3: the plan follows you — saved to the account at `users/{uid}/plan/current` (inside `users/{uid}/**`, no rules change) and kept in step with the device copy (`lib/planSync.ts`: whichever copy was touched last wins, whole; read again before each save; a different account on the same device gets its own plan or none; offline keeps the device copy). Today shows one next-step card: people who've started (a lesson done or a stock in their 10) without a plan get *How much should go into each stock?* ("Not now" hides it for good), and a "not yet" plan gets *Ready now?* after 30 days with the steps you said came first → **Update my answers** (`#/plan/ready`, answers pre-filled, "Anything changed?") or **Not yet** (asks again in 30 days, `checkedAt`). Also: a broken saved date no longer crashes reading a plan. 11 new tests (merge, recheck timing, Today priority, sync incl. offline/other account) + smoke (invite → Not now, check-in → Not yet / update → ready, 320px). Mobbin still needs a paid plan. Next: M4 polish (copy review, a11y, final shots).
+- 2026-12-09 — Feature 4 M4 (feature complete): copy review — the debt question now reads *Are you free of expensive debt?* (“No debt at all is a yes”, so “Yes” is never ambiguous), the verdicts speak from the person's own answers (“By your own answers…”, “most money guides put these steps before investing”) instead of telling them what to do; the honest math gains the line beginners meet first — *If it halves · common, even for winners −$250* — next to zero and the 100-bagger (“rare — and usually over 10+ years”), rows aligned the same at 390 and 320px; amount step: a total too small to split (under $100 → “A tenth of that is too small to buy”) and an unreadable or huge monthly amount are now caught instead of silently becoming $1 / $0, fields get `aria-invalid` + live help, quick amounts share one style ($1K $5K $10K $25K), Enter moves on; the plan card shows total and monthly on their own lines (no dangling “·”). Motion unchanged (existing ≤250ms page fade, off with reduced motion). 3 new tests + smoke (too small, bad monthly, Enter, 320px amount step). Mobbin still needs a paid plan. Next: Friday review — or a new feature's M1 if a build run comes first.
+- 2026-12-09 — Feature 5 "Practice with real research" M1: `lib/practice.ts` + 12 tests — grade questions (only where the plain rule from "How it measures up" gives the research's grade), pair questions (direction-aware, skips near-ties), risk questions (one bear line among two bull lines), a round builder (mix of kinds, no repeats, no two same grade answers in a row, seen-lately last, works with one report), progress on the device; full-screen `#/practice` reusing the lesson player — answer → feedback with the report's ruler → results that open the exact spot in the research; Learn card with last round. Smoke: whole round, results links, remembered, Esc, 320px. Next: M2 more question kinds + practise your misses.
+- 2026-12-09 — Feature 5 M2: smarter rounds — two new question kinds from the research's own numbers: **the checklist** (“NWND's founders and bosses own 22%. Does it pass ‘Founders run it and own a lot’?” — only lines a number decides, only where the research's pass/fail agrees with the number's “Strong” rule; ruler shown after; results open Story with that checklist line pointed out) and **the two engines** (*how growth compounds*: “30% a year for 10 years ≈ how many times bigger?” with the adding mistake ×4 as a wrong answer; *the price investors pay*: today's vs. fair multiple → helps / hurts / barely changes it, grey zone skipped). A round now mixes all five kinds and never puts two of a kind back to back. Rounds lean on weak skills (smoothed first-try misses), the Learn card says which (“Next round leans on gross margin and the price investors pay”), and results offer **Practice what you missed** (a round that opens with those skills, on a different question when there is one, tagged “A skill you missed”). Demo TIDE got its own engine numbers. 9 new tests + smoke (all five kinds in a round, every results link opens the research, misses round, checklist spotlight, 320px). Mobbin still needs a paid plan. Next: M3 practice follows the account + “Practice on today's pick” on Today.
+- 2026-12-09 — Feature 5 M3: practice follows you and meets you on Today. Progress (rounds, per-skill results, recent questions, last pick practised) syncs to `users/{uid}/learn/practice` (inside `users/{uid}/**`, no rules change) via `lib/practiceSync.ts` — read before every save and merged (`mergePractice`: newest round leads, each skill keeps the copy that saw it most; order-independent), a different account on the device starts from its own, offline keeps the device copy. Today's next-step card, once the course is done: **Can you read NWND's numbers?** with *It asks about* chips → `#/practice/<pick>` opens with 2–3 questions on that pick (different kinds and skills, deterministic so the chips are exactly what's asked), tagged *Today's pick*, then mixes in your other research; results add *On today's pick, NWND: 3 of 5 right · Read NWND's full research*; ✕ returns to Today. Shown once per pick (gone after a round on it; *Not now* hides it for that pick). 13 new tests + smoke (card → round → results → gone, Not now, 320px). Mobbin still needs a paid plan. Next: M4 polish (copy, a11y, motion, final shots).
+- 2026-12-10 — Feature 5 M4 (feature complete): the results now say what you answered on each miss (*You said Weak*, *You picked TIDE*, *You picked a reason it could win*) above the rule of thumb, so the review teaches the gap, not just the answer; keyboard play — A/B/C or 1/2/3 answers, Enter moves on (links and other buttons keep their own keys; the first answer still counts), with a small *Press A–C to answer* hint only on desktop-sized screens with a mouse; screen readers hear “Question 2 of 5:” before each prompt, and the “How it measures up” ruler moved out of the live region so only the verdict is read out; the ruler and score no longer animate with reduced motion (they were missed before); copy: engine 2 asks *If the price moves there, what does that do to your return?* (was the vague “If that happens”), the cards say *only you see your score* (was “nothing is graded but you”). 3 new tests (`yourAnswerLine`, `practiceKey`, engine-2 prompt) + smoke (desktop keyboard round with reduced motion, live region, focus on the next question, no hint on phones, every missed row names your answer). Mobbin still needs a paid plan. Next: Friday review — or a new feature's M1 if a build run comes first.
+- 2026-12-10 — Feature 6 "Heard about a stock?" M1: `lib/tipCheck.ts` + 6 tests — notes for where the tip came from and what caught your eye (paid promotion, social hype and urgency are warnings; a jumped price, a low share price, an exciting product, a friend's tip are things to keep in mind; fast growth is a good place to look), most serious first, a headline about the tip never the company, query cleaning (`$nwnd`, numbers-only caught) and matching research you already have; full-screen `#/tip` (which company → how you heard → the check with lesson/glossary links and Claude's four questions); entries on Today and History (a no-match search offers the check with the name filled in). Also fixed a flaky practice smoke wait. Smoke: whole flow, known match, warnings order, learn links, 320px, History offer. Mobbin still needs a paid plan. Next: M2 ask Claude to research it (account request, queue, GUIDE, ingest answers).
+- 2026-12-10 — Feature 6 M2: ask Claude to research a tip. The check's last step offers *Want Claude to look into Acme?* → **Ask Claude to research it** (one primary action; *Done* became secondary), saved at `users/{uid}/tips/{key}` (inside `users/{uid}/**`, no rules change; asking again starts fresh); a second check of the same company (any spelling — shared `tipKey`) shows *You asked today · Claude will look into Acme*, and an exact ticker Claude already researched opens that research instead. Pipeline: `/api/public/queue` adds `tips[]` (`key, query, requests, heardFrom, since` — counts only, no user ids; most asked first); GUIDE step 5 + draft `tipAnswers` (`researched` → a report, incl. a pick with `groups: []`; `not-a-fit` → answer + 2–4 reasons + sources; `not-found`), validated (keys, verdicts, 1–2 sentence answer, max 4/day) and checked by build-research (the report must exist); ingest stores `tipAnswers/{key}` (server only) and on every boot copies answers onto waiting requests — a repeat question within 30 days is answered from the stored one and leaves the queue; research-context lists past tip answers. Shared `packages/shared/src/tips.ts`. 13 new tests + smoke (ask → focus kept → waiting on re-check → known ticker opens research, 320px). Mobbin still needs a paid plan. Next: M3 *Your tips* list (waiting / answered) on the tip screen and Today, demo answers.
+- 2026-12-10 — Feature 6 M3: *Your tips* — full-screen `#/tips` lists the companies you asked about: new answers first (marked **New**), then *Claude is looking into* (honest wait: “Asked today · usually ready by morning”, after 2+ days “still in the queue — the most-asked first”), then answered; `#/tips/<key>` is one answer — verdict and Claude's 1–2 sentences, **Read the research** (could fit), *Why not* reasons (not a fit), *Try again with the ticker* (couldn't find), *How the tip reached you* with the tip check's warnings recalled, *What Claude read* (sources open in a new tab) and the research date. Opening an answer marks it read (`seenAt` on `users/{uid}/tips/{key}`, merge, answered requests only — no rules change; asking again clears it). Today shows *Claude answered your tip on …* for the newest unread answer (+ “n more answers”); the tip check links *Your tips* with a summary, its answer card links the full answer; History gets a *Your tips* row and a search for a company you asked about points at the answer. Demo: ZPHR (not a fit, unread), TIDE (could fit) and a waiting Lumen Bio, with *Demo: skip to tomorrow's research* (an honest “this is the demo” answer). `lib/yourTips.ts` + 8 tests; smoke (Today card → answer → read → list, demo skip, History search, 320px). Mobbin still needs a paid plan. Next: M4 polish (copy review, a11y, motion, final shots).

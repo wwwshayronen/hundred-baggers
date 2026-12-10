@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import { href } from '../../app/router.ts';
+import { keptList, keptSummary } from '../../lib/sellCheck.ts';
 import { heldFor } from '../../lib/thesis.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -13,17 +14,17 @@ import { StoryCheckCard } from './StoryCheckCard.tsx';
  * Check-up for one holding: your own reasons for buying (editable at any time),
  * and a quarterly "is the story still true?" check-up against the research's lists.
  */
-export function HoldingSheet({ holding, onClose, onRemove }: {
-  holding: PortfolioItem | null; onClose: () => void; onRemove: (h: PortfolioItem) => void;
+export function HoldingSheet({ holding, onClose }: {
+  holding: PortfolioItem | null; onClose: () => void;
 }) {
   return (
     <Sheet open={!!holding} onClose={onClose} title={holding ? `${holding.ticker} · ${holding.name}` : ''}>
-      {holding && <HoldingBody key={holding.slot} holding={holding} onClose={onClose} onRemove={onRemove} />}
+      {holding && <HoldingBody key={holding.slot} holding={holding} onClose={onClose} />}
     </Sheet>
   );
 }
 
-function HoldingBody({ holding: h, onClose, onRemove }: { holding: PortfolioItem; onClose: () => void; onRemove: (h: PortfolioItem) => void }) {
+function HoldingBody({ holding: h, onClose }: { holding: PortfolioItem; onClose: () => void }) {
   const { data: report } = useResource(`report:${h.reportId}`, () => api.report(h.reportId));
   const [note, setNote] = useState(h.note);
   const [editing, setEditing] = useState(false);
@@ -84,8 +85,27 @@ function HoldingBody({ holding: h, onClose, onRemove }: { holding: PortfolioItem
         <StoryCheckCard holding={h} report={report} />
       )}
 
+      <KeptMoments holding={h} />
+
       <a className="btn block" href={href({ name: 'report', id: h.reportId })} onClick={onClose}>Open the research</a>
-      <button className="btn ghost block bad" onClick={() => onRemove(h)}><Icon name="trash" size={18} /> Remove from my 10</button>
+      <a className="btn ghost block" href={href({ name: 'sell', slot: h.slot })} onClick={onClose}>Thinking of selling?</a>
     </div>
+  );
+}
+
+/** Times you went through "Thinking of selling?" and kept it — a calm record for the next scary day. */
+function KeptMoments({ holding: h }: { holding: PortfolioItem }) {
+  const summary = keptSummary(h.kept);
+  if (!summary) return null;
+  return (
+    <section className="card tight" aria-labelledby="kept-head">
+      <h3 id="kept-head" className="eyebrow">Times you thought about selling</h3>
+      <p className="muted" style={{ fontSize: 14, marginTop: 6 }}>{summary}</p>
+      <ul className="kept-list">
+        {keptList(h.kept).map((k, i) => (
+          <li key={i}><span className="kept-when">{k.when}</span><span style={{ flex: 1, minWidth: 0 }}>{k.text}</span><span className="kept-tag">{k.part ? 'Kept some' : 'Kept'}</span></li>
+        ))}
+      </ul>
+    </section>
   );
 }

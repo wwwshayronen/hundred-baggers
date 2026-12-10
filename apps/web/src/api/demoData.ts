@@ -1,4 +1,4 @@
-import { METRIC_META, SECTION_TITLES, type Metric, type MetricKey, type Report, type SectionId } from '@hb/shared';
+import { METRIC_META, SECTION_TITLES, type TipRequest, type Chapter, type DigAngle, type Metric, type MetricKey, type Report, type SectionId } from '@hb/shared';
 import type { PortfolioItem, ReportSummary } from './types.ts';
 
 /** Entirely fictional company used for the demo / offline preview. */
@@ -118,6 +118,10 @@ export const demoTide: Report = {
     'Its data gets better as more ports join, which makes it hard for a newcomer to catch up. In 2023 it borrowed to buy its closest rival.\n\n' +
     'Growth has slowed from 25% to about 18% a year. Reaching 100× would need both a return to faster growth and a much larger market.',
   fitScore: 8.2,
+  twinEngines: {
+    earningsGrowthPct: 18, multipleNow: 29.4, multipleFair: 25,
+    explain: 'If cash flow grows 18% a year for 12 years it becomes ~7× bigger. If the market pays 25× instead of 29× today, that takes away ~15%. Together ≈ 6× — so 100× needs growth to speed up again.',
+  },
   checklist: [
     { key: 'smallCap', label: 'Small company (under $1B)', status: 'pass', note: 'Worth $910M today.' },
     { key: 'highRoic', label: 'Earns a lot on its money', status: 'pass', note: 'Return on capital ~19%.' },
@@ -139,9 +143,11 @@ export const demoTide: Report = {
   chapters: [
     { day: 1, date: new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10), title: 'Why Claude picked it', body: 'Strong cash flow and a data network that is hard to copy.', findings: [], scoreChange: 0 },
     { day: 2, date: new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), title: 'Moat & competitors: can anyone copy the port data?',
+      angle: 'moat', answer: 'Not soon. Its data covers 41 ports and a rival would need years of history to match it; the bigger risk is a shipping line building its own tracker.',
       body: 'Tidewater’s edge is its data: every port that joins adds ship and container movements that make its arrival predictions sharper for every other customer. A rival starting today would need years of history to match it.\n\nThe two big shipping software firms both sell tracking, but as an add-on. Port managers interviewed in trade press say they switch only when a contract ends — and Tidewater’s contracts run 3–5 years.',
       findings: ['Covers 41 ports, up from 12 in 2021 — no rival covers more than 15', 'Customers renew 96 of every 100 dollars of contracts', 'Biggest risk to the moat: a shipping line building its own tracker'], scoreChange: 0.6 },
     { day: 3, date: new Date(Date.now() - 1 * 864e5).toISOString().slice(0, 10), title: 'The bear case, argued hard',
+      angle: 'bear', answer: 'The worst case is growth stuck in the low teens: the moat holds, but the price already expects faster growth, so the stock could go nowhere for years.',
       body: 'Growth has slowed from 25% to 18% a year, and part of recent growth came from the 2023 acquisition, not new customers. Strip that out and the core business grew about 14% last year.\n\nSo what: the moat looks real, but the price assumes growth picks up again. If it stays in the low teens, the stock could go nowhere for years.',
       findings: ['Organic growth (without the acquisition) was ~14% last year', 'Debt is paid down on schedule: $42M left, from $70M', 'The founder still chairs the board but sold a third of his shares in 2022'], scoreChange: -0.2 },
   ],
@@ -154,6 +160,9 @@ export const demoHistory: ReportSummary[] = [
   { id: 'd2', createdAt: ago(1), ticker: 'ALPN', name: 'Alpine Grid', oneLiner: 'Builds small solar farms and sells the power — growing fast, but borrows heavily and barely profits.', fitScore: 3.8, status: 'passed', days: 1, decisionNote: 'Too much debt for a company that barely makes money.' },
   { id: 'd3', createdAt: ago(74), decidedAt: ago(72), ticker: 'KORA', name: 'Kora Biofoods', oneLiner: 'Makes high-protein snacks for gyms and grocery chains — popular brand, thin margins, founder-run.', fitScore: 6.1, status: 'watchlist', days: 3, decisionNote: 'Good business, but the price feels high. Wait for next results.' },
   { id: 'd4', createdAt: ago(3), ticker: 'TIDE', name: 'Tidewater Analytics', oneLiner: demoTide.oneLiner, fitScore: 8.2, status: 'added', days: 3 },
+  { id: 'd6', createdAt: ago(200), decidedAt: ago(26), ticker: 'HALO', name: 'Halo Kitchens', oneLiner: 'Rents fitted-out kitchens to delivery-only restaurants — grew fast, but leaned on one big customer.', fitScore: 5.2, status: 'watchlist', days: 2,
+    decisionNote: 'Sold — something about the company changed. Their biggest customer, a meal-kit chain, left.',
+    sold: { at: ago(26), addedAt: ago(178), reason: 'story-broke' } },
   { id: 'd5', createdAt: ago(4), ticker: 'QUIL', name: 'Quill Payments', oneLiner: 'Card readers and invoicing for hair salons — sticky customers, but big rivals are cutting prices.', fitScore: 5.6, status: 'new', days: 1 },
 ];
 
@@ -166,5 +175,120 @@ export const demoPortfolio: PortfolioItem[] = [
   addedAt: ago(30 * (6 - i)), note: i === 0 ? 'Every new port makes its data better, so rivals can’t catch up. Strong cash flow. I’d hold through a 50% drop.' : '', fitScore: fit as number, oneLiner: 'Fictional demo company.',
   // TIDE (bought 6 months ago) has never had a story check, so it's due; the rest were checked recently.
   ...(i === 0 ? {} : { storyCheck: { at: ago(8 * i + 5), keep: [], rethink: [] } }),
+  // TIDE: you went through "Thinking of selling?" in a drop three weeks ago and kept it.
+  ...(i === 0 ? { kept: [{ at: ago(23), reason: 'price-drop' }] } : {}),
 }));
 
+
+/**
+ * Demo only: tomorrow's deep dive on Northwind for each question you can ask, so "skip to tomorrow" can show
+ * your question being answered. Fictional, like the rest of the demo.
+ */
+export const nwndDives: Record<DigAngle, Omit<Chapter, 'day' | 'date' | 'addedAt'>> = {
+  management: {
+    title: 'Management & insiders: do the founders still have skin in the game?', angle: 'management',
+    answer: 'Yes. The two founders still run it, own 22% between them and haven’t sold a share in four years; their bonus is tied to cash flow per share, not size.',
+    body: 'Both founders are still in charge: one as chief executive, one running the product. Together they own 22% of the company, and filings show no sales by either since the 2022 listing.\n\nTheir pay leans on long-term shares tied to free cash flow per share — the right target for owners, because it punishes growth bought with new shares.',
+    findings: ['Founders own 22%; no insider sales since 2022', 'Bonus tied to free cash flow per share over 3 years', 'One weak spot: the finance chief joined only last year'],
+    scoreChange: 0.3,
+  },
+  moat: {
+    title: 'Moat & competitors: could a big vendor squeeze it out?', angle: 'moat',
+    answer: 'Probably not soon. Big vendors sell to large fleets and charge 3× more; small fleets that switch to Northwind rarely leave, but a cheap “lite” product is the risk to watch.',
+    body: 'The two largest route-planning vendors focus on fleets of 500+ trucks and price per seat at roughly three times Northwind’s rate. Neither has a product built for a 20-truck company.\n\nOnce a fleet runs dispatch, invoicing and driver apps on Northwind, switching means retraining every driver — which is why only about 6 in 100 customers leave each year.',
+    findings: ['About 6% of customers leave each year — low for small-business software', 'Big vendors price at ~3× per truck', 'Risk: one vendor tested a “lite” plan in Texas this year'],
+    scoreChange: 0.4,
+  },
+  bear: {
+    title: 'The bear case, argued hard', angle: 'bear',
+    answer: 'The worst case is a trucking recession plus a cheap rival: growth halves for two years and the stock, priced for 30% growth, could fall by half.',
+    body: 'Northwind’s customers are small trucking firms — the first to cut costs or close in a freight recession. In 2023 new sign-ups fell by a third for two quarters.\n\nAt 27× free cash flow the price assumes growth stays near 30%. If growth halved for two years, the stock could fall 40–50% even if the business survives fine.',
+    findings: ['New sign-ups fell ~33% in the 2023 freight slump', 'A 50% drop is plausible if growth halves — the business would still be profitable', 'Cash of $120M and no debt: it can ride out a bad patch'],
+    scoreChange: -0.3,
+  },
+  customers: {
+    title: 'Customers & unit economics: do they stay and spend more?', angle: 'customers',
+    answer: 'Yes. Customers who stay spend 24% more each year, and each new one pays back what it cost to win in about 14 months.',
+    body: 'For every $100 customers paid a year ago, the same customers pay $124 today — they add trucks and buy extra modules like fuel cards.\n\nWinning a customer costs about 14 months of their payments, and the average customer stays more than eight years, so each one earns many times what it cost.',
+    findings: ['Existing customers spend 24% more each year', 'Pays back the cost of winning a customer in ~14 months', 'Average customer stays 8+ years'],
+    scoreChange: 0.4,
+  },
+  valuation: {
+    title: 'Valuation for 10× and 100×: what does the price assume?', angle: 'valuation',
+    answer: 'It depends on the fuel cards. Today’s price is fair for 10× if growth stays near 25%; 100× needs the fuel-card business to become as big as the software.',
+    body: 'At $640M the company is valued at about 27 years of today’s free cash flow. Growing 25% a year for ten years would make cash flow ~9× bigger — a 10× stock if the market keeps paying a similar price.\n\n100× would need a $64B company. That only works if fuel cards, still 5% of sales, grow into a second business as large as the first.',
+    findings: ['27× free cash flow — fair, not cheap', '10× needs ~25% growth for a decade', '100× needs fuel cards to match the software business'],
+    scoreChange: 0,
+  },
+  news: {
+    title: 'Latest filings & news: what changed last quarter?', angle: 'news',
+    answer: 'Little changed: sales grew 29% and cash flow 33% last quarter, the founders didn’t sell, and fuel cards grew fastest — the story is on track.',
+    body: 'The third-quarter results showed sales up 29% and free cash flow up 33% from a year earlier. Fuel cards grew 70%, now about 5% of sales.\n\nNo insider sales were filed, and the company repeated its plan to spend on sales staff rather than buy rivals.',
+    findings: ['Sales +29%, free cash flow +33% year on year', 'Fuel cards +70%, ~5% of sales', 'No insider sales filed this quarter'],
+    scoreChange: 0.2,
+  },
+};
+
+/**
+ * Demo only: tomorrow's on-track check for each of Northwind's "must go right" items (`goal:<n>` questions) —
+ * the research reads the latest results against that one item. Fictional, like the rest of the demo.
+ */
+export const nwndGoalDives: Omit<Chapter, 'day' | 'date' | 'addedAt'>[] = [
+  {
+    title: 'Growth check: still above 25% a year', angle: 'news', goal: 0,
+    answer: 'On track so far: sales grew 29% last quarter and 31% over the past year. Too early to say for 10 years — the next test is a freight slowdown.',
+    body: 'Over the last four quarters sales grew 31% and the latest quarter 29% — comfortably above the 25% the 100× case needs.\n\nThe pace has eased from 38% two years ago, mostly because the company is bigger. The real test is the next freight recession, when small fleets stop signing up (in 2023 sign-ups fell by a third).',
+    findings: ['Sales +31% over the past year, +29% last quarter', 'Down from 38% two years ago — normal as it grows', 'Watch: sign-ups in the next freight slowdown'],
+    scoreChange: 0.2,
+  },
+  {
+    title: 'Fuel cards: 5% of sales today, growing 70% a year', angle: 'news', goal: 1,
+    answer: 'Behind, but catching up: fuel cards are 5% of sales, growing 70% a year. At that pace they reach about 20% around 2029 — if growth holds above 50%.',
+    body: 'Fuel cards were 2% of sales two years ago and 5% now, growing about 70% a year while the software grows near 30%.\n\nIf fuel cards keep growing above 50% a year they pass 20% of sales around 2029. If growth fades to 35%, it slips to 2032 — the 100× case gets later, not broken.',
+    findings: ['Fuel cards ~5% of sales, +70% a year', '20% by ~2029 needs 50%+ growth to continue', 'One in four customers now uses fuel cards, up from one in ten'],
+    scoreChange: 0.1,
+  },
+  {
+    title: 'The founders: new four-year terms, no shares sold', angle: 'news', goal: 2,
+    answer: 'Yes: both founders are still in their roles, signed new four-year terms in March and haven’t sold a share.',
+    body: 'The chief executive and the product chief — the two founders — signed new four-year terms this spring. Filings show no share sales by either.\n\nThe board added an outside chair last year, which is healthy, and nothing in the filings hints at a sale of the company.',
+    findings: ['New four-year terms signed in March', 'No insider sales filed', 'Outside chair added in 2025'],
+    scoreChange: 0,
+  },
+];
+
+const localDate = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+/**
+ * "Your tips" in the demo: one answer you haven't read (a made-up hyped company that isn't a fit), one that pointed
+ * to research you already have (TIDE), and one still waiting. Fresh dates each time the demo opens.
+ */
+export function demoTips(): TipRequest[] {
+  const answeredZ = ago(0.1);
+  return [
+    {
+      key: 'zephyr-hydrogen', query: 'Zephyr Hydrogen', source: 'social', hooks: ['price-up', 'urgent'], askedAt: ago(2), answeredAt: answeredZ,
+      answer: {
+        verdict: 'not-a-fit', ticker: 'ZPHR', name: 'Zephyr Hydrogen', date: localDate(answeredZ),
+        answer: 'Zephyr has no sales yet and pays its bills by selling new shares, so each share keeps getting a smaller slice — that isn’t how 100-baggers usually start.',
+        reasons: [
+          'It has no product sales yet — the whole price rests on a plan for 2029.',
+          'It sold new shares four times in two years, so every existing share owns less of the company.',
+          'The price tripled in a month after paid posts online, with no news from the company itself.',
+        ],
+        sources: [
+          { title: 'Demo: Zephyr Hydrogen yearly report (made-up company)', url: 'https://example.com/demo/zephyr-annual-report' },
+          { title: 'Demo: share sales filed in the last two years', url: 'https://example.com/demo/zephyr-share-sales' },
+        ],
+      },
+    },
+    { key: 'lumen-bio', query: 'Lumen Bio', source: 'friend', hooks: ['story'], askedAt: ago(0.05) },
+    {
+      key: 'tidewater', query: 'Tidewater', source: 'friend', hooks: ['growing'], askedAt: ago(4), answeredAt: ago(3), seenAt: ago(3),
+      answer: {
+        verdict: 'researched', ticker: 'TIDE', name: 'Tidewater Analytics', reportId: 'd4', date: localDate(ago(3)),
+        answer: 'It could fit, so Claude wrote full research on it: fast-growing, profitable software for ports, though it leans on a few big customers.',
+      },
+    },
+  ];
+}

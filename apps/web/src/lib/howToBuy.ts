@@ -1,4 +1,5 @@
 import type { Report } from '@hb/shared';
+import { buyAmountCopy, type MoneyPlan } from './moneyPlan.ts';
 
 /**
  * "How to buy it" — a plain-words guide for someone who has never placed an order.
@@ -82,7 +83,7 @@ export function listingFor(exchangeRaw: string): Listing {
 }
 
 /** The four steps, filled in with this company's details. */
-export function buySteps(report: Pick<Report, 'ticker' | 'name' | 'exchange'>): BuyStep[] {
+export function buySteps(report: Pick<Report, 'ticker' | 'name' | 'exchange'>, plan: Pick<MoneyPlan, 'total'> | null = null): BuyStep[] {
   const l = listingFor(report.exchange);
   return [
     {
@@ -92,8 +93,7 @@ export function buySteps(report: Pick<Report, 'ticker' | 'name' | 'exchange'>): 
     },
     {
       id: 'amount',
-      title: 'Put in about a tenth',
-      detail: 'The 100-bagger way is 10 roughly equal bets. Use about a tenth of the money you’ve set aside for this — money you won’t need for 10+ years. Never borrowed money: small companies can fall 50% or more.',
+      ...buyAmountCopy(plan),
       learn: { id: 'diversification', label: 'Why 10 bets?' },
     },
     {

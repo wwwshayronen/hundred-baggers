@@ -1,5 +1,9 @@
-import { DEFAULT_RESEARCH_SETTINGS, type Report, type ResearchSettings } from '@hb/shared';
-import { demoHistory, demoPortfolio, demoReport, demoTide } from './demoData.ts';
+import { DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, chapterAngles, goalIndex, isDigAngle, tipKey, type Report, type ResearchSettings, type TipRequest } from '@hb/shared';
+import { demoHistory, demoPortfolio, demoReport, demoTide, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
+import type { CourseProgress } from '../lib/course.ts';
+import type { MoneyPlan } from '../lib/moneyPlan.ts';
+import type { PracticeProgress } from '../lib/practice.ts';
+import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /** In-memory backend so the app is explorable before a server is connected. */
@@ -9,9 +13,56 @@ const state = {
   portfolio: structuredClone(demoPortfolio) as PortfolioItem[],
   focus: null as null | { reportId: string; ticker: string; day: number },
   settings: { ...DEFAULT_RESEARCH_SETTINGS } as ResearchSettings,
+  course: {} as CourseProgress,
+  plan: null as MoneyPlan | null,
+  practice: null as PracticeProgress | null,
+  tips: demoTips(),
 };
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
+
+const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/**
+ * Demo only: pretend tomorrow's research answered your waiting tips. The demo never looks a company up, so the
+ * answer says so plainly instead of inventing facts about a name you typed. How many it answered.
+ */
+export function demoAnswerTips(): number {
+  const now = new Date();
+  let n = 0;
+  state.tips = state.tips.map((t) => {
+    if (t.answer) return t;
+    n++;
+    return {
+      ...t,
+      answeredAt: now.toISOString(),
+      answer: {
+        verdict: 'not-found', date: localDay(now),
+        answer: `This is the demo, so Claude didn’t really look into ${t.query}. In the app, the next daily research answers with full research or a short, plain reason why not.`,
+      },
+    };
+  });
+  return n;
+}
+
+/**
+ * Demo only: pretend tomorrow's research ran — the stock you're researching gets its next deep dive, aimed at
+ * your question (or the first angle not covered yet), the same way the daily run answers it. True if one was added.
+ */
+export function demoAnswerTomorrow(id: string): boolean {
+  const r = state.report;
+  if (id !== r.id || r.status !== 'researching') return false;
+  const seen = new Set(r.chapters.flatMap(chapterAngles));
+  const goal = goalIndex(r.question);
+  const angle = isDigAngle(r.question) ? r.question : DIG_ANGLES.find((a) => !seen.has(a)) ?? 'news';
+  const dive = (goal !== undefined ? nwndGoalDives[goal] : undefined) ?? nwndDives[angle];
+  const now = new Date();
+  r.chapters = [...r.chapters, { ...dive, day: r.chapters.length + 1, date: localDay(now), addedAt: now.toISOString() }];
+  r.fitScore = Math.round(Math.min(10, Math.max(0, r.fitScore + dive.scoreChange)) * 10) / 10;
+  const summary = state.history.find((h) => h.id === id);
+  if (summary) { summary.fitScore = r.fitScore; summary.days = r.chapters.length; }
+  return true;
+}
 
 export const demoApi: Api = {
   today: () => wait({
@@ -30,6 +81,7 @@ export const demoApi: Api = {
     const summary = state.history.find((h) => h.id === id);
     if (d.action === 'keep-researching') {
       r.status = 'researching';
+      r.question = d.question;
       state.focus = { reportId: id, ticker: r.ticker, day: r.chapters.length + 1 };
     } else if (d.action === 'add') {
       if (d.replaceSlot) state.portfolio = state.portfolio.filter((p) => p.slot !== d.replaceSlot);
@@ -38,19 +90,39 @@ export const demoApi: Api = {
       state.portfolio.push({ slot, ticker: r.ticker, name: r.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', fitScore: r.fitScore, oneLiner: r.oneLiner, sector: r.sector });
       state.portfolio.sort((a, b) => a.slot - b.slot);
       r.status = 'added';
+      r.sold = undefined;
       state.focus = null;
     } else {
       r.status = d.action === 'pass' ? 'passed' : 'watchlist';
       state.focus = null;
     }
+    if (d.action !== 'keep-researching') r.question = undefined;
     r.decisionNote = d.action === 'watchlist' || d.action === 'pass' ? d.note?.trim() || undefined : undefined;
     r.decidedAt = new Date().toISOString();
-    if (summary) { summary.status = r.status; summary.decisionNote = r.decisionNote; summary.decidedAt = r.decidedAt; }
+    if (summary) { summary.status = r.status; summary.decisionNote = r.decisionNote; summary.decidedAt = r.decidedAt; summary.sold = r.sold; }
     await wait(null);
   },
   portfolio: () => wait(state.portfolio),
-  async removeHolding(slot) {
+  async removeHolding(slot, opts) {
+    const h = state.portfolio.find((p) => p.slot === slot);
+    if (!h) return wait(undefined);
     state.portfolio = state.portfolio.filter((p) => p.slot !== slot);
+    const now = new Date().toISOString();
+    const call = {
+      status: 'watchlist' as const, decisionNote: opts?.note?.trim() || undefined, decidedAt: now,
+      sold: opts?.reason ? soldRecord(opts.reason as SellReason, h.addedAt) ?? undefined : undefined,
+    };
+    const summary = state.history.find((x) => x.id === h.reportId);
+    // Demo holdings without their own research still show up in History once sold.
+    if (summary) Object.assign(summary, call);
+    else state.history.unshift({ id: h.reportId, createdAt: h.addedAt, ticker: h.ticker, name: h.name, oneLiner: h.oneLiner, fitScore: h.fitScore ?? 5, days: 1, ...call });
+    if (state.report.id === h.reportId) Object.assign(state.report, call);
+    if (h.reportId === demoTide.id) Object.assign(demoTide, call);
+    await wait(null);
+  },
+  async recordKept(slot, reason, opts) {
+    const m = { at: new Date().toISOString(), reason, ...(opts?.part ? { part: true } : {}) };
+    state.portfolio = state.portfolio.map((p) => (p.slot === slot ? { ...p, kept: addKept(p.kept, m) } : p));
     await wait(null);
   },
   async updateHoldingNote(slot, note) {
@@ -66,4 +138,25 @@ export const demoApi: Api = {
   savePushSubscription: () => wait(undefined),
   removePushSubscription: () => wait(undefined),
   testPush: () => wait(undefined),
+  courseProgress: () => wait({ ...state.course }),
+  saveCourseProgress: async (p) => { state.course = { ...state.course, ...p }; await wait(null); },
+  // The demo keeps its plan on the device (separately from yours); this is here so the Api is complete.
+  moneyPlan: () => wait(state.plan),
+  saveMoneyPlan: async (p) => { state.plan = p; await wait(null); },
+  // Practice progress isn't synced in the demo (it stays on the device); here so the Api is complete.
+  practiceProgress: () => wait(state.practice),
+  savePracticeProgress: async (p) => { state.practice = p; await wait(null); },
+  tips: () => wait(state.tips.map((t) => ({ ...t }))),
+  async askTip({ query, source, hooks }) {
+    const key = tipKey(query);
+    if (!key) throw new Error('Type a company name or ticker');
+    const tip: TipRequest = { key, query: query.trim().slice(0, 40), source, hooks: hooks ?? [], askedAt: new Date().toISOString() };
+    state.tips = [tip, ...state.tips.filter((t) => t.key !== key)];
+    await wait(null);
+  },
+  async markTipSeen(key) {
+    const at = new Date().toISOString();
+    state.tips = state.tips.map((t) => (t.key === key && t.answer && !t.seenAt ? { ...t, seenAt: at } : t));
+    await wait(null, 60);
+  },
 };

@@ -19,7 +19,7 @@ export function SectionCard({ section, onInfo }: { section: Section; onInfo: (m:
         {section.metrics.map((m) => {
           const trend = describeTrend(m);
           return (
-          <button key={m.key} className="metric" onClick={() => onInfo(m)} aria-label={`${m.label}: ${formatValue(m.value, m.unit)}${trend ? `, ${trend.short.toLowerCase()}` : ''} (${BENCHMARKS[m.key].short.toLowerCase()}). What does this mean?`}>
+          <button key={m.key} className="metric" data-spot={m.key} onClick={() => onInfo(m)} aria-label={`${m.label}: ${formatValue(m.value, m.unit)}${trend ? `, ${trend.short.toLowerCase()}` : ''} (${BENCHMARKS[m.key].short.toLowerCase()}). What does this mean?`}>
             <span className="metric-label">
               {m.label}
               <span style={{ color: 'var(--faint)' }}><Icon name="info" size={16} /></span>

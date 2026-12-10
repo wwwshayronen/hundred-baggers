@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { PORTFOLIO_SIZE } from '@hb/shared';
-import { api, invalidate, useResource } from '../../api/index.ts';
+import { api, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import { href } from '../../app/router.ts';
-import { relativeDay } from '../../lib/format.ts';
+import { money, relativeDay } from '../../lib/format.ts';
+import { perStock } from '../../lib/moneyPlan.ts';
+import { useMoneyPlan } from '../plan/planStore.ts';
 import { checkTiming } from '../../lib/storyCheck.ts';
 import { benchItems, emptySlotLabel } from '../../lib/watchBench.ts';
 import { Icon } from '../../ui/Icon.tsx';
-import { useToast } from '../../ui/Toast.tsx';
 import { HoldingSheet } from './HoldingSheet.tsx';
 import { PortfolioHealth } from './PortfolioHealth.tsx';
 import { WatchBench } from './WatchBench.tsx';
@@ -19,7 +20,7 @@ export function PortfolioScreen() {
   const { data: reports } = useResource('reports', api.reports);
   const benchCount = reports ? benchItems(reports).length : 0;
   const [open, setOpen] = useState<PortfolioItem | null>(null);
-  const toast = useToast();
+  const plan = useMoneyPlan();
   // Follow the live item, so a saved note or check-up shows straight away in the open sheet.
   const openItem = open ? items.find((h) => h.slot === open.slot) ?? open : null;
   const scores = items.map((i) => i.fitScore).filter((x): x is number => x !== null);
@@ -31,13 +32,6 @@ export function PortfolioScreen() {
     el?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
   };
   const slots = Array.from({ length: PORTFOLIO_SIZE }, (_, i) => items.find((h) => h.slot === i + 1) ?? null);
-
-  const remove = async (h: PortfolioItem) => {
-    await api.removeHolding(h.slot);
-    invalidate('portfolio', 'today', 'reports');
-    setOpen(null);
-    toast(`${h.ticker} moved to your watchlist`);
-  };
 
   return (
     <main className="screen">
@@ -53,11 +47,20 @@ export function PortfolioScreen() {
         <div className="metric-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
           <div><div className="faint" style={{ fontSize: 12 }}>Slots filled</div><div className="num title-l">{items.length}/{PORTFOLIO_SIZE}</div></div>
           <div><div className="faint" style={{ fontSize: 12 }}>Avg 100× fit</div><div className={`num title-l ${fitClass(avg)}`}>{avg?.toFixed(1) ?? '—'}</div></div>
-          <div><div className="faint" style={{ fontSize: 12 }}>Each stock</div><div className="num title-l">10%</div></div>
+          <div><div className="faint" style={{ fontSize: 12 }}>Each stock</div><div className="num title-l">{plan ? money(perStock(plan.total)) : '10%'}</div></div>
         </div>
         <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>
           The 100-bagger way: buy 10, hold for years, and let one or two big winners carry the rest.
         </p>
+        <a className="plan-line" href={href({ name: 'plan' })}>
+          <Icon name="shield" size={20} />
+          <span style={{ flex: 1, minWidth: 0 }}>
+            {plan
+              ? <><b>Your plan: {money(plan.total, { compact: false })} for the 10</b><span className="faint">{plan.rules.length ? `${plan.rules.length} rule${plan.rules.length === 1 ? '' : 's'} you set` : 'About a tenth each'} · review or edit</span></>
+              : <><b>Make your money plan</b><span className="faint">Are you ready, and how much per stock? · 2 min</span></>}
+          </span>
+          <Icon name="chevron" size={16} />
+        </a>
       </section>
 
       <section className="card" style={{ paddingTop: 4, paddingBottom: 4 }}>
@@ -101,7 +104,7 @@ export function PortfolioScreen() {
       {!loading && <PortfolioHealth items={items} onOpen={setOpen} />}
 
 
-      <HoldingSheet holding={openItem} onClose={() => setOpen(null)} onRemove={remove} />
+      <HoldingSheet holding={openItem} onClose={() => setOpen(null)} />
     </main>
   );
 }

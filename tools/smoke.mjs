@@ -242,15 +242,240 @@ await bench.locator('b', { hasText: 'KORA' }).waitFor();
 await bench.getByText('You have 4 open slots').waitFor();
 await bench.getByText('1 for a second look').waitFor();
 await bench.getByText(/Watching for 2 months/).waitFor();
+await bench.getByText(/^Sold after 4 months · 4 weeks ago/).waitFor(); // a stock you sold sits on the watchlist too
 await bench.getByText(/has what you were waiting for happened/).waitFor();
 await page.evaluate(() => window.scrollTo(0, 0));
-await page.getByRole('button', { name: 'Empty slot — 1 on your watchlist' }).click();
+await page.getByRole('button', { name: 'Empty slot — 2 on your watchlist' }).click();
 await page.waitForTimeout(800);
 if (!(await bench.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= -2 && r.top < innerHeight / 2; }))) errors.push('portfolio: the first empty slot should scroll to the watchlist');
 const hideChrome2 = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
 await bench.screenshot({ path: `${out}/watch-bench.png` });
 await hideChrome2.evaluate((el) => el.remove());
 await page.screenshot({ path: `${out}/my10-bench.png`, fullPage: true });
+// "Thinking of selling?": reason → what the method says (your reasons, your story check) → your call
+{
+  await page.goto(`${url}/#/portfolio`);
+  await page.getByRole('button', { name: /TIDE/ }).first().click();
+  await page.getByRole('link', { name: 'Thinking of selling?' }).click();
+  await page.getByRole('heading', { name: 'What’s making you think about selling?' }).waitFor();
+  if (await page.locator('.tabbar').count()) errors.push('sell: tab bar shown in the sell check');
+  if (!(await page.getByRole('button', { name: 'Pick a reason' }).isDisabled())) errors.push('sell: could continue without a reason');
+  await page.getByText(/You were here on .+ too \(the price dropped a lot\) and kept it\./).waitFor(); // the demo's earlier "kept it"
+  await page.getByRole('radio', { name: /The price dropped a lot/ }).click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-why.png` });
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'A lower price alone isn’t a reason to sell' }).waitFor();
+  await page.getByText('Usually a reason to hold').waitFor();
+  await page.getByText(/Every new port makes its data better/).waitFor(); // your own reasons, quoted
+  await page.getByText('Story mostly holds — 1 thing to find out').waitFor(); // the check-up saved above
+  await page.getByRole('heading', { name: 'Is the story still true?' }).waitFor(); // check right here
+  if ((await page.getByRole('link', { name: /See the bumpy road/ }).getAttribute('href')) !== '#/simulate/road') errors.push('sell: bumpy road link is wrong');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-think.png` });
+  await page.screenshot({ path: `${out}/sell-think-full.png`, fullPage: true });
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  await page.getByRole('radio', { name: /Keep holding/ }).click();
+  await page.getByRole('button', { name: 'Keep TIDE' }).click();
+  await page.getByText('You kept TIDE — saved in its check-up').waitFor();
+  // Kept it: remembered in the holding's sheet
+  await page.getByRole('button', { name: /TIDE/ }).first().click();
+  const keptCard = page.locator('section', { has: page.getByRole('heading', { name: 'Times you thought about selling' }) });
+  await keptCard.getByText(/You thought about selling twice and kept it each time/).waitFor();
+  if ((await keptCard.locator('.kept-list li').count()) !== 2) errors.push('sell: holding sheet should list 2 kept moments');
+  await keptCard.locator('.kept-list li').first().getByText('Today').waitFor();
+  await page.waitForTimeout(3200); // let the toast go
+  await keptCard.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-kept-sheet.png` });
+  await page.keyboard.press('Escape');
+  // Selling for a broken story: the note goes with it to the watchlist, and the slot frees up
+  await page.goto(`${url}/#/sell/4`);
+  await page.getByRole('radio', { name: /Something about the company changed/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByText('A sound reason to sell').waitFor();
+  await page.getByText(/You didn’t write it down/).waitFor();
+  await page.getByText(/You last checked the story on/).waitFor(); // no research in the demo → one-line story status
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  await page.getByRole('radio', { name: /Sell and free the slot/ }).click();
+  await page.getByLabel(/Why, in a few words/).fill('Lost their biggest grocery chain');
+  await page.getByText('Kept on your watchlist as “Sold — something about the company changed. Lost their biggest grocery chain”', { exact: false }).waitFor();
+  await page.getByText(/This app never trades/).waitFor();
+  await page.getByRole('region', { name: 'What you looked at' }).getByText('A sound reason to sell').waitFor();
+  await page.waitForTimeout(3000); // let the "kept" toast go
+  await page.screenshot({ path: `${out}/sell-decide.png` });
+  await page.getByRole('button', { name: 'Sell — free slot 4' }).click();
+  await page.getByText('OKRA moved to your watchlist — slot 4 is free').waitFor();
+  if (await page.getByRole('button', { name: /OKRA/ }).count()) errors.push('sell: OKRA still in My 10');
+  // Sold: its own state in History (and on the watchlist), with how long you held it
+  await page.goto(`${url}/#/history`);
+  const okra = page.locator('.history-item', { hasText: 'OKRA' });
+  await okra.getByText('Sold', { exact: true }).waitFor();
+  await okra.getByText(/^Sold after 2 months · researched/).waitFor();
+  await okra.getByText(/Lost their biggest grocery chain/).waitFor();
+  await page.locator('.history-item', { hasText: 'HALO' }).getByText('Sold', { exact: true }).waitFor();
+  await page.waitForTimeout(3200);
+  await okra.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-history.png` });
+  await page.goto(`${url}/#/portfolio`);
+  await page.locator('#watchlist').getByText(/^Sold after 2 months · today/).waitFor();
+  // Added by mistake: straight to the call, two steps
+  await page.goto(`${url}/#/sell/6`);
+  await page.getByRole('radio', { name: /added it by mistake/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'Take PNTR out of your 10?' }).waitFor();
+  await page.getByRole('progressbar', { name: 'Sell check progress' }).and(page.locator('[aria-valuemax="2"]')).waitFor();
+  await page.getByRole('button', { name: 'Close — keep everything as it is' }).click();
+  await page.getByRole('button', { name: /PNTR/ }).first().waitFor();
+  // A slot that's empty, and a narrow screen
+  await page.goto(`${url}/#/sell/9`);
+  await page.getByText('That slot is empty now').waitFor();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${url}/#/sell/1`);
+  await page.getByRole('radio', { name: /It went up a lot/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.locator('.lesson-title').waitFor();
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide > 321) errors.push(`sell: think page is ${wide}px wide at 320px`);
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+// "Thinking of selling?" — sharper per reason (M3), and coming back to an unfinished check
+{
+  // The 320px check above was left on its "think" step: opening the check again resumes there.
+  await page.goto(`${url}/#/portfolio`);
+  await page.goto(`${url}/#/sell/1`);
+  await page.getByRole('heading', { name: 'Selling winners early is how 100-baggers are missed' }).waitFor();
+  await page.getByRole('button', { name: 'Previous step' }).click();
+  // Something changed → tick which "rethink if" item actually happened
+  await page.getByRole('radio', { name: /Something about the company changed/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'What happened?' }).waitFor();
+  if (await page.getByRole('heading', { name: 'Is the story still true?' }).count()) errors.push('sell: story-broke shows the full check-up next to the tick list');
+  if (await page.locator('.sell-changed .story-verdict').count()) errors.push('sell: verdict shown before anything was ticked');
+  await page.getByRole('checkbox', { name: /Takes on new debt/ }).click();
+  await page.getByText('That’s on your “rethink if” list').waitFor();
+  if ((await page.getByRole('checkbox', { name: /Takes on new debt/ }).getAttribute('aria-checked')) !== 'true') errors.push('sell: tick not announced as checked');
+  await page.locator('.sell-changed').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -70));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-changed.png` });
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  await page.getByRole('radio', { name: /Sell and free the slot/ }).click();
+  await page.getByText('Kept on your watchlist as “Sold — something about the company changed: takes on new debt for another big purchase.”', { exact: false }).waitFor();
+  await page.getByRole('button', { name: 'Close — keep everything as it is' }).click();
+  await page.getByRole('button', { name: /TIDE/ }).first().waitFor();
+  // Closing clears the draft: the next check starts fresh
+  await page.goto(`${url}/#/sell/1`);
+  await page.getByRole('heading', { name: 'What’s making you think about selling?' }).waitFor();
+  // A better idea → pick the other stock (only ones outside your 10), then Compare opens with both
+  await page.getByRole('radio', { name: /I found a better idea/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'Which stock would take its place?' }).waitFor();
+  if (await page.locator('.sell-changed').getByText('In your 10', { exact: true }).count()) errors.push('sell: swap picker lists stocks already in your 10');
+  await page.locator('.sell-changed').getByRole('button', { name: /QUIL/ }).click();
+  await page.getByText('QUIL instead of TIDE').waitFor();
+  const cmp = page.getByRole('link', { name: /Compare TIDE and QUIL/ });
+  if ((await cmp.getAttribute('href')) !== '#/compare/d4/d5') errors.push(`sell: compare link is ${await cmp.getAttribute('href')}`);
+  await page.locator('.sell-changed').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -70));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-swap.png` });
+  await cmp.click();
+  await page.waitForURL(/#\/compare\/d4\/d5/);
+  await page.goBack();
+  await page.getByText('QUIL instead of TIDE').waitFor(); // back from Compare: same step, same pick
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  await page.getByRole('radio', { name: /Sell and free the slot/ }).click();
+  await page.getByText('“Sold — I found a better idea: swapping to QUIL.”', { exact: false }).waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /TIDE/ }).first().waitFor();
+  // Need the money → "sell only part" keeps it in your 10 and is remembered
+  await page.goto(`${url}/#/sell/2`);
+  await page.getByRole('radio', { name: /I need the money/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByText(/selling only what you need lets the rest keep working/).waitFor();
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  await page.getByRole('radio', { name: /Sell only part/ }).click();
+  await page.getByText(/doesn’t track amounts/).waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-part.png` });
+  await page.getByRole('button', { name: 'Keep MRLN in my 10' }).click();
+  await page.getByText('MRLN stays in your 10 — sell the part you need in your broker app').waitFor();
+  await page.getByRole('button', { name: /MRLN/ }).first().click();
+  const partCard = page.locator('section', { has: page.getByRole('heading', { name: 'Times you thought about selling' }) });
+  await partCard.getByText('Needed money — sold only part').waitFor();
+  await partCard.getByText('Kept some').waitFor();
+  await page.keyboard.press('Escape');
+  // Only the money reason offers "sell part"
+  await page.goto(`${url}/#/sell/2`);
+  await page.getByText(/and sold only part\./).waitFor();
+  await page.getByRole('radio', { name: /The price dropped a lot/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  if (await page.getByRole('radio', { name: /Sell only part/ }).count()) errors.push('sell: "sell part" offered for a price drop');
+  await page.getByRole('button', { name: 'Close — keep everything as it is' }).click();
+  // 320px: the tick list fits
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${url}/#/sell/1`);
+  await page.getByRole('radio', { name: /Something about the company changed/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'What happened?' }).waitFor();
+  const wide2 = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide2 > 321) errors.push(`sell: tick list is ${wide2}px wide at 320px`);
+  await page.getByRole('button', { name: 'Close — keep everything as it is' }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+// "Thinking of selling?" — polish (M4): keyboard radios, step names for screen readers, a recap at the call, text spacing
+{
+  await page.goto(`${url}/#/portfolio`);
+  const left = await page.evaluate(() => sessionStorage.getItem('hb:sell:1'));
+  if (left) errors.push(`sell: ✕ left a draft behind (${left.slice(0, 80)})`);
+  await page.reload();
+  await page.goto(`${url}/#/sell/1`);
+  const why = page.getByRole('radiogroup', { name: 'Your reason' });
+  await why.waitFor();
+  const tabbable = await why.locator('[role="radio"][tabindex="0"]').count();
+  if (tabbable !== 1) errors.push(`sell: reason group has ${tabbable} tab stops (want 1)`);
+  await page.getByRole('radio', { name: /The price dropped a lot/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  if ((await page.getByRole('radio', { name: /It went up a lot/ }).getAttribute('aria-checked')) !== 'true') errors.push('sell: ArrowDown did not pick the next reason');
+  await page.keyboard.press('End');
+  if ((await page.getByRole('radio', { name: /added it by mistake/ }).getAttribute('aria-checked')) !== 'true') errors.push('sell: End did not pick the last reason');
+  await page.keyboard.press('Home');
+  const focused = await page.evaluate(() => document.activeElement?.textContent ?? '');
+  if (!focused.includes('The price dropped a lot')) errors.push('sell: Home did not move focus to the first reason');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'A lower price alone isn’t a reason to sell' }).waitFor();
+  const vt = await page.getByRole('progressbar', { name: 'Sell check progress' }).getAttribute('aria-valuetext');
+  if (vt !== 'Step 2 of 3: think it through') errors.push(`sell: progress reads "${vt}"`);
+  if (await page.getByText(/Almost every 100-bagger/).count()) errors.push('sell: overclaims that almost every 100-bagger crashed');
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  const recap = page.getByRole('region', { name: 'What you looked at' });
+  await recap.getByText('The price dropped a lot').waitFor();
+  await recap.getByText('Usually a reason to hold').waitFor();
+  await page.getByRole('radio', { name: /Keep holding/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  if ((await page.getByRole('radio', { name: /Sell and free the slot/ }).getAttribute('aria-checked')) !== 'true') errors.push('sell: ArrowDown did not move the call to Sell');
+  await page.keyboard.press('ArrowUp');
+  await page.getByRole('button', { name: 'Keep TIDE' }).waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/sell-recap.png` });
+  // WCAG 1.4.12 text spacing at 320px: nothing spills sideways on the call or the think step
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }' });
+  await page.getByRole('radio', { name: /Sell and free the slot/ }).click();
+  const wide3 = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide3 > 321) errors.push(`sell: call step is ${wide3}px wide at 320px with wide text spacing`);
+  await page.getByRole('button', { name: 'Previous step' }).click();
+  await page.locator('.lesson-title').waitFor();
+  const wide4 = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide4 > 321) errors.push(`sell: think step is ${wide4}px wide at 320px with wide text spacing`);
+  await page.getByRole('button', { name: 'Close — keep everything as it is' }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+}
 // Add sheet: one-tap reasons from the research
 await page.goto(`${url}/#/today`);
 await page.waitForTimeout(1000);
@@ -264,8 +489,40 @@ await page.waitForTimeout(1000);
   await hero.screenshot({ path: `${out}/today-glance.png` });
   await chrome.evaluate((el) => el.remove());
 }
+// Today: someone who already tracks stocks but has no money plan is invited to make one — one card at a time
+{
+  const invite = page.locator('section.next-lesson', { has: page.getByRole('heading', { name: 'How much should go into each stock?' }) });
+  await invite.waitFor();
+  if ((await invite.getByRole('link', { name: 'Make my money plan' }).getAttribute('href')) !== '#/plan') errors.push('plan M3: Today invite does not open the plan');
+  if ((await page.locator('section.next-lesson').count()) !== 1) errors.push('plan M3: Today shows more than one next-step card');
+  await invite.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 120));
+  await page.waitForTimeout(400);
+  const pill = await page.addStyleTag({ content: '.demo-pill { visibility: hidden !important; }' });
+  await page.screenshot({ path: `${out}/today-plan-invite.png` });
+  await pill.evaluate((el) => el.remove());
+  await invite.getByRole('button', { name: 'Not now' }).click();
+  await page.getByRole('status').getByText(/your money plan is always in My 10/).waitFor();
+  await invite.waitFor({ state: 'detached' });
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+// Today: the course's first lesson is offered to people who haven't started (the plan invite is gone for good now)
+{
+  const card = page.locator('section.next-lesson');
+  await card.getByText('New to investing? Start here').waitFor();
+  await card.getByRole('link', { name: 'Start the first lesson' }).waitFor();
+  await card.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 120));
+  await page.waitForTimeout(400);
+  const pill = await page.addStyleTag({ content: '.demo-pill { visibility: hidden !important; }' });
+  await page.screenshot({ path: `${out}/today-next-lesson.png` });
+  await pill.evaluate((el) => el.remove());
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
 await page.getByRole('button', { name: 'Add to my 10' }).first().click();
 await page.getByRole('dialog', { name: 'Add NWND' }).waitFor();
+// No money plan yet: the Add sheet invites you to make one (it never blocks adding)
+await page.getByRole('dialog', { name: 'Add NWND' }).getByRole('link', { name: /How much to put in\?/ }).waitFor();
 await page.getByRole('button', { name: /Return on capital ~27%/ }).click();
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${out}/add-reasons.png` });
@@ -304,10 +561,137 @@ await page.screenshot({ path: `${out}/howbuy-word.png` });
 // Investing words: from Setup, search, open a word; and straight from a number's ⓘ
 await page.goto(`${url}/#/setup`);
 await page.waitForTimeout(800);
-await page.getByRole('link', { name: 'Investing words, explained' }).click();
-await page.getByRole('heading', { name: 'Investing words' }).waitFor();
+await page.getByRole('link', { name: 'Learn: a short course & investing words' }).click();
+await page.getByRole('heading', { name: 'The 100-bagger course' }).waitFor();
+await page.getByText('0/6').waitFor();
+await page.waitForTimeout(400);
+await page.screenshot({ path: `${out}/course.png` });
+// The 100-bagger course: take lesson 1 — read, answer wrong then right, finish
+{
+  await page.getByRole('link', { name: /What makes a 100-bagger/ }).click();
+  await page.getByRole('heading', { name: '$100 becomes $10,000' }).waitFor();
+  if (await page.locator('.tabbar').count()) errors.push('course: tab bar shown inside a lesson');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/lesson-page.png` });
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'They start small' }).waitFor();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'Growth on top of growth' }).waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/lesson-figure.png` });
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: /easier road to becoming a 100-bagger/ }).waitFor();
+  if (!(await page.getByRole('button', { name: 'Pick an answer' }).isDisabled())) errors.push('course: could finish without answering');
+  await page.getByRole('button', { name: /famous company worth \$500 billion/ }).click();
+  await page.getByText('Not quite.').waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/lesson-wrong.png` });
+  await page.getByRole('button', { name: /small, profitable company/ }).click();
+  await page.getByText(/Right, first try\.|That’s it\./).waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/lesson-right.png` });
+  await page.getByRole('button', { name: 'Finish lesson' }).click();
+  await page.getByText('Lesson 1 of 6 done').waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/lesson-done.png` });
+  // "Try it" lands on today's pick → Numbers, with "Company size" pointed out
+  await page.getByRole('link', { name: /See how big today’s company is/ }).click();
+  await page.locator('.spotlight[data-spot="marketCap"]').waitFor({ timeout: 4000 }).catch(() => errors.push('course: try-it did not point out Company size'));
+  if ((await page.getByRole('tab', { name: 'Numbers' }).getAttribute('aria-selected')) !== 'true') errors.push('course: try-it did not open Numbers');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/lesson-try-numbers.png` });
+  await page.goto(`${url}/#/learn`);
+  await page.getByText('1/6').waitFor();
+  await page.getByRole('link', { name: /The two engines.*Next/ }).waitFor();
+  await page.getByRole('heading', { name: 'The 100-bagger course' }).evaluate((el) => el.closest('section').scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -56));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/course-progress.png` });
+  await page.reload();
+  await page.getByText('1/6').waitFor();
+  // Today now says where you are, links to lesson 2, and "Not now" hides it for a few days
+  await page.goto(`${url}/#/today`);
+  {
+    const card = page.locator('section.next-lesson');
+    await card.getByText('Keep learning · 1 of 6 done').waitFor();
+    await card.getByRole('heading', { name: 'The two engines' }).waitFor();
+    if ((await card.getByRole('link', { name: 'Continue' }).getAttribute('href')) !== '#/lesson/two-engines') errors.push('today: next lesson link is not lesson 2');
+    await card.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, 120));
+    await page.waitForTimeout(400);
+    const pill = await page.addStyleTag({ content: '.demo-pill { visibility: hidden !important; }' });
+    await page.screenshot({ path: `${out}/today-next-lesson-progress.png` });
+    await pill.evaluate((el) => el.remove());
+    await card.getByRole('button', { name: 'Not now' }).click();
+    await page.getByRole('status').getByText(/Hidden for 3 days/).waitFor();
+    await card.waitFor({ state: 'detached' });
+    await page.reload();
+    await page.waitForTimeout(800);
+    if (await page.locator('section.next-lesson').count()) errors.push('today: "Not now" did not survive a reload');
+    await page.evaluate(() => localStorage.removeItem('hb.course.snoozeUntil'));
+  }
+  // Lesson 5's figure: engine 2 running backwards
+  await page.goto(`${url}/#/lesson/price-you-pay`);
+  await page.getByRole('heading', { name: 'Great company, bad buy' }).waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/lesson5-figure.png` });
+  // Lesson 6's "Try it" spot: Simulate → the bumpy road
+  await page.goto(`${url}/#/simulate/road`);
+  await page.locator('.spotlight[data-spot="road"]').waitFor({ timeout: 4000 }).catch(() => errors.push('course: simulate/road not pointed out'));
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${out}/lesson-try-road.png` });
+  // 200% zoom on a phone ≈ a 320px-wide screen: no lesson page may scroll sideways
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const id of ['what-is-a-100-bagger', 'two-engines', 'real-money', 'owners-and-survival', 'price-you-pay', 'holding-and-selling']) {
+    await page.goto(`${url}/#/lesson/${id}`);
+    for (let step = 0; step < 4; step++) {
+      await page.locator('.lesson-title').waitFor();
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+      if (wide > 321) errors.push(`course: ${id} step ${step + 1} is ${wide}px wide at 320px`);
+      if (id === 'two-engines' && step === 2) await page.waitForTimeout(400), await page.screenshot({ path: `${out}/lesson-320.png` });
+      if (step < 3) await page.getByRole('button', { name: 'Continue' }).click();
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Finishing the last lesson that's left: "Course complete" and the whole course in 6 lines
+  await page.evaluate(() => {
+    const p = JSON.parse(localStorage.getItem('hb.course') || '{}');
+    for (const id of ['two-engines', 'real-money', 'owners-and-survival', 'price-you-pay']) p[id] ??= { doneAt: Date.now(), firstTry: true };
+    localStorage.setItem('hb.course', JSON.stringify(p));
+  });
+  await page.goto(`${url}/#/lesson/holding-and-selling`);
+  await page.reload();
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: /Check the story/ }).click();
+  await page.getByRole('button', { name: 'Finish lesson' }).click();
+  await page.getByText('Course complete · all 6 lessons done').waitFor();
+  await page.getByRole('heading', { name: 'The whole course in 6 lines' }).waitFor();
+  if ((await page.locator('.lesson-recap li').count()) !== 6) errors.push('course: recap does not list 6 ideas');
+  if (!(await page.getByRole('link', { name: 'Back to the course' }).count())) errors.push('course: no way back after the last lesson');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/course-complete.png` });
+  await page.getByRole('heading', { name: 'The whole course in 6 lines' }).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/course-complete-recap.png` });
+  await page.goto(`${url}/#/learn`);
+  await page.getByText('Course complete').first().waitFor();
+  await page.getByRole('button', { name: 'All 6 ideas on one page' }).click();
+  await page.locator('.course .course-recap li').nth(5).waitFor();
+  await page.getByRole('button', { name: 'Hide the cheat sheet' }).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/course-cheatsheet.png` });
+  await page.goto(`${url}/#/today`);
+  await page.waitForTimeout(800);
+  if (await page.locator('#next-lesson-title').count()) errors.push('today: next-lesson card still shown after the course is done');
+  await page.goto(`${url}/#/lesson/nope`);
+  await page.getByText('We couldn’t find that lesson').waitFor();
+  await page.goto(`${url}/#/learn`);
+  await page.getByRole('heading', { name: 'The 100-bagger course' }).waitFor();
+}
 await page.getByRole('button', { name: /^Compounding/ }).click();
 await page.getByText(/Growth on top of growth/).waitFor();
+await page.getByRole('heading', { name: 'Investing words' }).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+await page.evaluate(() => window.scrollBy(0, -56));
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${out}/learn.png` });
 await page.getByLabel('Search investing words').fill('debt');
@@ -458,6 +842,700 @@ if (notifyLabel === 'Blocked') {
   await page.waitForTimeout(1200);
   const top = await page.locator('#notify').evaluate((el) => el.getBoundingClientRect().top);
   if (top < 0 || top > 200) errors.push(`Today's fix link didn't bring the notification card into view (top ${top})`);
+}
+
+// Sold: the report says when and why you sold, and still lets you buy it back
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/sell/1`);
+  await page.getByRole('radio', { name: /Something about the company changed/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'I’ve thought it through' }).click();
+  await page.getByRole('radio', { name: /Sell and free the slot/ }).click();
+  await page.getByLabel(/Why, in a few words/).fill('A shipping line built its own tracker');
+  await page.getByRole('button', { name: 'Sell — free slot 1' }).click();
+  await page.getByText('TIDE moved to your watchlist — slot 1 is free').waitFor();
+  await page.goto(`${url}/#/report/d4`);
+  const bar = page.locator('.decided');
+  await bar.getByText('You sold it today, after 5 months').waitFor();
+  await bar.getByText('Still on your watchlist').waitFor();
+  await bar.getByText('Why you sold').waitFor();
+  await bar.getByText(/A shipping line built its own tracker/).waitFor();
+  await bar.getByRole('button', { name: /Add to my 10/ }).waitFor();
+  await page.waitForTimeout(3200);
+  await bar.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sell-report.png` });
+}
+
+// "Not sure yet — keep researching" → pick the question the next deep dive answers
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/today`);
+  await page.reload(); // fresh demo state: NWND undecided again
+  await page.waitForTimeout(1000);
+  await page.getByRole('button', { name: 'Not sure yet — keep researching' }).click();
+  const sheet = page.getByRole('dialog', { name: 'What’s holding you back?' });
+  await sheet.waitFor();
+  const ask = sheet.getByRole('button', { name: 'Ask Claude to dig in' });
+  if (!(await ask.isDisabled())) errors.push('dig sheet: Ask is enabled before choosing a question');
+  // Keyboard: Tab lands on the first question, arrows move and pick, like native radios
+  await sheet.getByRole('radio').first().focus();
+  await page.keyboard.press('ArrowDown');
+  if ((await sheet.getByRole('radio', { checked: true }).textContent())?.includes('Still on track: Fuel cards reach 20% of sales by 2030?') !== true) errors.push('dig sheet: ArrowDown did not pick the second question');
+  // Questions about NWND's own plan come first, under their own heading, before the six general angles
+  await sheet.getByText('NWND’s plan').waitFor();
+  await sheet.getByText('Any company').waitFor();
+  const firstQ = await sheet.getByRole('radio').first().textContent();
+  if (!firstQ?.startsWith('Still on track: Keep growing 25%+ for 10 years?')) errors.push(`dig sheet: first question is not the plan's first item (${firstQ?.slice(0, 60)})`);
+  await page.keyboard.press('ArrowUp');
+  await sheet.getByRole('radio', { name: /Not sure — let Claude choose/ }).waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/dig-sheet.png` });
+  await sheet.getByRole('radio', { name: /Could a bigger rival crush it\?/ }).click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/dig-sheet-picked.png` });
+  await ask.click();
+  await page.getByText('Tomorrow Claude digs into NWND: “Could a bigger rival crush it?”').waitFor();
+  const pending = page.locator('.dig-pending');
+  await pending.getByText('Could a bigger rival crush it?').waitFor();
+  await page.getByText(/Your question: Could a bigger rival crush it\?/).waitFor();
+  await page.waitForTimeout(3200);
+  await pending.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/dig-pending.png` });
+  // Change it: the sheet reopens on the saved question
+  await pending.getByRole('button', { name: 'Change the question for NWND' }).click();
+  const again = page.getByRole('dialog', { name: 'Change your question' });
+  await again.getByRole('radio', { name: /Could a bigger rival crush it\?/, checked: true }).waitFor();
+  await again.getByRole('radio', { name: /Not sure — let Claude choose/ }).click();
+  await again.getByRole('button', { name: 'Save my question' }).click();
+  await page.getByText('Question changed — Claude chooses the angle for NWND').waitFor();
+  await pending.getByText('Whatever matters most next').waitFor();
+  // Narrow phone: the sheet fits without sideways scrolling
+  await page.setViewportSize({ width: 320, height: 640 });
+  await pending.getByRole('button', { name: 'Change the question for NWND' }).click();
+  await page.getByRole('dialog', { name: 'Change your question' }).waitFor();
+  const overflow = await page.locator('.sheet').evaluate((el) => el.scrollWidth - el.clientWidth);
+  if (overflow > 1) errors.push(`dig sheet scrolls sideways at 320px (${overflow}px)`);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
+// Your question, answered: "You asked" on the dive, "answered today" + Ready to decide on Your call, ask another
+{
+  await page.goto(`${url}/#/today`);
+  await page.waitForTimeout(600);
+  const pending = page.locator('.dig-pending');
+  await pending.getByRole('button', { name: 'Change the question for NWND' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Change your question' });
+  await sheet.getByRole('radio', { name: /Could a bigger rival crush it\?/ }).click();
+  await sheet.getByRole('button', { name: 'Save my question' }).click();
+  await pending.getByText('Could a bigger rival crush it?').waitFor();
+  // Demo: pretend tomorrow's research ran
+  await page.getByRole('button', { name: /Demo: skip to tomorrow’s deep dive/ }).click();
+  const card = page.locator('.card', { has: page.locator('.dive-asked') }).first();
+  await card.getByText('You asked').waitFor();
+  await card.getByText('Could a bigger rival crush it?').waitFor();
+  await card.getByRole('link', { name: /Make your call/ }).waitFor();
+  const answered = page.locator('.dig-answered');
+  await answered.getByText('Your question · answered today').waitFor();
+  await page.getByText('Ready to decide?').first().waitFor();
+  if (await page.locator('.dig-pending').count()) errors.push('answered question: Your call still shows “Tomorrow’s deep dive”');
+  await page.waitForTimeout(3200);
+  await card.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -12));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/dig-answered-today.png` });
+  await answered.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/dig-answered-call.png` });
+  // Read the deep dive: the report opens on Deep dives, the answering dive is pointed out and says "You asked"
+  await answered.getByRole('link', { name: 'Read the dive' }).click();
+  await page.waitForURL(/#\/report\/demo-nwnd\/dives\/day-2/);
+  await page.getByText('Claude answered your question', { exact: false }).waitFor();
+  const dive = page.locator('[data-spot="day-2"]');
+  await dive.getByText('You asked').waitFor();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${out}/dig-answered-dive.png` });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (wide > 1) errors.push(`answered question: report scrolls sideways at 320px (${wide}px)`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Ask another: a fresh question, not a "change"
+  await page.locator('.dig-answered').getByRole('button', { name: 'Ask another question about NWND' }).click();
+  const another = page.getByRole('dialog', { name: 'Ask another question' });
+  await another.getByText(/Claude answered Could a bigger rival crush it\? today/).waitFor();
+  await another.getByRole('radio', { name: /Looked at on .* — ask again to go deeper/ }).first().waitFor();
+  await another.getByRole('radio', { name: /What’s the worst that could happen\?/ }).click();
+  await another.getByRole('button', { name: 'Ask Claude to dig in' }).click();
+  await page.getByText('Tomorrow Claude digs into NWND: “What’s the worst that could happen?”').waitFor();
+  await page.locator('.dig-pending').getByText('What’s the worst that could happen?').waitFor();
+  if (await page.locator('.dig-answered').count()) errors.push('ask another: the old answer still shows on Your call');
+  // The old dive no longer says "You asked" for the new question, but keeps its short answer
+  if (await page.locator('[data-spot="day-2"] .dive-asked').count()) errors.push('ask another: old dive still marked “You asked”');
+}
+
+// "Still on track?" — a question about one of the research's own "must go right" items, asked and answered
+{
+  const goalQ = 'Still on track: Fuel cards reach 20% of sales by 2030?';
+  await page.goto(`${url}/#/today`);
+  await page.waitForTimeout(600);
+  await page.locator('.dig-pending').getByRole('button', { name: 'Change the question for NWND' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Change your question' });
+  await sheet.getByRole('radio', { name: new RegExp(goalQ.replace(/[?+]/g, '\\$&')) }).click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/dig-goal-sheet.png` });
+  await sheet.getByRole('button', { name: 'Save my question' }).click();
+  await page.getByText(`Question changed — tomorrow: “${goalQ}”`).waitFor();
+  await page.locator('.dig-pending').getByText(goalQ).waitFor();
+  await page.getByRole('button', { name: /Demo: skip to tomorrow’s deep dive/ }).click();
+  const card = page.locator('.card', { has: page.locator('.dive-asked') }).first();
+  await card.getByText(goalQ).waitFor();
+  await card.getByText(/Behind, but catching up/).waitFor();
+  await page.locator('.dig-answered').getByText(goalQ).waitFor();
+  await page.waitForTimeout(3200);
+  await card.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -12));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/dig-goal-answered.png` });
+  // The next sheet marks it as checked, with an update still askable
+  await page.locator('.dig-answered').getByRole('button', { name: 'Ask another question about NWND' }).click();
+  const another = page.getByRole('dialog', { name: 'Ask another question' });
+  await another.getByRole('radio', { name: /Fuel cards reach 20% of sales by 2030\?.*Checked on .* — ask again for an update/ }).waitFor();
+  await page.setViewportSize({ width: 320, height: 640 });
+  const overflow = await page.locator('.sheet').evaluate((el) => el.scrollWidth - el.clientWidth);
+  if (overflow > 1) errors.push(`goal question sheet scrolls sideways at 320px (${overflow}px)`);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
+// "Your money plan": are you ready → how much → your plan (from My 10), then it shows on My 10
+{
+  await page.goto(`${url}/#/portfolio`);
+  await page.getByRole('link', { name: /Make your money plan/ }).click();
+  await page.getByRole('heading', { name: 'Before any money goes in' }).waitFor();
+  if (await page.locator('.tabbar').count()) errors.push('plan: tab bar shown in the plan');
+  if (!(await page.getByRole('button', { name: /Answer all 4/ }).isDisabled())) errors.push('plan: could continue without answers');
+  for (const q of ['Do you have a safety cushion?', 'Are you free of expensive debt?', 'Can this money stay put for 10 years or more?']) {
+    await page.getByRole('radiogroup', { name: q }).getByRole('radio', { name: 'Yes' }).click();
+  }
+  // Keyboard: arrow keys move within a question like native radios
+  const stomach = page.getByRole('radiogroup', { name: 'Could you watch it fall by half — and not sell?' });
+  await stomach.getByRole('radio', { name: 'Yes' }).focus();
+  await page.keyboard.press('ArrowRight');
+  if ((await stomach.getByRole('radio', { name: 'Not yet' }).getAttribute('aria-checked')) !== 'true') errors.push('plan: arrow key did not pick the next answer');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/plan-ready.png` });
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('heading', { name: 'How much for your 10?' }).waitFor();
+  await page.getByText(/could see halved and still sleep/).waitFor();
+  if (!(await page.getByRole('button', { name: 'Type an amount' }).isDisabled())) errors.push('plan: could continue without an amount');
+  await page.getByLabel('Money set aside for your 10').fill('abc');
+  await page.getByText('Type a number, like 5000 or 5k.').waitFor();
+  if ((await page.getByLabel('Money set aside for your 10').getAttribute('aria-invalid')) !== 'true') errors.push('plan M4: unreadable amount not marked invalid');
+  // Too small to split ten ways: say so instead of "About $1 per stock"
+  await page.getByLabel('Money set aside for your 10').fill('5');
+  await page.getByText(/too small to buy — try at least \$100/).waitFor();
+  if (!(await page.getByRole('button', { name: 'Try a bigger amount' }).isDisabled())) errors.push('plan M4: could continue with $5 for 10 stocks');
+  if ((await page.locator('.plan-presets button').allTextContents()).join(' ') !== '$1K $5K $10K $25K') errors.push('plan M4: quick amounts not in one style');
+  await page.getByRole('button', { name: '$5K' }).click();
+  await page.getByText(/About \$500 per stock/).waitFor();
+  // The optional monthly amount is checked too (it used to turn junk into $0 silently)
+  await page.getByLabel(/Added every month/).fill('two hundred');
+  await page.getByText('Type a number, like 200 — or leave it empty.').waitFor();
+  if (!(await page.getByRole('button', { name: 'Check the monthly amount' }).isDisabled())) errors.push('plan M4: could continue with an unreadable monthly amount');
+  await page.getByLabel(/Added every month/).fill('200');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/plan-amount.png` });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const wideAmount = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wideAmount > 321) errors.push(`plan M4: amount step is ${wideAmount}px wide at 320px`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Enter in the amount field moves on, like a form
+  await page.getByLabel(/Added every month/).press('Enter');
+  await page.getByRole('heading', { name: 'Your plan for the 10' }).waitFor();
+  await page.getByText('Ready — start small').waitFor();
+  await page.getByText(/one more stock about every 3 months/).waitFor();
+  await page.getByText(/You already own 6 of 10/).waitFor();
+  await page.getByText('$500 → $50,000').waitFor();
+  await page.getByText('−$250').waitFor();
+  await page.getByText('+$200', { exact: true }).waitFor();
+  await page.getByRole('checkbox', { name: 'I keep the 10 about the same size' }).click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/plan-summary.png`, fullPage: true });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide > 321) errors.push(`plan: summary is ${wide}px wide at 320px`);
+  await page.screenshot({ path: `${out}/plan-summary-320.png`, fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Save my plan' }).click();
+  await page.getByRole('heading', { name: 'My 10' }).waitFor();
+  await page.getByText('Your plan: $5,000 for the 10').waitFor();
+  await page.locator('.hero').getByText('$500', { exact: true }).waitFor();
+  await page.waitForTimeout(3200);
+  await page.screenshot({ path: `${out}/plan-my10.png` });
+  // Reopening shows the saved plan; changing an answer to "not yet" turns it into a to-do first
+  await page.getByRole('link', { name: /Your plan: \$5,000/ }).click();
+  await page.getByRole('heading', { name: 'Your plan for the 10' }).waitFor();
+  await page.getByRole('button', { name: 'Done' }).waitFor();
+  await page.getByRole('button', { name: 'Change answers' }).click();
+  await page.getByRole('radiogroup', { name: 'Are you free of expensive debt?' }).getByRole('radio', { name: 'Not yet' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'See my plan' }).click();
+  await page.getByText('A step or two first').waitFor();
+  await page.getByText('Pay off expensive debt first').waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/plan-not-yet.png` });
+  await page.keyboard.press('Escape');
+  await page.getByRole('heading', { name: 'My 10' }).waitFor();
+  await page.getByText('Your plan: $5,000 for the 10').waitFor();
+}
+
+// Money plan M2: the plan where decisions happen — Add sheet, How to buy, Simulator, "I need the money"
+{
+  await page.goto(`${url}/#/today`);
+  await page.getByRole('button', { name: /Add to my 10/ }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Add NWND' });
+  await sheet.waitFor();
+  const line = sheet.locator('.plan-add');
+  await line.getByText('Your plan: about $500 in NWND').waitFor();
+  await line.getByText(/A tenth of your \$5,000\. Stock \d+ of 10( · about \$[\d,]+ still set aside after this| — your 10 is full)/).waitFor();
+  await line.getByText(/starting with less is fine/).waitFor();
+  if ((await line.getAttribute('href')) !== '#/plan') errors.push('plan M2: Add sheet line does not open the plan');
+  await sheet.getByRole('button', { name: 'Add to my 10' }).evaluate((el) => el.scrollIntoView({ block: 'end' }));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/plan-add.png` });
+  await sheet.getByText(/How to buy NWND/).click();
+  await sheet.getByText('Put in about $500 — your plan').waitFor();
+  await sheet.getByText('Put in about $500 — your plan').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/plan-howtobuy.png` });
+  // Swapping: the same amount moves from the old stock to the new one
+  await sheet.getByRole('tab', { name: 'Replace a stock' }).click();
+  await line.getByText(/Your plan: move about \$500 from \w+ to NWND/).waitFor();
+  await page.keyboard.press('Escape');
+
+  // Simulator: your plan's numbers, one tap away (it had made-up ones saved from before)
+  await page.goto(`${url}/#/simulate`);
+  const use = page.getByRole('button', { name: 'Use my plan' });
+  await page.getByText('$5,000 + $200/mo').waitFor();
+  await use.click();
+  await page.getByText('From your money plan').waitFor();
+  if ((await page.getByLabel('Starting amount ($)').inputValue()) !== '5000') errors.push('plan M2: simulator start not from the plan');
+  await page.getByText('$5,000 to start + $200/month').waitFor();
+  await page.getByLabel('Starting amount ($)').fill('8000');
+  await use.waitFor(); // editing breaks the match; the button comes back
+  await use.click();
+  await page.locator('.sim-plan').evaluate((el) => el.closest('section').scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -12));
+  await page.waitForTimeout(400);
+  const fixed = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+  await page.screenshot({ path: `${out}/plan-simulate.png` });
+  await fixed.evaluate((el) => el.remove());
+
+  // "I need the money": your cushion answer, next to the moment
+  await page.goto(`${url}/#/sell/3`);
+  await page.getByRole('radio', { name: /I need the money/ }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  const note = page.locator('.plan-note');
+  await note.getByText(/you said you have a safety cushion/).waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/plan-sell-cushion.png` });
+  await page.keyboard.press('Escape');
+}
+
+// Money plan M3: "Not now" on the invite is for good; a "not yet" plan gets a "ready now?" check-in after 30 days
+{
+  await page.goto(`${url}/#/today`);
+  await page.locator('.hero').first().waitFor();
+  await page.waitForTimeout(600);
+  if (await page.getByRole('heading', { name: 'How much should go into each stock?' }).count()) errors.push('plan M3: invite shown with a plan saved / after Not now');
+  // A plan made 40 days ago that said "not yet" on the cushion
+  const old = new Date(Date.now() - 40 * 86_400_000).toISOString();
+  const stale = { v: 1, ready: { cushion: 'no', debt: 'yes', horizon: 'yes', stomach: 'yes' }, total: 5000, monthly: 200, rules: ['explain'], savedAt: old };
+  await page.evaluate((p) => localStorage.setItem('hb.plan.demo', JSON.stringify(p)), stale);
+  await page.reload();
+  const card = page.locator('section.next-lesson', { has: page.getByRole('heading', { name: 'Ready now?' }) });
+  await card.waitFor();
+  await card.getByText('Build a safety cushion first').waitFor();
+  await card.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 120));
+  await page.waitForTimeout(400);
+  const pill = await page.addStyleTag({ content: '.demo-pill { visibility: hidden !important; }' });
+  await page.screenshot({ path: `${out}/today-plan-recheck.png` });
+  await pill.evaluate((el) => el.remove());
+  // "Not yet": same answers, asked again in 30 days
+  await card.getByRole('button', { name: 'Not yet' }).click();
+  await page.getByRole('status').getByText(/ask again in 30 days/).waitFor();
+  await card.waitFor({ state: 'detached' });
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('hb.plan.demo') || 'null'));
+  if (!kept?.checkedAt || kept.ready.cushion !== 'no' || kept.total !== 5000) errors.push('plan M3: "Not yet" changed the plan or did not remember the check-in');
+  // "Update my answers": the questions, pre-filled; now ready → saved, card gone
+  await page.evaluate((p) => localStorage.setItem('hb.plan.demo', JSON.stringify(p)), stale);
+  await page.reload();
+  await card.getByRole('link', { name: 'Update my answers' }).click();
+  await page.getByRole('heading', { name: 'Anything changed?' }).waitFor();
+  if ((await page.getByRole('radiogroup', { name: 'Do you have a safety cushion?' }).getByRole('radio', { name: 'Not yet' }).getAttribute('aria-checked')) !== 'true') errors.push('plan M3: check-in did not pre-fill the answers');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/plan-recheck-questions.png` });
+  await page.getByRole('radiogroup', { name: 'Do you have a safety cushion?' }).getByRole('radio', { name: 'Yes' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'See my plan' }).click();
+  await page.getByText('You’re in a good place to start').waitFor();
+  await page.getByText(/Kept with the demo only/).waitFor();
+  await page.getByRole('button', { name: 'Save my plan' }).click();
+  await page.getByRole('status').getByText('Plan updated — you’re ready to start').waitFor();
+  await page.goto(`${url}/#/today`);
+  await page.locator('.hero').first().waitFor();
+  await page.waitForTimeout(600);
+  if (await page.getByRole('heading', { name: 'Ready now?' }).count()) errors.push('plan M3: check-in still shown after updating the answers');
+  // At 320px the check-in card doesn't scroll sideways
+  await page.evaluate((p) => localStorage.setItem('hb.plan.demo', JSON.stringify(p)), stale);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.reload();
+  await card.waitFor();
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide > 321) errors.push(`plan M3: Today is ${wide}px wide at 320px with the check-in`);
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
+// Practice with real research: Learn card → a round of 5 → answer each → results → card remembers it
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/learn`);
+  const card = page.locator('section.practice-card');
+  await card.getByRole('heading', { name: 'Read real research' }).waitFor();
+  await card.getByRole('link', { name: 'Start a round' }).click();
+  await page.locator('.practice-prompt').waitFor();
+  if (await page.locator('.tabbar').count()) errors.push('practice: tab bar shown inside practice');
+  if (!(await page.getByRole('button', { name: 'Pick an answer' }).isDisabled())) errors.push('practice: could move on without answering');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/practice-question.png` });
+  const kindsSeen = new Set();
+  for (let n = 0; n < 5; n++) {
+    const prompt = await page.locator('.practice-prompt').textContent();
+    const eyebrow = (await page.locator('.lesson-eyebrow').first().textContent()) ?? '';
+    const opts = page.getByRole('group', { name: 'Answers' }).getByRole('button');
+    // The first answer is picked last-option (usually wrong on NWND), so the round has a miss to practise.
+    await opts.nth(n === 0 ? (await opts.count()) - 1 : n % 2).click();
+    await page.locator('.lesson-feedback').waitFor();
+    if ((await page.locator('.lesson-option.good').count()) !== 1) errors.push(`practice: question ${n + 1} did not show exactly one right answer`);
+    const kind = /checklist/.test(eyebrow) ? 'check' : /Engine/.test(eyebrow) ? 'engines' : /which looks better/.test(prompt ?? '') ? 'pair' : /fail\?/.test(prompt ?? '') ? 'risk' : 'grade';
+    kindsSeen.add(kind);
+    if ((kind === 'grade' || kind === 'check') && !(await page.locator('.practice-bench .bench').count())) errors.push(`practice: ${kind} question did not show the "how it measures up" ruler`);
+    if (n === 0) { await page.waitForTimeout(300); await page.screenshot({ path: `${out}/practice-answer.png` }); }
+    if (kind === 'check' || kind === 'engines') {
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: `${out}/practice-${kind}.png` });
+    }
+    await page.getByRole('button', { name: n < 4 ? 'Next question' : 'See how you did' }).click();
+  }
+  if (kindsSeen.size < 5) errors.push(`practice: round mixed only ${[...kindsSeen].join(', ')}`);
+  await page.getByText(/round done · \d of 5 right/).waitFor();
+  if ((await page.locator('.practice-row').count()) !== 5) errors.push('practice: results do not list all 5 questions');
+  const links = await page.locator('.practice-row').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  for (const link of links) if (!/^#\/report\/[^/]+\/(numbers|risks|story)\/?/.test(link ?? '')) errors.push(`practice: results row does not open the research (${link})`);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/practice-results.png` });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('hb.practice') || 'null'));
+  if (saved?.rounds !== 1 || saved?.recent?.length !== 5) errors.push('practice: round not remembered');
+  const missedRows = await page.locator('.practice-row.bad').count();
+  // M4: each missed row says what you answered
+  if ((await page.locator('.practice-row.bad .practice-said').count()) !== missedRows) errors.push('practice M4: a missed row does not say what you answered');
+  if (missedRows) {
+    // "Practice what you missed": a round that opens with the missed skills
+    await page.getByText(/Your next rounds lean on/).waitFor();
+    await page.getByRole('button', { name: 'Practice what you missed' }).click();
+    await page.locator('.practice-tag', { hasText: 'A skill you missed' }).waitFor();
+    await page.waitForFunction(() => !document.querySelector('.skeleton'));
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: `${out}/practice-misses.png` });
+  } else {
+    await page.getByRole('button', { name: 'Practice again' }).click();
+  }
+  await page.getByRole('button', { name: 'Pick an answer' }).waitFor();
+  // At 320px nothing scrolls sideways — on a question and after answering
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.getByRole('group', { name: 'Answers' }).getByRole('button').first().click();
+  await page.locator('.lesson-feedback').waitFor();
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide > 321) errors.push(`practice: ${wide}px wide at 320px`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  // A checklist row in the results opens the Story tab with that line pointed out
+  if (links.some((l) => /\/story\/check-/.test(l ?? ''))) {
+    const l = links.find((x) => /\/story\/check-/.test(x ?? ''));
+    await page.goto(`${url}/${l}`);
+    await page.locator('[data-spot^="check-"].spotlight').waitFor({ timeout: 5000 }).catch(() => errors.push('practice: checklist line not pointed out on the report'));
+    await page.goto(`${url}/#/practice`);
+    await page.locator('.practice-prompt').waitFor();
+  }
+  await page.keyboard.press('Escape');
+  await card.getByText(/Last round: \d of 5 right · 1 round so far/).waitFor();
+  await card.getByRole('link', { name: 'Practice again' }).waitFor();
+  await card.scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, -80));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/practice-card.png` });
+}
+
+// Practice polish (M4): keyboard (A/B/C + Enter), the question number for screen readers, reduced motion
+{
+  // A desktop with a real keyboard and mouse (the phone context has a coarse pointer), reduced motion on
+  const dctx = await browser.newContext({ viewport: { width: 1024, height: 800 }, reducedMotion: 'reduce' });
+  // Same device state as the phone (demo on, intro seen, course done) — copied in before the app starts
+  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+  await dctx.addInitScript((json) => { for (const [k, v] of Object.entries(JSON.parse(json))) localStorage.setItem(k, v); }, stored);
+  const dpage = await dctx.newPage();
+  dpage.on('pageerror', (e) => errors.push(`practice M4 (desktop): ${e.message}`));
+  await dpage.goto(`${url}/#/practice`);
+  await dpage.locator('.practice-prompt').waitFor();
+  await dpage.locator('.skeleton').waitFor({ state: 'detached' });
+  if (!/^Question 1 of 5: /.test((await dpage.locator('.practice-prompt').textContent()) ?? '')) errors.push('practice M4: heading does not say which question it is');
+  if (!(await dpage.locator('.practice-keys').isVisible())) errors.push('practice M4: no keyboard hint on a desktop');
+  let benchChecked = false;
+  for (let n = 0; n < 4; n++) {
+    await dpage.keyboard.press('a');
+    await dpage.locator('.lesson-feedback').waitFor();
+    if ((await dpage.locator('.lesson-option[aria-pressed="true"]').count()) !== 1) errors.push(`practice M4: "A" did not pick an answer (question ${n + 1})`);
+    if (n === 0) await dpage.screenshot({ path: `${out}/practice-keyboard.png` });
+    if (await dpage.locator('[aria-live] .practice-bench').count()) errors.push('practice M4: the ruler is inside the live region');
+    if (!benchChecked && (await dpage.locator('.practice-bench').count())) {
+      benchChecked = true;
+      const anim = await dpage.locator('.practice-bench').evaluate((el) => getComputedStyle(el).animationName);
+      if (anim !== 'none') errors.push(`practice M4: the ruler animates with reduced motion (${anim})`);
+    }
+    await dpage.keyboard.press('b'); // the first answer counts
+    if ((await dpage.locator('.lesson-option[aria-pressed="true"]').count()) !== 1) errors.push('practice M4: a second key changed the answer');
+    await dpage.keyboard.press('Enter');
+    await dpage.locator(`.lesson-progress[aria-valuenow="${n + 2}"]`).waitFor({ timeout: 3000 }).catch(() => errors.push(`practice M4: Enter did not move on from question ${n + 1}`));
+    if (!/^Question \d of 5: /.test((await dpage.evaluate(() => document.activeElement?.textContent)) ?? '')) errors.push(`practice M4: focus not on the next question (${n + 2})`);
+  }
+  await dpage.keyboard.press('Escape');
+  await dpage.locator('section.practice-card').waitFor();
+  await dctx.close();
+}
+{
+  await page.goto(`${url}/#/practice`);
+  await page.locator('.practice-prompt').waitFor();
+  if (await page.locator('.practice-keys').isVisible()) errors.push('practice M4: keyboard hint shown on a phone');
+  await page.keyboard.press('Escape');
+  await page.locator('section.practice-card').waitFor();
+}
+
+// Practice on today's pick (M3): Today offers a round that opens with today's report, once per pick
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/today`);
+  await page.evaluate(() => {
+    const p = JSON.parse(localStorage.getItem('hb.course') || '{}');
+    for (const id of ['what-is-a-100-bagger', 'two-engines', 'real-money', 'owners-and-survival', 'price-you-pay', 'holding-and-selling']) p[id] ??= { doneAt: Date.now(), firstTry: true };
+    localStorage.setItem('hb.course', JSON.stringify(p));
+    localStorage.setItem('hb.plan.nudgeOff.demo', 'true');
+    localStorage.removeItem('hb.plan.demo');
+    localStorage.removeItem('hb.practice.skip');
+    const pr = JSON.parse(localStorage.getItem('hb.practice') || '{}');
+    delete pr.lastLead;
+    localStorage.setItem('hb.practice', JSON.stringify(pr));
+  });
+  await page.reload();
+  const card = page.locator('section', { has: page.getByRole('heading', { name: /Can you read .+’s numbers\?/ }) });
+  await card.waitFor();
+  if (await page.locator('#next-lesson-title').count()) errors.push('practice M3: next lesson shown to a course finisher');
+  if ((await card.locator('.today-practice-skills li').count()) < 2) errors.push('practice M3: Today card does not say what it asks about');
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/practice-today-card.png` });
+  const ticker = ((await card.getByRole('link', { name: /^Practice on / }).textContent()) ?? '').replace('Practice on ', '').trim();
+  await card.getByRole('link', { name: /^Practice on / }).click();
+  await page.locator('.practice-prompt').waitFor();
+  if (!/^#\/practice\/.+/.test(await page.evaluate(() => location.hash))) errors.push('practice M3: Today link does not name the pick');
+  let onPick = 0;
+  for (let n = 0; n < 5; n++) {
+    const tagged = await page.locator('.practice-tag', { hasText: 'Today’s pick' }).count();
+    if (n === 0 && !tagged) errors.push('practice M3: round does not open with today’s pick');
+    if (tagged) onPick++;
+    if (n === 0) { await page.waitForTimeout(300); await page.screenshot({ path: `${out}/practice-today-question.png` }); }
+    await page.getByRole('group', { name: 'Answers' }).getByRole('button').first().click();
+    await page.locator('.lesson-feedback').waitFor();
+    await page.getByRole('button', { name: n < 4 ? 'Next question' : 'See how you did' }).click();
+  }
+  // The round opens with 2–3 on the pick; with only two demo reports, later ones (pairs) can be about it too.
+  if (onPick < 2) errors.push(`practice M3: only ${onPick} question on today’s pick`);
+  const pickLine = page.locator('a.practice-pick');
+  await pickLine.waitFor();
+  if (!new RegExp(`On today’s pick, ${ticker}: \\d of ${onPick} right`).test((await pickLine.textContent()) ?? '')) errors.push(`practice M3: results line wrong (${await pickLine.textContent()})`);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/practice-today-results.png` });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('hb.practice') || 'null'));
+  if (!saved?.lastLead) errors.push('practice M3: the practised pick is not remembered');
+  // ✕ goes back to Today, where the offer is gone for this pick
+  await page.getByRole('button', { name: 'Close practice' }).click();
+  await page.locator('.hero').first().waitFor();
+  if (!/^#\/today/.test(await page.evaluate(() => location.hash))) errors.push('practice M3: closing a today’s-pick round does not go back to Today');
+  await page.waitForTimeout(500);
+  if (await card.count()) errors.push('practice M3: Today still offers the pick after practising it');
+  // "Not now" hides it for this pick; at 320px the card doesn't scroll sideways
+  await page.evaluate(() => {
+    const pr = JSON.parse(localStorage.getItem('hb.practice') || '{}');
+    pr.lastLead = 'an-older-pick';
+    localStorage.setItem('hb.practice', JSON.stringify(pr));
+  });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.reload();
+  await card.waitFor();
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide > 321) errors.push(`practice M3: Today is ${wide}px wide at 320px with the practice card`);
+  await card.getByRole('button', { name: 'Not now' }).click();
+  await page.getByText('Hidden for today · practice is always in Learn').waitFor();
+  await page.reload();
+  await page.locator('.hero').first().waitFor();
+  await page.waitForTimeout(500);
+  if (await card.count()) errors.push('practice M3: "Not now" did not hide the card for this pick');
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
+// "Heard about a stock?" (tip check M1–M2): Today and History open it; which company → how you heard → the check → ask Claude
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/today`);
+  const entry = page.getByRole('link', { name: /Heard about a stock somewhere else\?/ });
+  await entry.waitFor();
+  await entry.click();
+  await page.getByRole('heading', { name: 'Which company?' }).waitFor();
+  if (await page.locator('.tabbar').count()) errors.push('tip: tab bar shown inside the tip check');
+  const go = page.locator('.lesson-foot .btn.primary');
+  if (!(await go.isDisabled())) errors.push('tip: could continue without a company');
+  await page.getByLabel('Company name or ticker').fill('1234');
+  if ((await page.getByLabel('Company name or ticker').getAttribute('aria-invalid')) !== 'true') errors.push('tip: numbers-only name not flagged');
+  await page.getByLabel('Company name or ticker').fill('$nwnd');
+  const known = page.locator('.tip-known a.sell-link');
+  await known.first().waitFor();
+  if (!/^#\/report\//.test((await known.first().getAttribute('href')) ?? '')) errors.push('tip: an already-researched company does not link to its research');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/tip-which-known.png` });
+  await page.getByLabel('Company name or ticker').fill('Acme Rockets');
+  if (await known.count()) errors.push('tip: an unknown company matched research');
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', { name: 'How did you hear about it?' }).waitFor();
+  if (!(await go.isDisabled())) errors.push('tip: could check without saying where you heard it');
+  await page.getByRole('radio', { name: 'An ad, newsletter or paid tip service' }).click();
+  await page.getByRole('checkbox', { name: /Its price shot up/ }).click();
+  await page.getByRole('checkbox', { name: /It felt urgent/ }).click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/tip-heard.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Check this tip' }).click();
+  await page.getByRole('heading', { name: '2 warning signs — slow down' }).waitFor();
+  const icons = await page.locator('.tip-note-icon').evaluateAll((els) => els.map((e) => e.className.replace('tip-note-icon ', '')));
+  if (icons.join() !== 'tone-bad,tone-bad,tone-ok') errors.push(`tip: notes not most serious first (${icons.join()})`);
+  for (const a of await page.locator('.tip a').evaluateAll((as) => as.map((x) => x.getAttribute('href')))) {
+    if (!/^#\/(lesson|learn)\/.+/.test(a ?? '')) errors.push(`tip: a learn link goes nowhere useful (${a})`);
+  }
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/tip-check.png`, fullPage: true });
+  // M2: ask Claude to research it → saved, waiting; one primary action on the screen
+  const askBtn = page.getByRole('button', { name: 'Ask Claude to research it' });
+  await askBtn.waitFor();
+  if ((await page.locator('.btn.primary').count()) !== 1) errors.push('tip: more than one primary action on the check');
+  await askBtn.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/tip-ask.png` });
+  await askBtn.click();
+  await page.getByRole('heading', { name: 'Claude will look into Acme Rockets' }).waitFor();
+  if (!(await page.evaluate(() => document.activeElement?.id === 'tip-ask-head'))) errors.push('tip: focus lost after asking');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/tip-asked.png` });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide > 321) errors.push(`tip: ${wide}px wide at 320px`);
+  await page.getByRole('button', { name: 'Check another tip' }).click();
+  await page.getByRole('heading', { name: 'Which company?' }).waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Asking about the same company again shows it's already on its way (any spelling of the key)
+  await page.getByLabel('Company name or ticker').fill('acme  rockets');
+  await page.keyboard.press('Enter');
+  await page.getByRole('radio', { name: 'I came across it myself' }).click();
+  await page.getByRole('button', { name: 'Check this tip' }).click();
+  await page.getByText('You asked today').waitFor({ timeout: 5000 }).catch(() => errors.push('tip: a second check does not show the earlier request'));
+  if (await page.getByRole('button', { name: /^Ask Claude to research/ }).count()) errors.push('tip: offers to ask again while waiting');
+  // A ticker Claude already researched opens the research instead of asking
+  await page.getByRole('button', { name: 'Check another tip' }).click();
+  await page.getByLabel('Company name or ticker').fill('NWND');
+  await page.keyboard.press('Enter');
+  await page.getByRole('radio', { name: 'A friend, family or someone at work' }).click();
+  await page.getByRole('button', { name: 'Check this tip' }).click();
+  await page.getByRole('heading', { name: 'Claude already researched NWND' }).waitFor({ timeout: 5000 }).catch(() => errors.push('tip: an already-researched ticker offers to ask instead of opening the research'));
+  await page.getByRole('button', { name: 'Check another tip' }).click();
+  await page.getByRole('heading', { name: 'Which company?' }).waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.hero').first().waitFor();
+  // History: a search with no match offers to check the tip, with the name filled in
+  await page.goto(`${url}/#/history`);
+  await page.getByRole('link', { name: /^Heard about a stock\?/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tip: History has no entry'));
+  await page.getByLabel('Search').fill('Acme');
+  await page.getByRole('link', { name: /Claude is looking into Acme Rockets — see your tips/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: History search does not point at a waiting tip'));
+  await page.getByLabel('Search').fill('Globex');
+  const offer = page.getByRole('link', { name: /Heard about “Globex” somewhere\?/ });
+  await offer.waitFor();
+  if (await page.getByRole('link', { name: /^Heard about a stock\?/ }).count()) errors.push('tip: History shows two tip entries for a search with no match');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/tip-history-offer.png` });
+  await offer.click();
+  await page.getByRole('heading', { name: 'Which company?' }).waitFor();
+  if ((await page.getByLabel('Company name or ticker').inputValue()) !== 'Globex') errors.push('tip: History search not carried into the tip check');
+}
+
+// "Your tips" (tip check M3): Today's answered card → the answer (marked read) → the list with waiting/answered → History search
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/?tips=1#/today`);
+  const card = page.locator('.today-tip-answer');
+  await card.waitFor({ timeout: 8000 }).catch(() => errors.push('tips: Today has no card for an unread answer'));
+  if (!(await card.getByRole('heading', { name: 'Claude answered your tip on Zephyr Hydrogen' }).count())) errors.push('tips: Today card does not name the company');
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await card.screenshot({ path: `${out}/tips-today.png` });
+  await page.goto(`${url}/?tips=1#/tips`);
+  await page.getByRole('heading', { name: 'Your tips', level: 1 }).waitFor();
+  if (await page.locator('.tabbar').count()) errors.push('tips: tab bar shown on Your tips');
+  const groups = await page.locator('.tips-group h2').allInnerTexts();
+  if (groups.map((g) => g.toLowerCase()).join('|') !== 'new answer|claude is looking into|answered') errors.push(`tips: groups out of order (${groups.join(' | ')})`);
+  if ((await page.locator('.tips-row.is-new').count()) !== 1) errors.push('tips: the unread answer is not marked new');
+  if (!(await page.getByText(/Asked today · In the next daily research/).count())) errors.push('tips: waiting row does not say when it was asked');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/tips-list.png`, fullPage: true });
+  await page.getByRole('link', { name: /ZPHR · Zephyr Hydrogen/ }).click();
+  await page.getByRole('heading', { name: 'ZPHR · Zephyr Hydrogen', level: 1 }).waitFor();
+  if (!(await page.evaluate(() => document.activeElement?.tagName === 'H1'))) errors.push('tips: focus not on the answer heading');
+  if ((await page.locator('.tips-reasons li').count()) !== 3) errors.push('tips: reasons missing');
+  for (const t of await page.locator('.tips-sources a').evaluateAll((as) => as.map((a) => `${a.getAttribute('target')} ${a.getAttribute('rel')}`))) {
+    if (t !== '_blank noopener noreferrer') errors.push(`tips: source link not opened safely (${t})`);
+  }
+  if (!(await page.getByText(/The tip check flagged 2 warning signs/).count())) errors.push('tips: answer does not recall the tip check warnings');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/tips-answer.png`, fullPage: true });
+  await page.setViewportSize({ width: 320, height: 640 });
+  if ((await page.evaluate(() => document.documentElement.scrollWidth)) > 321) errors.push('tips: answer wider than 320px');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.keyboard.press('Escape');
+  await page.getByRole('heading', { name: 'Your tips', level: 1 }).waitFor();
+  await page.waitForTimeout(300);
+  if (await page.locator('.tips-row.is-new').count()) errors.push('tips: answer still new after reading it');
+  await page.setViewportSize({ width: 320, height: 640 });
+  if ((await page.evaluate(() => document.documentElement.scrollWidth)) > 321) errors.push('tips: list wider than 320px');
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Demo: skip ahead — the waiting tip gets an (honest, demo) answer, and Today shows it
+  await page.getByRole('button', { name: /Demo: skip to tomorrow’s research/ }).click();
+  await page.getByRole('link', { name: /Lumen Bio.*Couldn’t find it/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: demo skip did not answer the waiting tip'));
+  if (await page.getByText('Claude is looking into').count()) errors.push('tips: answered tip still listed as waiting');
+  await page.evaluate(() => { location.hash = '#/today'; });
+  await page.getByRole('heading', { name: 'Claude answered your tip on Lumen Bio' }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: Today does not move on to the next unread answer'));
+  // History: searching a company you asked about points at the answer
+  await page.evaluate(() => { location.hash = '#/history'; });
+  await page.getByLabel('Search').fill('$zphr');
+  await page.getByRole('link', { name: /You asked Claude about Zephyr Hydrogen — see the answer/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: History search does not find a tip you asked about'));
+  await page.getByLabel('Search').fill('');
+  await page.getByRole('link', { name: /^Your tips/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: History has no Your tips row'));
 }
 
 await browser.close();

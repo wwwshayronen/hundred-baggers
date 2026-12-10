@@ -1,4 +1,7 @@
-import type { Holding, Report, ReportStatus, ResearchSettings, StoryCheck } from '@hb/shared';
+import type { CourseProgress } from '../lib/course.ts';
+import type { MoneyPlan } from '../lib/moneyPlan.ts';
+import type { PracticeProgress } from '../lib/practice.ts';
+import type { DigQuestion, Holding, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck, TipRequest, TipSourceId } from '@hb/shared';
 
 export interface ReportSummary {
   id: string;
@@ -13,6 +16,8 @@ export interface ReportSummary {
   decisionNote?: string;
   /** When you made your call (watchlist / pass / add), if you have. */
   decidedAt?: string;
+  /** Set when you sold it out of your 10. */
+  sold?: SoldRecord;
 }
 
 /** A holding plus what its research says (score, one-liner, sector — read from the report, not stored). */
@@ -28,7 +33,8 @@ export interface TodayData {
 
 export type Decision =
   | { action: 'add'; replaceSlot?: number; note?: string }
-  | { action: 'keep-researching' }
+  /** question: what you're unsure about — the next deep dive digs into it (none = Claude chooses). */
+  | { action: 'keep-researching'; question?: DigQuestion }
   | { action: 'watchlist'; note?: string }
   | { action: 'pass'; note?: string };
 
@@ -39,7 +45,13 @@ export interface Api {
   report(id: string): Promise<Report>;
   decide(id: string, d: Decision): Promise<void>;
   portfolio(): Promise<PortfolioItem[]>;
-  removeHolding(slot: number): Promise<void>;
+  /**
+   * Take a holding out of your 10; it goes to your watchlist, with `note` (why you sold) kept as your reason.
+   * `reason` (a sell-check reason id) marks it as sold — except "mistake", which is just a removal.
+   */
+  removeHolding(slot: number, opts?: { note?: string; reason?: string }): Promise<void>;
+  /** Remember that you went through the sell check for a holding and kept it. */
+  recordKept(slot: number, reason: string, opts?: { part?: boolean }): Promise<void>;
   /** Rewrite "why I bought it" for a holding (your own thesis). */
   updateHoldingNote(slot: number, note: string): Promise<void>;
   /** Save an "is the story still true?" check-up for a holding (replaces the previous one). */
@@ -50,4 +62,22 @@ export interface Api {
   /** Forget this device so the 9:00 notification stops coming to it. */
   removePushSubscription(endpoint: string): Promise<void>;
   testPush(): Promise<void>;
+  /** Lessons of "The 100-bagger course" finished on any device signed in to this account. */
+  courseProgress(): Promise<CourseProgress>;
+  /** Add finished lessons to the account (never removes any). */
+  saveCourseProgress(p: CourseProgress): Promise<void>;
+  /** "Your money plan" as saved in the account (raw: read it with `readPlan`), or null if there is none. */
+  moneyPlan(): Promise<unknown>;
+  /** Replace the account's money plan (a plan is saved whole). */
+  saveMoneyPlan(plan: MoneyPlan): Promise<void>;
+  /** "Practice with real research" progress as saved in the account (raw: read it with `cleanPractice`), or null. */
+  practiceProgress(): Promise<unknown>;
+  /** Replace the account's practice progress (already merged with this device's). */
+  savePracticeProgress(p: PracticeProgress): Promise<void>;
+  /** Companies you asked Claude to look into ("Heard about a stock?"), newest first, with answers once they come. */
+  tips(): Promise<TipRequest[]>;
+  /** Ask Claude to research a company you heard about; the next daily run answers. Asking again starts over. */
+  askTip(t: { query: string; source?: TipSourceId; hooks?: string[] }): Promise<void>;
+  /** You opened Claude's answer to this tip (first time only) — Today stops showing it as new. */
+  markTipSeen(key: string): Promise<void>;
 }

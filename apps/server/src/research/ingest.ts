@@ -6,6 +6,7 @@ import type { ResearchDrop } from '@hb/shared/research';
 import { config } from '../config.ts';
 import { paths } from '../firebase.ts';
 import { loadAudience } from './audience.ts';
+import { answerTips, storeTipAnswers } from './tips.ts';
 
 /**
  * Loads research/<date>.json files committed by the daily Claude run into Firestore,
@@ -39,6 +40,7 @@ export async function ingestResearch(db: Firestore): Promise<string[]> {
       groups.forEach((g) => pickForGroup.set(g, pick));
     }
     for (const dive of drop.deepDives) await appendChapter(db, drop.date, dive);
+    await storeTipAnswers(db, drop);
 
     // Fan out: each user's own daily feed.
     const audience = await loadAudience(db);
@@ -64,8 +66,10 @@ export async function ingestResearch(db: Firestore): Promise<string[]> {
     await batch.commit();
 
     loaded.push(file);
-    console.log(`[ingest] ${file}: ${(drop.picks ?? []).map((e) => e.pick.ticker).join(', ') || 'no picks'}, ${dived.size} deep dive(s), ${users} user feed(s)`);
+    console.log(`[ingest] ${file}: ${(drop.picks ?? []).map((e) => e.pick.ticker).join(', ') || 'no picks'}, ${dived.size} deep dive(s), ${drop.tipAnswers?.length ?? 0} tip answer(s), ${users} user feed(s)`);
   }
+  // Every boot: send stored answers to everyone still waiting on that company (new answers and repeat questions).
+  await answerTips(db).catch((err) => console.error('[tips] could not send answers', err));
   return loaded;
 }
 
@@ -94,7 +98,14 @@ async function appendChapter(db: Firestore, date: string, dive: ResearchDrop['de
     const r = snap.data() as Report;
     const known = new Set(r.sources.map((s) => s.url));
     tx.update(ref, {
-      chapters: [...r.chapters, { day: r.chapters.length + 1, date, title: dive.title, body: dive.body, findings: dive.findings, scoreChange: dive.scoreChange }],
+      chapters: [...r.chapters, {
+        day: r.chapters.length + 1, date, title: dive.title, body: dive.body, findings: dive.findings, scoreChange: dive.scoreChange,
+        addedAt: new Date().toISOString(),
+        // Older drops have neither; Firestore rejects undefined fields.
+        ...(dive.angle ? { angle: dive.angle } : {}),
+        ...(dive.answer ? { answer: dive.answer } : {}),
+        ...(Number.isInteger(dive.goal) ? { goal: dive.goal } : {}),
+      }],
       fitScore: Math.min(10, Math.max(0, Math.round((r.fitScore + dive.scoreChange) * 10) / 10)),
       bull: [...r.bull, ...(dive.newBull ?? [])],
       bear: [...r.bear, ...(dive.newBear ?? [])],

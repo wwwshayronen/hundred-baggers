@@ -1,10 +1,12 @@
 import {
-  arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query,
+  arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query,
   serverTimestamp, setDoc, writeBatch, type DocumentSnapshot, type Firestore,
 } from 'firebase/firestore';
-import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, normalizeSettings, type Holding, type Report, type ReportStatus, type ResearchSettings } from '@hb/shared';
+import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, isDigQuestion, normalizeSettings, tipKey, type TipAnswer, type TipRequest, type DigQuestion, type Holding, type Report, type ReportStatus, type ResearchSettings, type SoldRecord } from '@hb/shared';
 import { currentUser } from '../firebase/auth.ts';
 import { getFb } from '../firebase/client.ts';
+import type { CourseProgress } from '../lib/course.ts';
+import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /*
@@ -13,9 +15,18 @@ import type { Api, PortfolioItem } from './types.ts';
  *   users/{uid}                      { settings, seenTickers } — settings decide which pick you get
  *   users/{uid}/daily/{date}         { pickId, deepDiveIds } — your own day, written by the server
  *   deepDiveRequests/{reportId}      { ticker, requestedBy: uid[] } — read by the daily research run
- *   users/{uid}/decisions/{reportId} { status, at, note? } — note: your reason for watching / passing
+ *   users/{uid}/decisions/{reportId} { status, at, note?, sold?, question? } — note: your reason for watching / passing;
+ *                                    question: while researching, what you asked Claude to dig into — an angle, or 'goal:<n>' for "is must-go-right item n still on track?" (read by the server);
+ *                                    sold: { at, addedAt, reason } once you sold it out of your 10
  *   users/{uid}/holdings/{slot}      Holding
  *   users/{uid}/pushSubs/{id}        PushSubscription
+ *   users/{uid}/learn/course         { lessons: { [lessonId]: { doneAt, firstTry } }, updatedAt } — course progress
+ *   users/{uid}/learn/practice       { progress: PracticeProgress, updatedAt } — practice rounds, skills, last pick practised
+ *   users/{uid}/plan/current         { plan: MoneyPlan, updatedAt } — "Your money plan" (readiness answers, amount, rules)
+ *   users/{uid}/tips/{key}           { key, query, source?, hooks, askedAt, answer?, answeredAt? } — "Heard about a stock?":
+ *                                    a company you asked Claude to look into; the queue counts them (no user ids), the
+ *                                    server writes `answer` after the daily run (see packages/shared/src/tips.ts);
+ *                                    the app adds `seenAt` the first time the answer is opened
  */
 
 type UserStatus = Exclude<ReportStatus, 'new'>;
@@ -26,13 +37,19 @@ async function ctx(): Promise<{ db: Firestore; uid: string }> {
   return { db: fb.db, uid: (await currentUser()).uid };
 }
 
-interface Mine { status: UserStatus; note?: string; at?: string }
+interface Mine { status: UserStatus; note?: string; at?: string; sold?: SoldRecord; question?: DigQuestion }
 
 function readDecision(d: DocumentSnapshot): Mine | undefined {
   if (!d.exists()) return undefined;
   const at = d.get('at') as { toDate?: () => Date } | undefined;
   const note = d.get('note');
-  return { status: d.get('status') as UserStatus, note: typeof note === 'string' && note ? note : undefined, at: at?.toDate?.().toISOString() };
+  const sold = d.get('sold') as Partial<SoldRecord> | undefined;
+  const okSold = sold && typeof sold.at === 'string' && typeof sold.addedAt === 'string' && typeof sold.reason === 'string';
+  return {
+    status: d.get('status') as UserStatus, note: typeof note === 'string' && note ? note : undefined, at: at?.toDate?.().toISOString(),
+    sold: okSold ? { at: sold.at!, addedAt: sold.addedAt!, reason: sold.reason! } : undefined,
+    question: isDigQuestion(d.get('question')) ? (d.get('question') as DigQuestion) : undefined,
+  };
 }
 
 async function decisions(db: Firestore, uid: string): Promise<Map<string, Mine>> {
@@ -40,15 +57,25 @@ async function decisions(db: Firestore, uid: string): Promise<Map<string, Mine>>
   return new Map(snap.docs.map((d) => [d.id, readDecision(d)!]));
 }
 
-const withStatus = (r: Report, m: Mine | undefined): Report => ({ ...r, status: m?.status ?? 'new', decisionNote: m?.note, decidedAt: m?.at });
+const withStatus = (r: Report, m: Mine | undefined): Report => ({ ...r, status: m?.status ?? 'new', decisionNote: m?.note, decidedAt: m?.at, sold: m?.sold,
+  question: m?.status === 'researching' ? m.question : undefined });
 
 async function getReport(db: Firestore, id: string): Promise<Report | null> {
   const snap = await getDoc(doc(db, 'reports', id));
   return snap.exists() ? (snap.data() as Report) : null;
 }
 
-const setDecision = (db: Firestore, uid: string, id: string, status: UserStatus, note?: string) =>
-  setDoc(doc(db, `users/${uid}/decisions/${id}`), { status, at: serverTimestamp(), ...(note ? { note: note.trim().slice(0, 300) } : {}) });
+/**
+ * Your call on a stock. A "sold" record survives later soft calls (watchlist ↔ pass) and goes away if you buy it again.
+ * A deep-dive question lives only while you're researching it.
+ */
+const setDecision = (db: Firestore, uid: string, id: string, status: UserStatus, note?: string, sold?: SoldRecord, question?: DigQuestion) =>
+  setDoc(doc(db, `users/${uid}/decisions/${id}`), {
+    status, at: serverTimestamp(),
+    note: note?.trim() ? note.trim().slice(0, 300) : deleteField(),
+    question: status === 'researching' && question ? question : deleteField(),
+    ...(sold ? { sold } : status === 'added' ? { sold: deleteField() } : {}),
+  }, { merge: true });
 
 /** Users stop counting as "wants more research" once they decide. */
 async function withdrawDeepDive(db: Firestore, uid: string, id: string) {
@@ -89,7 +116,7 @@ export const firestoreApi: Api = {
     ]);
     return snap.docs.map((d) => {
       const r = d.data() as Report;
-      return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id)?.status ?? 'new', decisionNote: mine.get(r.id)?.note, decidedAt: mine.get(r.id)?.at, days: r.chapters.length };
+      return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id)?.status ?? 'new', decisionNote: mine.get(r.id)?.note, decidedAt: mine.get(r.id)?.at, sold: mine.get(r.id)?.sold, days: r.chapters.length };
     });
   },
 
@@ -106,7 +133,7 @@ export const firestoreApi: Api = {
     if (!report) throw new Error('Report not found');
 
     if (d.action === 'keep-researching') {
-      await setDecision(db, uid, id, 'researching');
+      await setDecision(db, uid, id, 'researching', undefined, undefined, isDigQuestion(d.question) ? d.question : undefined);
       await setDoc(doc(db, 'deepDiveRequests', id), { ticker: report.ticker, requestedBy: arrayUnion(uid), updatedAt: serverTimestamp() }, { merge: true });
       return;
     }
@@ -147,12 +174,21 @@ export const firestoreApi: Api = {
       .sort((a, b) => a.slot - b.slot);
   },
 
-  async removeHolding(slot) {
+  async removeHolding(slot, opts) {
     const { db, uid } = await ctx();
     const ref = doc(db, `users/${uid}/holdings/${slot}`);
     const h = (await getDoc(ref)).data() as Holding | undefined;
     await deleteDoc(ref);
-    if (h) await setDecision(db, uid, h.reportId, 'watchlist');
+    const sold = h && opts?.reason ? soldRecord(opts.reason as SellReason, h.addedAt) ?? undefined : undefined;
+    if (h) await setDecision(db, uid, h.reportId, 'watchlist', opts?.note, sold);
+  },
+
+  async recordKept(slot, reason, opts) {
+    const { db, uid } = await ctx();
+    const ref = doc(db, `users/${uid}/holdings/${slot}`);
+    const h = (await getDoc(ref)).data() as Holding | undefined;
+    if (!h) throw new Error('That slot is empty now');
+    await setDoc(ref, { kept: addKept(h.kept, { at: new Date().toISOString(), reason, ...(opts?.part ? { part: true } : {}) }) }, { merge: true });
   },
 
   async updateHoldingNote(slot, note) {
@@ -195,7 +231,82 @@ export const firestoreApi: Api = {
     const { sent } = (await res.json()) as { sent: number };
     if (!sent) throw new Error('No device registered — turn notifications on first');
   },
+
+  async courseProgress() {
+    const { db, uid } = await ctx();
+    const snap = await getDoc(doc(db, `users/${uid}/learn/course`));
+    return (snap.get('lessons') as CourseProgress | undefined) ?? {};
+  },
+
+  async saveCourseProgress(lessons) {
+    const { db, uid } = await ctx();
+    // merge: lessons saved from another device in the meantime are kept, never wiped.
+    await setDoc(doc(db, `users/${uid}/learn/course`), { lessons, updatedAt: serverTimestamp() }, { merge: true });
+  },
+
+  async moneyPlan() {
+    const { db, uid } = await ctx();
+    const snap = await getDoc(doc(db, `users/${uid}/plan/current`));
+    return snap.exists() ? (snap.get('plan') as unknown) ?? null : null;
+  },
+
+  async saveMoneyPlan(plan) {
+    const { db, uid } = await ctx();
+    // Plain JSON: drop undefined fields Firestore would reject.
+    await setDoc(doc(db, `users/${uid}/plan/current`), { plan: JSON.parse(JSON.stringify(plan)), updatedAt: serverTimestamp() });
+  },
+
+  async practiceProgress() {
+    const { db, uid } = await ctx();
+    const snap = await getDoc(doc(db, `users/${uid}/learn/practice`));
+    return snap.exists() ? (snap.get('progress') as unknown) ?? null : null;
+  },
+
+  async savePracticeProgress(progress) {
+    const { db, uid } = await ctx();
+    await setDoc(doc(db, `users/${uid}/learn/practice`), { progress: JSON.parse(JSON.stringify(progress)), updatedAt: serverTimestamp() });
+  },
+
+  async tips() {
+    const { db, uid } = await ctx();
+    const snap = await getDocs(query(collection(db, `users/${uid}/tips`), orderBy('askedAt', 'desc'), limit(50)));
+    return snap.docs.map(readTip);
+  },
+
+  async askTip({ query: text, source, hooks }) {
+    const { db, uid } = await ctx();
+    const key = tipKey(text);
+    if (!key) throw new Error('Type a company name or ticker');
+    // Whole document: asking again clears an earlier answer, so the next run looks at it fresh.
+    await setDoc(doc(db, `users/${uid}/tips/${key}`), {
+      key, query: text.trim().slice(0, 40), hooks: hooks ?? [], askedAt: serverTimestamp(), ...(source ? { source } : {}),
+    });
+  },
+
+  async markTipSeen(key) {
+    const { db, uid } = await ctx();
+    const ref = doc(db, `users/${uid}/tips/${key}`);
+    // Only an answered request, only once — and never create a request by marking it.
+    const snap = await getDoc(ref);
+    if (!snap.exists() || !snap.get('answer') || snap.get('seenAt')) return;
+    await setDoc(ref, { seenAt: serverTimestamp() }, { merge: true });
+  },
 };
+
+const isoOf = (v: unknown) => (v as { toDate?: () => Date } | undefined)?.toDate?.().toISOString();
+
+function readTip(d: DocumentSnapshot): TipRequest {
+  const answer = d.get('answer') as TipAnswer | undefined;
+  return {
+    key: d.id,
+    query: (d.get('query') as string | undefined) ?? d.id,
+    source: d.get('source') as TipRequest['source'],
+    hooks: (d.get('hooks') as string[] | undefined) ?? [],
+    // A request saved a moment ago has no server time yet.
+    askedAt: isoOf(d.get('askedAt')) ?? new Date().toISOString(),
+    ...(answer?.verdict ? { answer, answeredAt: isoOf(d.get('answeredAt')), seenAt: isoOf(d.get('seenAt')) } : {}),
+  };
+}
 
 /** Stable id per device (from its push endpoint) so re-subscribing doesn't duplicate. */
 async function deviceId(endpoint: string) {

@@ -23,7 +23,7 @@ export function StoryTab({ report }: { report: Report }) {
         <h3 className="title-m" style={{ marginBottom: 4 }}>The 100-bagger checklist</h3>
         <p className="muted" style={{ fontSize: 13, marginBottom: 6 }}>The traits most 100× stocks shared before they took off.</p>
         {report.checklist.map((c) => (
-          <div key={c.key} className="check">
+          <div key={c.key} className="check" data-spot={`check-${c.key}`}>
             <StatusIcon status={c.status} />
             <div><div style={{ fontWeight: 600 }}>{c.label}</div><div className="muted" style={{ fontSize: 13 }}>{c.note}</div></div>
           </div>
