@@ -1248,7 +1248,7 @@ if (notifyLabel === 'Blocked') {
     await page.getByText(/Your next rounds lean on/).waitFor();
     await page.getByRole('button', { name: 'Practice what you missed' }).click();
     await page.locator('.practice-tag', { hasText: 'A skill you missed' }).waitFor();
-    await page.locator('.skeleton').waitFor({ state: 'detached' });
+    await page.waitForFunction(() => !document.querySelector('.skeleton'));
     await page.waitForTimeout(900);
     await page.screenshot({ path: `${out}/practice-misses.png` });
   } else {
@@ -1393,6 +1393,66 @@ if (notifyLabel === 'Blocked') {
   await page.waitForTimeout(500);
   if (await card.count()) errors.push('practice M3: "Not now" did not hide the card for this pick');
   await page.setViewportSize({ width: 390, height: 844 });
+}
+
+// "Heard about a stock?" (tip check M1): Today and History open it; which company → how you heard → the check
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/today`);
+  const entry = page.getByRole('link', { name: /Heard about a stock somewhere else\?/ });
+  await entry.waitFor();
+  await entry.click();
+  await page.getByRole('heading', { name: 'Which company?' }).waitFor();
+  if (await page.locator('.tabbar').count()) errors.push('tip: tab bar shown inside the tip check');
+  const go = page.locator('.lesson-foot .btn.primary');
+  if (!(await go.isDisabled())) errors.push('tip: could continue without a company');
+  await page.getByLabel('Company name or ticker').fill('1234');
+  if ((await page.getByLabel('Company name or ticker').getAttribute('aria-invalid')) !== 'true') errors.push('tip: numbers-only name not flagged');
+  await page.getByLabel('Company name or ticker').fill('$nwnd');
+  const known = page.locator('.tip-known a.sell-link');
+  await known.first().waitFor();
+  if (!/^#\/report\//.test((await known.first().getAttribute('href')) ?? '')) errors.push('tip: an already-researched company does not link to its research');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/tip-which-known.png` });
+  await page.getByLabel('Company name or ticker').fill('Acme Rockets');
+  if (await known.count()) errors.push('tip: an unknown company matched research');
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', { name: 'How did you hear about it?' }).waitFor();
+  if (!(await go.isDisabled())) errors.push('tip: could check without saying where you heard it');
+  await page.getByRole('radio', { name: 'An ad, newsletter or paid tip service' }).click();
+  await page.getByRole('checkbox', { name: /Its price shot up/ }).click();
+  await page.getByRole('checkbox', { name: /It felt urgent/ }).click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/tip-heard.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Check this tip' }).click();
+  await page.getByRole('heading', { name: '2 warning signs — slow down' }).waitFor();
+  const icons = await page.locator('.tip-note-icon').evaluateAll((els) => els.map((e) => e.className.replace('tip-note-icon ', '')));
+  if (icons.join() !== 'tone-bad,tone-bad,tone-ok') errors.push(`tip: notes not most serious first (${icons.join()})`);
+  for (const a of await page.locator('.tip a').evaluateAll((as) => as.map((x) => x.getAttribute('href')))) {
+    if (!/^#\/(lesson|learn)\/.+/.test(a ?? '')) errors.push(`tip: a learn link goes nowhere useful (${a})`);
+  }
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/tip-check.png`, fullPage: true });
+  await page.setViewportSize({ width: 320, height: 640 });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wide > 321) errors.push(`tip: ${wide}px wide at 320px`);
+  await page.getByRole('button', { name: 'Check another tip' }).click();
+  await page.getByRole('heading', { name: 'Which company?' }).waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.keyboard.press('Escape');
+  await page.locator('.hero').first().waitFor();
+  // History: a search with no match offers to check the tip, with the name filled in
+  await page.goto(`${url}/#/history`);
+  await page.getByRole('link', { name: /^Heard about a stock\?/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tip: History has no entry'));
+  await page.getByLabel('Search').fill('Acme');
+  const offer = page.getByRole('link', { name: /Heard about “Acme” somewhere\?/ });
+  await offer.waitFor();
+  if (await page.getByRole('link', { name: /^Heard about a stock\?/ }).count()) errors.push('tip: History shows two tip entries for a search with no match');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/tip-history-offer.png` });
+  await offer.click();
+  await page.getByRole('heading', { name: 'Which company?' }).waitFor();
+  if ((await page.getByLabel('Company name or ticker').inputValue()) !== 'Acme') errors.push('tip: History search not carried into the tip check');
 }
 
 await browser.close();

@@ -72,7 +72,12 @@ export function HistoryScreen() {
       <section className="card" style={{ paddingTop: 4, paddingBottom: 4 }} aria-live="polite">
         {loading && <div className="skeleton" style={{ height: 240, margin: '12px 0' }} />}
         {!loading && list.length === 0 && (
-          <p className="muted" style={{ padding: '18px 0' }}>{q ? `No companies match “${q}”.` : help.empty}</p>
+          <div style={{ padding: '18px 0' }}>
+            <p className="muted">{q ? `No companies match “${q}”.` : help.empty}</p>
+            {q.trim() && filter === 'all' && (
+              <a className="history-tip-link" href={href({ name: 'tip', q: q.trim() })}>Heard about “{q.trim()}” somewhere? Check the tip <Icon name="chevron" size={14} /></a>
+            )}
+          </div>
         )}
         <div className="list">
           {list.map((r) => {
@@ -107,6 +112,12 @@ export function HistoryScreen() {
           })}
         </div>
       </section>
+
+      {!(q.trim() && filter === 'all' && !loading && list.length === 0) && <a className="sell-link" href={href({ name: 'tip' })}>
+        <span className="tip-entry-icon" aria-hidden="true"><Icon name="question" size={18} /></span>
+        <span style={{ flex: 1, minWidth: 0 }}><b>Heard about a stock?</b><span className="faint">Check a tip before you trust it · 1 min</span></span>
+        <Icon name="chevron" size={16} />
+      </a>}
     </main>
   );
 }

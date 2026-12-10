@@ -1,5 +1,70 @@
 # Week of 2026-12-04 — feature plan
 
+## Feature 6 (in progress): "Heard about a stock?" — check a tip before you trust it
+
+### Problem & job to be done
+*"A friend / a YouTuber / an ad mentioned a stock. I want to know if it's any good — without being fooled, and
+without knowing how to read filings."* Today the app only talks about companies Claude picked; the moment most
+beginners actually put money at risk — acting on a tip — has no help at all.
+
+### Evidence from the current app
+- Every screen starts from Claude's own pick; there's no way to bring a company you heard of. History search for
+  an unknown name just says "No companies match".
+- The course teaches what a 100-bagger looks like, but nothing connects it to a tip from outside the app.
+- Beginner losses often start with hype (paid promotions, "don't miss out", a price that already jumped) — the
+  app's honesty about risk stops at its own picks.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **Heard about a stock? — a tip check now, then ask Claude to research it in the daily run** | 7 | 2 | 0.7 | 3 | **3.3** |
+| "What's new on your stocks" inbox + a personal line in the 9:00 push — touches the push pipeline | 6 | 2 | 0.5 | 4 | 1.5 |
+| Watchlist "buy when…" conditions — overlaps "second look" + Ask Claude; no live prices | 5 | 2 | 0.5 | 3 | 1.7 |
+| Weekly recap ("your week": research, calls, learning) — nice, low decision value | 6 | 1 | 0.6 | 2 | 1.8 |
+
+### The experience
+1. Entry: Today (*Heard about a stock somewhere else?* under the day's cards), History (a permanent row, and a
+   search with no match offers *Heard about "Acme" somewhere? Check the tip* with the name filled in).
+2. Full screen `#/tip` (no tab bar, 3-step progress, Esc/✕ leaves):
+   - **Which company?** name or ticker. If Claude already researched it, the match shows right away with
+     *open the research* (ticker exact, or a word of the name, 3+ letters).
+   - **How did you hear about it?** one source (friend · social/YouTube/forum · news/TV/podcast · ad, newsletter or
+     paid tips · came across it myself) + *What caught your eye?* (price shot up · low share price · exciting
+     product · sales growing fast · someone I trust owns it · felt urgent), any or none.
+   - **The tip check:** a headline about the tip, never the company ("2 warning signs — slow down"), notes most
+     serious first (warning → keep in mind → good sign), each with a lesson or glossary link; then *Then check the
+     company, like Claude does* — 4 questions (still small? high return on capital? owners with skin in the game?
+     sensible price?) with glossary links; *Check another tip*.
+3. (M2+) **Ask Claude to research it** → saved to the account, the daily run answers requests (a full report if it
+   fits the profile, or a short plain "why it isn't a 100-bagger candidate"), the answer shows on Today and in
+   *Your tips*.
+- States: empty / numbers-only name caught with help text; nothing saved in M1.
+
+### Success signal
+- ≥ 15% of weekly active people run a tip check within 2 weeks; ≥ 50% of them reach the check step.
+- (M2+) Requests answered within 2 daily runs; ≥ 40% of answered requests get opened.
+- Qualitative: people who flagged a warning sign don't add that company within the same day.
+
+### Milestones (one run each)
+- [x] M1 — Pure `tipCheck` logic (notes per source/hook, ordering, summary, query cleaning, matching research) +
+      tests; full-screen `#/tip` (which → heard → check); entries on Today and History (incl. empty search); smoke.
+- [ ] M2 — Ask Claude to research it: request saved at `users/{uid}/tips/{key}` (no rules change); `/api/public/queue`
+      adds `tips[]` (counts, no user ids); GUIDE + draft format for tip answers (fits → pick, doesn't → short verdict);
+      ingest writes the answer back to each requester; validator + tests.
+- [ ] M3 — Your tips: list with waiting / answered states on the tip screen and Today ("Claude answered your tip on
+      ACME"), demo answers; smoke.
+- [ ] M4 — Polish: copy review (never advice), a11y, motion, final shots.
+
+### Non-goals
+Live prices or instant AI answers on the spot; judging the company from the tip alone; any "buy" or "sell" verdict;
+a social feed of what others ask.
+
+### References
+Mobbin still needs a paid plan, so from known patterns: Robinhood / Public search (type a name or ticker, matches
+appear right under the field), FINRA & SEC investor alerts on pump-and-dump red flags (paid promotion, urgency,
+"it already jumped"), Duolingo-style one-job-per-screen with segmented progress (our lesson player), Morningstar's
+"what to check" framing for the four questions.
+
 ## Feature 5 (done): "Practice with real research" — learn to read the numbers by doing
 
 ### Problem & job to be done
@@ -346,3 +411,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-09 — Feature 5 M2: smarter rounds — two new question kinds from the research's own numbers: **the checklist** (“NWND's founders and bosses own 22%. Does it pass ‘Founders run it and own a lot’?” — only lines a number decides, only where the research's pass/fail agrees with the number's “Strong” rule; ruler shown after; results open Story with that checklist line pointed out) and **the two engines** (*how growth compounds*: “30% a year for 10 years ≈ how many times bigger?” with the adding mistake ×4 as a wrong answer; *the price investors pay*: today's vs. fair multiple → helps / hurts / barely changes it, grey zone skipped). A round now mixes all five kinds and never puts two of a kind back to back. Rounds lean on weak skills (smoothed first-try misses), the Learn card says which (“Next round leans on gross margin and the price investors pay”), and results offer **Practice what you missed** (a round that opens with those skills, on a different question when there is one, tagged “A skill you missed”). Demo TIDE got its own engine numbers. 9 new tests + smoke (all five kinds in a round, every results link opens the research, misses round, checklist spotlight, 320px). Mobbin still needs a paid plan. Next: M3 practice follows the account + “Practice on today's pick” on Today.
 - 2026-12-09 — Feature 5 M3: practice follows you and meets you on Today. Progress (rounds, per-skill results, recent questions, last pick practised) syncs to `users/{uid}/learn/practice` (inside `users/{uid}/**`, no rules change) via `lib/practiceSync.ts` — read before every save and merged (`mergePractice`: newest round leads, each skill keeps the copy that saw it most; order-independent), a different account on the device starts from its own, offline keeps the device copy. Today's next-step card, once the course is done: **Can you read NWND's numbers?** with *It asks about* chips → `#/practice/<pick>` opens with 2–3 questions on that pick (different kinds and skills, deterministic so the chips are exactly what's asked), tagged *Today's pick*, then mixes in your other research; results add *On today's pick, NWND: 3 of 5 right · Read NWND's full research*; ✕ returns to Today. Shown once per pick (gone after a round on it; *Not now* hides it for that pick). 13 new tests + smoke (card → round → results → gone, Not now, 320px). Mobbin still needs a paid plan. Next: M4 polish (copy, a11y, motion, final shots).
 - 2026-12-10 — Feature 5 M4 (feature complete): the results now say what you answered on each miss (*You said Weak*, *You picked TIDE*, *You picked a reason it could win*) above the rule of thumb, so the review teaches the gap, not just the answer; keyboard play — A/B/C or 1/2/3 answers, Enter moves on (links and other buttons keep their own keys; the first answer still counts), with a small *Press A–C to answer* hint only on desktop-sized screens with a mouse; screen readers hear “Question 2 of 5:” before each prompt, and the “How it measures up” ruler moved out of the live region so only the verdict is read out; the ruler and score no longer animate with reduced motion (they were missed before); copy: engine 2 asks *If the price moves there, what does that do to your return?* (was the vague “If that happens”), the cards say *only you see your score* (was “nothing is graded but you”). 3 new tests (`yourAnswerLine`, `practiceKey`, engine-2 prompt) + smoke (desktop keyboard round with reduced motion, live region, focus on the next question, no hint on phones, every missed row names your answer). Mobbin still needs a paid plan. Next: Friday review — or a new feature's M1 if a build run comes first.
+- 2026-12-10 — Feature 6 "Heard about a stock?" M1: `lib/tipCheck.ts` + 6 tests — notes for where the tip came from and what caught your eye (paid promotion, social hype and urgency are warnings; a jumped price, a low share price, an exciting product, a friend's tip are things to keep in mind; fast growth is a good place to look), most serious first, a headline about the tip never the company, query cleaning (`$nwnd`, numbers-only caught) and matching research you already have; full-screen `#/tip` (which company → how you heard → the check with lesson/glossary links and Claude's four questions); entries on Today and History (a no-match search offers the check with the name filled in). Also fixed a flaky practice smoke wait. Smoke: whole flow, known match, warnings order, learn links, 320px, History offer. Mobbin still needs a paid plan. Next: M2 ask Claude to research it (account request, queue, GUIDE, ingest answers).

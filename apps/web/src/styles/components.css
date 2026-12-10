@@ -970,3 +970,31 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 @media (hover: hover) and (pointer: fine) and (min-width: 600px) { .practice-keys { display: block; } }
 @media (prefers-reduced-motion: reduce) { .practice-bench, .practice-score { animation: none; } }
 .practice-row-mark { align-self: flex-start; margin-top: 1px; }
+
+/* "Heard about a stock?" — check a tip before you trust it (full screen, like the money plan) */
+.tip .lesson-page form { display: contents; }
+.tip-known { display: flex; flex-direction: column; gap: 8px; }
+.tip-known .sell-link { min-height: 64px; }
+.tip-known .avatar { flex: none; }
+.tip-known-foot { font-size: 13px; margin: 0; }
+.tip-option { min-height: 52px; }
+.tip .tip-verdict { margin-top: -4px; }
+.tip .tip-verdict p { margin: 0; font-size: 15px; line-height: 1.5; opacity: 1; }
+.tip-notes, .tip-checks { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; }
+.tip-note, .tip-checks li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; font-size: 15px; line-height: 1.45; }
+.tip-note + .tip-note, .tip-checks li + li { border-top: 1px solid var(--line); }
+.tip-note b, .tip-checks b { display: block; font-weight: 600; }
+.tip-note .muted, .tip-checks .muted { display: block; font-size: 14px; margin-top: 2px; }
+.tip-note-icon { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px; }
+.tip-check-n {
+  flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px;
+  background: var(--surface-2); color: var(--muted); font-size: 13px; font-weight: 700;
+}
+.tip-checks li { padding: 10px 0; }
+.tip-learn {
+  display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0 -12px; padding: 0;
+  font-size: 14px; font-weight: 600; color: var(--accent);
+}
+.tip-again { align-self: center; }
+.tip-entry-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.history-tip-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--accent); }

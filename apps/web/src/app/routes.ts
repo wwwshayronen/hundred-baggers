@@ -18,7 +18,9 @@ export type Route =
   /** "Thinking of selling?" for the holding in this slot of My 10. */
   | { name: 'sell'; slot: number }
   /** "Your money plan": are you ready, how much for your 10, your own rules. `step: 'ready'` reopens the questions. */
-  | { name: 'plan'; step?: 'ready' };
+  | { name: 'plan'; step?: 'ready' }
+  /** "Heard about a stock?" — check a tip before you trust it; `q` is the company you typed (e.g. from a History search). */
+  | { name: 'tip'; q?: string };
 
 const dec = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
 const list = (s: string | undefined) => {
@@ -47,6 +49,7 @@ export function parse(hash: string): Route {
     case 'simulate': { const focus = list(id); return focus ? { name: 'simulate', focus } : { name: 'simulate' }; }
     case 'plan': return id === 'ready' ? { name: 'plan', step: 'ready' } : { name: 'plan' };
     case 'practice': return id ? { name: 'practice', lead: dec(id) } : { name: 'practice' };
+    case 'tip': return id ? { name: 'tip', q: dec(id) } : { name: 'tip' };
     case 'portfolio':
     case 'history':
       return { name };
@@ -69,5 +72,6 @@ export function href(r: Route): string {
   if (r.name === 'setup' && r.section) return `#/setup/${r.section}`;
   if (r.name === 'plan' && r.step) return `#/plan/${r.step}`;
   if (r.name === 'practice' && r.lead) return `#/practice/${encodeURIComponent(r.lead)}`;
+  if (r.name === 'tip' && r.q) return `#/tip/${encodeURIComponent(r.q)}`;
   return `#/${r.name}`;
 }

@@ -162,6 +162,12 @@ export function TodayScreen() {
       <NextStepCard owned={data?.portfolioCount ?? 0} report={report} />
 
       <NotifyPrompt compact />
+
+      <a className="sell-link today-tip" href={href({ name: 'tip' })}>
+        <span className="tip-entry-icon" aria-hidden="true"><Icon name="question" size={18} /></span>
+        <span style={{ flex: 1, minWidth: 0 }}><b>Heard about a stock somewhere else?</b><span className="faint">Check the tip before you trust it · 1 min</span></span>
+        <Icon name="chevron" size={16} />
+      </a>
     </main>
   );
 }
