@@ -1,5 +1,5 @@
 import { DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, chapterAngles, goalIndex, isDigAngle, tipKey, type Report, type ResearchSettings, type TipRequest } from '@hb/shared';
-import { demoHistory, demoPortfolio, demoReport, demoTide, nwndDives, nwndGoalDives } from './demoData.ts';
+import { demoHistory, demoPortfolio, demoReport, demoTide, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
@@ -16,12 +16,34 @@ const state = {
   course: {} as CourseProgress,
   plan: null as MoneyPlan | null,
   practice: null as PracticeProgress | null,
-  tips: [] as TipRequest[],
+  tips: demoTips(),
 };
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
 
 const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/**
+ * Demo only: pretend tomorrow's research answered your waiting tips. The demo never looks a company up, so the
+ * answer says so plainly instead of inventing facts about a name you typed. How many it answered.
+ */
+export function demoAnswerTips(): number {
+  const now = new Date();
+  let n = 0;
+  state.tips = state.tips.map((t) => {
+    if (t.answer) return t;
+    n++;
+    return {
+      ...t,
+      answeredAt: now.toISOString(),
+      answer: {
+        verdict: 'not-found', date: localDay(now),
+        answer: `This is the demo, so Claude didn’t really look into ${t.query}. In the app, the next daily research answers with full research or a short, plain reason why not.`,
+      },
+    };
+  });
+  return n;
+}
 
 /**
  * Demo only: pretend tomorrow's research ran — the stock you're researching gets its next deep dive, aimed at
@@ -131,5 +153,10 @@ export const demoApi: Api = {
     const tip: TipRequest = { key, query: query.trim().slice(0, 40), source, hooks: hooks ?? [], askedAt: new Date().toISOString() };
     state.tips = [tip, ...state.tips.filter((t) => t.key !== key)];
     await wait(null);
+  },
+  async markTipSeen(key) {
+    const at = new Date().toISOString();
+    state.tips = state.tips.map((t) => (t.key === key && t.answer && !t.seenAt ? { ...t, seenAt: at } : t));
+    await wait(null, 60);
   },
 };

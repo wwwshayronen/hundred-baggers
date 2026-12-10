@@ -1,4 +1,4 @@
-import { METRIC_META, SECTION_TITLES, type Chapter, type DigAngle, type Metric, type MetricKey, type Report, type SectionId } from '@hb/shared';
+import { METRIC_META, SECTION_TITLES, type TipRequest, type Chapter, type DigAngle, type Metric, type MetricKey, type Report, type SectionId } from '@hb/shared';
 import type { PortfolioItem, ReportSummary } from './types.ts';
 
 /** Entirely fictional company used for the demo / offline preview. */
@@ -256,3 +256,39 @@ export const nwndGoalDives: Omit<Chapter, 'day' | 'date' | 'addedAt'>[] = [
     scoreChange: 0,
   },
 ];
+
+const localDate = (iso: string) => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+/**
+ * "Your tips" in the demo: one answer you haven't read (a made-up hyped company that isn't a fit), one that pointed
+ * to research you already have (TIDE), and one still waiting. Fresh dates each time the demo opens.
+ */
+export function demoTips(): TipRequest[] {
+  const answeredZ = ago(0.1);
+  return [
+    {
+      key: 'zephyr-hydrogen', query: 'Zephyr Hydrogen', source: 'social', hooks: ['price-up', 'urgent'], askedAt: ago(2), answeredAt: answeredZ,
+      answer: {
+        verdict: 'not-a-fit', ticker: 'ZPHR', name: 'Zephyr Hydrogen', date: localDate(answeredZ),
+        answer: 'Zephyr has no sales yet and pays its bills by selling new shares, so each share keeps getting a smaller slice — that isn’t how 100-baggers usually start.',
+        reasons: [
+          'It has no product sales yet — the whole price rests on a plan for 2029.',
+          'It sold new shares four times in two years, so every existing share owns less of the company.',
+          'The price tripled in a month after paid posts online, with no news from the company itself.',
+        ],
+        sources: [
+          { title: 'Demo: Zephyr Hydrogen yearly report (made-up company)', url: 'https://example.com/demo/zephyr-annual-report' },
+          { title: 'Demo: share sales filed in the last two years', url: 'https://example.com/demo/zephyr-share-sales' },
+        ],
+      },
+    },
+    { key: 'lumen-bio', query: 'Lumen Bio', source: 'friend', hooks: ['story'], askedAt: ago(0.05) },
+    {
+      key: 'tidewater', query: 'Tidewater', source: 'friend', hooks: ['growing'], askedAt: ago(4), answeredAt: ago(3), seenAt: ago(3),
+      answer: {
+        verdict: 'researched', ticker: 'TIDE', name: 'Tidewater Analytics', reportId: 'd4', date: localDate(ago(3)),
+        answer: 'It could fit, so Claude wrote full research on it: fast-growing, profitable software for ports, though it leans on a few big customers.',
+      },
+    },
+  ];
+}

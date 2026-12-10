@@ -8,6 +8,7 @@ import {
 } from '../../lib/tipCheck.ts';
 import type { TipRequest } from '@hb/shared';
 import type { ReportSummary } from '../../api/types.ts';
+import { isNewAnswer, tipsLine } from '../../lib/yourTips.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 
@@ -34,6 +35,7 @@ const researchedOn = (iso: string) => {
  */
 export function TipScreen({ q }: { q?: string }) {
   const { data: reports } = useResource('reports', api.reports);
+  const { data: tips } = useResource('tips', api.tips);
   const [step, setStep] = useState(0);
   const [text, setText] = useState(q ?? '');
   const [source, setSource] = useState<TipSource | null>(null);
@@ -120,6 +122,14 @@ export function TipScreen({ q }: { q?: string }) {
                 </section>
               )}
             </div>
+            {!!tips?.length && !matches.length && (
+              <a className="sell-link tip-yours" href={href({ name: 'tips' })}>
+                <span className="tip-entry-icon" aria-hidden="true"><Icon name="layers" size={18} /></span>
+                <span style={{ flex: 1, minWidth: 0 }}><b>Your tips</b><span className="faint">{tipsLine(tips)}</span></span>
+                {tips.some(isNewAnswer) && <span className="tips-new" aria-hidden="true">New</span>}
+                <Icon name="chevron" size={16} />
+              </a>
+            )}
           </form>
         )}
 
@@ -296,7 +306,7 @@ function AskClaude({ text, name, source, hooks, reports }: {
   );
 }
 
-/** Claude's answer to a tip you asked about (M2: the essentials; "Your tips" comes next). */
+/** Claude's answer to a tip you asked about — the essentials, with the full answer (sources, your tip) one tap away. */
 function TipAnswerCard({ tip }: { tip: TipRequest }) {
   const a = tip.answer!;
   const tone = a.verdict === 'researched' ? 'good' : a.verdict === 'not-a-fit' ? 'bad' : 'ok';
@@ -307,6 +317,7 @@ function TipAnswerCard({ tip }: { tip: TipRequest }) {
       <p>{a.answer}</p>
       {a.reasons && a.reasons.length > 0 && <ul className="tip-ask-reasons">{a.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
       {a.reportId && <a className="btn primary block" href={href({ name: 'report', id: a.reportId })}>Read the research</a>}
+      <a className="tips-link" href={href({ name: 'tips', key: tip.key })}>{a.sources?.length ? 'Sources and the full answer' : 'The full answer'} <Icon name="chevron" size={14} /></a>
     </section>
   );
 }

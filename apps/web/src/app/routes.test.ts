@@ -17,6 +17,8 @@ describe('routes', () => {
       { name: 'practice', lead: 'nwnd-2026-12-09' },
       { name: 'tip' },
       { name: 'tip', q: 'Northwind Labs' },
+      { name: 'tips' },
+      { name: 'tips', key: 'zephyr-hydrogen' },
       { name: 'setup', section: 'notify' },
       { name: 'sell', slot: 3 },
       { name: 'plan' },

@@ -52,6 +52,8 @@ export interface TipRequest {
   askedAt: string;
   answer?: TipAnswer;
   answeredAt?: string;
+  /** ISO time the person first opened the answer — until then Today shows "Claude answered your tip". */
+  seenAt?: string;
 }
 
 /**

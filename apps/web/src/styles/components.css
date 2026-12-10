@@ -1016,3 +1016,46 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .tip-ask-known { display: flex; flex-direction: column; gap: 8px; }
 .tip-ask-known .sell-link { min-height: 64px; }
 .tip-ask-known .avatar { flex: none; }
+
+/* "Your tips" — companies you asked Claude to look into (#/tips, #/tips/<key>) and Today's answered card */
+.tips-top-title { font-size: 15px; font-weight: 600; color: var(--muted); }
+.tips-group { display: flex; flex-direction: column; gap: 8px; }
+.tips-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tips-row { min-height: 64px; }
+.tips-row.is-waiting { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--line); }
+.tips-row b { display: block; font-size: 15px; font-weight: 600; }
+.tips-row .faint { display: block; font-size: 13px; margin-top: 1px; line-height: 1.4; }
+.tips-row.is-new { box-shadow: inset 3px 0 0 var(--accent); }
+.tips-row-icon { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
+.tips-row-icon.tone-good { background: var(--good-soft); color: var(--good); }
+.tips-row-icon.tone-bad { background: var(--bad-soft); color: var(--bad); }
+.tips-verdict { font-weight: 600; background: none; }
+.tips-verdict.tone-ok { color: var(--muted); }
+.tips-verdict.tone-good { color: var(--good); }
+.tips-verdict.tone-bad { color: var(--bad); }
+.tips-new { flex: none; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); }
+.tips-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: tips-pulse 1.6s ease-out infinite; }
+@keyframes tips-pulse { 0% { box-shadow: 0 0 0 0 var(--accent-soft); } 100% { box-shadow: 0 0 0 8px transparent; } }
+.tips-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding-top: 12px; }
+.tips-empty h1 { outline: none; margin: 0; }
+.tips-empty p { margin: 0; font-size: 15px; line-height: 1.5; }
+.tips-empty-icon { width: 48px; height: 48px; }
+.tips-answer { display: flex; flex-direction: column; gap: 6px; }
+.tips-answer-label { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
+.tips-reasons { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; }
+.tips-reasons li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; font-size: 15px; line-height: 1.45; }
+.tips-reasons li + li { border-top: 1px solid var(--line); }
+.tips-heard { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 8px 0 0; font-size: 14px; line-height: 1.45; }
+.tips-heard dt { color: var(--faint); }
+.tips-heard dd { margin: 0; }
+.tips-warn { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.tips-sources { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; }
+.tips-sources a { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.tips-sources a > svg { flex: none; color: var(--faint); }
+.tips-fresh { font-size: 13px; margin: 4px 0 0; line-height: 1.45; }
+.tips-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.today-tip-answer .tip-ask-status { margin-bottom: 4px; }
+.today-tip-answer p { margin: 0 0 4px; font-size: 15px; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .tips-pulse { animation: none; } }
+@media (max-width: 360px) { .tips-heard { grid-template-columns: 1fr; gap: 2px; } .tips-heard dd + dt { margin-top: 6px; } }
+.tip-yours { margin-top: auto; }

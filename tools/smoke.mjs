@@ -1473,14 +1473,69 @@ if (notifyLabel === 'Blocked') {
   await page.goto(`${url}/#/history`);
   await page.getByRole('link', { name: /^Heard about a stock\?/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tip: History has no entry'));
   await page.getByLabel('Search').fill('Acme');
-  const offer = page.getByRole('link', { name: /Heard about “Acme” somewhere\?/ });
+  await page.getByRole('link', { name: /Claude is looking into Acme Rockets — see your tips/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: History search does not point at a waiting tip'));
+  await page.getByLabel('Search').fill('Globex');
+  const offer = page.getByRole('link', { name: /Heard about “Globex” somewhere\?/ });
   await offer.waitFor();
   if (await page.getByRole('link', { name: /^Heard about a stock\?/ }).count()) errors.push('tip: History shows two tip entries for a search with no match');
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/tip-history-offer.png` });
   await offer.click();
   await page.getByRole('heading', { name: 'Which company?' }).waitFor();
-  if ((await page.getByLabel('Company name or ticker').inputValue()) !== 'Acme') errors.push('tip: History search not carried into the tip check');
+  if ((await page.getByLabel('Company name or ticker').inputValue()) !== 'Globex') errors.push('tip: History search not carried into the tip check');
+}
+
+// "Your tips" (tip check M3): Today's answered card → the answer (marked read) → the list with waiting/answered → History search
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/?tips=1#/today`);
+  const card = page.locator('.today-tip-answer');
+  await card.waitFor({ timeout: 8000 }).catch(() => errors.push('tips: Today has no card for an unread answer'));
+  if (!(await card.getByRole('heading', { name: 'Claude answered your tip on Zephyr Hydrogen' }).count())) errors.push('tips: Today card does not name the company');
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await card.screenshot({ path: `${out}/tips-today.png` });
+  await page.goto(`${url}/?tips=1#/tips`);
+  await page.getByRole('heading', { name: 'Your tips', level: 1 }).waitFor();
+  if (await page.locator('.tabbar').count()) errors.push('tips: tab bar shown on Your tips');
+  const groups = await page.locator('.tips-group h2').allInnerTexts();
+  if (groups.map((g) => g.toLowerCase()).join('|') !== 'new answer|claude is looking into|answered') errors.push(`tips: groups out of order (${groups.join(' | ')})`);
+  if ((await page.locator('.tips-row.is-new').count()) !== 1) errors.push('tips: the unread answer is not marked new');
+  if (!(await page.getByText(/Asked today · In the next daily research/).count())) errors.push('tips: waiting row does not say when it was asked');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/tips-list.png`, fullPage: true });
+  await page.getByRole('link', { name: /ZPHR · Zephyr Hydrogen/ }).click();
+  await page.getByRole('heading', { name: 'ZPHR · Zephyr Hydrogen', level: 1 }).waitFor();
+  if (!(await page.evaluate(() => document.activeElement?.tagName === 'H1'))) errors.push('tips: focus not on the answer heading');
+  if ((await page.locator('.tips-reasons li').count()) !== 3) errors.push('tips: reasons missing');
+  for (const t of await page.locator('.tips-sources a').evaluateAll((as) => as.map((a) => `${a.getAttribute('target')} ${a.getAttribute('rel')}`))) {
+    if (t !== '_blank noopener noreferrer') errors.push(`tips: source link not opened safely (${t})`);
+  }
+  if (!(await page.getByText(/The tip check flagged 2 warning signs/).count())) errors.push('tips: answer does not recall the tip check warnings');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/tips-answer.png`, fullPage: true });
+  await page.setViewportSize({ width: 320, height: 640 });
+  if ((await page.evaluate(() => document.documentElement.scrollWidth)) > 321) errors.push('tips: answer wider than 320px');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.keyboard.press('Escape');
+  await page.getByRole('heading', { name: 'Your tips', level: 1 }).waitFor();
+  await page.waitForTimeout(300);
+  if (await page.locator('.tips-row.is-new').count()) errors.push('tips: answer still new after reading it');
+  await page.setViewportSize({ width: 320, height: 640 });
+  if ((await page.evaluate(() => document.documentElement.scrollWidth)) > 321) errors.push('tips: list wider than 320px');
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Demo: skip ahead — the waiting tip gets an (honest, demo) answer, and Today shows it
+  await page.getByRole('button', { name: /Demo: skip to tomorrow’s research/ }).click();
+  await page.getByRole('link', { name: /Lumen Bio.*Couldn’t find it/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: demo skip did not answer the waiting tip'));
+  if (await page.getByText('Claude is looking into').count()) errors.push('tips: answered tip still listed as waiting');
+  await page.evaluate(() => { location.hash = '#/today'; });
+  await page.getByRole('heading', { name: 'Claude answered your tip on Lumen Bio' }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: Today does not move on to the next unread answer'));
+  // History: searching a company you asked about points at the answer
+  await page.evaluate(() => { location.hash = '#/history'; });
+  await page.getByLabel('Search').fill('$zphr');
+  await page.getByRole('link', { name: /You asked Claude about Zephyr Hydrogen — see the answer/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: History search does not find a tip you asked about'));
+  await page.getByLabel('Search').fill('');
+  await page.getByRole('link', { name: /^Your tips/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: History has no Your tips row'));
 }
 
 await browser.close();

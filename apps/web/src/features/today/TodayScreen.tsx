@@ -11,6 +11,7 @@ import { CopyOverviewButton } from '../report/ReportScreen.tsx';
 import { NextStepCard } from '../plan/PlanNudgeCard.tsx';
 import { NotifyPrompt } from './NotifyPrompt.tsx';
 import { DeepDiveCard } from './DeepDiveCard.tsx';
+import { TipAnswerToday } from './TipAnswerToday.tsx';
 
 const KEY_STATS: MetricKey[] = ['marketCap', 'revenueGrowth', 'roic'];
 
@@ -158,6 +159,8 @@ export function TodayScreen() {
       )}
 
       {dives.map((d) => <DeepDiveCard key={d.id} report={d} />)}
+
+      <TipAnswerToday />
 
       <NextStepCard owned={data?.portfolioCount ?? 0} report={report} />
 

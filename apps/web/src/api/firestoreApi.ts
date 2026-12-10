@@ -25,7 +25,8 @@ import type { Api, PortfolioItem } from './types.ts';
  *   users/{uid}/plan/current         { plan: MoneyPlan, updatedAt } — "Your money plan" (readiness answers, amount, rules)
  *   users/{uid}/tips/{key}           { key, query, source?, hooks, askedAt, answer?, answeredAt? } — "Heard about a stock?":
  *                                    a company you asked Claude to look into; the queue counts them (no user ids), the
- *                                    server writes `answer` after the daily run (see packages/shared/src/tips.ts)
+ *                                    server writes `answer` after the daily run (see packages/shared/src/tips.ts);
+ *                                    the app adds `seenAt` the first time the answer is opened
  */
 
 type UserStatus = Exclude<ReportStatus, 'new'>;
@@ -281,6 +282,15 @@ export const firestoreApi: Api = {
       key, query: text.trim().slice(0, 40), hooks: hooks ?? [], askedAt: serverTimestamp(), ...(source ? { source } : {}),
     });
   },
+
+  async markTipSeen(key) {
+    const { db, uid } = await ctx();
+    const ref = doc(db, `users/${uid}/tips/${key}`);
+    // Only an answered request, only once — and never create a request by marking it.
+    const snap = await getDoc(ref);
+    if (!snap.exists() || !snap.get('answer') || snap.get('seenAt')) return;
+    await setDoc(ref, { seenAt: serverTimestamp() }, { merge: true });
+  },
 };
 
 const isoOf = (v: unknown) => (v as { toDate?: () => Date } | undefined)?.toDate?.().toISOString();
@@ -294,7 +304,7 @@ function readTip(d: DocumentSnapshot): TipRequest {
     hooks: (d.get('hooks') as string[] | undefined) ?? [],
     // A request saved a moment ago has no server time yet.
     askedAt: isoOf(d.get('askedAt')) ?? new Date().toISOString(),
-    ...(answer?.verdict ? { answer, answeredAt: isoOf(d.get('answeredAt')) } : {}),
+    ...(answer?.verdict ? { answer, answeredAt: isoOf(d.get('answeredAt')), seenAt: isoOf(d.get('seenAt')) } : {}),
   };
 }
 

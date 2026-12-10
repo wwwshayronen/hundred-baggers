@@ -8,6 +8,7 @@ import {
   type HistoryFilter, type HistorySort,
 } from '../../lib/history.ts';
 import { soldReasonText, soldShort } from '../../lib/sellCheck.ts';
+import { findTip, isNewAnswer, tipName, tipsLine } from '../../lib/yourTips.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 
@@ -29,6 +30,8 @@ export function HistoryScreen() {
   const waiting = useMemo(() => waitingOnYou(data), [data]);
   const list = useMemo(() => visibleReports(data, filter, q, sort), [data, filter, q, sort]);
   const help = FILTER_HELP[filter];
+  const { data: tips } = useResource('tips', api.tips);
+  const askedTip = q.trim() && list.length === 0 && !loading ? findTip(q, tips ?? []) : undefined;
 
   return (
     <main className="screen">
@@ -74,7 +77,11 @@ export function HistoryScreen() {
         {!loading && list.length === 0 && (
           <div style={{ padding: '18px 0' }}>
             <p className="muted">{q ? `No companies match “${q}”.` : help.empty}</p>
-            {q.trim() && filter === 'all' && (
+            {askedTip ? (
+              <a className="history-tip-link" href={href({ name: 'tips', key: askedTip.key })}>
+                {askedTip.answer ? `You asked Claude about ${tipName(askedTip)} — see the answer` : `Claude is looking into ${askedTip.query} — see your tips`} <Icon name="chevron" size={14} />
+              </a>
+            ) : q.trim() && filter === 'all' && (
               <a className="history-tip-link" href={href({ name: 'tip', q: q.trim() })}>Heard about “{q.trim()}” somewhere? Check the tip <Icon name="chevron" size={14} /></a>
             )}
           </div>
@@ -118,6 +125,14 @@ export function HistoryScreen() {
         <span style={{ flex: 1, minWidth: 0 }}><b>Heard about a stock?</b><span className="faint">Check a tip before you trust it · 1 min</span></span>
         <Icon name="chevron" size={16} />
       </a>}
+      {!!tips?.length && (
+        <a className="sell-link" href={href({ name: 'tips' })}>
+          <span className="tip-entry-icon" aria-hidden="true"><Icon name="layers" size={18} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}><b>Your tips</b><span className="faint">{tipsLine(tips)}</span></span>
+          {tips.some(isNewAnswer) && <span className="tips-new" aria-hidden="true">New</span>}
+          <Icon name="chevron" size={16} />
+        </a>
+      )}
     </main>
   );
 }

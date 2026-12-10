@@ -78,4 +78,6 @@ export interface Api {
   tips(): Promise<TipRequest[]>;
   /** Ask Claude to research a company you heard about; the next daily run answers. Asking again starts over. */
   askTip(t: { query: string; source?: TipSourceId; hooks?: string[] }): Promise<void>;
+  /** You opened Claude's answer to this tip (first time only) — Today stops showing it as new. */
+  markTipSeen(key: string): Promise<void>;
 }
