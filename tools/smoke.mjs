@@ -1530,9 +1530,29 @@ if (notifyLabel === 'Blocked') {
   if (await page.getByText('Claude is looking into').count()) errors.push('tips: answered tip still listed as waiting');
   await page.evaluate(() => { location.hash = '#/today'; });
   await page.getByRole('heading', { name: 'Claude answered your tip on Lumen Bio' }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: Today does not move on to the next unread answer'));
+  // Tip check M4: a name Claude couldn't find suggests the ticker before you ask again with the same words
+  await page.evaluate(() => { location.hash = '#/tip/Lumen%20Bio'; });
+  await page.getByText(/Claude couldn’t find “Lumen Bio” last time\. Try its ticker/).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: no ticker hint for a name Claude could not find'));
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/tip-not-found-hint.png` });
+  // An answer older than a month offers an update; asking turns it back into "Claude is looking into…"
+  await page.evaluate(() => { location.hash = '#/tips/kestrel-mining'; });
+  const update = page.getByRole('button', { name: 'Ask Claude for an update' });
+  await update.waitFor({ timeout: 5000 }).catch(() => errors.push('tips: an old answer does not offer an update'));
+  if (!(await page.getByRole('heading', { name: /This answer is 4\d days old/ }).count())) errors.push('tips: an old answer does not say how old it is');
+  await update.scrollIntoViewIfNeeded().catch(() => {});
+  await page.screenshot({ path: `${out}/tips-update.png`, fullPage: true });
+  await update.click().catch(() => {});
+  await page.getByRole('heading', { name: 'Claude is looking into Kestrel Mining', level: 1 }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: asking for an update does not put the tip back in the queue'));
+  await page.waitForTimeout(100);
+  if (!(await page.evaluate(() => document.activeElement?.tagName === 'H1'))) errors.push('tips: focus lost after asking for an update');
+  await page.evaluate(() => { location.hash = '#/tips/tidewater'; });
+  await page.getByText(/^Research from .+ · 3 days ago\. Companies change/).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: a recent answer does not say when it was researched'));
+  if (await page.getByRole('button', { name: 'Ask Claude for an update' }).count()) errors.push('tips: a recent answer offers an update');
   // History: searching a company you asked about points at the answer
   await page.evaluate(() => { location.hash = '#/history'; });
-  await page.getByLabel('Search').fill('$zphr');
+  await page.getByLabel('Search', { exact: true }).waitFor({ timeout: 5000 });
+  await page.getByLabel('Search', { exact: true }).fill('$zphr');
   await page.getByRole('link', { name: /You asked Claude about Zephyr Hydrogen — see the answer/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: History search does not find a tip you asked about'));
   await page.getByLabel('Search').fill('');
   await page.getByRole('link', { name: /^Your tips/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: History has no Your tips row'));

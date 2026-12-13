@@ -122,8 +122,8 @@ export function tipSummary(notes: readonly TipNote[]): TipSummary {
   }
   return {
     tone: 'good',
-    title: 'A good start',
-    body: 'Nothing worrying in how you found it. Now check the business the same way Claude checks every company.',
+    title: 'No warning signs in this tip',
+    body: 'Nothing worrying in how you found it. That says nothing about the company yet — check the business the way Claude checks every company.',
   };
 }
 

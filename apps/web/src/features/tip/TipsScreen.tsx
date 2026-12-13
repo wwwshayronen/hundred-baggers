@@ -5,7 +5,8 @@ import { demoAnswerTips } from '../../api/demoApi.ts';
 import { href, navigate } from '../../app/router.ts';
 import { TIP_HOOKS, TIP_SOURCES, VERDICT_LABEL, tipNotes, type TipHook, type TipSource } from '../../lib/tipCheck.ts';
 import {
-  VERDICT_SHORT, VERDICT_TONE, answeredText, isNewAnswer, orderTips, tipName, tipTitle, waitingText,
+  VERDICT_SHORT, VERDICT_TONE, answeredText, daysBetween, isNewAnswer, needsUpdate, orderTips, researchDateLine, tipName, tipTitle,
+  waitingText,
 } from '../../lib/yourTips.ts';
 import { Icon } from '../../ui/Icon.tsx';
 
@@ -25,9 +26,10 @@ export function TipsScreen({ tipKey }: { tipKey?: string }) {
 
   useEffect(() => { window.scrollTo({ top: 0 }); }, [tipKey]);
   const loaded = !!tips;
-  useEffect(() => { if (loaded) headingRef.current?.focus({ preventScroll: true }); }, [loaded, tipKey]);
-
   const tip = tipKey ? tips?.find((t) => t.key === tipKey) : undefined;
+  // Asking for an update turns the answer back into "Claude is looking into…" — move focus with it.
+  const answered = !!tip?.answer;
+  useEffect(() => { if (loaded) headingRef.current?.focus({ preventScroll: true }); }, [loaded, tipKey, answered]);
 
   return (
     <main className="screen lesson tip tips">
@@ -255,14 +257,51 @@ function TipDetail({ tip, headingRef }: { tip: TipRequest; headingRef: React.Ref
               </li>
             ))}
           </ul>
-          <p className="faint tips-fresh">Research from {new Date(`${a.date}T12:00:00`).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}. Companies change — an answer older than a month is worth asking again.</p>
         </section>
       )}
+
+      {needsUpdate(tip)
+        ? <AskUpdate tip={tip} />
+        : <p className="faint tips-fresh">{researchDateLine(tip)}. Companies change — after a month you can ask Claude for an update.</p>}
 
       <p className="sell-note">
         <Icon name="info" size={16} />
         <span>This is research, not advice — the app never trades.</span>
       </p>
     </>
+  );
+}
+
+/**
+ * An answer older than a month: companies change, so offer to have the next daily research look again.
+ * Asking keeps how the tip reached you; the answer turns into "Claude is looking into…" until the update lands.
+ */
+export function AskUpdate({ tip, onAsked }: { tip: TipRequest; onAsked?: () => void }) {
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const days = daysBetween(`${tip.answer!.date}T12:00:00`);
+  const ask = async () => {
+    setSending(true);
+    setFailed(false);
+    try {
+      await api.askTip({ query: tip.query, source: tip.source, hooks: tip.hooks });
+      onAsked?.();
+      invalidate('tips');
+    } catch {
+      setFailed(true);
+    } finally {
+      setSending(false);
+    }
+  };
+  return (
+    <section className="tips-update" aria-labelledby={`tips-update-${tip.key}`}>
+      <span className="tips-update-icon" aria-hidden="true"><Icon name="calendar" size={18} /></span>
+      <div className="tips-update-body">
+        <h2 id={`tips-update-${tip.key}`} className="title-s">This answer is {days} days old</h2>
+        <p className="muted">Companies change. Claude can look at {tipName(tip)} again in the next daily research.</p>
+        <button type="button" className="btn block" onClick={ask} disabled={sending}>{sending ? 'Asking…' : 'Ask Claude for an update'}</button>
+        {failed && <p className="plan-error" role="alert">Couldn’t send that — check your connection and try again.</p>}
+      </div>
+    </section>
   );
 }

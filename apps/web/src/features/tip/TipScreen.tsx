@@ -6,9 +6,10 @@ import {
   TIP_HOOKS, TIP_SOURCES, TIP_STEPS, TIP_STEP_NAME, VERDICT_LABEL, askState, cleanQuery, findResearched, queryIssue, tipNotes, tipSummary,
   type TipHook, type TipLearn, type TipNote, type TipSource,
 } from '../../lib/tipCheck.ts';
-import type { TipRequest } from '@hb/shared';
+import { tipKey, type TipRequest } from '@hb/shared';
 import type { ReportSummary } from '../../api/types.ts';
-import { isNewAnswer, tipsLine } from '../../lib/yourTips.ts';
+import { isNewAnswer, needsUpdate, notFoundBefore, researchDateLine, tipsLine } from '../../lib/yourTips.ts';
+import { AskUpdate } from './TipsScreen.tsx';
 import { Icon } from '../../ui/Icon.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 
@@ -34,7 +35,9 @@ const researchedOn = (iso: string) => {
  * to research the company in the next daily run. Full screen, one job at a time, like the money plan.
  */
 export function TipScreen({ q }: { q?: string }) {
-  const { data: reports } = useResource('reports', api.reports);
+  const { data: loadedReports, error: reportsError } = useResource('reports', api.reports);
+  // Research that can't load just means no matches — the check must never wait on it forever.
+  const reports = loadedReports ?? (reportsError ? [] : undefined);
   const { data: tips } = useResource('tips', api.tips);
   const [step, setStep] = useState(0);
   const [text, setText] = useState(q ?? '');
@@ -50,6 +53,7 @@ export function TipScreen({ q }: { q?: string }) {
   const matches = useMemo(() => findResearched(text, reports ?? []), [text, reports]);
   const notes = useMemo(() => tipNotes(source, hooks), [source, hooks]);
   const summary = tipSummary(notes);
+  const notFound = !issue && notFoundBefore(tipKey(name), tips ?? []);
 
   useEffect(() => {
     if (step > 0 || touched) headingRef.current?.focus();
@@ -97,12 +101,17 @@ export function TipScreen({ q }: { q?: string }) {
               <input ref={inputRef} id="tip-name" className="input" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={60}
                 placeholder="e.g. Northwind or NWND" aria-describedby="tip-name-help" aria-invalid={issue === 'unreadable'}
                 value={text} onChange={(e) => setText(e.target.value)} />
-              <p id="tip-name-help" className={`plan-each${issue === 'unreadable' ? ' plan-error' : ''}`}>
+              <p id="tip-name-help" className={`plan-each${issue === 'unreadable' ? ' plan-error' : notFound ? ' tip-name-hint' : ''}`}>
                 {issue === 'unreadable' ? 'Type the company’s name or its ticker — letters, not only numbers.'
+                  : notFound ? `Claude couldn’t find “${name}” last time. Try its ticker — the short code it trades under.`
                   : 'The ticker is the short code a stock trades under, like AAPL for Apple.'}
               </p>
             </div>
-            <div aria-live="polite">
+            {/* Announce only the count — reading the whole list on every keystroke is noise. */}
+            <p className="sr-only" role="status">
+              {matches.length ? `Claude already researched ${matches.length > 1 ? `${matches.length} matching companies` : 'a matching company'}` : ''}
+            </p>
+            <div>
               {matches.length > 0 && (
                 <section className="tip-known" aria-labelledby="tip-known-head">
                   <h2 id="tip-known-head" className="label-s">Claude already researched {matches.length > 1 ? 'these' : 'this one'}</h2>
@@ -177,7 +186,7 @@ export function TipScreen({ q }: { q?: string }) {
               <section aria-labelledby="tip-notes-head">
                 <h2 id="tip-notes-head" className="label-s">About this tip</h2>
                 <ul className="tip-notes">
-                  {notes.map((n) => <NoteRow key={n.id} note={n} />)}
+                  {notes.map((n, i) => <NoteRow key={n.id} note={n} index={i} />)}
                 </ul>
               </section>
             )}
@@ -276,7 +285,7 @@ function AskClaude({ text, name, source, hooks, reports }: {
     );
   }
 
-  if (state.kind === 'answered') return <TipAnswerCard tip={state.tip} />;
+  if (state.kind === 'answered') return <TipAnswerCard tip={state.tip} onAsked={() => setJustAsked(true)} />;
 
   const waiting = state.kind === 'waiting';
   return (
@@ -307,7 +316,7 @@ function AskClaude({ text, name, source, hooks, reports }: {
 }
 
 /** Claude's answer to a tip you asked about — the essentials, with the full answer (sources, your tip) one tap away. */
-function TipAnswerCard({ tip }: { tip: TipRequest }) {
+function TipAnswerCard({ tip, onAsked }: { tip: TipRequest; onAsked: () => void }) {
   const a = tip.answer!;
   const tone = a.verdict === 'researched' ? 'good' : a.verdict === 'not-a-fit' ? 'bad' : 'ok';
   return (
@@ -318,14 +327,15 @@ function TipAnswerCard({ tip }: { tip: TipRequest }) {
       {a.reasons && a.reasons.length > 0 && <ul className="tip-ask-reasons">{a.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
       {a.reportId && <a className="btn primary block" href={href({ name: 'report', id: a.reportId })}>Read the research</a>}
       <a className="tips-link" href={href({ name: 'tips', key: tip.key })}>{a.sources?.length ? 'Sources and the full answer' : 'The full answer'} <Icon name="chevron" size={14} /></a>
+      {needsUpdate(tip) ? <AskUpdate tip={tip} onAsked={onAsked} /> : <p className="faint tip-ask-date">{researchDateLine(tip)}</p>}
     </section>
   );
 }
 
-function NoteRow({ note }: { note: TipNote }) {
+function NoteRow({ note, index }: { note: TipNote; index: number }) {
   const word = note.tone === 'bad' ? 'Warning' : note.tone === 'ok' ? 'Keep in mind' : 'Good sign';
   return (
-    <li className="tip-note">
+    <li className="tip-note" style={{ '--i': Math.min(index, 5) } as React.CSSProperties}>
       <span className={`tip-note-icon tone-${note.tone}`} aria-hidden="true">
         <Icon name={note.tone === 'bad' ? 'x' : note.tone === 'ok' ? 'info' : 'check'} size={14} strokeWidth={2.6} />
       </span>

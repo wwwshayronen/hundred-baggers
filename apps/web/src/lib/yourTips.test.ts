@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { TipAnswer, TipRequest } from '@hb/shared';
 import { tipAnswerProblems } from '@hb/shared/research';
 import { demoTips } from '../api/demoData.ts';
-import { answeredText, daysBetween, findTip, isNewAnswer, orderTips, tipName, tipTitle, tipsLine, todayTipAnswer, waitingText } from './yourTips.ts';
+import { answeredText, daysBetween, findTip, isNewAnswer, needsUpdate, notFoundBefore, researchDateLine, orderTips, tipName, tipTitle, tipsLine, todayTipAnswer, waitingText } from './yourTips.ts';
 
 const now = new Date(2026, 11, 10, 20, 0);
 const at = (daysAgo: number, hour = 10) => new Date(2026, 11, 10 - daysAgo, hour).toISOString();
@@ -71,4 +71,32 @@ describe('your tips', () => {
     expect(tipAnswerProblems(notFit)).toEqual([]);
     expect(todayTipAnswer(demoTips())?.tip.key).toBe('zephyr-hydrogen');
   });
+
+  it('offers an update once an answer is older than the reuse window', () => {
+    const now = new Date('2026-12-13T10:00:00');
+    expect(needsUpdate(tip('a', { answer: answer({ date: '2026-12-01' }) }), now)).toBe(false);
+    expect(needsUpdate(tip('a', { answer: answer({ date: '2026-11-15' }) }), now)).toBe(false);
+    expect(needsUpdate(tip('a', { answer: answer({ date: '2026-11-01' }) }), now)).toBe(true);
+    expect(needsUpdate(tip('a'), now)).toBe(false);
+  });
+
+  it('says when the answer was researched', () => {
+    const now = new Date('2026-12-13T10:00:00');
+    expect(researchDateLine(tip('a', { answer: answer({ date: '2026-11-02' }) }), now)).toBe('Research from November 2, 2026 · 41 days ago');
+    expect(researchDateLine(tip('a', { answer: answer({ date: '2026-12-13' }) }), now)).toBe('Research from December 13, 2026 · today');
+    expect(researchDateLine(tip('a'), now)).toBe('');
+  });
+
+  it('remembers a name Claude could not find', () => {
+    const l = tip('lumen', { answer: answer({ verdict: 'not-found' }) });
+    const z = tip('zephyr', { answer: answer({ verdict: 'not-a-fit' }) });
+    expect(notFoundBefore('lumen', [l, z])).toBe(true);
+    expect(notFoundBefore('zephyr', [l, z])).toBe(false);
+    expect(notFoundBefore('', [l])).toBe(false);
+  });
+
+  it('the demo has an older answer that offers an update', () => {
+    expect(demoTips().filter((t) => needsUpdate(t))).toHaveLength(1);
+  });
 });
+

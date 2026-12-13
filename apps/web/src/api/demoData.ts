@@ -261,7 +261,7 @@ const localDate = (iso: string) => { const d = new Date(iso); return `${d.getFul
 
 /**
  * "Your tips" in the demo: one answer you haven't read (a made-up hyped company that isn't a fit), one that pointed
- * to research you already have (TIDE), and one still waiting. Fresh dates each time the demo opens.
+ * to research you already have (TIDE), one still waiting, and an older one that offers an update. Fresh dates each time the demo opens.
  */
 export function demoTips(): TipRequest[] {
   const answeredZ = ago(0.1);
@@ -288,6 +288,21 @@ export function demoTips(): TipRequest[] {
       answer: {
         verdict: 'researched', ticker: 'TIDE', name: 'Tidewater Analytics', reportId: 'd4', date: localDate(ago(3)),
         answer: 'It could fit, so Claude wrote full research on it: fast-growing, profitable software for ports, though it leans on a few big customers.',
+      },
+    },
+    {
+      key: 'kestrel-mining', query: 'Kestrel Mining', source: 'news', hooks: ['cheap'], askedAt: ago(43), answeredAt: ago(42), seenAt: ago(41),
+      answer: {
+        verdict: 'not-a-fit', ticker: 'KSTL', name: 'Kestrel Mining', date: localDate(ago(42)),
+        answer: 'Kestrel sells one metal at whatever the world price is, so its profits rise and fall with that price instead of growing year after year.',
+        reasons: [
+          'Its profits swing with the price of copper, which it can’t control.',
+          'It needs to borrow heavily to open each new mine.',
+        ],
+        sources: [
+          { title: 'Demo: Kestrel Mining yearly report (made-up company)', url: 'https://example.com/demo/kestrel-annual-report' },
+          { title: 'Demo: Kestrel Mining loan filings', url: 'https://example.com/demo/kestrel-loans' },
+        ],
       },
     },
   ];

@@ -1056,6 +1056,18 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .tips-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--accent); }
 .today-tip-answer .tip-ask-status { margin-bottom: 4px; }
 .today-tip-answer p { margin: 0 0 4px; font-size: 15px; line-height: 1.5; }
-@media (prefers-reduced-motion: reduce) { .tips-pulse { animation: none; } }
+/* Tip check polish: notes arrive most serious first, a beat apart; older answers offer an update */
+.tip-note { animation: lesson-fade 200ms var(--ease) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.tip-name-hint { color: var(--ok); }
+.tip-ask-date { font-size: 13px !important; }
+.tips-update { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: var(--surface-2); }
+.tips-update-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.tips-update h2 { margin: 0; }
+.tips-update p { margin: 0; font-size: 14px; line-height: 1.45; }
+.tips-update .btn { margin-top: 4px; }
+.tips-update-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.tip-ask .tips-update { padding: 12px 0 0; background: none; border-radius: 0; border-top: 1px solid var(--line); }
+.tip-ask .tips-update-icon { display: none; }
+@media (prefers-reduced-motion: reduce) { .tips-pulse, .tip-note { animation: none; } }
 @media (max-width: 360px) { .tips-heard { grid-template-columns: 1fr; gap: 2px; } .tips-heard dd + dt { margin-top: 6px; } }
 .tip-yours { margin-top: auto; }

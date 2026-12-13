@@ -25,7 +25,7 @@ describe('tipCheck', () => {
     expect(tipSummary(tipNotes('paid', ['urgent'])).title).toBe('2 warning signs — slow down');
     expect(tipSummary(tipNotes('social', [])).title).toBe('One warning sign — slow down');
     expect(tipSummary(tipNotes('news', [])).tone).toBe('ok');
-    expect(tipSummary(tipNotes('self', ['growing']))).toMatchObject({ tone: 'good', title: 'A good start' });
+    expect(tipSummary(tipNotes('self', ['growing']))).toMatchObject({ tone: 'good', title: 'No warning signs in this tip' });
     for (const s of [tipSummary([]), tipSummary(tipNotes('paid', ['urgent', 'price-up']))]) {
       expect(`${s.title} ${s.body}`).not.toMatch(/\b(buy it|sell it|you should)\b/i);
     }

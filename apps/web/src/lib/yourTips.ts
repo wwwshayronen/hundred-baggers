@@ -2,7 +2,7 @@
  * "Your tips" — the companies you asked Claude to look into, waiting or answered.
  * Pure helpers for the list (#/tips), one answer (#/tips/<key>), Today's "Claude answered your tip" card and History.
  */
-import type { TipRequest, TipVerdict } from '@hb/shared';
+import { tipAnswerFresh, type TipRequest, type TipVerdict } from '@hb/shared';
 import type { Tone } from './tipCheck.ts';
 
 type Tip = Pick<TipRequest, 'key' | 'query' | 'askedAt' | 'answer' | 'answeredAt' | 'seenAt'>;
@@ -99,3 +99,27 @@ export function findTip<T extends Pick<TipRequest, 'key' | 'query' | 'answer'>>(
       return name.startsWith(q) || name.includes(` ${q}`);
     })));
 }
+
+/**
+ * An answer old enough that the daily run would look at the company again if you asked (older than
+ * `TIP_ANSWER_FRESH_DAYS`) — companies change, so the answer offers "Ask for an update".
+ */
+export const needsUpdate = (t: Pick<TipRequest, 'answer'>, now = new Date()) => !!t.answer && !tipAnswerFresh(t.answer, now);
+
+/** "Research from November 2, 2026 · 41 days ago" — when the answer's research was done, for trust. */
+export function researchDateLine(t: Pick<TipRequest, 'answer'>, now = new Date()): string {
+  const date = t.answer?.date;
+  if (!date) return '';
+  const d = new Date(`${date}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return '';
+  const when = d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+  const days = daysBetween(`${date}T12:00:00`, now);
+  return `Research from ${when} · ${ago(days)}`;
+}
+
+/**
+ * A company Claude couldn't find under this name — so the tip check can suggest the ticker before you ask again
+ * with the same words.
+ */
+export const notFoundBefore = <T extends Pick<TipRequest, 'key' | 'answer'>>(key: string, tips: readonly T[]) =>
+  !!key && tips.some((t) => t.key === key && t.answer?.verdict === 'not-found');
