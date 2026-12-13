@@ -3,6 +3,7 @@ import { demoHistory, demoPortfolio, demoReport, demoTide, demoTips, nwndDives, 
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
+import { cleanLookBack, mergeLookBack, type LookBackLog } from '../lib/lookBack.ts';
 import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
@@ -17,6 +18,7 @@ const state = {
   plan: null as MoneyPlan | null,
   practice: null as PracticeProgress | null,
   tips: demoTips(),
+  lookBack: { reviews: {} } as LookBackLog,
 };
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
@@ -158,5 +160,10 @@ export const demoApi: Api = {
     const at = new Date().toISOString();
     state.tips = state.tips.map((t) => (t.key === key && t.answer && !t.seenAt ? { ...t, seenAt: at } : t));
     await wait(null, 60);
+  },
+  lookBack: () => wait(structuredClone(state.lookBack)),
+  async saveLookBack(log) {
+    state.lookBack = mergeLookBack(state.lookBack, cleanLookBack(log));
+    await wait(null, 120);
   },
 };

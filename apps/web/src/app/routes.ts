@@ -7,7 +7,8 @@ export type Route =
   /** `tab` opens a section; `focus` lists things to point out on it (metric keys or "engines"), comma-separated in the URL. */
   | { name: 'report'; id: string; tab?: ReportTab; focus?: string[] }
   | { name: 'compare'; a: string; b?: string }
-  | { name: 'portfolio' }
+  /** `slot` opens that holding's sheet (its story check-up). */
+  | { name: 'portfolio'; slot?: number }
   | { name: 'simulate'; focus?: string[] }
   | { name: 'history' }
   | { name: 'setup'; section?: 'notify' }
@@ -22,7 +23,9 @@ export type Route =
   /** "Heard about a stock?" — check a tip before you trust it; `q` is the company you typed (e.g. from a History search). */
   | { name: 'tip'; q?: string }
   /** "Your tips": the companies you asked Claude to look into; `key` opens one answer. */
-  | { name: 'tips'; key?: string };
+  | { name: 'tips'; key?: string }
+  /** "Look back on your calls": your month-old buys, waits, passes and sells, looked at again. */
+  | { name: 'lookback' };
 
 const dec = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
 const list = (s: string | undefined) => {
@@ -53,7 +56,8 @@ export function parse(hash: string): Route {
     case 'practice': return id ? { name: 'practice', lead: dec(id) } : { name: 'practice' };
     case 'tip': return id ? { name: 'tip', q: dec(id) } : { name: 'tip' };
     case 'tips': return id ? { name: 'tips', key: dec(id) } : { name: 'tips' };
-    case 'portfolio':
+    case 'portfolio': { const slot = Number(id); return Number.isInteger(slot) && slot > 0 ? { name: 'portfolio', slot } : { name: 'portfolio' }; }
+    case 'lookback':
     case 'history':
       return { name };
     case 'setup': return id === 'notify' ? { name: 'setup', section: 'notify' } : { name: 'setup' };
@@ -76,6 +80,7 @@ export function href(r: Route): string {
   if (r.name === 'plan' && r.step) return `#/plan/${r.step}`;
   if (r.name === 'practice' && r.lead) return `#/practice/${encodeURIComponent(r.lead)}`;
   if (r.name === 'tip' && r.q) return `#/tip/${encodeURIComponent(r.q)}`;
+  if (r.name === 'portfolio' && r.slot) return `#/portfolio/${r.slot}`;
   if (r.name === 'tips' && r.key) return `#/tips/${encodeURIComponent(r.key)}`;
   return `#/${r.name}`;
 }

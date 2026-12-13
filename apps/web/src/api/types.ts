@@ -1,6 +1,7 @@
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
+import type { LookBackLog } from '../lib/lookBack.ts';
 import type { DigQuestion, Holding, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck, TipRequest, TipSourceId } from '@hb/shared';
 
 export interface ReportSummary {
@@ -80,4 +81,8 @@ export interface Api {
   askTip(t: { query: string; source?: TipSourceId; hooks?: string[] }): Promise<void>;
   /** You opened Claude's answer to this tip (first time only) — Today stops showing it as new. */
   markTipSeen(key: string): Promise<void>;
+  /** "Look back on your calls": your latest look-back at each stock (read it with `cleanLookBack`), or null. */
+  lookBack(): Promise<unknown>;
+  /** Save look-backs; merged with the account's copy (each stock keeps its newest review). */
+  saveLookBack(log: LookBackLog): Promise<void>;
 }

@@ -9,6 +9,7 @@ import {
 } from '../../lib/history.ts';
 import { soldReasonText, soldShort } from '../../lib/sellCheck.ts';
 import { findTip, isNewAnswer, tipName, tipsLine } from '../../lib/yourTips.ts';
+import { cleanLookBack, dueCalls, lookBackLine, nextDue, pastCalls } from '../../lib/lookBack.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 
@@ -28,6 +29,15 @@ export function HistoryScreen() {
   const [q, setQ] = useState('');
   const counts = useMemo(() => countByFilter(data), [data]);
   const waiting = useMemo(() => waitingOnYou(data), [data]);
+  const { data: holdings } = useResource('portfolio', api.portfolio);
+  const { data: rawLook, error: lookError } = useResource('lookback', api.lookBack);
+  const look = useMemo(() => {
+    if (loading || !holdings || (rawLook === undefined && !lookError)) return null;
+    const log = cleanLookBack(rawLook ?? null);
+    const calls = pastCalls(data, holdings);
+    if (!calls.length) return null;
+    return { due: dueCalls(calls, log).all.length, next: nextDue(calls, log) };
+  }, [data, loading, holdings, rawLook, lookError]);
   const list = useMemo(() => visibleReports(data, filter, q, sort), [data, filter, q, sort]);
   const help = FILTER_HELP[filter];
   const { data: tips } = useResource('tips', api.tips);
@@ -120,6 +130,14 @@ export function HistoryScreen() {
         </div>
       </section>
 
+      {look && (
+        <a className="sell-link" href={href({ name: 'lookback' })}>
+          <span className="tip-entry-icon" aria-hidden="true"><Icon name="calendar" size={18} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}><b>Look back on your calls</b><span className="faint">{lookBackLine(look.due, look.next)}</span></span>
+          {look.due > 0 && <span className="chip ok" aria-hidden="true">{look.due} ready</span>}
+          <Icon name="chevron" size={16} />
+        </a>
+      )}
       {!(q.trim() && filter === 'all' && !loading && list.length === 0) && <a className="sell-link" href={href({ name: 'tip' })}>
         <span className="tip-entry-icon" aria-hidden="true"><Icon name="question" size={18} /></span>
         <span style={{ flex: 1, minWidth: 0 }}><b>Heard about a stock?</b><span className="faint">Check a tip before you trust it · 1 min</span></span>

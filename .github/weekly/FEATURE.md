@@ -1,5 +1,67 @@
 # Week of 2026-12-04 — feature plan
 
+## Feature 7 (in progress): "Look back on your calls" — would you make the same call today?
+
+### Problem & job to be done
+*"A month ago I bought / skipped / sold a stock for a reason. I want to know if my reasons are any good — without
+judging myself by a price that wiggles every day."* The app helps at the moment of a decision (Your call, the sell
+check, the tip check) but never closes the loop. Beginners learn from outcomes (the price), which teaches the wrong
+lesson half the time; the method says judge the reason.
+
+### Evidence from the current app
+- Reasons are already captured everywhere (why I bought it, why I'm watching / passing, why I sold), but once written
+  they're only shown as italic quotes in History and on My 10 — nobody is asked whether they still hold.
+- New research arrives on stocks you decided on (deep dives, your own story checks, times you nearly sold) and lives
+  on separate screens; nothing lines it up against the call it might change.
+- The 9:00 rhythm is "a new pick every day" — there's no slower, reflective ritual that builds judgement.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **Look back on your calls — monthly review of buys, waits, passes and sells against what happened since** | 6 | 2 | 0.7 | 3 | **2.8** |
+| "What's new on your stocks" inbox (dives, story checks, tip answers in one list) — overlaps Today's cards | 7 | 1 | 0.6 | 3 | 1.4 |
+| Weekly recap push — touches the 9:00 pipeline, low decision value | 6 | 1 | 0.5 | 3 | 1.0 |
+| Watchlist "buy when…" conditions — no live prices to trigger on | 5 | 2 | 0.4 | 3 | 1.3 |
+
+### The experience
+1. Entry: History (*Look back on your calls · 7 ready*) in M1; Today + My 10 in M2.
+2. Full screen `#/lookback` (no tab bar, Esc/✕ leaves):
+   - **Intro** — *Would you make the same calls today?* — the 3 calls in this round (reasons first, a mix of buy /
+     watch / pass / sell, oldest first) and the one rule: *Judge the reason, not the price.*
+   - **One call per screen** — *You added TIDE to your 10* · date · *Your reason then* (quoted, or "you didn't write
+     one down") · *Since then* (new deep dives with their short answers, your story check, times you nearly sold —
+     or "a quiet stretch is normal") · *Knowing what you know now, would you still buy TIDE?* (Yes / No — I see it
+     differently / Not sure) → a calm follow-up with the one right next step (sell check, the research, or the story
+     check on My 10 via `#/portfolio/<slot>`) · optional *A line for future you*.
+   - **Done** — counts in words, your answers as chips, your notes, "4 more ready — 3 at a time".
+- Due rules: a call is ready 30 days after you make it; once looked at it rests, except stocks you still own, which
+  come back every 90 days. A new call on the same stock is due again.
+- States: loading skeleton, load error with retry, nothing due ("Next up: PNTR, in 12 days"), no calls at all (→
+  Today's pick), save failure keeps your answer with a retry.
+- Saved at `users/{uid}/learn/lookback` (inside `users/{uid}/**` — **no rules change**), merged per stock by newest.
+
+### Success signal
+- ≥ 30% of people with a month-old call open a look-back within 2 weeks; ≥ 70% of starters finish the round.
+- ≥ 25% of answers carry a line for future you; "different" answers lead to a sell check / research visit ≥ 40%.
+
+### Milestones (one run each)
+- [x] M1 — Pure `lookBack` logic (past calls, due rules, round mix, since-the-call events, follow-ups, summary, merge)
+      + tests; `#/lookback` (intro → call → done, next round); saved to the account; History entry; `#/portfolio/<slot>`
+      opens a holding; smoke.
+- [ ] M2 — Bring it to people: a monthly "Look back" card on Today (only when calls are ready, *Not now* snoozes),
+      a line on My 10's health card, "Looked back · still holds" on History rows and the report.
+- [ ] M3 — Your notes, used: *Notes for future you* gathered on Learn ("Your rules from experience"), shown on Your
+      call / the sell check for the same kind of decision; patterns ("you pass mostly over debt").
+- [ ] M4 — Polish: copy review (never advice), a11y (screen reader, keyboard, 200% zoom), motion, final shots.
+
+### Non-goals
+Grading calls by price or returns; any buy/sell verdict; reminders by push (later, if the card works); sharing.
+
+### References
+Mobbin still needs a paid plan, so from known patterns: Monarch / Copilot's monthly review (a short, finite list
+you tick through), Day One's "On this day" (your own words, shown back), Duolingo's one-job-per-screen with
+segmented progress (our lesson player), Annie Duke's *Thinking in Bets* — judge the decision, not the outcome.
+
 ## Feature 6 (done): "Heard about a stock?" — check a tip before you trust it
 
 ### Problem & job to be done
@@ -415,3 +477,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-10 — Feature 6 M2: ask Claude to research a tip. The check's last step offers *Want Claude to look into Acme?* → **Ask Claude to research it** (one primary action; *Done* became secondary), saved at `users/{uid}/tips/{key}` (inside `users/{uid}/**`, no rules change; asking again starts fresh); a second check of the same company (any spelling — shared `tipKey`) shows *You asked today · Claude will look into Acme*, and an exact ticker Claude already researched opens that research instead. Pipeline: `/api/public/queue` adds `tips[]` (`key, query, requests, heardFrom, since` — counts only, no user ids; most asked first); GUIDE step 5 + draft `tipAnswers` (`researched` → a report, incl. a pick with `groups: []`; `not-a-fit` → answer + 2–4 reasons + sources; `not-found`), validated (keys, verdicts, 1–2 sentence answer, max 4/day) and checked by build-research (the report must exist); ingest stores `tipAnswers/{key}` (server only) and on every boot copies answers onto waiting requests — a repeat question within 30 days is answered from the stored one and leaves the queue; research-context lists past tip answers. Shared `packages/shared/src/tips.ts`. 13 new tests + smoke (ask → focus kept → waiting on re-check → known ticker opens research, 320px). Mobbin still needs a paid plan. Next: M3 *Your tips* list (waiting / answered) on the tip screen and Today, demo answers.
 - 2026-12-10 — Feature 6 M3: *Your tips* — full-screen `#/tips` lists the companies you asked about: new answers first (marked **New**), then *Claude is looking into* (honest wait: “Asked today · usually ready by morning”, after 2+ days “still in the queue — the most-asked first”), then answered; `#/tips/<key>` is one answer — verdict and Claude's 1–2 sentences, **Read the research** (could fit), *Why not* reasons (not a fit), *Try again with the ticker* (couldn't find), *How the tip reached you* with the tip check's warnings recalled, *What Claude read* (sources open in a new tab) and the research date. Opening an answer marks it read (`seenAt` on `users/{uid}/tips/{key}`, merge, answered requests only — no rules change; asking again clears it). Today shows *Claude answered your tip on …* for the newest unread answer (+ “n more answers”); the tip check links *Your tips* with a summary, its answer card links the full answer; History gets a *Your tips* row and a search for a company you asked about points at the answer. Demo: ZPHR (not a fit, unread), TIDE (could fit) and a waiting Lumen Bio, with *Demo: skip to tomorrow's research* (an honest “this is the demo” answer). `lib/yourTips.ts` + 8 tests; smoke (Today card → answer → read → list, demo skip, History search, 320px). Mobbin still needs a paid plan. Next: M4 polish (copy review, a11y, motion, final shots).
 - 2026-12-13 — Feature 6 M4 (feature complete): answers now show their age — *Research from November 2, 2026 · 41 days ago* on every answer (not only ones with sources), and an answer older than a month (`TIP_ANSWER_FRESH_DAYS`) offers **Ask Claude for an update** (on the answer and on the tip check's answer card; keeps how the tip reached you; the answer turns back into *Claude is looking into…* with focus moved to it); a name Claude couldn't find suggests the ticker right under the field (*Claude couldn’t find “Lumen Bio” last time. Try its ticker*), so “Try again” no longer leads back to the same answer; the tip check no longer shows an endless skeleton when research can't load; screen readers hear only *Claude already researched a matching company* while typing (not the whole list on every key); copy: the no-warnings headline is *No warning signs in this tip* — “that says nothing about the company yet” (was “A good start”, which could read as praise for the company); notes arrive a beat apart (200ms fade, 40ms stagger, off with reduced motion). Demo: an older Kestrel Mining answer. `needsUpdate` / `researchDateLine` / `notFoundBefore` + 4 tests; smoke (hint, update → waiting + focus, recent answer has no update; fixed a History search wait that could match the answer's “research” text). Mobbin still needs a paid plan. Next: pick the next feature.
+- 2026-12-13 — Feature 7 "Look back on your calls" M1: `lib/lookBack.ts` + 14 tests (past calls from your 10 / watchlist / passes / sells, 30-day due rule and 90-day re-look for holdings, rounds of 3 with reasons first and mixed kinds, since-the-call events, follow-ups that point to the sell check / research / story check, summary, clean + merge); full-screen `#/lookback` (intro with *Judge the reason, not the price* → one call per screen → done with your notes and *Next 3*), saved at `users/{uid}/learn/lookback` (no rules change); History entry with *n ready*; `#/portfolio/<slot>` opens that holding's sheet; smoke steps incl. 320px. Next: M2 Today card + My 10 + "looked back" on History/report.

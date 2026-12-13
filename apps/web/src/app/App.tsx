@@ -21,6 +21,7 @@ import { SimulateScreen } from '../features/simulate/SimulateScreen.tsx';
 import { TodayScreen } from '../features/today/TodayScreen.tsx';
 import { TipScreen } from '../features/tip/TipScreen.tsx';
 import { TipsScreen } from '../features/tip/TipsScreen.tsx';
+import { LookBackScreen } from '../features/lookback/LookBackScreen.tsx';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import { ToastProvider } from '../ui/Toast.tsx';
 import { InstallBanner } from '../ui/InstallBanner.tsx';
@@ -37,14 +38,14 @@ const TABS: { route: Route; label: string; icon: IconName }[] = [
 ];
 
 /** Screens that take the whole page for one job (no tab bar). */
-const FULL_SCREEN = new Set<Route['name']>(['lesson', 'practice', 'sell', 'plan', 'tip', 'tips']);
+const FULL_SCREEN = new Set<Route['name']>(['lesson', 'practice', 'sell', 'plan', 'tip', 'tips', 'lookback']);
 
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
     case 'today': return <TodayScreen />;
     case 'report': return <ReportScreen id={route.id} tab={route.tab} focus={route.focus} key={`${route.id}/${route.tab ?? ''}/${route.focus?.join() ?? ''}`} />;
     case 'compare': return <CompareScreen a={route.a} b={route.b} key={`${route.a}/${route.b ?? ''}`} />;
-    case 'portfolio': return <PortfolioScreen />;
+    case 'portfolio': return <PortfolioScreen slot={route.slot} key={route.slot ?? ''} />;
     case 'simulate': return <SimulateScreen focus={route.focus} key={route.focus?.join() ?? ''} />;
     case 'history': return <HistoryScreen />;
     case 'setup': return <SetupScreen section={route.section} />;
@@ -54,6 +55,7 @@ function Screen({ route }: { route: Route }) {
     case 'plan': return <PlanScreen step={route.step} />;
     case 'tip': return <TipScreen q={route.q} key={route.q ?? ''} />;
     case 'tips': return <TipsScreen tipKey={route.key} key={route.key ?? ''} />;
+    case 'lookback': return <LookBackScreen />;
     case 'learn': return <LearnScreen term={route.term} key={route.term ?? ''} />;
   }
 }

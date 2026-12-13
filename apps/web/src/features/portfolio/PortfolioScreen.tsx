@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PORTFOLIO_SIZE } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
@@ -15,11 +15,19 @@ import { WatchBench } from './WatchBench.tsx';
 
 const fitClass = (f: number | null) => (f === null ? '' : f >= 7 ? 'good' : f >= 5 ? 'ok' : 'bad');
 
-export function PortfolioScreen() {
+/** `slot` (from #/portfolio/<slot>) opens that holding's sheet once your 10 has loaded. */
+export function PortfolioScreen({ slot }: { slot?: number } = {}) {
   const { data: items = [], loading } = useResource('portfolio', api.portfolio);
   const { data: reports } = useResource('reports', api.reports);
   const benchCount = reports ? benchItems(reports).length : 0;
   const [open, setOpen] = useState<PortfolioItem | null>(null);
+  const [opened, setOpened] = useState(false);
+  useEffect(() => {
+    if (!slot || opened || loading) return;
+    setOpened(true);
+    const h = items.find((x) => x.slot === slot);
+    if (h) setOpen(h);
+  }, [slot, opened, loading, items]);
   const plan = useMoneyPlan();
   // Follow the live item, so a saved note or check-up shows straight away in the open sheet.
   const openItem = open ? items.find((h) => h.slot === open.slot) ?? open : null;

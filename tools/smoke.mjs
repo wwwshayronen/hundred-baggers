@@ -1558,6 +1558,81 @@ if (notifyLabel === 'Blocked') {
   await page.getByRole('link', { name: /^Your tips/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: History has no Your tips row'));
 }
 
+// "Look back on your calls" (feature 7 M1): History entry → intro → three calls, one at a time → summary → next round
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/history`);
+  const row = page.getByRole('link', { name: /^Look back on your calls/ });
+  await row.waitFor({ timeout: 8000 }).catch(() => errors.push('lookback: History has no look-back row'));
+  if (!(await row.getByText('7 ready').count())) errors.push(`lookback: History row count wrong (${await row.innerText().catch(() => '')})`);
+  await row.scrollIntoViewIfNeeded().catch(() => {});
+  await row.screenshot({ path: `${out}/lookback-history.png` }).catch(() => {});
+  await page.goto(`${url}/#/lookback`);
+  await page.getByRole('heading', { name: 'Would you make the same calls today?', level: 1 }).waitFor({ timeout: 8000 })
+    .catch(() => errors.push('lookback: intro missing'));
+  if (await page.locator('.tabbar').count()) errors.push('lookback: tab bar shown');
+  const intro = await page.locator('.lookback-list li b').allInnerTexts();
+  if (intro.map((t) => t.split(' ')[0]).join() !== 'TIDE,KORA,MRLN') errors.push(`lookback: round is ${intro.join(' | ')}`);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/lookback-intro.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Start the look-back' }).click();
+
+  // 1 — TIDE (bought, with a reason and new research since)
+  await page.getByRole('heading', { name: 'You added TIDE to your 10', level: 1 }).waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: TIDE step missing'));
+  if (!(await page.evaluate(() => document.activeElement?.tagName === 'H1'))) errors.push('lookback: focus not on the call heading');
+  if (!(await page.getByText(/Every new port makes its data better/).count())) errors.push('lookback: reason then not shown');
+  await page.getByRole('link', { name: /^New research: / }).first().waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: new research since the call not listed'));
+  if (!(await page.getByText(/thought about selling on .* and kept it/).count())) errors.push('lookback: kept moment not listed');
+  const save = page.locator('.lesson-foot .btn.primary');
+  if (!(await save.isDisabled())) errors.push('lookback: can save without an answer');
+  await page.getByRole('radio', { name: 'No — I see it differently now' }).click();
+  const sellLink = page.getByRole('link', { name: /Thinking of selling\? Take the calm check/ });
+  if ((await sellLink.getAttribute('href').catch(() => '')) !== '#/sell/1') errors.push('lookback: "different" on a holding does not offer the sell check');
+  await page.getByLabel(/A line for future you/).fill('I liked the moat story more than the numbers');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/lookback-call.png`, fullPage: true });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/lookback-call-end.png` });
+  await page.setViewportSize({ width: 320, height: 700 });
+  if ((await page.evaluate(() => document.documentElement.scrollWidth)) > 321) errors.push('lookback: call wider than 320px');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await save.click();
+
+  // 2 — KORA (watchlist; the demo has no newer research)
+  await page.getByRole('heading', { name: 'You put KORA on your watchlist', level: 1 }).waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: KORA step missing'));
+  await page.getByText(/No new research or check-ups since/).waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: quiet stretch not explained'));
+  await page.getByRole('radio', { name: 'Yes — I’d still wait' }).click();
+  await page.getByText('Still worth the wait').waitFor({ timeout: 3000 }).catch(() => errors.push('lookback: same-call follow-up missing'));
+  await page.keyboard.press('Tab');
+  await save.click();
+
+  // 3 — MRLN (bought without a reason)
+  await page.getByRole('heading', { name: 'You added MRLN to your 10', level: 1 }).waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: MRLN step missing'));
+  if (!(await page.getByText(/You didn’t write one down/).count())) errors.push('lookback: missing reason not explained');
+  await page.getByRole('radio', { name: 'Not sure' }).click();
+  if ((await page.getByRole('link', { name: /Check MRLN’s story/ }).getAttribute('href').catch(() => '')) !== '#/portfolio/2') errors.push('lookback: "not sure" does not offer the story check');
+  if ((await save.innerText()) !== 'Save and finish') errors.push('lookback: last step button label');
+  await save.click();
+
+  // Summary, then the next round skips what you just answered
+  await page.getByRole('heading', { name: 'You looked back at 3 calls', level: 1 }).waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: summary missing'));
+  if (!(await page.getByText(/1 still holds, 1 you see differently now and 1 you’re not sure about/).count())) errors.push('lookback: summary text');
+  if (!(await page.getByText('“I liked the moat story more than the numbers”', { exact: false }).count())) errors.push('lookback: lesson not in summary');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/lookback-done.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Next 3' }).click().catch(() => errors.push('lookback: no next round'));
+  await page.getByRole('heading', { name: 'Would you make the same calls today?' }).waitFor({ timeout: 5000 }).catch(() => {});
+  const next = (await page.locator('.lookback-list li b').allInnerTexts()).map((t) => t.split(' ')[0]);
+  if (next.some((t) => ['TIDE', 'KORA', 'MRLN'].includes(t)) || next.length !== 3) errors.push(`lookback: next round repeats or is short (${next.join()})`);
+  await page.goto(`${url}/#/history`);
+  await page.getByRole('link', { name: /^Look back on your calls/ }).getByText('4 ready').waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: History count not updated after answering'));
+
+  // "Check MRLN's story" deep link opens that holding's sheet on My 10
+  await page.evaluate(() => { location.hash = '#/portfolio/2'; });
+  await page.getByRole('dialog').waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: #/portfolio/2 does not open the holding'));
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

@@ -7,6 +7,7 @@ import { currentUser } from '../firebase/auth.ts';
 import { getFb } from '../firebase/client.ts';
 import type { CourseProgress } from '../lib/course.ts';
 import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
+import { cleanLookBack, mergeLookBack } from '../lib/lookBack.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /*
@@ -27,6 +28,8 @@ import type { Api, PortfolioItem } from './types.ts';
  *                                    a company you asked Claude to look into; the queue counts them (no user ids), the
  *                                    server writes `answer` after the daily run (see packages/shared/src/tips.ts);
  *                                    the app adds `seenAt` the first time the answer is opened
+ *   users/{uid}/learn/lookback       { log: LookBackLog, updatedAt } — "Look back on your calls": the latest look-back
+ *                                    at each stock (verdict, optional lesson, which call it was about)
  */
 
 type UserStatus = Exclude<ReportStatus, 'new'>;
@@ -290,6 +293,20 @@ export const firestoreApi: Api = {
     const snap = await getDoc(ref);
     if (!snap.exists() || !snap.get('answer') || snap.get('seenAt')) return;
     await setDoc(ref, { seenAt: serverTimestamp() }, { merge: true });
+  },
+
+  async lookBack() {
+    const { db, uid } = await ctx();
+    const snap = await getDoc(doc(db, `users/${uid}/learn/lookback`));
+    return snap.exists() ? (snap.get('log') as unknown) ?? null : null;
+  },
+
+  async saveLookBack(log) {
+    const { db, uid } = await ctx();
+    const ref = doc(db, `users/${uid}/learn/lookback`);
+    // Read first, so a look-back made on another device in the meantime is kept.
+    const merged = mergeLookBack(cleanLookBack((await getDoc(ref)).get('log')), cleanLookBack(log));
+    await setDoc(ref, { log: JSON.parse(JSON.stringify(merged)), updatedAt: serverTimestamp() });
   },
 };
 
