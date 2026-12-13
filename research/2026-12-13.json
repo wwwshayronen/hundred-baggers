@@ -1,0 +1,322 @@
+{
+  "date": "2026-12-13",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-12-13-KITS",
+        "createdAt": "2026-12-13T06:00:00.000Z",
+        "ticker": "KITS",
+        "name": "KITS Eyecare Ltd.",
+        "exchange": "TSX",
+        "sector": "Online eyewear retail",
+        "whatTheyDo": "Sells contact lenses and glasses online, mostly to people in Canada and the US, and mails them to your door. Many customers set up repeat orders so new lenses arrive automatically.",
+        "oneLiner": "A founder who already sold one online contact-lens business is building a second, bigger one that is growing fast with no debt, but profits are still tiny and the price already expects a lot.",
+        "story": "KITS sells contact lenses and glasses online. You upload your prescription, pick your lenses or frames, and a box arrives in the mail. Contacts are about $82 of every $100 of sales today. Glasses are the fast-growing part: up 59% in the September 2026 quarter, to about 18% of sales. It also has a showroom in Vancouver and planned a second in Toronto.\n\nCustomers pay because it is cheaper and easier than the optician's shop. And contacts run out, so people come back: about $66 of every $100 of sales now comes from repeat customers. 1.18 million people have bought in the last two years, up 14%.\n\nWhy it could get much bigger: sales went from C$121M in 2023 to about C$233M over the last 12 months. Most people in North America still buy lenses and glasses in a shop, so there is a lot of room. If KITS can sell glasses to the people already buying its contacts, each customer becomes worth much more. The company says glasses are its biggest chance to grow profit.\n\nWhy the market may be missing it: it is listed only in Toronto, and only a few analysts follow it. The headline profit is small, so it looks expensive at first glance. But the gross margin (what's left after paying for the lenses) rose from about 34% in 2024 to 37% in the latest quarter, and the business brings in more cash than its accounting profit.\n\nThe biggest worry: this is a shop, not a factory. It sells lenses made by four giant companies, against Costco, Walmart, Warby Parker and 1-800 Contacts. Profit is only about $2 of every $100 of sales. At about 150 times last year's profit, the price already assumes years of strong growth. If margins don't keep improving, the stock could fall a long way.",
+        "fitScore": 4.6,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About US$468M market value (C$19.81 a share on December 11, 2026, about 34M shares)."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "unclear",
+            "note": "We couldn't find shareholders' equity in the filings we read, so we can't compute it. Profit of about C$4.4M a year on C$113M of total assets is roughly 4%, far below the 15% filter."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "pass",
+            "note": "Sales up about 21% this year with glasses up almost 60%, in a huge market where most people still buy in shops."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Directors and officers own about 45%; with the LD Group holding company, the main shareholders own about 58% (2025 annual filing). CEO Roger Hardy bought more shares in May and October 2026."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "fail",
+            "note": "About 150 times the last 12 months' profit and about 60 times its spare cash: the price already expects years of growth."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Repeat orders and its own optical lab help, but it sells other companies' lenses against Costco, Walmart, Warby Parker and 1-800 Contacts."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "People will need lenses for decades and the founders are committed, but thin margins and a high price make it a bumpy hold."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Fast: sales grew about 21% in the first nine months of 2026, and glasses grew almost 60%.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 20.9,
+                "grade": "good",
+                "explain": "Sales grew 20.9% in the first nine months of 2026, to C$179.6M. KITS reports in Canadian dollars; the yearly amounts below are converted at about US$0.70 per C$ (the rate implied by today's quotes). The last bar is the 12 months to September 2026.",
+                "series": [
+                  {
+                    "label": "2023",
+                    "value": 84357000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 111537000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 141721000
+                  },
+                  {
+                    "label": "TTM",
+                    "value": 163437000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Thin: about $37 of every $100 of sales is left after buying the products, but only about $2 ends up as profit.",
+            "grade": "bad",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 7860000,
+                "grade": "ok",
+                "explain": "About C$11.2M (about US$7.9M) of spare cash over the 12 months to September 2026 (Motley Fool's figure), about $5 of every $100 of sales. That is more than the C$4.4M of accounting profit. The company itself doesn't publish a free cash flow number, and we couldn't confirm earlier years, so there is no history chart.",
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": null,
+                "grade": "ok",
+                "explain": "Unknown. The filings we read didn't show shareholders' equity, so we couldn't do the math. A rough check: about C$4.4M of profit a year on C$113M of total assets is about 4%, which would be far below the 15% filter. Treat this as the weakest part of the case.",
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 37.4,
+                "grade": "ok",
+                "explain": "Of every $100 of sales, about $37 is left after paying for the lenses and frames (September 2026 quarter), up from about $34 in 2024. Glasses earn more than contacts, so selling more of them pushes this up. The 2026 bar is the first nine months and includes a C$2.1M tariff refund.",
+                "series": [
+                  {
+                    "label": "2024",
+                    "value": 33.7
+                  },
+                  {
+                    "label": "2025",
+                    "value": 35.6
+                  },
+                  {
+                    "label": "9M 2026",
+                    "value": 38.7
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "Strong: about C$30.6M in cash and no bank debt, and it has made positive adjusted operating profit for 16 quarters in a row.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": 21420000,
+                "grade": "good",
+                "explain": "About C$30.6M (about US$21.4M) of cash and no bank debt at September 30, 2026. It also owes about C$6.2M of future rent on its buildings, which this number doesn't subtract. It paid off its old bank loan in late 2025 and early 2026.",
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": 0.7,
+                "grade": "good",
+                "explain": "Diluted shares rose about 0.7% in 2025 and have barely moved in 2026; the company also bought back about 139,000 shares this year. Your slice of the company is not being watered down much. Bars show diluted shares in the last quarter of each year (2026: September quarter).",
+                "series": [
+                  {
+                    "label": "2024",
+                    "value": 33.88
+                  },
+                  {
+                    "label": "2025",
+                    "value": 34.11
+                  },
+                  {
+                    "label": "2026",
+                    "value": 34.25
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "Expensive: about 150 times profit and about 60 times spare cash.",
+            "grade": "bad",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 468000000,
+                "grade": "good",
+                "explain": "About US$468M (C$673M): about 34M shares at C$19.81 (December 11, 2026). About C$30.6M of that is cash in the bank.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 60,
+                "grade": "bad",
+                "explain": "You pay about $60 for every $1 of spare cash it made in the last 12 months. That is expensive: the price assumes cash keeps growing fast for years.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 154,
+                "grade": "bad",
+                "explain": "You pay about $154 for each $1 of profit over the last 12 months (C$4.4M of profit against a C$673M price). Profit is tiny because the company spends heavily on marketing to win customers.",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "Founder-run: insiders own roughly half, and the CEO keeps buying.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 44.8,
+                "grade": "good",
+                "explain": "Directors and officers own about 45% (2025 annual filing). CEO Roger Hardy alone owns about 8.8M shares, roughly a quarter of the company. Co-founder Joseph Thompson sold 125,000 shares in 2026 while Hardy bought 85,000.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 25,
+          "multipleNow": 60,
+          "multipleFair": 25,
+          "explain": "Rough math, not a forecast. Here the second engine works against you: today you pay about 60 times spare cash, and a mature retailer might be worth about 25 times. So spare cash would need to grow about 240-fold for a 100× share price. Growing 25% a year for 20 years gives about 87-fold. Getting near 100× would need both much faster profit growth (margins rising from about 2% toward the high single digits) and sales many times bigger, for example outside North America. A 5–10× outcome is far more realistic if things go well."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Proven founder: Roger Hardy built Coastal Contacts and sold it to Essilor in 2014, and he owns about a quarter of KITS and keeps buying.",
+          "Repeat business: about two-thirds of sales come from returning customers, and auto-ship orders run at about C$29.6M a year.",
+          "Glasses are taking off (up 59% in Q3 2026) and earn more per sale, which can lift margins.",
+          "No debt and C$30.6M of cash, so it can fund its own growth without selling new shares.",
+          "Record Black Friday week in 2026: about C$8.2M of sales, up 42%."
+        ],
+        "bear": [
+          "Profit is only about $2 of every $100 of sales, and Q3 2026 profit fell to C$0.7M from C$1.9M.",
+          "Very expensive: about 150 times profit and 60 times spare cash, so any slowdown could hit the share price hard.",
+          "It sells lenses made by Alcon, Bausch & Lomb, CooperVision and Johnson & Johnson, and some lens makers refuse to sell to online retailers.",
+          "Tough rivals: Costco, Walmart, Warby Parker, Zenni and 1-800 Contacts.",
+          "Rules on checking prescriptions: the company admits it sometimes ships lenses before an eye doctor confirms the prescription, and the US FDA could object."
+        ],
+        "mustGoRight": [
+          "Glasses keep growing fast and pull the gross margin toward 40% and beyond.",
+          "Marketing costs per new customer stay under control, so more of each sale turns into profit.",
+          "Roger Hardy and the founding team stay in charge and keep owning a large stake."
+        ],
+        "killSwitches": [
+          "Sales growth drops below about 10% a year.",
+          "Gross margin slides back below about 34%.",
+          "Founders sell large chunks of stock, or the company starts selling lots of new shares.",
+          "A major lens maker stops supplying KITS, or regulators crack down on how it checks prescriptions."
+        ],
+        "sources": [
+          {
+            "title": "KITS Eyecare Q3 2026 results (Cantech Letter newswire, Nov 5, 2026)",
+            "url": "https://www.cantechletter.com/newswires/kits-eyecare-reports-third-quarter-2026-results/"
+          },
+          {
+            "title": "KITS Q3 2026 MD&A",
+            "url": "https://s206.q4cdn.com/869945739/files/content_files/Kits_Q32026_MDA_FINAL.pdf"
+          },
+          {
+            "title": "KITS FY2025 MD&A",
+            "url": "https://s206.q4cdn.com/869945739/files/doc_financials/2025/q4/FY25_KITS_MDA.pdf"
+          },
+          {
+            "title": "KITS 2025 Annual Information Form",
+            "url": "https://s206.q4cdn.com/869945739/files/doc_financials/2025/q4/Kits-Eyecare-2025-Annual-Information-Form-FINAL.pdf"
+          },
+          {
+            "title": "Retail Insider: KITS record Q3, glasses sales up 59%",
+            "url": "https://retail-insider.com/retail-insider/2026/11/kits-eyecare-reports-record-third-quarter-revenue-as-glasses-sales-climb-59/"
+          },
+          {
+            "title": "KITS record Black Friday week (Cantech Letter, Dec 3, 2026)",
+            "url": "https://www.cantechletter.com/newswires/kits-eyecare-reports-record-black-friday-week-revenue-up-42-led-by-its-biggest-day-ever-on-cyber-monday/"
+          },
+          {
+            "title": "Simply Wall St: KITS ownership and insider trades",
+            "url": "https://simplywall.st/stocks/ca/retail/tsx-kits/kits-eyecare-shares/ownership"
+          },
+          {
+            "title": "Motley Fool: KITS quote and financials",
+            "url": "https://www.fool.com/quote/tsx/kits/"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-13",
+            "title": "Why Claude picked it",
+            "body": "The founder already built and sold one online contact-lens company (Coastal Contacts, bought by Essilor in 2014), and he and the other founders still own over half of this one. Sales are growing about 21% a year with no debt, and glasses sales are up almost 60%. It misses two of the default filters: we couldn't confirm it earns 15% on its money (profit is still thin), and the share price is very high compared with today's profit.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
