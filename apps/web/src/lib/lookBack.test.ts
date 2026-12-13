@@ -5,6 +5,7 @@ import type { PortfolioItem, ReportSummary } from '../api/types.ts';
 import {
   agoText, cleanLookBack, dueCalls, emptyLog, followUp, isDue, lookBackLine, mergeLookBack, nextDue, pastCalls, review, roundSummary,
   sinceCall, withReview, LESSON_MAX, ROUND_SIZE, type PastCall,
+  callPatterns, futureNotes, noteSource, notesFor, reasonThemes,
   CARD_REST_DAYS, holdingsLookRow, lastLookedAt, lookBackCard, lookedBackText, offerLookBack, reviewFor,
 } from './lookBack.ts';
 
@@ -39,7 +40,7 @@ describe('past calls', () => {
     const calls = pastCalls(demoHistory, demoPortfolio);
     expect(calls.filter((c) => c.kind === 'added')).toHaveLength(6);
     expect(calls.find((c) => c.ticker === 'HALO')?.kind).toBe('sold');
-    expect(calls.find((c) => c.ticker === 'ALPN')).toBeUndefined();
+    expect(calls.find((c) => c.ticker === 'ALPN')?.kind).toBe('passed'); // decided yesterday: not due yet
   });
 });
 
@@ -206,5 +207,70 @@ describe('bringing the look-back to people', () => {
     expect(checked.body).toBe('Last look-back: MRLN, 6 days ago — not sure yet. Next one in 25 days.');
     expect(checked.action).toBeUndefined();
     expect(holdingsLookRow([fresh, kora], emptyLog(), now)).toBeNull();
+  });
+});
+
+describe('your notes, used (M3)', () => {
+  const r = (id: string, kind: PastCall['kind'], verdict: 'same' | 'different' | 'unsure', d: number, lesson = `note ${id}`) =>
+    review(call({ id, ticker: id.toUpperCase(), kind }), verdict, lesson, new Date(now.getTime() - d * 864e5));
+  const log = [r('a', 'added', 'same', 5), r('b', 'added', 'different', 20), r('p', 'passed', 'same', 2), r('w', 'watchlist', 'unsure', 1),
+    r('s', 'sold', 'different', 30), r('q', 'passed', 'same', 3, '')].reduce(withReview, emptyLog());
+
+  it('gathers notes for future you, newest first, skipping answers with no note', () => {
+    expect(futureNotes(log).map((n) => n.id)).toEqual(['w', 'p', 'a', 'b', 's']);
+    expect(futureNotes(emptyLog())).toEqual([]);
+  });
+
+  it('shows the notes for the same kind of decision: this stock first, then same kind, changed minds first', () => {
+    expect(notesFor(log, 'buy').notes.map((n) => n.id)).toEqual(['b', 'a']);
+    expect(notesFor(log, 'buy', undefined, 5).notes.map((n) => n.id)).toEqual(['b', 'a', 's']); // a changed mind travels; a held pass doesn't
+    expect(notesFor(log, 'pass').notes.map((n) => n.id)).toEqual(['w', 'p']);
+    expect(notesFor(log, 'sell', 'a').notes.map((n) => n.id)).toEqual(['a', 'b']);
+    expect(notesFor(log, 'sell').total).toBe(5);
+    expect(notesFor(emptyLog(), 'sell')).toEqual({ notes: [], total: 0 });
+  });
+
+  it('says where a note came from', () => {
+    expect(noteSource({ ticker: 'TIDE', kind: 'added', verdict: 'different', at: ago(21) }, now)).toBe('TIDE · a buy you see differently now · 3 weeks ago');
+    expect(noteSource({ ticker: 'HALO', kind: 'sold', verdict: 'same', at: ago(0) }, now)).toBe('HALO · a sale you stand by · today');
+    expect(noteSource({ ticker: 'HALO', kind: 'sold', verdict: 'same', at: ago(0) }, now, false)).toBe('A sale you stand by · today');
+  });
+
+  it('reads themes from your own words', () => {
+    expect(reasonThemes('Too much debt for a company that barely makes money.')).toEqual(['debt', 'numbers']);
+    expect(reasonThemes('Good business, but the price feels high. Wait for next results.')).toEqual(['price', 'results']);
+    expect(reasonThemes('I don’t really understand what it does')).toEqual(['understand']);
+    expect(reasonThemes('gut feeling')).toEqual([]);
+  });
+
+  it('finds what your reasons keep coming back to — only with 2+ reasons and a theme in at least half', () => {
+    const calls = [
+      call({ id: '1', kind: 'passed', reason: 'Too much debt for a company that barely makes money.' }),
+      call({ id: '2', kind: 'passed', reason: 'It borrows too much to buy land.' }),
+      call({ id: '3', kind: 'passed' }),
+      call({ id: '4', kind: 'added', reason: 'Strong moat' }),
+      call({ id: '5', kind: 'watchlist', reason: 'price feels high' }),
+      call({ id: '6', kind: 'watchlist', reason: 'want next results' }),
+    ];
+    expect(callPatterns(calls, emptyLog())).toEqual([
+      { id: 'passed-debt', text: 'Most of your passes come down to debt', detail: 'Both passes you wrote a reason for mention it.' },
+    ]);
+    const three = [...calls, call({ id: '7', kind: 'passed', reason: 'Too expensive' })];
+    expect(callPatterns(three, emptyLog())[0]!.detail).toBe('2 of the 3 passes you wrote a reason for mention it.');
+    // Ties go to the first theme in the list; one reason per call counts once.
+    expect(callPatterns([call({ id: '1', kind: 'added', reason: 'cash cash cash' }), call({ id: '2', kind: 'added', reason: 'growth' })], emptyLog())[0]!.text)
+      .toBe('Most of your buys rest on the numbers');
+  });
+
+  it('says how your calls have held up once you have looked back at 3+', () => {
+    expect(callPatterns([], log).map((p) => p.id)).toEqual([]); // 2 of 6 same, 1 changed buy, 1 changed sale: nothing to say yet
+    const changed = [r('a', 'added', 'different', 5), r('b', 'added', 'different', 6), r('c', 'added', 'same', 7)].reduce(withReview, emptyLog());
+    expect(callPatterns([], changed)).toEqual([expect.objectContaining({ id: 'changed', text: 'You changed your mind on 2 of 3 buys' })]);
+    const held = [r('a', 'added', 'same', 5), r('b', 'passed', 'same', 6), r('c', 'watchlist', 'same', 7), r('d', 'added', 'unsure', 7)].reduce(withReview, emptyLog());
+    expect(callPatterns([], held)).toEqual([expect.objectContaining({ id: 'holds', text: 'You’d make 3 of your 4 calls again' })]);
+  });
+
+  it('works on the demo: your passes come down to debt', () => {
+    expect(callPatterns(pastCalls(demoHistory, demoPortfolio), emptyLog()).map((p) => p.text)).toEqual(['Most of your passes come down to debt']);
   });
 });

@@ -1,3 +1,4 @@
+import { FutureNotes } from '../lookback/FutureNotes.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { Report } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
@@ -182,6 +183,7 @@ function SellFlow({ holding: h }: { holding: PortfolioItem }) {
             {reason === 'need-money' && <NeedMoneyNote />}
 
             <WhyYouBought holding={h} />
+            <FutureNotes moment="sell" about={h.reportId} ticker={h.ticker} />
 
             {/* The sharper step for this reason comes first: it's the one thing to do on this page. */}
             {guide.extra === 'changed' && rethinkItems.length > 0 && (

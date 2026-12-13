@@ -362,3 +362,124 @@ export function holdingsLookRow(calls: readonly PastCall[], log: LookBackLog, no
     body: `Last look-back: ${last.ticker}, ${agoText(last.at, now)} — ${VERDICT_SHORT[last.verdict]}.${next ? ` Next one in ${next.inDays} ${next.inDays === 1 ? 'day' : 'days'}.` : ''}`,
   };
 }
+
+/* ── Your notes, used (M3): "Your rules from experience" on Learn, notes at the next decision, patterns ── */
+
+/** A line you left for future you when you looked back at a call. */
+export interface FutureNote {
+  id: string;
+  ticker: string;
+  kind: CallKind;
+  verdict: LookVerdict;
+  /** When you looked back (ISO). */
+  at: string;
+  lesson: string;
+}
+
+/** Every note for future you, newest first. */
+export function futureNotes(log: LookBackLog): FutureNote[] {
+  return Object.values(log.reviews)
+    .filter((r): r is LookReview & { lesson: string } => !!r.lesson)
+    .map(({ id, ticker, kind, verdict, at, lesson }) => ({ id, ticker, kind, verdict, at, lesson }))
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+}
+
+/** The decision you're about to make: buy (Add to my 10), wait (watchlist), pass, or sell (the sell check). */
+export type NoteMoment = 'buy' | 'wait' | 'pass' | 'sell';
+
+/** Which past calls are "the same kind of decision". */
+const MOMENT_KINDS: Record<NoteMoment, readonly CallKind[]> = {
+  buy: ['added'], wait: ['watchlist', 'passed'], pass: ['passed', 'watchlist'], sell: ['added', 'sold'],
+};
+
+/** How many notes to show at a decision: enough to remember, few enough to read. */
+export const NOTES_AT_DECISION = 2;
+
+/**
+ * The notes worth seeing right before a decision: a note on this same stock first, then notes from the same kind of
+ * call, then times you changed your mind (the sharpest lessons), newest first. Notes from an unrelated kind of call
+ * that still hold are left out — they're about a different decision.
+ */
+export function notesFor(log: LookBackLog, moment: NoteMoment, about?: string, max = NOTES_AT_DECISION): { notes: FutureNote[]; total: number } {
+  const all = futureNotes(log);
+  const kinds = MOMENT_KINDS[moment];
+  const rank = (n: FutureNote) => (n.id === about ? 0 : kinds.includes(n.kind) ? 1 : 2) * 2 + (n.verdict === 'different' ? 0 : 1);
+  const fits = all.filter((n) => n.id === about || kinds.includes(n.kind) || n.verdict === 'different');
+  // A stable sort keeps newest-first inside each rank.
+  return { notes: [...fits].sort((a, b) => rank(a) - rank(b)).slice(0, max), total: all.length };
+}
+
+const NOTE_CALL: Record<CallKind, Record<LookVerdict, string>> = {
+  added: { same: 'a buy that still holds', different: 'a buy you see differently now', unsure: 'a buy you’re not sure about' },
+  watchlist: { same: 'a wait that still holds', different: 'a wait you see differently now', unsure: 'a wait you’re not sure about' },
+  passed: { same: 'a pass that still holds', different: 'a pass you see differently now', unsure: 'a pass you’re not sure about' },
+  sold: { same: 'a sale you stand by', different: 'a sale you see differently now', unsure: 'a sale you’re not sure about' },
+};
+
+/** "TIDE · a buy you see differently now · 3 weeks ago" — where a note came from. */
+export function noteSource(n: Pick<FutureNote, 'ticker' | 'kind' | 'verdict' | 'at'>, now = new Date(), withTicker = true): string {
+  const s = `${NOTE_CALL[n.kind][n.verdict]} · ${agoText(n.at, now)}`;
+  return withTicker ? `${n.ticker} · ${s}` : `${s[0]!.toUpperCase()}${s.slice(1)}`;
+}
+
+/** What your reasons keep coming back to. Checked in this order, so "debt" wins a tie with "the numbers". */
+export const THEMES = [
+  { id: 'price', label: 'the price', re: /\b(expensive|price[ds]?|pricey|valuation|overvalued|p\/?e|cheap)\b/i },
+  { id: 'debt', label: 'debt', re: /\b(debts?|borrow\w*|loans?|leverage)\b/i },
+  { id: 'understand', label: 'not understanding the business', re: /\b(understand\w*|confus\w*|complicated)\b/i },
+  { id: 'story', label: 'the story', re: /\b(story|believe|moat|rivals?|copy|hype|excit\w*)\b/i },
+  { id: 'results', label: 'waiting for results', re: /\b(results?|next year|quarter\w*)\b/i },
+  { id: 'risk', label: 'risk', re: /\brisk\w*\b/i },
+  { id: 'numbers', label: 'the numbers', re: /\b(numbers|growth|growing|margins?|profits?|profitable|revenue|sales|cash|earn\w*|makes? money)\b/i },
+] as const;
+
+export type ThemeId = (typeof THEMES)[number]['id'];
+
+/** The themes one reason touches (each at most once). */
+export const reasonThemes = (text: string): ThemeId[] => THEMES.filter((t) => t.re.test(text)).map((t) => t.id);
+
+export interface CallPattern {
+  id: string;
+  text: string;
+  detail: string;
+}
+
+const PATTERN_KINDS: readonly { kind: CallKind; noun: string; lead: (label: string) => string }[] = [
+  { kind: 'passed', noun: 'passes', lead: (l) => `Most of your passes come down to ${l}` },
+  { kind: 'watchlist', noun: 'waits', lead: (l) => `Most of your waits come down to ${l}` },
+  { kind: 'added', noun: 'buys', lead: (l) => `Most of your buys rest on ${l}` },
+];
+
+/**
+ * Patterns in your calls: what your written reasons keep coming back to (per kind of call, only with 2+ reasons and a
+ * theme in at least half of them), and — once you've looked back at 3+ calls — how your calls have held up.
+ * Descriptions, not grades: a pattern shows what you weigh most.
+ */
+export function callPatterns(calls: readonly PastCall[], log: LookBackLog): CallPattern[] {
+  const out: CallPattern[] = [];
+  for (const { kind, noun, lead } of PATTERN_KINDS) {
+    const reasons = calls.filter((c) => c.kind === kind && c.reason).map((c) => reasonThemes(c.reason!));
+    if (reasons.length < 2) continue;
+    let best: { id: ThemeId; label: string; n: number } | null = null;
+    for (const t of THEMES) {
+      const n = reasons.filter((r) => r.includes(t.id)).length;
+      if (n > (best?.n ?? 0)) best = { id: t.id, label: t.label, n };
+    }
+    if (!best || best.n < 2 || best.n * 2 < reasons.length) continue;
+    const of = best.n === reasons.length ? (best.n === 2 ? 'Both' : `All ${best.n}`) : `${best.n} of the ${reasons.length}`;
+    out.push({ id: `${kind}-${best.id}`, text: lead(best.label), detail: `${of} ${noun} you wrote a reason for mention it.` });
+  }
+  const reviews = Object.values(log.reviews);
+  if (reviews.length >= 3) {
+    const changed = PATTERN_KINDS
+      .map(({ kind, noun }) => ({ noun, total: reviews.filter((r) => r.kind === kind).length, diff: reviews.filter((r) => r.kind === kind && r.verdict === 'different').length }))
+      .find((k) => k.diff >= 2);
+    const same = reviews.filter((r) => r.verdict === 'same').length;
+    if (changed) {
+      out.push({ id: 'changed', text: `You changed your mind on ${changed.diff} of ${changed.total} ${changed.noun}`, detail: 'Worth asking what those calls had in common — that’s a rule waiting to be written.' });
+    } else if (same * 4 >= reviews.length * 3) {
+      out.push({ id: 'holds', text: `You’d make ${same} of your ${reviews.length} calls again`, detail: 'Your reasons have been holding up when you look back. Keep writing them down.' });
+    }
+  }
+  return out;
+}

@@ -5,6 +5,7 @@ import { ThesisField } from './ThesisField.tsx';
 import { PreBuyCheck } from './PreBuyCheck.tsx';
 import { HowToBuy } from './HowToBuy.tsx';
 import { AddPlanLine } from '../plan/PlanNotes.tsx';
+import { FutureNotes } from '../lookback/FutureNotes.tsx';
 import type { PreBuyId } from '../../lib/preBuy.ts';
 import { navigate } from '../../app/router.ts';
 import { Icon } from '../../ui/Icon.tsx';
@@ -82,6 +83,8 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
         )}
 
         <PreBuyCheck report={report} ticked={ticked} onToggle={toggle} />
+
+        <FutureNotes moment="buy" about={report.id} ticker={report.ticker} />
 
         <ThesisField id="why-note" label="Why I’m buying (you’ll thank yourself in 5 years)" report={report} value={note} onChange={setNote} />
 

@@ -3,13 +3,14 @@ import type { Report } from '@hb/shared';
 import { CALL_EFFECT, CALL_REASONS, MAX_NOTE, cleanNote, hasReason, toggleReason, type SoftCall } from '../../lib/decisionNote.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
+import { FutureNotes } from '../lookback/FutureNotes.tsx';
 
 /**
  * "Watchlist" / "Pass" with an optional one-line reason — so when you look back
  * (History, the report) you see what you thought at the time, not just a label.
  */
 export function CallSheet({ report, call, onClose, onConfirm }: {
-  report: Pick<Report, 'ticker' | 'name'>; call: SoftCall | null; onClose: () => void;
+  report: Pick<Report, 'id' | 'ticker' | 'name'>; call: SoftCall | null; onClose: () => void;
   onConfirm: (call: SoftCall, note: string) => Promise<void>;
 }) {
   const [note, setNote] = useState('');
@@ -27,6 +28,8 @@ export function CallSheet({ report, call, onClose, onConfirm }: {
     <Sheet open onClose={onClose} title={watch ? `Watch ${report.ticker}` : `Pass on ${report.ticker}`}>
       <div className="stack" style={{ gap: 16 }}>
         <p className="muted" style={{ fontSize: 14, margin: 0 }}>{CALL_EFFECT[call]}</p>
+
+        <FutureNotes moment={watch ? 'wait' : 'pass'} about={report.id} ticker={report.ticker} />
 
         <div className="field">
           <span id="call-why-label" className="label">{watch ? 'What are you waiting for?' : 'Why not this one?'} <span className="faint">(optional)</span></span>

@@ -1117,3 +1117,22 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .lookback-lessons .faint { font-style: normal; font-size: 13px; }
 .lookback-nextline { font-size: 13px; }
 .lookback .lesson-actions .btn.block { flex: 1; }
+
+/* Your notes, used (look back M3): notes for future you at a decision, and "Your rules from experience" on Learn */
+.future-notes { padding: 12px 14px; border-radius: var(--radius-s); background: var(--surface-2); }
+.future-notes-title { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); margin: 0; }
+.future-notes ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 10px; }
+.future-notes li, .rules-notes li { display: grid; gap: 2px; }
+.future-notes q, .rules-notes q { quotes: '“' '”'; font-size: 15px; line-height: 1.45; color: var(--text); }
+.future-notes .faint, .rules-notes .faint { font-size: 12px; }
+.future-notes-all { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: 2px 0 -10px; font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.future-notes-all:hover { text-decoration: underline; }
+.rules-notes { list-style: none; padding: 0 0 0 14px; margin: 0; display: grid; gap: 12px; border-left: 3px solid var(--accent); }
+.rules-more { align-self: flex-start; margin-top: -4px; }
+.rules-patterns { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.rules-patterns .label-s { margin: 0; }
+.rules-patterns ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.rules-patterns li { display: grid; gap: 2px; font-size: 14px; line-height: 1.45; }
+.rules-patterns li b { font-weight: 600; }
+.rules-patterns li .faint { font-size: 13px; }
+.rules-hint { font-size: 12px; line-height: 1.45; }

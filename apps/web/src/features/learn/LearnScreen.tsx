@@ -4,6 +4,7 @@ import { ALL_TERMS, findTerm, searchLearn, type LearnTerm } from '../../lib/lear
 import { Icon } from '../../ui/Icon.tsx';
 import { CourseCard } from './CourseCard.tsx';
 import { PracticeCard } from './PracticeCard.tsx';
+import { YourRulesCard } from '../lookback/YourRulesCard.tsx';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'setup' }));
 
@@ -15,11 +16,18 @@ export function LearnScreen({ term }: { term?: string }) {
   const shown = sections.reduce((n, s) => n + s.terms.length, 0);
 
   // Arriving from an ⓘ link (#/learn/roic): bring that word into view.
+  // #/learn/your-rules (from "All notes" at a decision): bring your notes into view once they've loaded.
   useEffect(() => {
-    if (!findTerm(term)) return;
-    const el = document.getElementById(`term-${term}`);
+    const id = findTerm(term) ? `term-${term}` : term === 'your-rules' ? 'your-rules' : null;
+    if (!id) return;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    requestAnimationFrame(() => el?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }));
+    let tries = 0;
+    const go = () => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+      else if (tries++ < 20) setTimeout(go, 100);
+    };
+    requestAnimationFrame(go);
   }, [term]);
 
   const toggle = (id: string) => setOpen((prev) => {
@@ -43,6 +51,7 @@ export function LearnScreen({ term }: { term?: string }) {
 
       <CourseCard />
       <PracticeCard />
+      <YourRulesCard />
 
       <div style={{ marginTop: 8 }}>
         <h2 className="title-l">Investing words</h2>

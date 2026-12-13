@@ -1636,6 +1636,7 @@ if (notifyLabel === 'Blocked') {
   await page.getByRole('radio', { name: 'Yes — I’d still wait' }).click();
   await page.getByText('Still worth the wait').waitFor({ timeout: 3000 }).catch(() => errors.push('lookback: same-call follow-up missing'));
   await page.keyboard.press('Tab');
+  await page.getByLabel(/A line for future you/).fill('Wait for a fair price, even for a business I like');
   await save.click();
 
   // 3 — MRLN (bought without a reason)
@@ -1680,6 +1681,47 @@ if (notifyLabel === 'Blocked') {
   await page.getByRole('heading', { name: 'Today’s pick' }).waitFor({ timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(800);
   if (await page.locator('section[aria-labelledby="lookback-card-title"]').count()) errors.push('lookback: Today card still shown right after a look-back');
+
+  // M3 — your notes, used: "Your rules from experience" on Learn, and the notes come back at the next decision
+  await page.goto(`${url}/#/learn`);
+  const rules = page.locator('#your-rules');
+  await rules.waitFor({ timeout: 8000 }).catch(() => errors.push('lookback: Learn has no "Your rules from experience"'));
+  const ruleNotes = (await rules.locator('.rules-notes q').allInnerTexts().catch(() => [])).join(' | ');
+  if (ruleNotes !== 'Wait for a fair price, even for a business I like | I liked the moat story more than the numbers') errors.push(`lookback: Learn notes (${ruleNotes})`);
+  if (!(await rules.getByText('KORA · a wait that still holds · today').count())) errors.push('lookback: Learn note has no source line');
+  if (!(await rules.getByText('Most of your passes come down to debt').count())) errors.push('lookback: Learn has no pattern from your reasons');
+  if ((await rules.getByRole('link', { name: /^Look back on 3 calls/ }).getAttribute('href').catch(() => '')) !== '#/lookback') errors.push('lookback: Learn card does not offer the next look-back');
+  await rules.scrollIntoViewIfNeeded().catch(() => {});
+  await page.waitForTimeout(300);
+  await rules.screenshot({ path: `${out}/lookback-rules.png` }).catch(() => {});
+  await page.setViewportSize({ width: 320, height: 700 });
+  if ((await page.evaluate(() => document.documentElement.scrollWidth)) > 321) errors.push('lookback: Learn wider than 320px');
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  // Pass sheet: notes from waits/passes and changed minds
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await page.getByRole('button', { name: /^Pass( instead)?$/ }).first().click().catch(() => errors.push('lookback: no Pass button on NWND'));
+  const passSheet = page.getByRole('dialog', { name: 'Pass on NWND' });
+  const passNotes = passSheet.locator('.future-notes');
+  await passNotes.waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: Pass sheet has no notes for future you'));
+  if ((await passNotes.locator('q').allInnerTexts().catch(() => [])).join(' | ') !== 'Wait for a fair price, even for a business I like | I liked the moat story more than the numbers') errors.push('lookback: Pass sheet notes order');
+  await page.waitForTimeout(400);
+  await passSheet.screenshot({ path: `${out}/lookback-pass-notes.png` }).catch(() => {});
+  await page.keyboard.press('Escape');
+
+  // Sell check on TIDE: your note on this very stock comes first
+  await page.goto(`${url}/#/sell/1`);
+  await page.getByRole('radio', { name: /The price dropped a lot/ }).click().catch(() => errors.push('lookback: sell check did not open'));
+  await page.getByRole('button', { name: 'Continue' }).click().catch(() => {});
+  const sellNotes = page.locator('.future-notes');
+  await sellNotes.waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: sell check has no notes for future you'));
+  if (!(await sellNotes.getByRole('heading', { name: 'Your note on TIDE' }).count())) errors.push(`lookback: sell check notes title (${await sellNotes.innerText().catch(() => '')})`);
+  if ((await sellNotes.locator('q').first().innerText().catch(() => '')) !== 'I liked the moat story more than the numbers') errors.push('lookback: sell check does not lead with the note on TIDE');
+  await sellNotes.scrollIntoViewIfNeeded().catch(() => {});
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/lookback-sell-notes.png` });
+  await page.getByRole('button', { name: /^Close/ }).first().click().catch(() => {});
+  await page.evaluate(() => sessionStorage.removeItem('hb:sell:1'));
 
   // "Check MRLN's story" deep link opens that holding's sheet on My 10
   await page.evaluate(() => { location.hash = '#/portfolio/2'; });
