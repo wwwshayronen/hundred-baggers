@@ -1,13 +1,18 @@
 import type { PortfolioItem } from '../../api/types.ts';
 import { portfolioHealth, type HealthRow } from '../../lib/portfolioHealth.ts';
+import { href } from '../../app/router.ts';
+import { holdingsLookRow } from '../../lib/lookBack.ts';
 import { Icon, type IconName } from '../../ui/Icon.tsx';
+import { useLookBack } from '../lookback/useLookBack.ts';
 
-const ICON: Record<HealthRow['id'], IconName> = { spread: 'layers', reasons: 'question', story: 'calendar', weakest: 'shield', room: 'plus' };
+const ICON: Record<HealthRow['id'], IconName> = { spread: 'layers', reasons: 'question', story: 'calendar', weakest: 'shield', room: 'plus', lookback: 'calendar' };
 const TONE_LABEL = { good: 'Looks good', ok: 'Worth a look', bad: 'Needs attention' } as const;
 
 /** "How your 10 look" — a whole-portfolio check-up in plain words, under the My 10 summary. */
 export function PortfolioHealth({ items, onOpen }: { items: PortfolioItem[]; onOpen: (h: PortfolioItem) => void }) {
-  const rows = portfolioHealth(items);
+  const look = useLookBack();
+  const lookRow = look ? holdingsLookRow(look.calls, look.log) : null;
+  const rows: HealthRow[] = [...portfolioHealth(items), ...(lookRow ? [{ id: 'lookback' as const, ...lookRow }] : [])];
   if (!rows.length) return null;
   const attention = rows.filter((r) => r.tone !== 'good').length;
 
@@ -31,6 +36,11 @@ export function PortfolioHealth({ items, onOpen }: { items: PortfolioItem[]; onO
               <div style={{ flex: 1, minWidth: 0 }}>
                 <b className="health-title">{r.title}</b>
                 <p className="muted" style={{ fontSize: 13, marginTop: 2 }}>{r.body}</p>
+                {r.id === 'lookback' && r.action && (
+                  <a className="btn small health-action" href={href({ name: 'lookback' })}>
+                    {r.action} <Icon name="chevron" size={14} />
+                  </a>
+                )}
                 {target && r.action && (
                   <button className="btn small health-action" onClick={() => onOpen(target)}>
                     {r.action} <Icon name="chevron" size={14} />

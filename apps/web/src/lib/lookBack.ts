@@ -290,3 +290,75 @@ export function roundSummary(done: readonly LookReview[]): { title: string; body
   if (same === n) return { title, body: 'You’d make every one of them again. Reasons that hold up are the ones worth trusting next time.' };
   return { title, body: `${counts[0]!.toUpperCase()}${counts.slice(1)}. Not sure is honest — the research is one tap away whenever you want to settle it.` };
 }
+
+/* ── Bringing it to people (M2): Today's card, the My 10 check-up line, "looked back" on History and the report ── */
+
+/** After a look-back (or "Not now"), Today's card rests this long — a gentle ritual, not a daily nag. */
+export const CARD_REST_DAYS = 14;
+
+/** When you last looked back at anything, or null. */
+export function lastLookedAt(log: LookBackLog): string | null {
+  let last: string | null = null;
+  for (const r of Object.values(log.reviews)) if (!last || Date.parse(r.at) > Date.parse(last)) last = r.at;
+  return last;
+}
+
+/** Should Today offer a look-back? Only with calls ready, and not within two weeks of your last one or a "Not now". */
+export function offerLookBack(o: { due: number; log: LookBackLog; snoozedAt?: string | null; now?: Date }): boolean {
+  const now = o.now ?? new Date();
+  if (o.due < 1) return false;
+  if (o.snoozedAt && isIso(o.snoozedAt) && daysSince(o.snoozedAt, now) < CARD_REST_DAYS) return false;
+  const last = lastLookedAt(o.log);
+  return !last || daysSince(last, now) >= CARD_REST_DAYS;
+}
+
+const listText = (xs: readonly string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0] ?? '');
+
+/** Today's card copy: which calls are up first and how long it takes. */
+export function lookBackCard(round: readonly Pick<PastCall, 'ticker'>[], due: number): { body: string; meta: string } {
+  const names = listText(round.map((c) => c.ticker));
+  const one = round.length === 1;
+  const more = due - round.length;
+  return {
+    body: `Your ${one ? 'call' : 'calls'} on ${names} ${one ? 'is' : 'are'} a month old or more. Would you make ${one ? 'it' : 'them'} again? Judge your reason, not the price.`,
+    meta: `about ${Math.min(due, ROUND_SIZE)} min${more > 0 ? ` · ${more} more after these` : ''}`,
+  };
+}
+
+/** Your look-back at this exact call — not an older call on the same stock. */
+export function reviewFor(log: LookBackLog, call: Pick<PastCall, 'id' | 'kind' | 'at'>): LookReview | null {
+  const r = log.reviews[call.id];
+  return r && r.kind === call.kind && r.callAt === call.at ? r : null;
+}
+
+const VERDICT_SHORT: Record<LookVerdict, string> = { same: 'still holds', different: 'you see it differently now', unsure: 'not sure yet' };
+
+/** "Looked back 3 weeks ago · still holds" — for History rows and the report. */
+export function lookedBackText(r: Pick<LookReview, 'at' | 'verdict'>, now = new Date()): string {
+  return `Looked back ${agoText(r.at, now)} · ${VERDICT_SHORT[r.verdict]}`;
+}
+
+/** The line on My 10's "How your 10 look": stocks you own that are due a look-back, or your last one. */
+export function holdingsLookRow(calls: readonly PastCall[], log: LookBackLog, now = new Date()): { tone: Tone; title: string; body: string; action?: string } | null {
+  const held = calls.filter((c) => c.kind === 'added');
+  const due = held.filter((c) => isDue(c, log, now));
+  if (due.length) {
+    const names = listText(due.slice(0, 3).map((c) => c.ticker)) + (due.length > 3 ? ` and ${due.length - 3} more` : '');
+    return {
+      tone: 'ok',
+      title: due.length === 1 ? `${due[0]!.ticker} is due a look-back` : `${due.length} of your stocks are due a look-back`,
+      body: `${due.length === 1 ? 'Bought' : `${names} — bought`} a month ago or more. Would you buy ${due.length === 1 ? 'it' : 'them'} again today? Judge the reason, not the price.`,
+      action: 'Look back',
+    };
+  }
+  const looked = held.map((c) => reviewFor(log, c)).filter((r): r is LookReview => !!r)
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  if (!looked.length) return null;
+  const last = looked[0]!;
+  const next = nextDue(held, log, now);
+  return {
+    tone: 'good',
+    title: 'Your reasons are checked',
+    body: `Last look-back: ${last.ticker}, ${agoText(last.at, now)} — ${VERDICT_SHORT[last.verdict]}.${next ? ` Next one in ${next.inDays} ${next.inDays === 1 ? 'day' : 'days'}.` : ''}`,
+  };
+}

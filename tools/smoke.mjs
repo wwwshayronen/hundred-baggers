@@ -1561,6 +1561,37 @@ if (notifyLabel === 'Blocked') {
 // "Look back on your calls" (feature 7 M1): History entry → intro → three calls, one at a time → summary → next round
 {
   await page.setViewportSize({ width: 390, height: 844 });
+  // M2 — Today offers the look-back while calls are ready; "Not now" rests it
+  await page.goto(`${url}/#/today`);
+  const lbCard = page.locator('section[aria-labelledby="lookback-card-title"]');
+  await lbCard.waitFor({ timeout: 8000 }).catch(() => errors.push('lookback: Today has no look-back card'));
+  if (!(await lbCard.getByText(/Your calls on TIDE, KORA and MRLN are a month old/).count())) errors.push(`lookback: Today card copy (${await lbCard.innerText().catch(() => '')})`);
+  if ((await lbCard.getByRole('link', { name: 'Look back now' }).getAttribute('href').catch(() => '')) !== '#/lookback') errors.push('lookback: Today card does not open the look-back');
+  await lbCard.scrollIntoViewIfNeeded().catch(() => {});
+  await page.waitForTimeout(500);
+  {
+    const hide = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+    await lbCard.screenshot({ path: `${out}/lookback-today.png` }).catch(() => {});
+    await hide.evaluate((el) => el.remove());
+  }
+  await lbCard.getByRole('button', { name: 'Not now' }).click().catch(() => errors.push('lookback: Today card has no Not now'));
+  await lbCard.waitFor({ state: 'detached', timeout: 3000 }).catch(() => errors.push('lookback: Not now does not hide the card'));
+  await page.evaluate(() => { localStorage.removeItem('hb.lookback.snooze.demo'); localStorage.removeItem('hb.lookback.snooze'); });
+  // My 10's check-up points at the stocks you own that are due
+  await page.goto(`${url}/#/portfolio`);
+  const lbHealth = page.locator('section[aria-labelledby="health-head"]');
+  await lbHealth.getByText(/of your stocks are due a look-back/).waitFor({ timeout: 8000 }).catch(() => errors.push('lookback: My 10 check-up has no look-back line'));
+  if ((await lbHealth.getByRole('link', { name: 'Look back' }).getAttribute('href').catch(() => '')) !== '#/lookback') errors.push('lookback: My 10 line does not open the look-back');
+  {
+    const li = lbHealth.locator('li', { hasText: 'due a look-back' });
+    await page.waitForTimeout(3200); // let the "Not now" toast go
+    const hide = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+    await li.scrollIntoViewIfNeeded().catch(() => {});
+    await page.evaluate(() => window.scrollBy(0, 120));
+    await page.waitForTimeout(300);
+    await li.screenshot({ path: `${out}/lookback-portfolio.png` }).catch(() => {});
+    await hide.evaluate((el) => el.remove());
+  }
   await page.goto(`${url}/#/history`);
   const row = page.getByRole('link', { name: /^Look back on your calls/ });
   await row.waitFor({ timeout: 8000 }).catch(() => errors.push('lookback: History has no look-back row'));
@@ -1627,6 +1658,28 @@ if (notifyLabel === 'Blocked') {
   if (next.some((t) => ['TIDE', 'KORA', 'MRLN'].includes(t)) || next.length !== 3) errors.push(`lookback: next round repeats or is short (${next.join()})`);
   await page.goto(`${url}/#/history`);
   await page.getByRole('link', { name: /^Look back on your calls/ }).getByText('4 ready').waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: History count not updated after answering'));
+
+  // M2 — what you answered shows where the call lives: History rows, the report, and Today rests
+  const koraRow = page.locator('a.history-item', { hasText: 'Kora Biofoods' });
+  if ((await koraRow.locator('.history-looked').innerText().catch(() => '')) !== 'Looked back today · still holds') errors.push('lookback: History row has no "looked back" line');
+  await koraRow.scrollIntoViewIfNeeded().catch(() => {});
+  await page.waitForTimeout(300);
+  {
+    const hide = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+    await koraRow.screenshot({ path: `${out}/lookback-history-rows.png` }).catch(() => {});
+    await hide.evaluate((el) => el.remove());
+  }
+  await page.goto(`${url}/#/report/d4`);
+  const note = page.locator('.looked-back');
+  await note.waitFor({ timeout: 8000 }).catch(() => errors.push('lookback: report has no "looked back" note'));
+  if (!/you see it differently now/.test(await note.innerText().catch(() => '')) || !(await note.getByText('I liked the moat story more than the numbers').count())) errors.push(`lookback: report note (${await note.innerText().catch(() => '')})`);
+  await note.scrollIntoViewIfNeeded().catch(() => {});
+  await page.waitForTimeout(300);
+  await page.locator('.decided', { has: note }).screenshot({ path: `${out}/lookback-report.png` }).catch(() => {});
+  await page.goto(`${url}/#/today`);
+  await page.getByRole('heading', { name: 'Today’s pick' }).waitFor({ timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(800);
+  if (await page.locator('section[aria-labelledby="lookback-card-title"]').count()) errors.push('lookback: Today card still shown right after a look-back');
 
   // "Check MRLN's story" deep link opens that holding's sheet on My 10
   await page.evaluate(() => { location.hash = '#/portfolio/2'; });

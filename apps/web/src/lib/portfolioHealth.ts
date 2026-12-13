@@ -21,7 +21,7 @@ export interface HealthHolding {
 }
 
 export interface HealthRow {
-  id: 'spread' | 'reasons' | 'story' | 'weakest' | 'room';
+  id: 'spread' | 'reasons' | 'story' | 'weakest' | 'room' | 'lookback';
   tone: Tone;
   title: string;
   body: string;

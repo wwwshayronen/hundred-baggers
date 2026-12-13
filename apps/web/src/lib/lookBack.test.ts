@@ -5,6 +5,7 @@ import type { PortfolioItem, ReportSummary } from '../api/types.ts';
 import {
   agoText, cleanLookBack, dueCalls, emptyLog, followUp, isDue, lookBackLine, mergeLookBack, nextDue, pastCalls, review, roundSummary,
   sinceCall, withReview, LESSON_MAX, ROUND_SIZE, type PastCall,
+  CARD_REST_DAYS, holdingsLookRow, lastLookedAt, lookBackCard, lookedBackText, offerLookBack, reviewFor,
 } from './lookBack.ts';
 
 const now = new Date('2026-12-13T10:00:00Z');
@@ -144,5 +145,66 @@ describe('saved log', () => {
     expect(cleanLookBack(null)).toEqual(emptyLog());
     expect(mergeLookBack({ reviews: { a: good } }, { reviews: { a: newer } }).reviews.a!.verdict).toBe('different');
     expect(mergeLookBack({ reviews: { a: newer } }, { reviews: { a: good } }).reviews.a!.verdict).toBe('different');
+  });
+});
+
+describe('bringing the look-back to people', () => {
+  const looked = (c: PastCall, d: number, verdict: 'same' | 'different' | 'unsure' = 'same') => review(c, verdict, '', new Date(now.getTime() - d * 864e5));
+
+  it('Today offers it only with calls ready, and rests two weeks after a look-back or a "Not now"', () => {
+    const c = call({});
+    expect(offerLookBack({ due: 0, log: emptyLog(), now })).toBe(false);
+    expect(offerLookBack({ due: 2, log: emptyLog(), now })).toBe(true);
+    expect(offerLookBack({ due: 2, log: emptyLog(), snoozedAt: ago(3), now })).toBe(false);
+    expect(offerLookBack({ due: 2, log: emptyLog(), snoozedAt: ago(CARD_REST_DAYS), now })).toBe(true);
+    expect(offerLookBack({ due: 2, log: emptyLog(), snoozedAt: 'garbage', now })).toBe(true);
+    expect(offerLookBack({ due: 2, log: withReview(emptyLog(), looked(c, 5)), now })).toBe(false);
+    expect(offerLookBack({ due: 2, log: withReview(emptyLog(), looked(c, 20)), now })).toBe(true);
+  });
+
+  it('knows when you last looked back', () => {
+    expect(lastLookedAt(emptyLog())).toBeNull();
+    const log = withReview(withReview(emptyLog(), looked(call({ id: 'a' }), 30)), looked(call({ id: 'b' }), 4));
+    expect(lastLookedAt(log)).toBe(ago(4));
+  });
+
+  it('names the calls up first on the card', () => {
+    const card = lookBackCard([call({ ticker: 'TIDE' }), call({ ticker: 'KORA' }), call({ ticker: 'MRLN' })], 7);
+    expect(card.body).toMatch(/^Your calls on TIDE, KORA and MRLN are a month old/);
+    expect(card.body).toMatch(/Judge your reason, not the price/);
+    expect(card.meta).toBe('about 3 min · 4 more after these');
+    const one = lookBackCard([call({ ticker: 'TIDE' })], 1);
+    expect(one.body).toMatch(/^Your call on TIDE is a month old or more\. Would you make it again\?/);
+    expect(one.meta).toBe('about 1 min');
+  });
+
+  it('matches a review only to the exact call it was about', () => {
+    const c = call({ at: ago(100) });
+    const log = withReview(emptyLog(), looked(c, 10, 'different'));
+    expect(reviewFor(log, c)?.verdict).toBe('different');
+    expect(reviewFor(log, { ...c, at: ago(5) })).toBeNull(); // bought again since
+    expect(reviewFor(log, { ...c, kind: 'sold' })).toBeNull();
+    expect(lookedBackText(reviewFor(log, c)!, now)).toBe('Looked back 10 days ago · you see it differently now');
+    expect(lookedBackText({ at: ago(0), verdict: 'same' }, now)).toBe('Looked back today · still holds');
+  });
+
+  it('My 10 says which stocks are due, or when your reasons were last checked', () => {
+    const tide = call({ id: 't', ticker: 'TIDE', at: ago(180) });
+    const mrln = call({ id: 'm', ticker: 'MRLN', at: ago(120) });
+    const fresh = call({ id: 'f', ticker: 'NEWB', at: ago(5) });
+    const kora = call({ id: 'k', ticker: 'KORA', kind: 'watchlist', at: ago(70) });
+    const due = holdingsLookRow([tide, mrln, fresh, kora], emptyLog(), now)!;
+    expect(due.tone).toBe('ok');
+    expect(due.title).toBe('2 of your stocks are due a look-back');
+    expect(due.body).toMatch(/^TIDE and MRLN — bought a month ago/);
+    expect(due.action).toBe('Look back');
+    const one = holdingsLookRow([tide, fresh], withReview(emptyLog(), looked(mrln, 3)), now)!;
+    expect(one.title).toBe('TIDE is due a look-back');
+    const log = withReview(withReview(emptyLog(), looked(tide, 20)), looked(mrln, 6, 'unsure'));
+    const checked = holdingsLookRow([tide, mrln, fresh], log, now)!;
+    expect(checked.tone).toBe('good');
+    expect(checked.body).toBe('Last look-back: MRLN, 6 days ago — not sure yet. Next one in 25 days.');
+    expect(checked.action).toBeUndefined();
+    expect(holdingsLookRow([fresh, kora], emptyLog(), now)).toBeNull();
   });
 });

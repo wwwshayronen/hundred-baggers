@@ -166,6 +166,19 @@
 }
 .decided-note span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
 @media (max-width: 360px) { .history-bar { flex-direction: column; align-items: stretch; } }
+/* "Looked back" — your look-back at a call, on History rows and the report */
+.history-looked { display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; font-size: 12px; margin-top: 4px; color: var(--muted); }
+.history-looked::before { content: ''; width: 6px; height: 6px; margin-top: 5px; border-radius: 50%; flex: none; background: var(--faint); }
+.history-looked.tone-same::before { background: var(--good); }
+.history-looked.tone-different::before { background: var(--ok); }
+.looked-back { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 14px; line-height: 1.45; }
+.looked-back > span > b { font-weight: 600; }
+.looked-back-icon { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; flex: none; background: var(--surface-3); color: var(--muted); }
+.looked-back.tone-same .looked-back-icon { background: var(--good-soft); color: var(--good); }
+.looked-back.tone-different .looked-back-icon { background: var(--ok-soft); color: var(--ok); }
+.looked-back-lesson { display: block; margin-top: 6px; color: var(--text); }
+.looked-back-lesson .faint { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+
 
 /* Form controls */
 .field { display: flex; flex-direction: column; gap: 8px; }
@@ -598,7 +611,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
   flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
   background: var(--accent-soft); color: var(--accent);
 }
-.next-lesson .btn.ghost { border-color: transparent; color: var(--muted); padding: 0 14px; }
+.next-lesson .btn.ghost, .lookback-card .btn.ghost { border-color: transparent; color: var(--muted); padding: 0 14px; }
 .next-lesson-meta { font-size: 12px; margin: 12px 0; font-variant-numeric: tabular-nums; }
 
 /* The 100-bagger course — one lesson (full screen, no tab bar) */

@@ -10,6 +10,7 @@ import { useToast } from '../../ui/Toast.tsx';
 import { CallSheet } from './CallSheet.tsx';
 import { DecideSheet } from './DecideSheet.tsx';
 import { DigSheet } from './DigSheet.tsx';
+import { LookedBackNote } from '../lookback/LookedBackNote.tsx';
 
 /** The four choices after reading a report — and, once you've decided, your call with a way to change it. */
 export function DecisionBar({ report }: { report: Report }) {
@@ -56,6 +57,7 @@ export function DecisionBar({ report }: { report: Report }) {
     return (
       <div className="decided">
         <div className="decided-head"><span className="decided-icon good" aria-hidden><Icon name="check" size={16} /></span> <b>{decidedLine('added', report.decidedAt)}</b></div>
+        <LookedBackNote report={report} />
         <a className="btn ghost block" href={href({ name: 'portfolio' })}>See it in My 10 <Icon name="chevron" size={16} /></a>
       </div>
     );
@@ -77,6 +79,7 @@ export function DecisionBar({ report }: { report: Report }) {
         {report.decisionNote
           ? <blockquote className="decided-note"><span className="faint">{sold ? 'Why you sold' : 'Your reason'}</span>{sold ? soldReasonText(report.decisionNote) : report.decisionNote}</blockquote>
           : <p className="faint" style={{ fontSize: 13, margin: 0 }}>No reason written down.</p>}
+        <LookedBackNote report={report} />
         <p className="muted" style={{ fontSize: 13, margin: '4px 0 0' }}>
           Changed your mind? That’s fine — new facts are a good reason to.
         </p>

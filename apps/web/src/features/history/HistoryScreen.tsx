@@ -9,7 +9,8 @@ import {
 } from '../../lib/history.ts';
 import { soldReasonText, soldShort } from '../../lib/sellCheck.ts';
 import { findTip, isNewAnswer, tipName, tipsLine } from '../../lib/yourTips.ts';
-import { cleanLookBack, dueCalls, lookBackLine, nextDue, pastCalls } from '../../lib/lookBack.ts';
+import { lookBackLine, lookedBackText, reviewFor, type LookReview } from '../../lib/lookBack.ts';
+import { useLookBack } from '../lookback/useLookBack.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 
@@ -29,15 +30,14 @@ export function HistoryScreen() {
   const [q, setQ] = useState('');
   const counts = useMemo(() => countByFilter(data), [data]);
   const waiting = useMemo(() => waitingOnYou(data), [data]);
-  const { data: holdings } = useResource('portfolio', api.portfolio);
-  const { data: rawLook, error: lookError } = useResource('lookback', api.lookBack);
-  const look = useMemo(() => {
-    if (loading || !holdings || (rawLook === undefined && !lookError)) return null;
-    const log = cleanLookBack(rawLook ?? null);
-    const calls = pastCalls(data, holdings);
-    if (!calls.length) return null;
-    return { due: dueCalls(calls, log).all.length, next: nextDue(calls, log) };
-  }, [data, loading, holdings, rawLook, lookError]);
+  const lookState = useLookBack();
+  const look = !loading && lookState?.calls.length ? { due: lookState.due.length, next: lookState.next } : null;
+  // "Looked back 3 weeks ago · still holds" on the rows you've looked back at (that exact call, not an older one).
+  const looked = useMemo(() => {
+    const m = new Map<string, LookReview>();
+    for (const c of lookState?.calls ?? []) { const r = reviewFor(lookState!.log, c); if (r) m.set(c.id, r); }
+    return m;
+  }, [lookState]);
   const list = useMemo(() => visibleReports(data, filter, q, sort), [data, filter, q, sort]);
   const help = FILTER_HELP[filter];
   const { data: tips } = useResource('tips', api.tips);
@@ -115,6 +115,7 @@ export function HistoryScreen() {
                   {r.decisionNote && (r.status === 'watchlist' || r.status === 'passed') && (
                     <span className="history-reason"><span className="sr-only">{r.sold ? 'Why you sold: ' : 'Your reason: '}</span>{r.sold ? soldReasonText(r.decisionNote) : r.decisionNote}</span>
                   )}
+                  {looked.has(r.id) && <span className={`history-looked tone-${looked.get(r.id)!.verdict}`}>{lookedBackText(looked.get(r.id)!)}</span>}
                   <span className="faint" style={{ display: 'block', fontSize: 12, marginTop: 4 }}>
                     {r.sold && r.status !== 'added' ? `${soldShort(r.sold)} · researched ${researchedWhen(r.createdAt)}` : `${relativeDay(r.createdAt)}${dives}`}
                   </span>
