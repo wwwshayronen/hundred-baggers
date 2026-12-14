@@ -1,0 +1,479 @@
+{
+  "date": "2026-12-14",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-12-14-CLMB",
+        "createdAt": "2026-12-14T06:00:00.000Z",
+        "ticker": "CLMB",
+        "name": "Climb Global Solutions, Inc.",
+        "exchange": "NASDAQ",
+        "sector": "Software distribution",
+        "whatTheyDo": "Small software makers (mostly cybersecurity and data tools) use Climb to get their products sold. Climb signs up thousands of computer shops and IT firms in the US and Europe, takes their orders, and keeps a small cut of each sale.",
+        "oneLiner": "A debt-free middleman that helps young software makers reach thousands of resellers, earning high returns on little money, but owned mostly by funds rather than its managers and no longer cheap.",
+        "story": "Climb is a middleman. A young software company, say a cybersecurity start-up, can't afford a sales team that calls on thousands of small IT shops. Climb already knows those shops. It signs the software maker, trains the resellers, handles the orders and the billing, and keeps a slice. In 2025 about $2.1 billion of software flowed through it, and it kept about $105 million as gross profit.\n\nWhy do people pay? Software makers get a sales force for free until a sale happens. Resellers get one place to buy dozens of new brands, with credit and support. Climb picks which young brands to carry: the CEO said it spoke to about 400 brands last year and signed only 12 or 13. Much of what it sells is yearly subscriptions, so a lot of the business renews each year.\n\nWhy it could get bigger: Climb is small next to giants like TD Synnex, Ingram Micro and Arrow, which sell tens of billions a year. It is buying small European distributors to grow there: interworks.cloud in Greece (about €8 million, February 2026) and NeoVAD in France (about €16 million, October 2026). The CEO wants two or three deals a year. Because it needs very little money to run (resellers pay it about as fast as it pays vendors), almost every dollar of profit can go into the next deal.\n\nWhy the market may have missed it: the headline 'revenue' of about $770 million hides a thin business. Only about $15 of every $100 of sales is left after paying vendors, and about $3 is profit. That looks bad on a screen, but the money tied up in the company is small, which is why its return on that money is high.\n\nThe biggest worry: Climb doesn't own what it sells. Vendor contracts can be cancelled on about 30 days' notice, and when a young brand gets big it may move to a giant distributor or sell direct. On the other side, two big resellers buy 37% of everything it sells. And at about 33 times last year's profit, a lot of good news is already in the price.",
+        "fitScore": 5,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About $795M at $42.61 (December 11, 2026): under $1B, but above the $100–700M sweet spot after tripling from its 2026 low."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "About 18–21% on the money invested in 2025 and the last 12 months (ROIC.ai and TipRanks), and above 15% in most years since 2021."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "pass",
+            "note": "Still tiny next to $50B+ rivals, and buying small distributors across Europe, two deals in 2026 with more planned."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "fail",
+            "note": "Insiders own only about 4.4% (Simply Wall St); the CEO holds about 1.8% and sold 34,000 shares in March 2026."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "unclear",
+            "note": "About 33 times last year's profit and roughly 26 times spare cash: fair if growth continues, expensive if it slows."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Its relationships with thousands of resellers and its skill at picking young brands are real, but vendor contracts can be cancelled on short notice."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "Profitable for at least ten years straight with no debt, but a middleman that depends on brands it doesn't own needs watching."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Fast: sales rose 40% in 2025 and 37% last quarter, helped by two European purchases.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 25.8,
+                "grade": "good",
+                "explain": "Sales grew 25.8% in the first nine months of 2026 ($576.9M vs $458.7M) and 37% in the September quarter. Part of that came from buying interworks.cloud. Bars are yearly sales in USD (ROIC.ai, rounded to millions); the last bar is the 12 months to September 2026.",
+                "series": [
+                  {
+                    "label": "2016",
+                    "value": 165000000
+                  },
+                  {
+                    "label": "2017",
+                    "value": 161000000
+                  },
+                  {
+                    "label": "2018",
+                    "value": 181000000
+                  },
+                  {
+                    "label": "2019",
+                    "value": 209000000
+                  },
+                  {
+                    "label": "2020",
+                    "value": 252000000
+                  },
+                  {
+                    "label": "2021",
+                    "value": 283000000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 304000000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 352000000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 465607000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 652517000
+                  },
+                  {
+                    "label": "TTM",
+                    "value": 770740000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Thin per sale (about $3 of profit per $100) but high on the money invested (about 18–21% a year).",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 30800000,
+                "grade": "ok",
+                "explain": "Roughly $31M of spare cash in the 12 months to September 2026 (about $1.65 per share on ROIC.ai × 18.66M shares; our estimate). It swings a lot year to year because it depends on whether resellers paid Climb before Climb paid vendors at year end. The bars are our rough estimates from ROIC.ai's per-share figures; 2024 matches the 10-K ($33.7M from operations minus $5.5M spent on a new computer system).",
+                "series": [
+                  {
+                    "label": "2016",
+                    "value": -1600000
+                  },
+                  {
+                    "label": "2017",
+                    "value": -2400000
+                  },
+                  {
+                    "label": "2018",
+                    "value": 13300000
+                  },
+                  {
+                    "label": "2019",
+                    "value": 3200000
+                  },
+                  {
+                    "label": "2020",
+                    "value": 37600000
+                  },
+                  {
+                    "label": "2021",
+                    "value": 4400000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 2000000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 38000000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 28200000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 14600000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 18.4,
+                "grade": "good",
+                "explain": "For every $100 tied up in the business, Climb earned about $18 over the last 12 months (ROIC.ai; TipRanks shows 18% for 2025 and 21% for 2024). Sources measure it differently, so read it as 'high-teens to low-20s'. It is high because Climb needs very little money to run: resellers pay it roughly as fast as it pays vendors.",
+                "series": [
+                  {
+                    "label": "2016",
+                    "value": 15.74
+                  },
+                  {
+                    "label": "2017",
+                    "value": 12.64
+                  },
+                  {
+                    "label": "2018",
+                    "value": 7.4
+                  },
+                  {
+                    "label": "2019",
+                    "value": 14.62
+                  },
+                  {
+                    "label": "2020",
+                    "value": 8.16
+                  },
+                  {
+                    "label": "2021",
+                    "value": 17.88
+                  },
+                  {
+                    "label": "2022",
+                    "value": 22.34
+                  },
+                  {
+                    "label": "2023",
+                    "value": 17.29
+                  },
+                  {
+                    "label": "2024",
+                    "value": 24.53
+                  },
+                  {
+                    "label": "2025",
+                    "value": 21.12
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 15.5,
+                "grade": "bad",
+                "explain": "Of every $100 of sales, about $15.50 is left after paying the software makers (first nine months of 2026; our math from the company's figures). That is low, as for any distributor, and it fell from about $19.60 in 2024 because bigger, lower-margin brands grew fastest.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 16.18
+                  },
+                  {
+                    "label": "2022",
+                    "value": 17.1
+                  },
+                  {
+                    "label": "2023",
+                    "value": 18.25
+                  },
+                  {
+                    "label": "2024",
+                    "value": 19.56
+                  },
+                  {
+                    "label": "2025",
+                    "value": 16.13
+                  },
+                  {
+                    "label": "9M 2026",
+                    "value": 15.5
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "Strong: about $67M in cash, no bank debt and an unused $50M credit line, though it is owed $342M by resellers at any time.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": 66949000,
+                "grade": "good",
+                "explain": "About $66.9M in cash and no bank debt at September 30, 2026, with a $50M credit line unused. It also owes about $1.9M in office leases, not subtracted here. Cash jumps around with the timing of reseller payments: resellers owed it $342M and it owed vendors $323M on that day.",
+                "series": [
+                  {
+                    "label": "2024",
+                    "value": 29027000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 36372000
+                  },
+                  {
+                    "label": "Sep 2026",
+                    "value": 66949000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": 1,
+                "grade": "good",
+                "explain": "Diluted shares grew about 1% a year, mostly stock pay for staff. Your slice is barely being watered down. Bars are average diluted shares in millions, adjusted for the 4-for-1 split in March 2026 (2026 = first nine months).",
+                "series": [
+                  {
+                    "label": "2024",
+                    "value": 17.86
+                  },
+                  {
+                    "label": "2025",
+                    "value": 18.1
+                  },
+                  {
+                    "label": "9M 2026",
+                    "value": 18.28
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "Full: about 33 times last year's profit after the share price nearly tripled this year.",
+            "grade": "bad",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 795020000,
+                "grade": "good",
+                "explain": "About $795M: 18.66M shares at $42.61 (close on December 11, 2026). About $67M of that is cash in the bank. The 2026 low was $15.25.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 26,
+                "grade": "ok",
+                "explain": "Roughly $26 for every $1 of spare cash over the last 12 months (our estimate). Because Climb's cash swings with payment timing, a two- or three-year average is a better guide, and that would make it look more expensive.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 33.3,
+                "grade": "ok",
+                "explain": "You pay about $33 for each $1 of profit over the last 12 months ($23.4M of profit). Analysts expect profit to grow, which puts it near 21 times next year's estimate.",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "Weak: insiders own about 4%; the company is mostly held by funds.",
+            "grade": "bad",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 4.4,
+                "grade": "bad",
+                "explain": "Directors and managers own about 4.4% (Simply Wall St, December 2026). CEO Dale Foster owns about 341,000 shares (1.8%) and sold 34,000 in March 2026; director John McCarthy bought 4,000 in May. This misses the 10% filter by a lot.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 15,
+          "multipleNow": 33,
+          "multipleFair": 20,
+          "explain": "Rough math, not a forecast. Today you pay about 33 times profit; a steady distributor is often worth closer to 20 times. With that squeeze, profit would need to grow about 165-fold for a 100× share price. Growing 15% a year for 20 years gives about 16-fold. So 100× would need Climb to become many times bigger through years of European deals and faster growth. A 5–10× outcome over 15–20 years is the more realistic good case."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Earns high-teens to low-20s returns on its money because it needs very little capital, so profits can fund growth and deals.",
+          "No debt, $67M of cash and an unused $50M credit line to keep buying small European distributors (two deals in 2026).",
+          "It is good at picking young brands early: it spoke to about 400 brands last year and signed only 12 or 13.",
+          "Much of what it sells is yearly subscriptions that renew, and 19 of its top 20 vendors grew last quarter."
+        ],
+        "bear": [
+          "Insiders own only about 4%, and the CEO sold shares in March 2026.",
+          "Vendor contracts can be cancelled on about 30 days' notice; successful brands can leave for giant distributors or sell direct.",
+          "Two resellers bought 37% of everything it sold in 2025, and the top five bought 55%.",
+          "The price nearly tripled in 2026 and sits at about 33 times profit, so a slowdown could hurt the stock badly.",
+          "Gross margin is falling as bigger, lower-margin brands grow fastest."
+        ],
+        "mustGoRight": [
+          "Keep signing promising young software brands faster than older ones leave or go direct.",
+          "Buy European distributors at sensible prices and fold them in without losing their people or vendors.",
+          "Keep returns on its money above 15% as it grows by buying."
+        ],
+        "killSwitches": [
+          "A top vendor (like Sophos or SolarWinds) leaves or goes direct, and sales stall.",
+          "Return on invested money falls below about 12% for two years in a row, a sign deals are overpriced.",
+          "It takes on heavy debt or issues lots of new shares to pay for acquisitions.",
+          "Insiders keep selling while the business slows."
+        ],
+        "sources": [
+          {
+            "title": "Climb Q3 2026 results press release (Oct 28, 2026)",
+            "url": "https://finviz.com/news/410519/climb-global-solutions-reports-record-third-quarter-2026-results"
+          },
+          {
+            "title": "Climb Q3 2026 8-K exhibit 99.1",
+            "url": "https://last10k.com/sec-filings/clmb/0001437749-26-033785.htm"
+          },
+          {
+            "title": "Climb Q4 and full-year 2025 results (SEC exhibit 99.1)",
+            "url": "https://www.sec.gov/Archives/edgar/data/945983/000143774926005596/ex_868925.htm"
+          },
+          {
+            "title": "Climb FY2025 10-K (Boardroom Alpha copy)",
+            "url": "https://www.boardroomalpha.com/sec/clmb-10-k-2026-02-27-0001437749-26-006072"
+          },
+          {
+            "title": "Climb FY2024 10-K",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000945983/000143774925006986/clmb20241231_10k.htm"
+          },
+          {
+            "title": "Q4 2025 earnings call transcript (Motley Fool)",
+            "url": "https://www.fool.com/earnings/call-transcripts/2026/04/21/climb-global-clmb-q4-2025-earnings-transcript/"
+          },
+          {
+            "title": "Climb acquires NeoVAD in France (Oct 22, 2026)",
+            "url": "https://finviz.com/news/406376/climb-global-solutions-acquires-neovad-building-greater-scale-in-france"
+          },
+          {
+            "title": "Climb CEO sets sights on further M&A across Europe (ComputerWeekly, Apr 2026)",
+            "url": "https://www.computerweekly.com/microscope/news/366641697/Climb-CEO-sets-sights-on-further-MA-across-Europe"
+          },
+          {
+            "title": "CLMB quote and statistics (Stock Analysis)",
+            "url": "https://stockanalysis.com/stocks/CLMB"
+          },
+          {
+            "title": "CLMB ownership (Simply Wall St)",
+            "url": "https://simplywall.st/stocks/us/tech/nasdaq-clmb/climb-global-solutions/ownership"
+          },
+          {
+            "title": "CLMB insider holdings (secform4)",
+            "url": "https://www.secform4.com/insider-holders/945983.html"
+          },
+          {
+            "title": "CLMB yearly financials and ROIC (ROIC.ai)",
+            "url": "https://www.roic.ai/quote/CLMB/classic"
+          },
+          {
+            "title": "CLMB financial ratios (TipRanks)",
+            "url": "https://www.tipranks.com/stocks/clmb/financials/ratios"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-14",
+            "title": "Why Claude picked it",
+            "body": "A small New Jersey company that earns about $18–21 on every $100 it has tied up in the business, has no debt, and grew profit 69% last quarter while buying small rivals in France and Greece. It clearly misses one default filter: insiders own only about 4% (the filter wants 10%+). And after nearly tripling from its low this year, it is no longer cheap.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
