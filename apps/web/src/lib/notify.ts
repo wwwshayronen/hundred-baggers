@@ -1,3 +1,4 @@
+import { morningNote, type MorningDive, type MorningInput, type MorningKind, type MorningTip, type Report, type TipRequest } from '@hb/shared';
 import type { PushState } from './push.ts';
 
 /*
@@ -134,8 +135,24 @@ export function notifyStatus(state: PushState, platform: Platform, signedIn: boo
   }
 }
 
-/** What the 9:00 notification says — same wording as the server's messageFor(). */
-export function previewMessage(pick: { ticker: string; fitScore: number; oneLiner: string } | null): { title: string; body: string } {
-  if (!pick) return { title: 'Today’s pick: ABCD · fit 7.5/10', body: 'One line on what the company does and why it could grow.' };
-  return { title: `Today’s pick: ${pick.ticker} · fit ${pick.fitScore}/10`, body: pick.oneLiner };
+/**
+ * What the 9:00 notification says, built by the same `morningNote` the server's 9:00 job uses — so Setup shows
+ * your own note: an answer to your question, a tip Claude looked into, a deep dive, or the pick.
+ * Mirrors the server's feed: while you've asked Claude to keep researching a stock there's no new pick for you.
+ */
+export function previewMessage(
+  today: { report: MorningInput['pick'] | null; deepDives: Pick<Report, 'id' | 'ticker' | 'chapters' | 'question'>[] } | null,
+  tips: Pick<TipRequest, 'key' | 'query' | 'answer' | 'seenAt'>[] = [],
+): { title: string; body: string; kind: MorningKind | 'example' } {
+  const dives: MorningDive[] = (today?.deepDives ?? []).flatMap((r) => {
+    const chapter = r.chapters[r.chapters.length - 1];
+    return chapter && chapter.day > 1 ? [{ reportId: r.id, ticker: r.ticker, chapter, ...(r.question ? { asked: r.question } : {}) }] : [];
+  });
+  const unread: MorningTip[] = tips.flatMap((t) => (t.answer && !t.seenAt
+    ? [{ key: t.key, query: t.query, name: t.answer.name, ticker: t.answer.ticker, verdict: t.answer.verdict }]
+    : []));
+  const pick = today?.report && !today.deepDives.length ? today.report : undefined;
+  const note = morningNote({ ...(pick ? { pick } : {}), dives, tips: unread });
+  if (note) return { title: note.title, body: note.body, kind: note.kind };
+  return { title: 'Today’s pick: ABCD · fit 7.5/10', body: 'One line on what the company does and why it could grow.', kind: 'example' };
 }

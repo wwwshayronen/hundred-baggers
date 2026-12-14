@@ -1,5 +1,65 @@
 # Week of 2026-12-04 — feature plan
 
+## Feature 8 (in progress): "Mornings about you" — a 9:00 note that leads with what's yours
+
+### Problem & job to be done
+*"I asked Claude a question / about a tip. Tell me when the answer is in — I won't think to go and look."* Three
+features this week end with Claude answering *you* overnight (Ask Claude, the tip check, deep dives on stocks you
+follow), but the only signal is the 9:00 push, and it always said *Today's pick: XYZ*. The answer you were waiting for
+sat unseen until you happened to open the right screen.
+
+### Evidence from the current app
+- `apps/server/src/jobs/scheduler.ts` built every push from the shared pick (or "Deep dive day N: TICKER") and opened
+  `#/today` — never "your question was answered", never a tip answer (a tip answer alone sent nothing at all).
+- Setup's preview always showed the pick, so people couldn't see the notification was about them.
+- Today's cards (answered question, *Claude answered your tip*) prove the moments exist; they just don't reach a
+  closed app.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **Mornings about you — personal 9:00 note + choices of what to hear about** | 7 | 2 | 0.6 | 3 | **2.8** |
+| "What you paid" — track amounts and value (prices only as fresh as the research: misleading) | 6 | 2 | 0.4 | 4 | 1.2 |
+| "What to watch next" — results dates per stock (needs new research fields + pipeline) | 6 | 1.5 | 0.5 | 4 | 1.1 |
+| "Your file on a stock" — one timeline of research, dives, calls, look-backs (overlaps History/report) | 5 | 1 | 0.6 | 3 | 1.0 |
+
+### The experience
+1. **The note** (shared `morningNote`, used by the server and by Setup's preview so they never disagree): one a day,
+   headline = the most personal thing ready — (1) *Claude answered your question on NWND* + the dive's short answer,
+   (2) *Claude looked into Zephyr Hydrogen for you* + the verdict in plain words, (3) *Deep dive day 3: TIDE*,
+   (4) *Today's pick*. Everything else rides along on one line (*Also: a tip answer on Acme · today's pick, KITS.*).
+   Tapping opens the exact place (`#/report/<id>/dives`, `#/tips/<key>`, Today). Bodies ≤ ~150 characters.
+2. **Setup → Morning notification**: the preview is your own note; *It leads with what's yours* lists the four steps
+   with this morning's one highlighted.
+3. **Choices (M2)**: *What should it tell you about?* — everything / only things about my stocks and questions (no
+   pick-only mornings) / a weekly summary instead (Sunday 9:00) — saved on `users/{uid}` (no rules change), respected
+   by the 9:00 job; Today's "notifications off" nudge offers the quieter choice instead of only on/off.
+4. States: no data yet → example note; push blocked / unsupported → existing fix-it steps; a user whose data fails
+   to load is skipped with a log line instead of stopping everyone's 9:00 push.
+
+### Success signal
+- Opens from the 9:00 push rise ≥ 20% for people with an open question or tip; ≥ 50% of answered questions/tips are
+  opened within a day (today: only when people happen to visit).
+- Fewer people turn notifications off; of those offered *only my stocks*, most pick it over off.
+
+### Milestones (one run each)
+- [x] M1 — Shared `morningNote` (order, also-line, deep links, short bodies, never advice) + tests; the 9:00 job reads
+      each user's dives, questions and unread tip answers (last 24h) and sends it; per-user failures no longer stop
+      the run; Setup preview built from the same function with the "what comes first" list; smoke.
+- [ ] M2 — Choices: what to hear about (everything / only mine / weekly summary), saved to the account, used by the
+      9:00 job; Setup control; Today's notifications-off card offers the quieter option.
+- [ ] M3 — The weekly summary itself (Sunday): your week in a few lines — answers, look-backs due, lessons — and a
+      "since your last visit" strip on Today so a tap from the note lands on what's new.
+- [ ] M4 — Polish: copy review (never advice), a11y, motion, final shots.
+
+### Non-goals
+More than one push a day; price alerts (no live prices); email; a per-user notification time (later).
+
+### References
+Mobbin still needs a paid plan, so from known patterns: Robinhood / Public notification settings (grouped by what
+it's about, plain choices), Duolingo's reminder that names *your* streak, Apple's notification summary (one digest
+instead of many pings), Monzo's "what you'd like to hear about".
+
 ## Feature 7 (done): "Look back on your calls" — would you make the same call today?
 
 ### Problem & job to be done
@@ -481,3 +541,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-13 — Feature 7 M2: Today's *Look back on your calls* card (only with calls ready; rests 2 weeks after a look-back or *Not now*; names the first 3 calls), a line on My 10's *How your 10 look* (stocks you own that are due, or your last look-back), *Looked back today · still holds* on History rows and your note for future you on the report's call; `offerLookBack` / `lookBackCard` / `reviewFor` / `holdingsLookRow` + 5 tests; smoke steps. Next: M3 — your notes for future you, used on Learn and at the next decision.
 - 2026-12-13 — Feature 7 M3: your notes, used. Learn gets *Your rules from experience* (every line you left for future you, newest first, with where it came from — *KORA · a wait that still holds · today*; *Show all*; *Patterns in your calls* read from your own written reasons — *Most of your passes come down to debt · Both passes you wrote a reason for mention it* — and, after 3+ look-backs, *You changed your mind on 2 of 3 buys* / *You'd make 3 of your 4 calls again*; framed as what you weigh, never a grade; hidden until you've made a call; the next look-back one tap away). The notes come back at the next decision of the same kind: *You told future you* in the Add sheet (buys), the Watchlist / Pass sheet (waits and passes) and the sell check's think step (buys and sells), up to 2, a note on this same stock first (*Your note on TIDE*), then same-kind calls, then changed minds; *See all n notes* opens Learn at the card (`#/learn/your-rules`). Pure `futureNotes` / `notesFor` / `noteSource` / `reasonThemes` / `callPatterns` + 7 tests; demo: ALPN's pass is dated and a new pass (BRIK) so the debt pattern shows. Smoke: Learn card (notes, source, pattern, look-back link, 320px), Pass sheet note order, sell check leads with the note on TIDE. No rules change. Next: M4 polish (copy review, a11y, motion, final shots).
 - 2026-12-14 — Feature 7 M4 (feature complete): following the one next step (*Thinking of selling? Take the calm check*, *Open TIDE's research*, *Check MRLN's story*) now saves your answer and note first — before, leaving that way threw the answer away and the call stayed due — with *Your answer is saved first.* under the link; Esc in the note field only leaves the field instead of closing the look-back and losing the half-written line; copy review against "never advice": the summary no longer promises *finding out before the market tells you* (now *you notice when your reasons change, not only when the price does*), "still holds" on a buy no longer says *owning a 100-bagger mostly means not selling it* (now that many of the biggest winners fell by half along the way), *Holding up isn't the same as being right*, and the 'you'd make them again' pattern says *Steady so far* instead of implying your reasons were right; Today's card says *the same call* for one call; the done screen no longer repeats the answer twice (each row: what you did and when + one chip) and note sources sit on their own line; the follow-up and the note field fade in (200ms, off with reduced motion). 2 new tests (no follow-up or summary for any kind × answer reads as advice or a price call) + smoke (Esc keeps the note, the next step saves the answer: History goes 4 → 3 ready). Mobbin still needs a paid plan. Next: pick the week's next feature.
+- 2026-12-14 — Feature 8 "Mornings about you" M1: shared `morningNote` + 12 tests (your answered question → a tip answer → other dives → the pick; one *Also:* line; deep links to the dive / the tip's answer; ≤150-char bodies; no advice words); the 9:00 job (`morningInput` in `scheduler.ts`) reads each user's dives with the question they asked and unread tip answers from the last 24h — a tip answer alone now sends a note — and one user's failure no longer stops everyone's push; Setup's preview is your own note, with *It leads with what's yours* (this morning's step highlighted). No rules change. Mobbin still needs a paid plan. Next: M2 choices of what to hear about.

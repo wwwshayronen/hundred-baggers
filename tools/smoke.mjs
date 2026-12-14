@@ -820,7 +820,18 @@ await page.screenshot({ path: `${out}/history-reasons.png` });
 await page.goto(`${url}/#/setup`);
 const notify = page.locator('#notify');
 await notify.getByRole('heading', { name: 'Morning notification' }).waitFor();
-await notify.getByText('Today’s pick: NWND · fit 7.4/10').waitFor();
+// The preview is your own note (morningNote): its headline and the highlighted step of "what comes first" agree.
+await notify.getByRole('list', { name: /most personal first/ }).waitFor();
+{
+  const title = (await notify.locator('.notify-preview-title').innerText()).trim();
+  const current = (await notify.locator('.notify-order li[aria-current]').innerText().catch(() => '')).trim();
+  const expect = /^Claude answered your question/.test(title) ? 'question you asked'
+    : /^Claude looked into/.test(title) ? 'tip you asked'
+      : /^Deep dive day/.test(title) ? 'deep dive' : /^Today’s pick/.test(title) ? 'new pick' : null;
+  if (!expect) errors.push(`notification preview has an unknown headline: ${title}`);
+  else if (!current.includes(expect)) errors.push(`notification preview "${title}" highlights "${current}"`);
+  if ((await notify.locator('.notify-order li').count()) !== 4) errors.push('notification order list should have 4 steps');
+}
 await notify.locator('.notify-status').waitFor();
 const notifyLabel = (await notify.locator('.notify-status').innerText()).trim();
 const hideFixedNotify = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });

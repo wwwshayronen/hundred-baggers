@@ -48,8 +48,27 @@ describe('morning notification help', () => {
   });
 
   it('previews the same words the server sends', () => {
-    expect(previewMessage({ ticker: 'NWND', fitScore: 7.4, oneLiner: 'Route software.' }))
-      .toEqual({ title: 'Today’s pick: NWND · fit 7.4/10', body: 'Route software.' });
-    expect(previewMessage(null).title).toMatch(/^Today’s pick:/);
+    const pick = { id: 'n', ticker: 'NWND', fitScore: 7.4, oneLiner: 'Route software.' };
+    expect(previewMessage({ report: pick, deepDives: [] }))
+      .toEqual({ title: 'Today’s pick: NWND · fit 7.4/10', body: 'Route software.', kind: 'pick' });
+    expect(previewMessage(null).kind).toBe('example');
+  });
+
+  it('previews your own note first: an answered question, then an unread tip answer', () => {
+    const pick = { id: 'k', ticker: 'KITS', fitScore: 7, oneLiner: 'Glasses.' };
+    const dive = {
+      id: 'nwnd', ticker: 'NWND', question: 'moat' as const,
+      chapters: [
+        { day: 1, date: '2026-12-01', title: 'Pick', body: '', findings: [], scoreChange: 0 },
+        { day: 2, date: '2026-12-02', title: 'Moat', body: '', findings: [], scoreChange: 0, angle: 'moat' as const, answer: 'Hard to copy.' },
+      ],
+    };
+    const tip = { key: 'acme', query: 'Acme', answer: { verdict: 'not-a-fit' as const, answer: 'No.', name: 'Acme Co', date: '2026-12-02' } };
+    const q = previewMessage({ report: pick, deepDives: [dive] }, [tip]);
+    expect(q.title).toBe('Claude answered your question on NWND');
+    expect(q.body).toContain('Also: a tip answer on Acme Co.');
+    expect(q.body).not.toContain('KITS'); // no new pick while you're researching a stock — like the server
+    expect(previewMessage({ report: pick, deepDives: [] }, [tip]).kind).toBe('tip');
+    expect(previewMessage({ report: pick, deepDives: [] }, [{ ...tip, seenAt: '2026-12-02T10:00:00Z' }]).kind).toBe('pick');
   });
 });

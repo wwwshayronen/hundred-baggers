@@ -6,6 +6,14 @@ import { disablePush, enablePush, pushState, type PushState } from '../../lib/pu
 import { Icon } from '../../ui/Icon.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 
+/** The order the 9:00 note picks its headline in — same as `morningNote`. */
+const MORNING_ORDER = [
+  { kind: 'question', label: 'Claude’s answer to a question you asked' },
+  { kind: 'tip', label: 'A tip you asked Claude about' },
+  { kind: 'dive', label: 'A new deep dive on a stock you follow' },
+  { kind: 'pick', label: 'Today’s new pick' },
+] as const;
+
 /**
  * Setup → Morning notification: is it on for this device, when it really arrives where you live,
  * what it will say, and — when it's blocked or needs the home screen — exactly how to fix it.
@@ -18,13 +26,14 @@ export function NotifyCard() {
   const [state, setState] = useState<PushState | null>(null);
   const [busy, setBusy] = useState(false);
   const { data } = useResource('today', api.today);
+  const { data: tips } = useResource('tips', api.tips);
 
   const check = useCallback(() => pushState().then(setState).catch(() => setState('unsupported')), []);
   useEffect(() => void check(), [check]);
 
   const platform = platformOf(navigator.userAgent, navigator.maxTouchPoints, navigator.platform);
   const time = useMemo(() => localNotifyTime(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone), []);
-  const preview = previewMessage(data?.report ?? null);
+  const preview = previewMessage(data ?? null, tips ?? []);
   const status = state ? notifyStatus(state, platform, signedIn) : null;
 
   const run = async (work: () => Promise<void>) => {
@@ -67,10 +76,23 @@ export function NotifyCard() {
           <div className="notify-preview-body">{preview.body}</div>
         </div>
       </figure>
-      <p className="notify-note">
-        One a day, nothing else. If there’s no new pick for you, it tells you about Claude’s latest deep dive on a stock you
-        asked about. No new research means no notification. Tapping it opens Today.
-      </p>
+      <div className="stack" style={{ gap: 8 }}>
+        <p className="notify-lead">
+          One a day, and it leads with what’s yours:
+        </p>
+        <ol className="notify-order" aria-label="What the notification tells you about, most personal first">
+          {MORNING_ORDER.map((o) => (
+            <li key={o.kind} aria-current={o.kind === preview.kind ? 'true' : undefined}>
+              <span>{o.label}</span>
+              {o.kind === preview.kind && <span className="notify-order-now">This morning</span>}
+            </li>
+          ))}
+        </ol>
+        <p className="notify-note">
+          Anything else that’s ready rides along on one “Also:” line. Tapping opens that answer. No new research for you
+          means no notification.
+        </p>
+      </div>
 
       {status && (
         <div className="notify-state stack" style={{ gap: 12 }}>
