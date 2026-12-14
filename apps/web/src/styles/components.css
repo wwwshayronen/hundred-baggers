@@ -1109,12 +1109,15 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .lookback-detail { display: block; font-size: 13px; margin-top: 3px; }
 .lookback-ask .lesson-options { margin-top: 10px; }
 .lookback-follow { margin-top: 12px; }
+.lookback-follow, .lookback-lesson { animation: lesson-fade 200ms ease-out; }
+.lookback-next-hint { display: block; font-size: 12px; margin-top: -4px; }
+@media (prefers-reduced-motion: reduce) { .lookback-follow, .lookback-lesson { animation: none; } }
 .lookback-follow b { color: inherit; }
 .lookback-next { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-top: 4px; font-size: 14px; font-weight: 600; color: inherit; }
 .lookback-lesson .input { margin-top: 6px; }
 .lookback-empty-icon { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
 .lookback-lessons { list-style: none; padding: 0; display: grid; gap: 8px; margin-top: 8px; font-size: 15px; line-height: 1.45; font-style: italic; }
-.lookback-lessons .faint { font-style: normal; font-size: 13px; }
+.lookback-lessons .faint { display: block; font-style: normal; font-size: 13px; margin-top: 2px; }
 .lookback-nextline { font-size: 13px; }
 .lookback .lesson-actions .btn.block { flex: 1; }
 

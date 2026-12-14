@@ -171,11 +171,11 @@ export interface Follow {
 export function followUp(c: Pick<PastCall, 'kind' | 'ticker' | 'reason' | 'slot'>, v: LookVerdict): Follow {
   if (v === 'same') {
     return c.kind === 'added'
-      ? { tone: 'good', title: 'Your reason still holds', body: 'That’s what lets you sit through the drops. Owning a 100-bagger mostly means not selling it.' }
+      ? { tone: 'good', title: 'Your reason still holds', body: 'A reason that still holds is what helps people sit through drops — many of the biggest winners fell by half along the way.' }
       : c.kind === 'passed'
         ? { tone: 'good', title: 'Still a no', body: 'Saying no to most ideas is part of the method — real 100-baggers are rare, and your 10 slots are worth waiting for.' }
         : c.kind === 'sold'
-          ? { tone: 'good', title: 'You stand by the sale', body: 'Selling because the story changed — not because the price moved — is a call worth repeating.' }
+          ? { tone: 'good', title: 'You stand by the sale', body: 'Selling because the story changed — not because the price moved — is the kind of reason worth trusting again.' }
           : { tone: 'good', title: 'Still worth the wait', body: 'Waiting for the thing you named is patient, not lazy. Check again when it happens.' };
   }
   if (v === 'different') {
@@ -286,8 +286,8 @@ export function roundSummary(done: readonly LookReview[]): { title: string; body
     unsure ? `${unsure} you’re not sure about` : '',
   ].filter(Boolean);
   const counts = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0]!;
-  if (diff) return { title, body: `${counts[0]!.toUpperCase()}${counts.slice(1)}. That’s the point of looking back: finding out before the market tells you.` };
-  if (same === n) return { title, body: 'You’d make every one of them again. Reasons that hold up are the ones worth trusting next time.' };
+  if (diff) return { title, body: `${counts[0]!.toUpperCase()}${counts.slice(1)}. That’s the point of looking back: you notice when your reasons change, not only when the price does.` };
+  if (same === n) return { title, body: 'You’d make every one of them again. Holding up isn’t the same as being right — but it means you knew why you decided.' };
   return { title, body: `${counts[0]!.toUpperCase()}${counts.slice(1)}. Not sure is honest — the research is one tap away whenever you want to settle it.` };
 }
 
@@ -478,7 +478,7 @@ export function callPatterns(calls: readonly PastCall[], log: LookBackLog): Call
     if (changed) {
       out.push({ id: 'changed', text: `You changed your mind on ${changed.diff} of ${changed.total} ${changed.noun}`, detail: 'Worth asking what those calls had in common — that’s a rule waiting to be written.' });
     } else if (same * 4 >= reviews.length * 3) {
-      out.push({ id: 'holds', text: `You’d make ${same} of your ${reviews.length} calls again`, detail: 'Your reasons have been holding up when you look back. Keep writing them down.' });
+      out.push({ id: 'holds', text: `You’d make ${same} of your ${reviews.length} calls again`, detail: 'Steady so far. Keep writing your reasons down so each look-back has something to check.' });
     }
   }
   return out;

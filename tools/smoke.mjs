@@ -1621,6 +1621,12 @@ if (notifyLabel === 'Blocked') {
   if ((await sellLink.getAttribute('href').catch(() => '')) !== '#/sell/1') errors.push('lookback: "different" on a holding does not offer the sell check');
   await page.getByLabel(/A line for future you/).fill('I liked the moat story more than the numbers');
   await page.waitForTimeout(300);
+  // M4 — Esc in the note field only leaves the field; the half-written line stays
+  await page.getByLabel(/A line for future you/).press('Escape');
+  await page.waitForTimeout(150);
+  if (!(await page.getByRole('heading', { name: 'You added TIDE to your 10', level: 1 }).count())) errors.push('lookback: Esc in the note field left the look-back');
+  if ((await page.getByLabel(/A line for future you/).inputValue().catch(() => '')) !== 'I liked the moat story more than the numbers') errors.push('lookback: Esc in the note field lost the note');
+  if (!(await page.getByText('Your answer is saved first.').count())) errors.push('lookback: next step does not say the answer is saved first');
   await page.screenshot({ path: `${out}/lookback-call.png`, fullPage: true });
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.waitForTimeout(200);
@@ -1681,6 +1687,15 @@ if (notifyLabel === 'Blocked') {
   await page.getByRole('heading', { name: 'Today’s pick' }).waitFor({ timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(800);
   if (await page.locator('section[aria-labelledby="lookback-card-title"]').count()) errors.push('lookback: Today card still shown right after a look-back');
+
+  // M4 — following the one next step saves your answer first (the call is no longer due)
+  await page.goto(`${url}/#/lookback`);
+  await page.getByRole('button', { name: 'Start the look-back' }).click().catch(() => errors.push('lookback: second round has no start'));
+  await page.getByRole('radio', { name: 'Not sure' }).click().catch(() => errors.push('lookback: second round has no answers'));
+  await page.locator('.lookback-next').click().catch(() => errors.push('lookback: second round has no next step'));
+  await page.waitForFunction(() => !location.hash.startsWith('#/lookback'), null, { timeout: 5000 }).catch(() => errors.push('lookback: next step did not leave the look-back'));
+  await page.goto(`${url}/#/history`);
+  await page.getByRole('link', { name: /^Look back on your calls/ }).getByText('3 ready').waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: following the next step did not save the answer'));
 
   // M3 — your notes, used: "Your rules from experience" on Learn, and the notes come back at the next decision
   await page.goto(`${url}/#/learn`);

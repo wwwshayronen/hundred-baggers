@@ -48,7 +48,13 @@ function LookBackRound({ onAgain }: { onAgain: () => void }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') goBack(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      // Esc in the note field only leaves the field, so a half-written line isn't thrown away with the screen.
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) { t.blur(); return; }
+      goBack();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
@@ -189,7 +195,8 @@ function CallStep({ call, index, total, holding, headingRef, onSaved }: {
   const follow = verdict ? followUp(call, verdict) : null;
   const last = index === total - 1;
 
-  const save = async () => {
+  /** Saves the answer; then either moves to the next call or, when following the one next step, goes there. */
+  const save = async (then?: Route) => {
     if (!verdict || saving) return;
     setSaving(true);
     setFailed(false);
@@ -197,7 +204,8 @@ function CallStep({ call, index, total, holding, headingRef, onSaved }: {
     try {
       await api.saveLookBack(withReview({ reviews: {} }, r));
       invalidate('lookback');
-      onSaved(r);
+      if (then) navigate(then);
+      else onSaved(r);
     } catch {
       setFailed(true);
       setSaving(false);
@@ -254,9 +262,18 @@ function CallStep({ call, index, total, holding, headingRef, onSaved }: {
                 <b>{follow.title}</b>
                 <p>{follow.body}</p>
                 {follow.next && (
-                  <a className="lookback-next" href={href(nextRoute(follow.next.to, call))}>
-                    {follow.next.label} <Icon name="chevron" size={14} />
-                  </a>
+                  <>
+                    <a className="lookback-next" href={href(nextRoute(follow.next.to, call))} aria-describedby="lb-next-hint"
+                      onClick={(e) => {
+                        // Following the next step keeps your answer: save it first, then go.
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                        e.preventDefault();
+                        void save(nextRoute(follow.next!.to, call));
+                      }}>
+                      {follow.next.label} <Icon name="chevron" size={14} />
+                    </a>
+                    <span id="lb-next-hint" className="faint lookback-next-hint">Your answer is saved first.</span>
+                  </>
                 )}
               </div>
             )}
@@ -300,7 +317,7 @@ function Done({ done, left, headingRef, onAgain }: { done: LookReview[]; left: n
               <span className="avatar">{r.ticker.slice(0, 4)}</span>
               <span style={{ flex: 1, minWidth: 0 }}>
                 <b>{r.ticker}</b>
-                <span className="faint">{verdictLabel(r.verdict, r.kind)}</span>
+                <span className="faint">{KIND_LABEL[r.kind]} {agoText(r.callAt)}</span>
               </span>
               <span className={`chip ${r.verdict === 'same' ? 'good' : r.verdict === 'different' ? 'ok' : ''}`}>
                 {r.verdict === 'same' ? 'Holds' : r.verdict === 'different' ? 'Changed' : 'Not sure'}
@@ -312,7 +329,7 @@ function Done({ done, left, headingRef, onAgain }: { done: LookReview[]; left: n
           <section aria-labelledby="lb-lessons">
             <h2 id="lb-lessons" className="label-s">Notes for future you</h2>
             <ul className="lookback-lessons">
-              {lessons.map((r) => <li key={r.id}>“{r.lesson}” <span className="faint">— {r.ticker}</span></li>)}
+              {lessons.map((r) => <li key={r.id}>“{r.lesson}”<span className="faint">{r.ticker} · {KIND_LABEL[r.kind].toLowerCase()}</span></li>)}
             </ul>
           </section>
         )}

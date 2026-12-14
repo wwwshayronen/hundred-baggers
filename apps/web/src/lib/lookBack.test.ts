@@ -274,3 +274,23 @@ describe('your notes, used (M3)', () => {
     expect(callPatterns(pastCalls(demoHistory, demoPortfolio), emptyLog()).map((p) => p.text)).toEqual(['Most of your passes come down to debt']);
   });
 });
+
+describe('copy never reads as advice or a price call (M4)', () => {
+  const ADVICE = /\b(you should|must (buy|sell)|buy now|sell now|will (go up|rise|win)|guarantee\w*|before the market|beat the market)\b/i;
+  const kinds = ['added', 'watchlist', 'passed', 'sold'] as const;
+  const verdicts = ['same', 'different', 'unsure'] as const;
+
+  it('every follow-up, for every kind of call and answer', () => {
+    for (const kind of kinds) for (const v of verdicts) {
+      const f = followUp({ kind, ticker: 'TIDE', reason: 'x', slot: kind === 'added' ? 1 : undefined }, v);
+      expect(`${f.title} ${f.body} ${f.next?.label ?? ''}`).not.toMatch(ADVICE);
+    }
+  });
+
+  it('every round summary', () => {
+    const r = (verdict: (typeof verdicts)[number]) => review({ id: verdict, ticker: 'T', name: 'T', kind: 'added', at: now.toISOString() } as PastCall, verdict, '', now);
+    for (const set of [[r('same')], [r('different')], [r('unsure')], [r('same'), r('unsure')], [r('same'), r('different'), r('unsure')]]) {
+      expect(Object.values(roundSummary(set)).join(' ')).not.toMatch(ADVICE);
+    }
+  });
+});

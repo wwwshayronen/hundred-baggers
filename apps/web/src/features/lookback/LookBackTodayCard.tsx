@@ -23,7 +23,7 @@ export function LookBackTodayCard() {
         <span className="next-lesson-icon" aria-hidden="true"><Icon name="calendar" size={20} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div className="eyebrow" style={{ color: 'var(--accent)' }}>Look back on your calls</div>
-          <h2 id="lookback-card-title" className="title-m" style={{ marginTop: 2 }}>Would you make the same calls today?</h2>
+          <h2 id="lookback-card-title" className="title-m" style={{ marginTop: 2 }}>{look.due.length === 1 ? 'Would you make the same call today?' : 'Would you make the same calls today?'}</h2>
           <p className="muted" style={{ fontSize: 13, marginTop: 2 }}>{body}</p>
         </div>
       </div>
