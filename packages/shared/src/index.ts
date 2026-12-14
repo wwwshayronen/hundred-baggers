@@ -293,3 +293,4 @@ export function normalizeSettings(s: Partial<ResearchSettings>): ResearchSetting
 
 export * from './tips.ts';
 export * from './morning.ts';
+export * from './week.ts';

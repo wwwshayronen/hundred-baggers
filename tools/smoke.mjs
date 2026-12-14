@@ -843,7 +843,7 @@ await notify.screenshot({ path: `${out}/notify-card.png` });
   const group = notify.getByRole('radiogroup', { name: 'What should it tell you about?' });
   await group.waitFor();
   const n = await group.getByRole('radio').count();
-  if (n !== 2) errors.push(`notification choice should offer 2 options while the weekly summary is off (got ${n})`);
+  if (n !== 3) errors.push(`notification choice should offer 3 options (got ${n})`);
   if ((await group.getByRole('radio', { name: /^Everything/ }).getAttribute('aria-checked')) !== 'true') errors.push('notification choice should start on Everything');
   await group.getByRole('radio', { name: /^Only what’s mine/ }).click();
   await page.waitForTimeout(500);
@@ -863,6 +863,22 @@ await notify.screenshot({ path: `${out}/notify-card.png` });
   await page.keyboard.press('ArrowUp');
   await page.waitForTimeout(500);
   if ((await group.getByRole('radio', { name: /^Everything/ }).getAttribute('aria-checked')) !== 'true') errors.push('ArrowUp did not move the notification choice back to Everything');
+  // Once a week: the preview is your own week in a Sunday note, with what it sums up.
+  await group.getByRole('radio', { name: /^Once a week/ }).click();
+  await page.waitForTimeout(500);
+  if ((await group.getByRole('radio', { name: /^Once a week/ }).getAttribute('aria-checked')) !== 'true') errors.push('choosing "Once a week" did not stick');
+  const weekTitle = (await notify.locator('.notify-preview-title').innerText()).trim();
+  if (!/^Your week: /.test(weekTitle)) errors.push(`weekly preview should be the week's summary (got ${weekTitle})`);
+  if ((await notify.getByRole('list', { name: /Sunday note sums up/ }).locator('li').count()) !== 5) errors.push('weekly list should name the 5 things it sums up');
+  if (!(await notify.locator('.notify-order li.on').count())) errors.push('weekly list should mark what happened this week');
+  const weekBody = (await notify.locator('.notify-preview-body').innerText()).trim();
+  if (weekBody.length > 150) errors.push(`weekly preview body too long (${weekBody.length})`);
+  await page.locator('.toast').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+  await notify.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await notify.screenshot({ path: `${out}/notify-weekly.png` });
+  await group.getByRole('radio', { name: /^Everything/ }).click();
+  await page.waitForTimeout(500);
 }
 await hideFixedNotify.evaluate((el) => el.remove());
 if (notifyLabel === 'Blocked') {

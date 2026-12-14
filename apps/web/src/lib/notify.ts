@@ -1,4 +1,7 @@
-import { WEEKLY_DAY, morningNoteFor, type MorningChoice, type MorningDive, type MorningInput, type MorningKind, type MorningTip, type Report, type TipRequest } from '@hb/shared';
+import {
+  WEEKLY_DAY, morningNoteFor, weekInput, weeklyNote, type MorningChoice, type MorningDive, type MorningInput, type MorningKind,
+  type MorningTip, type Report, type TipRequest, type WeekInput,
+} from '@hb/shared';
 import type { PushState } from './push.ts';
 
 /*
@@ -68,6 +71,12 @@ export function localNotifyTime(now: Date, userTz: string): LocalTime {
     ? 'Every morning at 9:00, when the day’s research is ready.'
     : `Every day at 9:00 Israel time — that’s ${time}${when} where you are.`;
   return { time, dayShift, same, line };
+}
+
+/** The "when" line for your choice: a weekly note comes on Sundays only. */
+export function whenLine(t: LocalTime, choice: MorningChoice): string {
+  if (choice !== 'weekly') return t.line;
+  return t.same ? 'Sundays at 9:00, with your week.' : t.line.replace(/^Every day/, 'Sundays').replace(/ the (evening before|next day)/, (m) => (m.includes('evening') ? ' on Saturday evening' : ' on Monday'));
 }
 
 export type Tone = 'good' | 'ok' | 'bad' | 'muted';
@@ -150,12 +159,36 @@ export interface MorningPreview {
 
 const EXAMPLE_PICK = { title: 'Today’s pick: ABCD · fit 7.5/10', body: 'One line on what the company does and why it could grow.' };
 const EXAMPLE_MINE = { title: 'Claude answered your question on ABCD', body: 'The short answer, in a sentence or two. Tap to read the deep dive.' };
+const EXAMPLE_WEEK = { title: 'Your week: your question on ABCD answered', body: 'Also: 2 calls to look back on · 5 new picks (ABCD, EFGH and 3 more).' };
+
+/**
+ * Your last 7 days as the app sees them — for the Sunday note's preview. Same sorting as the server (`weekInput`):
+ * stocks you're researching (with your question), your tips, the week's picks and look-backs ready now.
+ */
+export function weekFromApp(o: {
+  deepDives?: readonly Pick<Report, 'id' | 'ticker' | 'chapters' | 'question'>[];
+  tips?: readonly Pick<TipRequest, 'key' | 'query' | 'answer' | 'answeredAt'>[];
+  reports?: readonly { id: string; ticker: string; createdAt: string }[];
+  lookBacks?: number;
+  now?: Date;
+}): WeekInput {
+  return weekInput({
+    followed: (o.deepDives ?? []).map((r) => ({ reportId: r.id, ticker: r.ticker, chapters: r.chapters, ...(r.question ? { asked: r.question } : {}) })),
+    tips: (o.tips ?? []).flatMap((t) => (t.answer
+      ? [{ key: t.key, query: t.query, name: t.answer.name, ticker: t.answer.ticker, verdict: t.answer.verdict, answeredAt: t.answeredAt }]
+      : [])),
+    picks: o.reports ?? [],
+    lookBacks: o.lookBacks ?? 0,
+    now: o.now,
+  });
+}
 
 export function previewMessage(
   today: { report: MorningInput['pick'] | null; deepDives: Pick<Report, 'id' | 'ticker' | 'chapters' | 'question'>[] } | null,
   tips: Pick<TipRequest, 'key' | 'query' | 'answer' | 'seenAt'>[] = [],
   choice: MorningChoice = 'all',
   weekday: number = WEEKLY_DAY,
+  week?: WeekInput,
 ): MorningPreview {
   const dives: MorningDive[] = (today?.deepDives ?? []).flatMap((r) => {
     const chapter = r.chapters[r.chapters.length - 1];
@@ -166,9 +199,18 @@ export function previewMessage(
     : []));
   const pick = today?.report && !today.deepDives.length ? today.report : undefined;
   const input: MorningInput = { ...(pick ? { pick } : {}), dives, tips: unread };
-  if (choice === 'weekly' && weekday !== WEEKLY_DAY) {
-    const note = morningNoteFor(input, choice, WEEKLY_DAY);
-    return { ...(note ?? EXAMPLE_PICK), kind: note?.kind ?? 'example', quiet: 'You chose a weekly note, so nothing comes today. Next one: Sunday at 9:00.' };
+  if (choice === 'weekly') {
+    const note = week ? weeklyNote(week) : null;
+    const shown = note ? { title: note.title, body: note.body, kind: note.kind } : { ...EXAMPLE_WEEK, kind: 'example' as const };
+    if (weekday !== WEEKLY_DAY) {
+      return {
+        ...shown,
+        quiet: note
+          ? 'Nothing comes today — you chose one note a week. This is what Sunday’s would say right now.'
+          : 'Nothing comes today — you chose one note a week. It comes on Sunday at 9:00 when there’s something new.',
+      };
+    }
+    return note ? shown : { ...shown, quiet: 'Nothing new this week, so no note this Sunday.' };
   }
   const note = morningNoteFor(input, choice, weekday);
   if (note) return { title: note.title, body: note.body, kind: note.kind };
@@ -186,11 +228,8 @@ export function previewMessage(
 /** Weekday (0 = Sunday) of today's 9:00 note — the day in Israel, like the server. */
 export const notifyWeekday = (now: Date) => new Date(`${ymd(NOTIFY_TZ, now)}T12:00:00Z`).getUTCDay();
 
-/**
- * The weekly summary (Feature 8 M3) isn't written yet, so the "weekly" choice stays hidden until it is.
- * The server already honours it (Sunday only), so turning this on is all M3 needs on this screen.
- */
-export const WEEKLY_CHOICE_READY = false;
+/** "Once a week" is offered in Setup now that the Sunday summary (`weeklyNote`) exists. */
+export const WEEKLY_CHOICE_READY = true;
 
 export const MORNING_CHOICE_OPTIONS: { id: MorningChoice; label: string; hint: string; saved: string }[] = [
   {
@@ -205,8 +244,8 @@ export const MORNING_CHOICE_OPTIONS: { id: MorningChoice; label: string; hint: s
   },
   {
     id: 'weekly', label: 'Once a week',
-    hint: 'One note on Sunday at 9:00 with your week, instead of a daily one.',
-    saved: 'Saved — one note on Sundays',
+    hint: 'One note on Sunday at 9:00 that sums up your week: answers, tips, look-backs and new picks.',
+    saved: 'Saved — one note on Sundays with your week',
   },
 ];
 

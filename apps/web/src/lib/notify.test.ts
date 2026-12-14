@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { localNotifyTime, notifyInstant, notifyStatus, platformOf, previewMessage } from './notify.ts';
+import { localNotifyTime, notifyInstant, notifyStatus, platformOf, previewMessage, weekFromApp, whenLine } from './notify.ts';
 
 describe('morning notification help', () => {
   it('finds 9:00 Israel time in winter and summer', () => {
@@ -83,9 +83,31 @@ describe('morning notification help', () => {
     expect(yours.kind).toBe('tip');
     expect(yours.quiet).toBeUndefined();
     expect(yours.body).toContain('today’s pick, KITS'); // the pick may still ride along
-    const midweek = previewMessage({ report: pick, deepDives: [] }, [tip], 'weekly', 3);
-    expect(midweek.kind).toBe('tip');
-    expect(midweek.quiet).toMatch(/Sunday at 9:00/);
-    expect(previewMessage({ report: pick, deepDives: [] }, [tip], 'weekly', 0).quiet).toBeUndefined();
+    const week = weekFromApp({
+      tips: [{ ...tip, answeredAt: '2026-12-12T06:00:00Z' }],
+      reports: [{ id: 'k', ticker: 'KITS', createdAt: '2026-12-13T06:00:00Z' }],
+      now: new Date('2026-12-14T08:00:00Z'),
+    });
+    const midweek = previewMessage({ report: pick, deepDives: [] }, [tip], 'weekly', 3, week);
+    expect(midweek.kind).toBe('week');
+    expect(midweek.title).toBe('Your week: Claude looked into Acme Co');
+    expect(midweek.quiet).toMatch(/one note a week.*Sunday’s would say/);
+    const sunday = previewMessage({ report: pick, deepDives: [] }, [tip], 'weekly', 0, week);
+    expect(sunday.quiet).toBeUndefined();
+    expect(sunday.body).toBe('Also: a new pick, KITS.');
+    const empty = previewMessage(null, [], 'weekly', 0, weekFromApp({}));
+    expect(empty.kind).toBe('example');
+    expect(empty.quiet).toMatch(/Nothing new this week/);
+    expect(previewMessage(null, [], 'weekly', 2).quiet).toMatch(/Sunday at 9:00 when there’s something new/);
+  });
+
+  it('says Sundays for a weekly choice', () => {
+    const same = { time: '9:00', dayShift: 0, same: true, line: 'Every morning at 9:00, when the day’s research is ready.' };
+    expect(whenLine(same, 'all')).toBe(same.line);
+    expect(whenLine(same, 'weekly')).toBe('Sundays at 9:00, with your week.');
+    const ny = { time: '2:00', dayShift: 0, same: false, line: 'Every day at 9:00 Israel time — that’s 2:00 where you are.' };
+    expect(whenLine(ny, 'weekly')).toBe('Sundays at 9:00 Israel time — that’s 2:00 where you are.');
+    const la = { time: '23:00', dayShift: -1, same: false, line: 'Every day at 9:00 Israel time — that’s 23:00 the evening before where you are.' };
+    expect(whenLine(la, 'weekly')).toBe('Sundays at 9:00 Israel time — that’s 23:00 on Saturday evening where you are.');
   });
 });

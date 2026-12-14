@@ -1,6 +1,7 @@
 import type { Chapter, DigQuestion, Report } from './index.ts';
 import { answers } from './index.ts';
 import type { TipVerdict } from './tips.ts';
+import { weeklyNote, type WeekInput } from './week.ts';
 
 /*
  * The 9:00 morning note, about *you* first.
@@ -15,7 +16,8 @@ import type { TipVerdict } from './tips.ts';
  * by Setup's preview, so what you see there is what you'll get.
  */
 
-export type MorningKind = 'question' | 'tip' | 'dive' | 'pick';
+/** `week` is the Sunday summary for people who chose one note a week (see `weeklyNote`). */
+export type MorningKind = 'question' | 'tip' | 'dive' | 'pick' | 'week';
 
 export interface MorningDive {
   reportId: string;
@@ -179,10 +181,11 @@ export const sendsOn = (choice: MorningChoice, weekday: number) => choice !== 'w
 
 /**
  * The note for this person's choice, or null when their choice means no notification today.
- * `weekly` sends on Sunday only; until the weekly summary exists (Feature 8 M3) that Sunday note is the usual one.
+ * `weekly` sends on Sunday only: the week's summary (`weeklyNote`) when `week` is given, else the usual note.
  */
-export function morningNoteFor(input: MorningInput, choice: MorningChoice, weekday: number): MorningNote | null {
+export function morningNoteFor(input: MorningInput, choice: MorningChoice, weekday: number, week?: WeekInput): MorningNote | null {
   if (!sendsOn(choice, weekday)) return null;
+  if (choice === 'weekly' && week) return weeklyNote(week);
   const note = morningNote(input);
   if (choice === 'mine' && note?.kind === 'pick') return null;
   return note;

@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { MorningChoice } from '@hb/shared';
 import { api, invalidate, useDemo, useResource } from '../../api/index.ts';
 import { useAuth } from '../../firebase/auth.ts';
-import { localNotifyTime, morningChoiceOptions, notifyStatus, notifyWeekday, platformOf, previewMessage } from '../../lib/notify.ts';
+import { localNotifyTime, morningChoiceOptions, notifyStatus, notifyWeekday, platformOf, previewMessage, weekFromApp, whenLine } from '../../lib/notify.ts';
 import { disablePush, enablePush, pushState, type PushState } from '../../lib/push.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 import { useToast } from '../../ui/Toast.tsx';
+import { useLookBack } from '../lookback/useLookBack.ts';
 
 /** The order the 9:00 note picks its headline in — same as `morningNote`. */
 const MORNING_ORDER = [
@@ -14,6 +15,15 @@ const MORNING_ORDER = [
   { kind: 'tip', label: 'A tip you asked Claude about' },
   { kind: 'dive', label: 'A new deep dive on a stock you follow' },
   { kind: 'pick', label: 'Today’s new pick' },
+] as const;
+
+/** What the Sunday note sums up, in the same order as `weeklyNote`. */
+const WEEK_ORDER = [
+  { key: 'answered', label: 'Answers to questions you asked' },
+  { key: 'tips', label: 'Tips Claude looked into for you' },
+  { key: 'lookBacks', label: 'Calls ready to look back on' },
+  { key: 'dives', label: 'New deep dives on stocks you follow' },
+  { key: 'picks', label: 'The week’s new picks' },
 ] as const;
 
 /**
@@ -43,7 +53,12 @@ export function NotifyCard() {
 
   const platform = platformOf(navigator.userAgent, navigator.maxTouchPoints, navigator.platform);
   const time = useMemo(() => localNotifyTime(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone), []);
-  const preview = previewMessage(data ?? null, tips ?? [], choice, notifyWeekday(new Date()));
+  const { data: reports } = useResource('reports', api.reports);
+  const look = useLookBack();
+  const week = useMemo(() => weekFromApp({ deepDives: data?.deepDives, tips, reports, lookBacks: look?.due.length }),
+    [data, tips, reports, look]);
+  const weekHas = (k: (typeof WEEK_ORDER)[number]['key']) => (k === 'lookBacks' ? week.lookBacks > 0 : week[k].length > 0);
+  const preview = previewMessage(data ?? null, tips ?? [], choice, notifyWeekday(new Date()), week);
   const status = state ? notifyStatus(state, platform, signedIn) : null;
 
   const run = async (work: () => Promise<void>) => {
@@ -82,7 +97,7 @@ export function NotifyCard() {
         <span className="howbuy-icon"><Icon name="bell" size={16} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <h2 id="notify-title" className="title-m">Morning notification</h2>
-          <p className="muted notify-when">{time.line}</p>
+          <p className="muted notify-when">{whenLine(time, choice)}</p>
         </div>
         {status && (
           <span className={`chip notify-status ${status.tone === 'muted' ? '' : status.tone}`}>
@@ -103,24 +118,44 @@ export function NotifyCard() {
         <p className="notify-quiet" role="status"><Icon name="info" size={16} /><span>{preview.quiet}</span></p>
       )}
       <div className="stack" style={{ gap: 8 }}>
-        <p className="notify-lead">
-          One a day, and it leads with what’s yours:
-        </p>
-        <ol className="notify-order" aria-label="What the notification tells you about, most personal first">
-          {MORNING_ORDER.map((o) => {
-            const alsoOnly = o.kind === 'pick' && choice === 'mine';
-            return (
-              <li key={o.kind} aria-current={o.kind === preview.kind ? 'true' : undefined} className={alsoOnly ? 'also-only' : undefined}>
-                <span>{o.label}{alsoOnly && <span className="notify-order-sub"> — only on the “Also:” line</span>}</span>
-                {o.kind === preview.kind && <span className="notify-order-now">This morning</span>}
-              </li>
-            );
-          })}
-        </ol>
-        <p className="notify-note">
-          Anything else that’s ready rides along on one “Also:” line. Tapping opens that answer. No new research for you
-          means no notification.
-        </p>
+        {choice === 'weekly' ? (
+          <>
+            <p className="notify-lead">Once a week, on Sunday, it sums up your week:</p>
+            <ol className="notify-order" aria-label="What the Sunday note sums up, most personal first">
+              {WEEK_ORDER.map((o) => (
+                <li key={o.key} className={weekHas(o.key) ? 'on' : undefined}>
+                  <span>{o.label}</span>
+                  {weekHas(o.key) && <span className="notify-order-now">This week</span>}
+                </li>
+              ))}
+            </ol>
+            <p className="notify-note">
+              The most personal thing leads; the rest fits on one line. Tapping opens it. A week with nothing new means
+              no note.
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="notify-lead">
+              One a day, and it leads with what’s yours:
+            </p>
+            <ol className="notify-order" aria-label="What the notification tells you about, most personal first">
+              {MORNING_ORDER.map((o) => {
+                const alsoOnly = o.kind === 'pick' && choice === 'mine';
+                return (
+                  <li key={o.kind} aria-current={o.kind === preview.kind ? 'true' : undefined} className={alsoOnly ? 'also-only' : undefined}>
+                    <span>{o.label}{alsoOnly && <span className="notify-order-sub"> — only on the “Also:” line</span>}</span>
+                    {o.kind === preview.kind && <span className="notify-order-now">This morning</span>}
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="notify-note">
+              Anything else that’s ready rides along on one “Also:” line. Tapping opens that answer. No new research for you
+              means no notification.
+            </p>
+          </>
+        )}
       </div>
 
       {canChoose && (

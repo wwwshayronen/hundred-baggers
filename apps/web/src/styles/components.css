@@ -572,8 +572,8 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
   font-size: 13px; line-height: 1.35; color: var(--muted); counter-increment: morning; }
 .notify-order li::before { content: counter(morning); flex: none; width: 14px; font-size: 12px; font-weight: 700;
   font-variant-numeric: tabular-nums; color: var(--faint); }
-.notify-order li[aria-current] { background: var(--surface-3); color: var(--text); }
-.notify-order li[aria-current]::before { color: var(--accent); }
+.notify-order li[aria-current], .notify-order li.on { background: var(--surface-3); color: var(--text); }
+.notify-order li[aria-current]::before, .notify-order li.on::before { color: var(--accent); }
 .notify-order-now { margin-left: auto; flex: none; font-size: 11px; font-weight: 600; color: var(--accent); }
 .notify-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--faint); }
 .notify-state { padding-top: 14px; border-top: 1px solid var(--line); }

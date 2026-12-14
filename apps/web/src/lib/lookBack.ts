@@ -1,4 +1,4 @@
-import type { Report } from '@hb/shared';
+import { LOOK_AFTER_DAYS, LOOK_AGAIN_DAYS, isLookBackDue, type CallKind, type Report } from '@hb/shared';
 import type { PortfolioItem, ReportSummary } from '../api/types.ts';
 
 /**
@@ -7,15 +7,13 @@ import type { PortfolioItem, ReportSummary } from '../api/types.ts';
  * (not the price) is how a beginner gets better at this. Pure: no window, no storage.
  */
 
-/** A call becomes worth a look-back once it's this old. */
-export const LOOK_AFTER_DAYS = 30;
-/** A stock you still own comes back for another look this long after your last one. */
-export const LOOK_AGAIN_DAYS = 90;
+/** The due rule lives in @hb/shared so the Sunday note (server) counts look-backs the same way. */
+export { LOOK_AFTER_DAYS, LOOK_AGAIN_DAYS };
 /** Calls per look-back: a few minutes, not a chore. */
 export const ROUND_SIZE = 3;
 export const LESSON_MAX = 140;
 
-export type CallKind = 'added' | 'watchlist' | 'passed' | 'sold';
+export type { CallKind };
 export type LookVerdict = 'same' | 'different' | 'unsure';
 export const LOOK_VERDICTS: readonly LookVerdict[] = ['same', 'different', 'unsure'];
 
@@ -80,10 +78,7 @@ export function pastCalls(reports: readonly ReportSummary[], holdings: readonly 
 
 /** Is this call ready for a look-back? A month old, and not looked at since (stocks you own: again every 90 days). */
 export function isDue(call: PastCall, log: LookBackLog, now = new Date()): boolean {
-  if (daysSince(call.at, now) < LOOK_AFTER_DAYS) return false;
-  const last = log.reviews[call.id];
-  if (!last || last.callAt !== call.at || last.kind !== call.kind) return true;
-  return call.kind === 'added' && daysSince(last.at, now) >= LOOK_AGAIN_DAYS;
+  return isLookBackDue(call, log.reviews[call.id], now);
 }
 
 /**
