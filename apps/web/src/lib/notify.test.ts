@@ -71,4 +71,21 @@ describe('morning notification help', () => {
     expect(previewMessage({ report: pick, deepDives: [] }, [tip]).kind).toBe('tip');
     expect(previewMessage({ report: pick, deepDives: [] }, [{ ...tip, seenAt: '2026-12-02T10:00:00Z' }]).kind).toBe('pick');
   });
+
+  it('previews your choice: only what’s yours stays quiet on a pick-only morning, weekly waits for Sunday', () => {
+    const pick = { id: 'k', ticker: 'KITS', fitScore: 7, oneLiner: 'Glasses.' };
+    const tip = { key: 'acme', query: 'Acme', answer: { verdict: 'not-a-fit' as const, answer: 'No.', name: 'Acme Co', date: '2026-12-02' } };
+    const quiet = previewMessage({ report: pick, deepDives: [] }, [], 'mine', 1);
+    expect(quiet.kind).toBe('example');
+    expect(quiet.quiet).toMatch(/Only today’s pick \(KITS\) is new, so no notification/);
+    expect(previewMessage(null, [], 'mine', 1).quiet).toMatch(/Nothing of yours is new/);
+    const yours = previewMessage({ report: pick, deepDives: [] }, [tip], 'mine', 1);
+    expect(yours.kind).toBe('tip');
+    expect(yours.quiet).toBeUndefined();
+    expect(yours.body).toContain('today’s pick, KITS'); // the pick may still ride along
+    const midweek = previewMessage({ report: pick, deepDives: [] }, [tip], 'weekly', 3);
+    expect(midweek.kind).toBe('tip');
+    expect(midweek.quiet).toMatch(/Sunday at 9:00/);
+    expect(previewMessage({ report: pick, deepDives: [] }, [tip], 'weekly', 0).quiet).toBeUndefined();
+  });
 });

@@ -838,6 +838,32 @@ const hideFixedNotify = await page.addStyleTag({ content: '.tabbar, .demo-pill {
 await notify.scrollIntoViewIfNeeded();
 await page.waitForTimeout(600);
 await notify.screenshot({ path: `${out}/notify-card.png` });
+// What it tells you about: a choice saved to the account; "Only what's mine" never previews a pick-only note.
+{
+  const group = notify.getByRole('radiogroup', { name: 'What should it tell you about?' });
+  await group.waitFor();
+  const n = await group.getByRole('radio').count();
+  if (n !== 2) errors.push(`notification choice should offer 2 options while the weekly summary is off (got ${n})`);
+  if ((await group.getByRole('radio', { name: /^Everything/ }).getAttribute('aria-checked')) !== 'true') errors.push('notification choice should start on Everything');
+  await group.getByRole('radio', { name: /^Only what’s mine/ }).click();
+  await page.waitForTimeout(500);
+  if ((await group.getByRole('radio', { name: /^Only what’s mine/ }).getAttribute('aria-checked')) !== 'true') errors.push('choosing "Only what’s mine" did not stick');
+  const title = (await notify.locator('.notify-preview-title').innerText()).trim();
+  const quiet = await notify.locator('.notify-quiet').count();
+  if (/^Today’s pick/.test(title)) errors.push('"Only what’s mine" still previews a pick-only note');
+  if ((await notify.locator('.notify-order li.also-only').count()) !== 1) errors.push('"Only what’s mine" should mark the pick as Also-only');
+  if (!(await page.locator('.toast').filter({ hasText: 'only hear about what’s yours' }).count())) errors.push('saving the notification choice showed no confirmation');
+  await page.locator('.toast').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+  await notify.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await notify.screenshot({ path: `${out}/notify-choice.png` });
+  if (!quiet && !/^Claude|^Deep dive/.test(title)) errors.push(`unexpected preview for "Only what’s mine": ${title}`);
+  // Keyboard: arrow keys move like native radios and save the choice.
+  await group.getByRole('radio', { name: /^Only what’s mine/ }).focus();
+  await page.keyboard.press('ArrowUp');
+  await page.waitForTimeout(500);
+  if ((await group.getByRole('radio', { name: /^Everything/ }).getAttribute('aria-checked')) !== 'true') errors.push('ArrowUp did not move the notification choice back to Everything');
+}
 await hideFixedNotify.evaluate((el) => el.remove());
 if (notifyLabel === 'Blocked') {
   if ((await notify.getByRole('list', { name: 'How to fix it' }).locator('li').count()) !== 3) errors.push('blocked notification card has no fix-it steps');

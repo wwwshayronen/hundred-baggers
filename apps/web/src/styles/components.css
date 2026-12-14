@@ -577,6 +577,15 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .notify-order-now { margin-left: auto; flex: none; font-size: 11px; font-weight: 600; color: var(--accent); }
 .notify-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--faint); }
 .notify-state { padding-top: 14px; border-top: 1px solid var(--line); }
+.notify-quiet { margin: -4px 0 0; display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.notify-quiet > svg { flex: none; margin-top: 1px; color: var(--accent); }
+.notify-order li.also-only { color: var(--faint); }
+.notify-order-sub { font-size: 12px; color: var(--faint); }
+.notify-choice { padding-top: 14px; border-top: 1px solid var(--line); }
+.notify-options { gap: 8px; }
+.notify-options .lesson-option { min-height: 44px; padding: 12px 14px; }
+.notify-options .lesson-option b { font-size: 14px; }
+.notify-prompt-actions { margin-top: 10px; flex-wrap: wrap; gap: 8px; }
 #notify { scroll-margin-top: 24px; }
 
 /* My 10: your watchlist, where you'd fill an empty slot */

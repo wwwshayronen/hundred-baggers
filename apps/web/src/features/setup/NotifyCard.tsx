@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, useDemo, useResource } from '../../api/index.ts';
+import type { MorningChoice } from '@hb/shared';
+import { api, invalidate, useDemo, useResource } from '../../api/index.ts';
 import { useAuth } from '../../firebase/auth.ts';
-import { localNotifyTime, notifyStatus, platformOf, previewMessage } from '../../lib/notify.ts';
+import { localNotifyTime, morningChoiceOptions, notifyStatus, notifyWeekday, platformOf, previewMessage } from '../../lib/notify.ts';
 import { disablePush, enablePush, pushState, type PushState } from '../../lib/push.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 import { useToast } from '../../ui/Toast.tsx';
 
 /** The order the 9:00 note picks its headline in — same as `morningNote`. */
@@ -27,13 +29,21 @@ export function NotifyCard() {
   const [busy, setBusy] = useState(false);
   const { data } = useResource('today', api.today);
   const { data: tips } = useResource('tips', api.tips);
+  const canChoose = signedIn || demo;
+  const { data: savedChoice } = useResource(canChoose ? 'morning-choice' : 'morning-choice-none',
+    canChoose ? api.morningChoice : async (): Promise<MorningChoice> => 'all');
+  const [picked, setPicked] = useState<MorningChoice | null>(null);
+  const choice = picked ?? savedChoice ?? 'all';
+  const options = morningChoiceOptions().concat(
+    choice === 'weekly' && !morningChoiceOptions().some((o) => o.id === 'weekly') ? morningChoiceOptions(true).filter((o) => o.id === 'weekly') : [],
+  );
 
   const check = useCallback(() => pushState().then(setState).catch(() => setState('unsupported')), []);
   useEffect(() => void check(), [check]);
 
   const platform = platformOf(navigator.userAgent, navigator.maxTouchPoints, navigator.platform);
   const time = useMemo(() => localNotifyTime(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone), []);
-  const preview = previewMessage(data ?? null, tips ?? []);
+  const preview = previewMessage(data ?? null, tips ?? [], choice, notifyWeekday(new Date()));
   const status = state ? notifyStatus(state, platform, signedIn) : null;
 
   const run = async (work: () => Promise<void>) => {
@@ -47,6 +57,19 @@ export function NotifyCard() {
   });
   const turnOff = () => run(async () => { setState(await disablePush()); toast('Turned off for this device'); });
   const test = () => run(async () => { await api.testPush(); toast('Test sent — it should arrive in a few seconds'); });
+  const choose = async (next: MorningChoice) => {
+    if (next === choice) return;
+    const before = choice;
+    setPicked(next);
+    try {
+      await api.saveMorningChoice(next);
+      invalidate('morning-choice');
+      toast(options.find((o) => o.id === next)?.saved ?? 'Saved');
+    } catch (e) {
+      setPicked(before);
+      toast(`Couldn’t save that — ${(e as Error).message}`);
+    }
+  };
   const recheck = () => run(async () => {
     const now = await pushState().catch(() => 'unsupported' as const);
     if (now === state) toast('No change yet — try the steps above');
@@ -76,23 +99,48 @@ export function NotifyCard() {
           <div className="notify-preview-body">{preview.body}</div>
         </div>
       </figure>
+      {preview.quiet && (
+        <p className="notify-quiet" role="status"><Icon name="info" size={16} /><span>{preview.quiet}</span></p>
+      )}
       <div className="stack" style={{ gap: 8 }}>
         <p className="notify-lead">
           One a day, and it leads with what’s yours:
         </p>
         <ol className="notify-order" aria-label="What the notification tells you about, most personal first">
-          {MORNING_ORDER.map((o) => (
-            <li key={o.kind} aria-current={o.kind === preview.kind ? 'true' : undefined}>
-              <span>{o.label}</span>
-              {o.kind === preview.kind && <span className="notify-order-now">This morning</span>}
-            </li>
-          ))}
+          {MORNING_ORDER.map((o) => {
+            const alsoOnly = o.kind === 'pick' && choice === 'mine';
+            return (
+              <li key={o.kind} aria-current={o.kind === preview.kind ? 'true' : undefined} className={alsoOnly ? 'also-only' : undefined}>
+                <span>{o.label}{alsoOnly && <span className="notify-order-sub"> — only on the “Also:” line</span>}</span>
+                {o.kind === preview.kind && <span className="notify-order-now">This morning</span>}
+              </li>
+            );
+          })}
         </ol>
         <p className="notify-note">
           Anything else that’s ready rides along on one “Also:” line. Tapping opens that answer. No new research for you
           means no notification.
         </p>
       </div>
+
+      {canChoose && (
+        <div className="notify-choice stack" style={{ gap: 10 }}>
+          <h3 id="notify-choice-head" className="title-s">What should it tell you about?</h3>
+          <div className="lesson-options notify-options" role="radiogroup" aria-labelledby="notify-choice-head" onKeyDown={onRadioKeys}>
+            {options.map((o, i) => (
+              <button key={o.id} type="button" role="radio" aria-checked={choice === o.id} tabIndex={tabStop(choice, o.id, i === 0)}
+                className={`lesson-option sell-option${choice === o.id ? ' on' : ''}`} onClick={() => void choose(o.id)}>
+                <span className="sell-radio" aria-hidden="true" />
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <b>{o.label}</b>
+                  <span className="faint">{o.hint}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <p className="notify-note">For every device you’ve turned it on for. You can change it any time.</p>
+        </div>
+      )}
 
       {status && (
         <div className="notify-state stack" style={{ gap: 12 }}>

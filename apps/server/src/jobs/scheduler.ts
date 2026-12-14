@@ -1,6 +1,6 @@
 import { Cron } from 'croner';
 import type { Firestore } from 'firebase-admin/firestore';
-import { isDigQuestion, morningNote, type MorningDive, type MorningInput, type MorningTip, type Report, type TipAnswer } from '@hb/shared';
+import { isDigQuestion, morningChoiceOf, morningNoteFor, sendsOn, weekdayOf, type MorningChoice, type MorningDive, type MorningInput, type MorningTip, type Report, type TipAnswer } from '@hb/shared';
 import { config } from '../config.ts';
 import { paths } from '../firebase.ts';
 import { sendPush } from '../push/pushService.ts';
@@ -45,9 +45,14 @@ export async function morningInput(db: Firestore, uid: string, date: string, now
   return { ...(pick ? { pick } : {}), dives, tips };
 }
 
-/** Builds one user's 9:00 message, about them first (see `morningNote`). Null when nothing is new for them today. */
-export async function messageFor(db: Firestore, uid: string, date: string) {
-  return morningNote(await morningInput(db, uid, date));
+/**
+ * Builds one user's 9:00 message, about them first (see `morningNote`), as their choice allows (`morningNoteFor`).
+ * Null when nothing is new for them today, or their choice means no note today.
+ */
+export async function messageFor(db: Firestore, uid: string, date: string, choice: MorningChoice = 'all') {
+  const weekday = weekdayOf(date);
+  if (!sendsOn(choice, weekday)) return null;
+  return morningNoteFor(await morningInput(db, uid, date), choice, weekday);
 }
 
 export async function notifyAll(db: Firestore) {
@@ -55,7 +60,7 @@ export async function notifyAll(db: Firestore) {
   const users = await db.collection('users').get();
   let sent = 0;
   for (const u of users.docs) {
-    const note = await messageFor(db, u.id, date).catch((e) => (console.error('[notify]', u.id, e), null));
+    const note = await messageFor(db, u.id, date, morningChoiceOf(u.get('morning'))).catch((e) => (console.error('[notify]', u.id, e), null));
     if (note) sent += await sendPush(db, { title: note.title, body: note.body, url: note.url, tag: note.tag }, u.id);
   }
   console.log(`[notify] ${date}: sent to ${sent} device(s)`);

@@ -153,3 +153,37 @@ export function morningNote(input: MorningInput): MorningNote | null {
   }
   return null;
 }
+
+/*
+ * What the 9:00 note may tell you about — your choice, saved as `morning` on `users/{uid}`.
+ *   all    — your things first, otherwise today's pick (the default),
+ *   mine   — only your things: answers, tip answers and dives on stocks you follow. A morning with only a new pick
+ *            sends nothing; when something of yours is ready, the pick may still ride along on the "Also:" line,
+ *   weekly — one note on Sunday morning instead of a daily one.
+ */
+export type MorningChoice = 'all' | 'mine' | 'weekly';
+export const MORNING_CHOICES: readonly MorningChoice[] = ['all', 'mine', 'weekly'];
+export const DEFAULT_MORNING_CHOICE: MorningChoice = 'all';
+export const isMorningChoice = (v: unknown): v is MorningChoice => MORNING_CHOICES.includes(v as MorningChoice);
+/** Anything unknown or missing (older accounts) means the default. */
+export const morningChoiceOf = (v: unknown): MorningChoice => (isMorningChoice(v) ? v : DEFAULT_MORNING_CHOICE);
+
+/** 0 = Sunday, like `Date#getDay`. */
+export const WEEKLY_DAY = 0;
+
+/** Weekday (0 = Sunday) of a `YYYY-MM-DD` date, independent of the machine's time zone. */
+export const weekdayOf = (ymd: string) => new Date(`${ymd}T12:00:00Z`).getUTCDay();
+
+/** Does this choice send anything on that weekday at all? Lets the 9:00 job skip reading a user's data. */
+export const sendsOn = (choice: MorningChoice, weekday: number) => choice !== 'weekly' || weekday === WEEKLY_DAY;
+
+/**
+ * The note for this person's choice, or null when their choice means no notification today.
+ * `weekly` sends on Sunday only; until the weekly summary exists (Feature 8 M3) that Sunday note is the usual one.
+ */
+export function morningNoteFor(input: MorningInput, choice: MorningChoice, weekday: number): MorningNote | null {
+  if (!sendsOn(choice, weekday)) return null;
+  const note = morningNote(input);
+  if (choice === 'mine' && note?.kind === 'pick') return null;
+  return note;
+}

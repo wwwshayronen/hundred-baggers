@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MORNING_BODY_MAX, clip, morningNote, type MorningDive, type MorningTip } from '@hb/shared';
+import { MORNING_BODY_MAX, clip, morningChoiceOf, morningNote, morningNoteFor, sendsOn, weekdayOf, type MorningDive, type MorningTip } from '@hb/shared';
 
 const pick = { id: 'kits-1', ticker: 'KITS', fitScore: 7.2, oneLiner: 'Eye-care glasses sold online, growing fast.' };
 const answeredDive: MorningDive = {
@@ -88,5 +88,35 @@ describe('clip', () => {
   it('cuts at a word and adds an ellipsis', () => {
     expect(clip('short')).toBe('short');
     expect(clip('one two three four five', 12)).toBe('one two…');
+  });
+});
+
+describe('morningNoteFor (your choice of what to hear about)', () => {
+  it('everything: the usual note, any day', () => {
+    expect(morningNoteFor({ pick }, 'all', 3)?.kind).toBe('pick');
+  });
+
+  it('only mine: no pick-only mornings, but the pick can ride along with your things', () => {
+    expect(morningNoteFor({ pick }, 'mine', 3)).toBeNull();
+    const n = morningNoteFor({ pick, tips: [tip] }, 'mine', 3)!;
+    expect(n.kind).toBe('tip');
+    expect(n.body).toContain('today’s pick, KITS');
+    expect(morningNoteFor({ dives: [otherDive] }, 'mine', 3)?.kind).toBe('dive');
+  });
+
+  it('weekly: Sunday only', () => {
+    expect(sendsOn('weekly', 3)).toBe(false);
+    expect(sendsOn('weekly', 0)).toBe(true);
+    expect(sendsOn('mine', 3)).toBe(true);
+    expect(morningNoteFor({ pick, tips: [tip] }, 'weekly', 3)).toBeNull();
+    expect(morningNoteFor({ pick, tips: [tip] }, 'weekly', 0)?.kind).toBe('tip');
+  });
+
+  it('reads the saved choice safely and knows the weekday of a date', () => {
+    expect(morningChoiceOf('mine')).toBe('mine');
+    expect(morningChoiceOf(undefined)).toBe('all');
+    expect(morningChoiceOf('loud')).toBe('all');
+    expect(weekdayOf('2026-12-13')).toBe(0); // a Sunday
+    expect(weekdayOf('2026-12-14')).toBe(1);
   });
 });

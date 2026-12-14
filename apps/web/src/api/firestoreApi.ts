@@ -2,7 +2,7 @@ import {
   arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query,
   serverTimestamp, setDoc, writeBatch, type DocumentSnapshot, type Firestore,
 } from 'firebase/firestore';
-import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, isDigQuestion, normalizeSettings, tipKey, type TipAnswer, type TipRequest, type DigQuestion, type Holding, type Report, type ReportStatus, type ResearchSettings, type SoldRecord } from '@hb/shared';
+import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, morningChoiceOf, type MorningChoice, isDigQuestion, normalizeSettings, tipKey, type TipAnswer, type TipRequest, type DigQuestion, type Holding, type Report, type ReportStatus, type ResearchSettings, type SoldRecord } from '@hb/shared';
 import { currentUser } from '../firebase/auth.ts';
 import { getFb } from '../firebase/client.ts';
 import type { CourseProgress } from '../lib/course.ts';
@@ -13,7 +13,8 @@ import type { Api, PortfolioItem } from './types.ts';
 /*
  * Firestore layout (see firestore.rules):
  *   reports/{id}                     written by the server from Claude's daily research
- *   users/{uid}                      { settings, seenTickers } — settings decide which pick you get
+ *   users/{uid}                      { settings, seenTickers, morning } — settings decide which pick you get;
+ *                                    morning = what the 9:00 note tells you about (MorningChoice)
  *   users/{uid}/daily/{date}         { pickId, deepDiveIds } — your own day, written by the server
  *   deepDiveRequests/{reportId}      { ticker, requestedBy: uid[] } — read by the daily research run
  *   users/{uid}/decisions/{reportId} { status, at, note?, sold?, question? } — note: your reason for watching / passing;
@@ -214,6 +215,16 @@ export const firestoreApi: Api = {
   async saveSettings(settings) {
     const { db, uid } = await ctx();
     await setDoc(doc(db, 'users', uid), { settings: normalizeSettings(settings), updatedAt: serverTimestamp() }, { merge: true });
+  },
+
+  async morningChoice() {
+    const { db, uid } = await ctx();
+    return morningChoiceOf((await getDoc(doc(db, 'users', uid))).get('morning'));
+  },
+
+  async saveMorningChoice(choice: MorningChoice) {
+    const { db, uid } = await ctx();
+    await setDoc(doc(db, 'users', uid), { morning: morningChoiceOf(choice), updatedAt: serverTimestamp() }, { merge: true });
   },
 
   async savePushSubscription(sub) {

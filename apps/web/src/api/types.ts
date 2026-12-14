@@ -2,7 +2,7 @@ import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
 import type { LookBackLog } from '../lib/lookBack.ts';
-import type { DigQuestion, Holding, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck, TipRequest, TipSourceId } from '@hb/shared';
+import type { DigQuestion, Holding, MorningChoice, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck, TipRequest, TipSourceId } from '@hb/shared';
 
 export interface ReportSummary {
   id: string;
@@ -63,6 +63,9 @@ export interface Api {
   /** Forget this device so the 9:00 notification stops coming to it. */
   removePushSubscription(endpoint: string): Promise<void>;
   testPush(): Promise<void>;
+  /** What the 9:00 note may tell you about (everything / only what's yours / a weekly summary). Account-wide. */
+  morningChoice(): Promise<MorningChoice>;
+  saveMorningChoice(c: MorningChoice): Promise<void>;
   /** Lessons of "The 100-bagger course" finished on any device signed in to this account. */
   courseProgress(): Promise<CourseProgress>;
   /** Add finished lessons to the account (never removes any). */

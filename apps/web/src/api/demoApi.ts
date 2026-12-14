@@ -1,4 +1,4 @@
-import { DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, chapterAngles, goalIndex, isDigAngle, tipKey, type Report, type ResearchSettings, type TipRequest } from '@hb/shared';
+import { DEFAULT_MORNING_CHOICE, DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, type MorningChoice, chapterAngles, goalIndex, isDigAngle, tipKey, type Report, type ResearchSettings, type TipRequest } from '@hb/shared';
 import { demoHistory, demoPortfolio, demoReport, demoTide, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
@@ -19,6 +19,7 @@ const state = {
   practice: null as PracticeProgress | null,
   tips: demoTips(),
   lookBack: { reviews: {} } as LookBackLog,
+  morning: DEFAULT_MORNING_CHOICE as MorningChoice,
 };
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
@@ -140,6 +141,8 @@ export const demoApi: Api = {
   savePushSubscription: () => wait(undefined),
   removePushSubscription: () => wait(undefined),
   testPush: () => wait(undefined),
+  morningChoice: () => wait(state.morning),
+  saveMorningChoice: async (c) => { state.morning = c; await wait(null); },
   courseProgress: () => wait({ ...state.course }),
   saveCourseProgress: async (p) => { state.course = { ...state.course, ...p }; await wait(null); },
   // The demo keeps its plan on the device (separately from yours); this is here so the Api is complete.

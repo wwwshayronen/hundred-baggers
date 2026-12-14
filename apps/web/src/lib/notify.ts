@@ -1,4 +1,4 @@
-import { morningNote, type MorningDive, type MorningInput, type MorningKind, type MorningTip, type Report, type TipRequest } from '@hb/shared';
+import { WEEKLY_DAY, morningNoteFor, type MorningChoice, type MorningDive, type MorningInput, type MorningKind, type MorningTip, type Report, type TipRequest } from '@hb/shared';
 import type { PushState } from './push.ts';
 
 /*
@@ -140,10 +140,23 @@ export function notifyStatus(state: PushState, platform: Platform, signedIn: boo
  * your own note: an answer to your question, a tip Claude looked into, a deep dive, or the pick.
  * Mirrors the server's feed: while you've asked Claude to keep researching a stock there's no new pick for you.
  */
+export interface MorningPreview {
+  title: string;
+  body: string;
+  kind: MorningKind | 'example';
+  /** Set when your choice means no notification this morning: one plain line saying so (the preview is an example). */
+  quiet?: string;
+}
+
+const EXAMPLE_PICK = { title: 'Today’s pick: ABCD · fit 7.5/10', body: 'One line on what the company does and why it could grow.' };
+const EXAMPLE_MINE = { title: 'Claude answered your question on ABCD', body: 'The short answer, in a sentence or two. Tap to read the deep dive.' };
+
 export function previewMessage(
   today: { report: MorningInput['pick'] | null; deepDives: Pick<Report, 'id' | 'ticker' | 'chapters' | 'question'>[] } | null,
   tips: Pick<TipRequest, 'key' | 'query' | 'answer' | 'seenAt'>[] = [],
-): { title: string; body: string; kind: MorningKind | 'example' } {
+  choice: MorningChoice = 'all',
+  weekday: number = WEEKLY_DAY,
+): MorningPreview {
   const dives: MorningDive[] = (today?.deepDives ?? []).flatMap((r) => {
     const chapter = r.chapters[r.chapters.length - 1];
     return chapter && chapter.day > 1 ? [{ reportId: r.id, ticker: r.ticker, chapter, ...(r.question ? { asked: r.question } : {}) }] : [];
@@ -152,7 +165,50 @@ export function previewMessage(
     ? [{ key: t.key, query: t.query, name: t.answer.name, ticker: t.answer.ticker, verdict: t.answer.verdict }]
     : []));
   const pick = today?.report && !today.deepDives.length ? today.report : undefined;
-  const note = morningNote({ ...(pick ? { pick } : {}), dives, tips: unread });
+  const input: MorningInput = { ...(pick ? { pick } : {}), dives, tips: unread };
+  if (choice === 'weekly' && weekday !== WEEKLY_DAY) {
+    const note = morningNoteFor(input, choice, WEEKLY_DAY);
+    return { ...(note ?? EXAMPLE_PICK), kind: note?.kind ?? 'example', quiet: 'You chose a weekly note, so nothing comes today. Next one: Sunday at 9:00.' };
+  }
+  const note = morningNoteFor(input, choice, weekday);
   if (note) return { title: note.title, body: note.body, kind: note.kind };
-  return { title: 'Today’s pick: ABCD · fit 7.5/10', body: 'One line on what the company does and why it could grow.', kind: 'example' };
+  if (choice === 'mine') {
+    return {
+      ...EXAMPLE_MINE, kind: 'example',
+      quiet: pick
+        ? `Only today’s pick (${pick.ticker}) is new, so no notification this morning — it’s waiting on Today.`
+        : 'Nothing of yours is new this morning, so no notification today.',
+    };
+  }
+  return { ...EXAMPLE_PICK, kind: 'example' };
 }
+
+/** Weekday (0 = Sunday) of today's 9:00 note — the day in Israel, like the server. */
+export const notifyWeekday = (now: Date) => new Date(`${ymd(NOTIFY_TZ, now)}T12:00:00Z`).getUTCDay();
+
+/**
+ * The weekly summary (Feature 8 M3) isn't written yet, so the "weekly" choice stays hidden until it is.
+ * The server already honours it (Sunday only), so turning this on is all M3 needs on this screen.
+ */
+export const WEEKLY_CHOICE_READY = false;
+
+export const MORNING_CHOICE_OPTIONS: { id: MorningChoice; label: string; hint: string; saved: string }[] = [
+  {
+    id: 'all', label: 'Everything',
+    hint: 'What’s yours first. On other mornings, today’s new pick.',
+    saved: 'Saved — your things first, otherwise today’s pick',
+  },
+  {
+    id: 'mine', label: 'Only what’s mine',
+    hint: 'Answers to your questions and tips, and new deep dives on stocks you follow. No buzz for a new pick alone.',
+    saved: 'Saved — you’ll only hear about what’s yours',
+  },
+  {
+    id: 'weekly', label: 'Once a week',
+    hint: 'One note on Sunday at 9:00 with your week, instead of a daily one.',
+    saved: 'Saved — one note on Sundays',
+  },
+];
+
+export const morningChoiceOptions = (ready = WEEKLY_CHOICE_READY) =>
+  MORNING_CHOICE_OPTIONS.filter((o) => ready || o.id !== 'weekly');
