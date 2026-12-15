@@ -820,6 +820,23 @@ await page.screenshot({ path: `${out}/history-reasons.png` });
 await page.goto(`${url}/#/setup`);
 const notify = page.locator('#notify');
 await notify.getByRole('heading', { name: 'Morning notification' }).waitFor();
+// The fix-it state and the choice come before the explainer, which sits folded under "What it leads with".
+{
+  const order = await notify.evaluate((el) => ['.notify-state', '.notify-choice', '.notify-how']
+    .map((c) => [...el.children].findIndex((k) => k.matches(c))));
+  if (order.some((i) => i < 0) || !(order[0] < order[1] && order[1] < order[2])) errors.push(`notification card order should be state → choice → explainer (got ${order})`);
+  if (await notify.locator('.notify-how').evaluate((d) => d.open)) errors.push('"What it leads with" should start folded');
+  const sum = (await notify.locator('.notify-how summary').innerText()).trim();
+  if (!/What it leads with/.test(sum) || !/This morning: |Nothing new for you/.test(sum)) errors.push(`"What it leads with" summary should say this morning's lead (got ${sum})`);
+}
+await notify.locator('.notify-status').waitFor();
+await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' }).then(async (tag) => {
+  await notify.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  await notify.screenshot({ path: `${out}/notify-card-folded.png` });
+  await tag.evaluate((t) => t.remove());
+});
+await notify.locator('.notify-how summary').click();
 // The preview is your own note (morningNote): its headline and the highlighted step of "what comes first" agree.
 await notify.getByRole('list', { name: /most personal first/ }).waitFor();
 {

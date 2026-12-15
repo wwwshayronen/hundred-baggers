@@ -60,6 +60,9 @@ export function NotifyCard() {
   const weekHas = (k: (typeof WEEK_ORDER)[number]['key']) => (k === 'lookBacks' ? week.lookBacks > 0 : week[k].length > 0);
   const preview = previewMessage(data ?? null, tips ?? [], choice, notifyWeekday(new Date()), week);
   const status = state ? notifyStatus(state, platform, signedIn) : null;
+  const weekCount = WEEK_ORDER.filter((o) => weekHas(o.key)).length;
+  const nowStep = MORNING_ORDER.find((o) => o.kind === preview.kind);
+  const nowLabel = nowStep ? `This morning: ${nowStep.label.charAt(0).toLowerCase()}${nowStep.label.slice(1)}` : 'Nothing new for you this morning';
 
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
@@ -117,66 +120,6 @@ export function NotifyCard() {
       {preview.quiet && (
         <p className="notify-quiet" role="status"><Icon name="info" size={16} /><span>{preview.quiet}</span></p>
       )}
-      <div className="stack" style={{ gap: 8 }}>
-        {choice === 'weekly' ? (
-          <>
-            <p className="notify-lead">Once a week, on Sunday, it sums up your week:</p>
-            <ol className="notify-order" aria-label="What the Sunday note sums up, most personal first">
-              {WEEK_ORDER.map((o) => (
-                <li key={o.key} className={weekHas(o.key) ? 'on' : undefined}>
-                  <span>{o.label}</span>
-                  {weekHas(o.key) && <span className="notify-order-now">This week</span>}
-                </li>
-              ))}
-            </ol>
-            <p className="notify-note">
-              The most personal thing leads; the rest fits on one line. Tapping opens it. A week with nothing new means
-              no note.
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="notify-lead">
-              One a day, and it leads with what’s yours:
-            </p>
-            <ol className="notify-order" aria-label="What the notification tells you about, most personal first">
-              {MORNING_ORDER.map((o) => {
-                const alsoOnly = o.kind === 'pick' && choice === 'mine';
-                return (
-                  <li key={o.kind} aria-current={o.kind === preview.kind ? 'true' : undefined} className={alsoOnly ? 'also-only' : undefined}>
-                    <span>{o.label}{alsoOnly && <span className="notify-order-sub"> — only on the “Also:” line</span>}</span>
-                    {o.kind === preview.kind && <span className="notify-order-now">This morning</span>}
-                  </li>
-                );
-              })}
-            </ol>
-            <p className="notify-note">
-              Anything else that’s ready rides along on one “Also:” line. Tapping opens that answer. No new research for you
-              means no notification.
-            </p>
-          </>
-        )}
-      </div>
-
-      {canChoose && (
-        <div className="notify-choice stack" style={{ gap: 10 }}>
-          <h3 id="notify-choice-head" className="title-s">What should it tell you about?</h3>
-          <div className="lesson-options notify-options" role="radiogroup" aria-labelledby="notify-choice-head" onKeyDown={onRadioKeys}>
-            {options.map((o, i) => (
-              <button key={o.id} type="button" role="radio" aria-checked={choice === o.id} tabIndex={tabStop(choice, o.id, i === 0)}
-                className={`lesson-option sell-option${choice === o.id ? ' on' : ''}`} onClick={() => void choose(o.id)}>
-                <span className="sell-radio" aria-hidden="true" />
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <b>{o.label}</b>
-                  <span className="faint">{o.hint}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-          <p className="notify-note">For every device you’ve turned it on for. You can change it any time.</p>
-        </div>
-      )}
-
       {status && (
         <div className="notify-state stack" style={{ gap: 12 }}>
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>{status.text}</p>
@@ -205,6 +148,71 @@ export function NotifyCard() {
           {demo && <p className="notify-note">In demo nothing is sent — leave demo and sign in to turn it on.</p>}
         </div>
       )}
+      {canChoose && (
+        <div className="notify-choice stack" style={{ gap: 10 }}>
+          <h3 id="notify-choice-head" className="title-s">What should it tell you about?</h3>
+          <div className="lesson-options notify-options" role="radiogroup" aria-labelledby="notify-choice-head" onKeyDown={onRadioKeys}>
+            {options.map((o, i) => (
+              <button key={o.id} type="button" role="radio" aria-checked={choice === o.id} tabIndex={tabStop(choice, o.id, i === 0)}
+                className={`lesson-option sell-option${choice === o.id ? ' on' : ''}`} onClick={() => void choose(o.id)}>
+                <span className="sell-radio" aria-hidden="true" />
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <b>{o.label}</b>
+                  <span className="faint">{o.hint}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <p className="notify-note">For every device you’ve turned it on for. You can change it any time.</p>
+        </div>
+      )}
+
+      <details className="notify-how">
+        <summary>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <b>{choice === 'weekly' ? 'What Sunday’s note sums up' : 'What it leads with'}</b>
+            <span className="faint">{choice === 'weekly' ? (weekCount ? `${weekCount} of 5 this week` : 'Nothing yet this week') : nowLabel}</span>
+          </span>
+          <span className="learn-chevron" aria-hidden="true"><Icon name="chevron" size={16} /></span>
+        </summary>
+        <div className="stack notify-how-body" style={{ gap: 8 }}>
+        {choice === 'weekly' ? (
+          <>
+            <ol className="notify-order" aria-label="What the Sunday note sums up, most personal first">
+              {WEEK_ORDER.map((o) => (
+                <li key={o.key} className={weekHas(o.key) ? 'on' : undefined}>
+                  <span>{o.label}</span>
+                  {weekHas(o.key) && <span className="notify-order-now">This week</span>}
+                </li>
+              ))}
+            </ol>
+            <p className="notify-note">
+              The most personal thing leads; the rest fits on one line. Tapping opens it. A week with nothing new means
+              no note.
+            </p>
+          </>
+        ) : (
+          <>
+            <ol className="notify-order" aria-label="What the notification tells you about, most personal first">
+              {MORNING_ORDER.map((o) => {
+                const alsoOnly = o.kind === 'pick' && choice === 'mine';
+                return (
+                  <li key={o.kind} aria-current={o.kind === preview.kind ? 'true' : undefined} className={alsoOnly ? 'also-only' : undefined}>
+                    <span>{o.label}{alsoOnly && <span className="notify-order-sub"> — only on the “Also:” line</span>}</span>
+                    {o.kind === preview.kind && <span className="notify-order-now">This morning</span>}
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="notify-note">
+              Anything else that’s ready rides along on one “Also:” line. Tapping opens that answer. No new research for you
+              means no notification.
+            </p>
+          </>
+        )}
+        </div>
+      </details>
+
     </section>
   );
 }

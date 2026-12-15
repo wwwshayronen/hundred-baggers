@@ -72,10 +72,10 @@ export function SinceVisit({ todayPickId }: { todayPickId?: string }) {
     <section className="card since rise" aria-labelledby={headingId}>
       <div className="since-head">
         <div>
-          <h2 id={headingId} className="eyebrow since-title">Since your last visit</h2>
+          <h2 id={headingId} className="eyebrow since-title">Since your last visit<span className="sr-only">: {rows.length} new</span></h2>
           <p className="faint since-when">{sinceLine(since)}</p>
         </div>
-        <span className="since-count" aria-label={`${rows.length} new`}>{rows.length}</span>
+        <span className="since-count" aria-hidden="true">{rows.length}</span>
       </div>
       <ul className="since-list" ref={moreRef}>
         {list.map((r) => (
