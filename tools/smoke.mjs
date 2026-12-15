@@ -1796,6 +1796,52 @@ if (notifyLabel === 'Blocked') {
   await page.getByRole('dialog').waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: #/portfolio/2 does not open the holding'));
 }
 
+// Today: "Since your last visit" — what's new for you since you last opened Today (where the 9:00 note lands)
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => localStorage.setItem('hb.visit.demo', JSON.stringify({ last: new Date(Date.now() - 3 * 864e5).toISOString() })));
+  await page.goto(`${url}/#/today`);
+  await page.reload();
+  const since = page.locator('section.since');
+  await since.waitFor({ timeout: 5000 }).catch(() => errors.push('since: no "Since your last visit" strip after a 3-day gap'));
+  const titles = await since.locator('.since-row b').allInnerTexts().catch(() => []);
+  if (!titles.length) errors.push('since: strip has no rows');
+  if (!/You were last here (on \w+day|yesterday)/.test(await since.locator('.since-when').innerText().catch(() => ''))) errors.push('since: "You were last here …" line missing');
+  const pick = await page.locator('.card.hero .title-l').first().innerText().catch(() => '');
+  if (pick && titles.some((t) => t.includes(`pick: ${pick}`))) errors.push("since: today's pick repeated in the strip");
+  if (titles.some((t) => /\b(buy|sell|should)\b/i.test(t))) errors.push(`since: advice-like row (${titles.join(' | ')})`);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/since-visit.png` });
+  const more = since.getByRole('button', { name: /^Show \d+ more$/ });
+  if (await more.count()) {
+    const extra = Number((await more.innerText()).match(/\d+/)?.[0] ?? 0);
+    await more.click();
+    if ((await since.locator('.since-row').count()) !== titles.length + extra) errors.push('since: Show more did not reveal the rest');
+  }
+  // Following a row and coming back (same visit) keeps the strip
+  const first = since.locator('.since-row').first();
+  const to = await first.getAttribute('href');
+  await first.click();
+  await page.waitForTimeout(600);
+  if ((await page.evaluate(() => location.hash)) !== to) errors.push(`since: first row did not open ${to}`);
+  await page.goto(`${url}/#/today`);
+  await since.waitFor({ timeout: 5000 }).catch(() => errors.push('since: strip gone after a quick return'));
+  // 320px: rows wrap, nothing overflows
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.waitForTimeout(300);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  if (overflow) errors.push('since: horizontal overflow at 320px');
+  await since.screenshot({ path: `${out}/since-visit-320.png` }).catch(() => {});
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Mark as seen: a calm confirmation, and the strip stays gone
+  await since.getByRole('button', { name: 'Mark as seen' }).click().catch(() => errors.push('since: no Mark as seen'));
+  await page.getByText('All caught up').waitFor({ timeout: 3000 }).catch(() => errors.push('since: no "All caught up" after Mark as seen'));
+  await page.screenshot({ path: `${out}/since-visit-seen.png` });
+  await page.reload();
+  await page.waitForTimeout(1000);
+  if (await page.locator('section.since').count()) errors.push('since: strip came back after Mark as seen: ' + (await page.locator('section.since').innerText()));
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

@@ -12,6 +12,7 @@ import { NextStepCard } from '../plan/PlanNudgeCard.tsx';
 import { NotifyPrompt } from './NotifyPrompt.tsx';
 import { DeepDiveCard } from './DeepDiveCard.tsx';
 import { TipAnswerToday } from './TipAnswerToday.tsx';
+import { SinceVisit } from './SinceVisit.tsx';
 import { LookBackTodayCard } from '../lookback/LookBackTodayCard.tsx';
 
 const KEY_STATS: MetricKey[] = ['marketCap', 'revenueGrowth', 'roic'];
@@ -104,6 +105,8 @@ export function TodayScreen() {
         </div>
         {report && <CopyOverviewButton report={report} />}
       </header>
+
+      <SinceVisit todayPickId={report?.id} />
 
       {!report && (
         <section className="card hero stack" style={{ alignItems: 'flex-start' }}>

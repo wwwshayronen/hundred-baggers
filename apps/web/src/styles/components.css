@@ -1157,3 +1157,33 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .rules-patterns li b { font-weight: 600; }
 .rules-patterns li .faint { font-size: 13px; }
 .rules-hint { font-size: 12px; line-height: 1.45; }
+
+/* Today: "Since your last visit" — what's new for you, where the 9:00 note lands */
+.since { padding: 16px 16px 10px; }
+.since-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.since-title { margin: 0; color: var(--accent); }
+.since-when { margin: 2px 0 0; font-size: 13px; }
+.since-count {
+  flex: none; min-width: 26px; height: 26px; padding: 0 8px; border-radius: 13px; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.since-list { list-style: none; margin: 4px -8px 0; padding: 0; display: flex; flex-direction: column; }
+.since-row {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px; border-radius: 12px; color: var(--text);
+}
+.since-list li + li { border-top: 1px solid var(--line); }
+.since-row > svg { color: var(--faint); flex: none; }
+.since-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--muted); }
+.since-row.yours .since-icon { background: var(--accent-soft); color: var(--accent); }
+.since-text { flex: 1; min-width: 0; }
+.since-text b { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.since-text .faint { display: block; font-size: 13px; margin-top: 1px; }
+@media (hover: hover) { .since-row:hover { background: var(--surface-2); } }
+.since-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.since-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+.since-foot .btn { min-height: 44px; }
+.since-done { display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 2px; font-size: 13px; outline: none; animation: fade 200ms var(--ease) both; }
+.since-done > svg { color: var(--good); flex: none; }
+@media (prefers-reduced-motion: reduce) { .since-done { animation: none; } }
+.since-foot .btn.ghost { border-color: transparent; color: var(--muted); }
+@media (hover: hover) { .since-foot .btn.ghost:hover { color: var(--text); background: var(--surface-2); } }

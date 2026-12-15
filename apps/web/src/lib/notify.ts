@@ -171,6 +171,8 @@ export function weekFromApp(o: {
   reports?: readonly { id: string; ticker: string; createdAt: string }[];
   lookBacks?: number;
   now?: Date;
+  /** Start of the window (default: a week ago) — Today's "Since your last visit" passes your previous visit. */
+  since?: Date;
 }): WeekInput {
   return weekInput({
     followed: (o.deepDives ?? []).map((r) => ({ reportId: r.id, ticker: r.ticker, chapters: r.chapters, ...(r.question ? { asked: r.question } : {}) })),
@@ -180,6 +182,7 @@ export function weekFromApp(o: {
     picks: o.reports ?? [],
     lookBacks: o.lookBacks ?? 0,
     now: o.now,
+    since: o.since,
   });
 }
 

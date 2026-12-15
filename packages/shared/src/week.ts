@@ -76,16 +76,20 @@ export const weekStart = (now: Date) => new Date(now.getTime() - WEEK_DAYS * DAY
 const chapterTime = (c: Pick<Chapter, 'date' | 'addedAt'>) =>
   (c.addedAt ? Date.parse(c.addedAt) : Date.parse(`${c.date.slice(0, 10)}T00:00:00Z`) + DAY);
 
-/** Sort what happened in the last 7 days into the summary's groups. */
+/**
+ * Sort what happened in the last 7 days into the summary's groups. `since` moves the start of the window (Today's
+ * "Since your last visit" uses the same sorting from your previous visit instead of a week ago).
+ */
 export function weekInput(o: {
   followed?: readonly FollowedStock[];
   tips?: readonly WeekTip[];
   picks?: readonly { id: string; ticker: string; createdAt: string }[];
   lookBacks?: number;
   now?: Date;
+  since?: Date;
 }): WeekInput {
   const now = o.now ?? new Date();
-  const since = weekStart(now).getTime();
+  const since = (o.since ?? weekStart(now)).getTime();
   const inWeek = (t: number) => Number.isFinite(t) && t > since && t <= now.getTime();
   const answered: WeekStock[] = [];
   const dives: WeekStock[] = [];
