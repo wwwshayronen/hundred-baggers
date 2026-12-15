@@ -490,27 +490,53 @@ await page.waitForTimeout(1000);
   await chrome.evaluate((el) => el.remove());
 }
 // Today · For you: one next step in full, everything else that's ready as a short list under it.
-// The demo has a tip answer waiting, calls to look back on, no money plan and the course not started.
+// The demo has a tip answer waiting, a call newly ready to look back on, no money plan and the course not started —
+// and starts as if you were last here 3 days ago, so "Since your last visit" lists the tip answer and the look-back.
+// For you leaves those out (nothing twice on Today): the money plan invite leads, the next lesson is a row.
 {
   const full = page.locator('section.today-tip-answer, section.lookback-card, section.next-lesson');
-  await page.locator('section.today-tip-answer').waitFor();
+  const since = page.locator('section.since');
+  await since.locator('a[href^="#/tips/"]').first().waitFor({ timeout: 5000 }).catch(() => errors.push('for you: the demo strip does not list the tip answer'));
+  await page.getByRole('heading', { name: 'How much should go into each stock?' }).waitFor({ timeout: 5000 }).catch(() => errors.push('for you: the plan invite does not lead'));
+  if (await page.locator('section.today-tip-answer').count()) errors.push('for you: tip answer shown twice (strip and For you)');
+  if ((await since.locator('a[href="#/lookback"]').count()) && (await page.locator('section.lookback-card').count())) errors.push('for you: look-back shown twice (strip and For you)');
   if ((await full.count()) !== 1) errors.push(`for you: ${await full.count()} full next-step cards on Today (want 1)`);
+  const why = page.locator('p.focus-why');
+  if ((await why.innerText().catch(() => '')).trim() !== 'Up first · set your limits before real money goes in') errors.push(`for you: "Up first" line wrong (${await why.innerText().catch(() => 'none')})`);
   const also = page.locator('section.also');
-  await also.waitFor();
-  const rows = also.locator('a.since-row');
-  if ((await rows.count()) !== 3) errors.push(`for you: ${await rows.count()} rows under the lead (want 3)`);
-  const hrefs = await rows.evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-  if (hrefs[0] !== '#/lookback') errors.push(`for you: first row is ${hrefs[0]}, want the look-back`);
-  // Someone who already tracks stocks but has no money plan is invited to make one — as a row, never blocking
-  if (hrefs[1] !== '#/plan') errors.push(`for you: money plan row missing (rows: ${hrefs.join(', ')})`);
-  if (!/^#\/lesson\//.test(hrefs[2] ?? '')) errors.push(`for you: next lesson row missing (rows: ${hrefs.join(', ')})`);
   await also.getByRole('heading', { name: 'Also for you' }).waitFor();
-  await page.locator('section.today-tip-answer').scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollBy(0, 40));
+  const hrefs = await also.locator('a.since-row').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  if (hrefs.length !== 1 || !/^#\/lesson\//.test(hrefs[0] ?? '')) errors.push(`for you: want just the next lesson as a row (rows: ${hrefs.join(', ')})`);
+  // ⋯ on a row: "Not now" with what it means, Esc closes and puts you back on ⋯
+  const more = also.getByRole('button', { name: /^More options: What makes a 100-bagger/ });
+  const box = await more.boundingBox();
+  if (!box || box.width < 44 || box.height < 44) errors.push(`for you: ⋯ button smaller than 44px (${box?.width}×${box?.height})`);
+  await more.click();
+  const notNow = also.getByRole('button', { name: 'Not now' });
+  await notNow.waitFor();
+  if (!(await notNow.evaluate((el) => el === document.activeElement))) errors.push('for you: focus not on Not now after ⋯');
+  if ((await more.getAttribute('aria-expanded')) !== 'true') errors.push('for you: ⋯ does not say it is expanded');
+  await also.getByText(/^Hidden for 3 days · the course is always in Setup → Learn$/).waitFor();
+  await why.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -70));
   await page.waitForTimeout(400);
   const pill = await page.addStyleTag({ content: '.demo-pill { visibility: hidden !important; }' });
   await page.screenshot({ path: `${out}/today-for-you.png` });
+  await page.keyboard.press('Escape');
+  if (await notNow.count()) errors.push('for you: Esc does not close the row menu');
+  if (!(await more.evaluate((el) => el === document.activeElement))) errors.push('for you: focus not back on ⋯ after Esc');
+  // "Not now": the row goes (the same 3-day snooze as the card); it was the last one, so the list and "Up first" go
+  // too and focus lands on the lead's heading
+  await more.click();
+  await notNow.click();
+  await page.waitForTimeout(300);
+  if (await also.count()) errors.push('for you: list still there after hiding its only row');
+  if (await why.count()) errors.push('for you: "Up first" shown with nothing else waiting');
+  if (!(await page.evaluate(() => document.activeElement?.id === 'plan-nudge-title'))) errors.push('for you: focus not on the lead after hiding the last row');
   await pill.evaluate((el) => el.remove());
+  await page.evaluate(() => localStorage.removeItem('hb.course.snoozeUntil'));
+  await page.reload();
+  await also.locator('a.since-row[href^="#/lesson/"]').waitFor({ timeout: 5000 }).catch(() => errors.push('for you: lesson row did not come back after clearing the snooze'));
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 await page.getByRole('button', { name: 'Add to my 10' }).first().click();
@@ -1566,6 +1592,12 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
 {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${url}/?tips=1#/today`);
+  // The strip lists the answer first; once it's marked as seen, the answer leads For you instead (never both)
+  const strip = page.locator('section.since');
+  if (await strip.waitFor({ timeout: 3000 }).then(() => true, () => false)) {
+    if (await page.locator('.today-tip-answer').count()) errors.push('tips: answer card shown while the strip lists it');
+    await strip.getByRole('button', { name: 'Mark as seen' }).click();
+  }
   const card = page.locator('.today-tip-answer');
   await card.waitFor({ timeout: 8000 }).catch(() => errors.push('tips: Today has no card for an unread answer'));
   if (!(await card.getByRole('heading', { name: 'Claude answered your tip on Zephyr Hydrogen' }).count())) errors.push('tips: Today card does not name the company');
@@ -1606,7 +1638,9 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.getByRole('link', { name: /Lumen Bio.*Couldn’t find it/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: demo skip did not answer the waiting tip'));
   if (await page.getByText('Claude is looking into').count()) errors.push('tips: answered tip still listed as waiting');
   await page.evaluate(() => { location.hash = '#/today'; });
-  await page.getByRole('heading', { name: 'Claude answered your tip on Lumen Bio' }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: Today does not move on to the next unread answer'));
+  // The new answer arrived after this visit's starting point, so it's listed once — in "Since your last visit"
+  await page.locator('section.since a.since-row', { hasText: 'Claude looked into Lumen Bio' }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: Today does not show the next unread answer'));
+  if (await page.getByRole('heading', { name: 'Claude answered your tip on Lumen Bio' }).count()) errors.push('tips: Lumen Bio answer shown twice on Today');
   // Tip check M4: a name Claude couldn't find suggests the ticker before you ask again with the same words
   await page.evaluate(() => { location.hash = '#/tip/Lumen%20Bio'; });
   await page.getByText(/Claude couldn’t find “Lumen Bio” last time\. Try its ticker/).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: no ticker hint for a name Claude could not find'));

@@ -1,21 +1,22 @@
 import type { Report } from '@hb/shared';
 import { useMemo } from 'react';
-import { api, useResource } from '../../api/index.ts';
-import { LESSONS, summarize, useCourseProgress, useNudgeSnoozed } from '../../lib/course.ts';
-import { offerLookBack, ROUND_SIZE } from '../../lib/lookBack.ts';
-import { planNudge } from '../../lib/moneyPlan.ts';
-import { offerTodayPractice, questionsOn, usePractice, useSkippedPractice } from '../../lib/practice.ts';
+import { api, useDemo, useResource } from '../../api/index.ts';
+import { LESSONS, SNOOZE_DAYS, snoozeNudge, summarize, useCourseProgress, useNudgeSnoozed } from '../../lib/course.ts';
+import { CARD_REST_DAYS, offerLookBack, ROUND_SIZE } from '../../lib/lookBack.ts';
+import { RECHECK_DAYS, planNudge } from '../../lib/moneyPlan.ts';
+import { offerTodayPractice, questionsOn, skipTodayPractice, usePractice, useSkippedPractice } from '../../lib/practice.ts';
 import { todayFocus, type FocusItem, type TodayFocus } from '../../lib/todayFocus.ts';
 import { VERDICT_SHORT, tipName, todayTipAnswer } from '../../lib/yourTips.ts';
-import { useLookBack, useLookBackSnooze } from '../lookback/useLookBack.ts';
-import { useMoneyPlan, usePlanNudgeDismissed } from '../plan/planStore.ts';
+import { snoozeLookBack, useLookBack, useLookBackSnooze } from '../lookback/useLookBack.ts';
+import { dismissPlanNudge, keepPlanAsIs, useMoneyPlan, usePlanNudgeDismissed } from '../plan/planStore.ts';
 
 /**
  * Everything personal that's ready on Today, as one ordered list (see `lib/todayFocus.ts`). Each source keeps its own
  * rules for when it shows (snoozes, rests, once per pick); this only gathers them. Sources still loading simply
  * aren't ready yet — Today never waits on them.
  */
-export function useTodayFocus(report: Report | undefined, owned: number): TodayFocus {
+export function useTodayFocus(report: Report | undefined, owned: number, listedAbove?: ReadonlySet<string>): TodayFocus {
+  const demo = useDemo();
   const { data: tips } = useResource('tips', api.tips);
   const look = useLookBack();
   const lookSnoozedAt = useLookBackSnooze();
@@ -33,7 +34,7 @@ export function useTodayFocus(report: Report | undefined, owned: number): TodayF
     const tip = tips ? todayTipAnswer(tips) : null;
     if (tip) {
       ready.push({
-        kind: 'tip-answer', icon: 'search', to: { name: 'tips', key: tip.tip.key },
+        kind: 'tip-answer', icon: 'search', to: { name: 'tips', key: tip.tip.key }, sinceKey: `t-${tip.tip.key}`,
         title: `Claude answered your tip on ${tipName(tip.tip)}`,
         sub: `Your tip · ${VERDICT_SHORT[tip.tip.answer!.verdict]}${tip.more ? ` · ${tip.more} more` : ''}`,
       });
@@ -42,17 +43,24 @@ export function useTodayFocus(report: Report | undefined, owned: number): TodayF
     if (look && offerLookBack({ due: look.due.length, log: look.log, snoozedAt: lookSnoozedAt })) {
       const n = look.due.length;
       ready.push({
-        kind: 'look-back', icon: 'calendar', to: { name: 'lookback' },
+        kind: 'look-back', icon: 'calendar', to: { name: 'lookback' }, sinceKey: 'lookback',
         title: n === 1 ? 'Look back on 1 call' : `Look back on ${n} calls`,
         sub: `Same call today? · about ${Math.min(n, ROUND_SIZE)} min`,
+        later: { label: 'Not now', note: `Hidden for ${CARD_REST_DAYS / 7} weeks · always in History`, run: () => snoozeLookBack(demo) },
       });
     }
 
     const nudge = planNudge({ plan, dismissed: planDismissed, owned, lessonsDone: course.done });
     if (nudge === 'recheck' && plan) {
-      ready.push({ kind: 'plan-recheck', icon: 'calendar', to: { name: 'plan', step: 'ready' }, title: 'Your money plan: ready now?', sub: 'Check in on the steps you said come first' });
+      ready.push({
+        kind: 'plan-recheck', icon: 'calendar', to: { name: 'plan', step: 'ready' }, title: 'Your money plan: ready now?', sub: 'Check in on the steps you said come first',
+        later: { label: 'Not yet', note: `Same answers · we’ll ask again in ${RECHECK_DAYS} days`, run: () => keepPlanAsIs(plan, demo) },
+      });
     } else if (nudge === 'make') {
-      ready.push({ kind: 'plan-make', icon: 'shield', to: { name: 'plan' }, title: 'How much should go into each stock?', sub: 'Your money plan · 2 min' });
+      ready.push({
+        kind: 'plan-make', icon: 'shield', to: { name: 'plan' }, title: 'How much should go into each stock?', sub: 'Your money plan · 2 min',
+        later: { label: 'Not now', note: 'Hidden · your money plan is always in My 10', run: () => dismissPlanNudge(demo) },
+      });
     }
 
     if (course.next && !lessonSnoozed) {
@@ -60,13 +68,16 @@ export function useTodayFocus(report: Report | undefined, owned: number): TodayF
       ready.push({
         kind: 'lesson', icon: 'book', to: { name: 'lesson', id: course.next.id },
         title: course.next.title, sub: `Lesson ${n} of ${course.total} · ${course.next.minutes} min`,
+        later: { label: 'Not now', note: `Hidden for ${SNOOZE_DAYS} days · the course is always in Setup → Learn`, run: () => snoozeNudge() },
       });
     }
 
     if (report && offerTodayPractice({ reportId: report.id, questions, courseDone: !course.next, progress: practice, skipped: practiceSkipped })) {
-      ready.push({ kind: 'practice', icon: 'sparkle', to: { name: 'practice', lead: report.id }, title: `Practice on ${report.ticker}’s numbers`, sub: 'A few quick questions · about 2 min' });
+      ready.push({ kind: 'practice', icon: 'sparkle', to: { name: 'practice', lead: report.id }, title: `Practice on ${report.ticker}’s numbers`, sub: 'A few quick questions · about 2 min',
+        later: { label: 'Not now', note: 'Hidden for today · practice is always in Learn', run: () => skipTodayPractice(report.id) },
+      });
     }
 
-    return todayFocus(ready);
-  }, [tips, look, lookSnoozedAt, plan, planDismissed, owned, course.done, course.next, course.total, lessonSnoozed, report, questions, practice, practiceSkipped]);
+    return todayFocus(ready, listedAbove);
+  }, [listedAbove, demo, tips, look, lookSnoozedAt, plan, planDismissed, owned, course.done, course.next, course.total, lessonSnoozed, report, questions, practice, practiceSkipped]);
 }

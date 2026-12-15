@@ -11,7 +11,7 @@ import { CopyOverviewButton } from '../report/ReportScreen.tsx';
 import { NotifyPrompt } from './NotifyPrompt.tsx';
 import { DeepDiveCard } from './DeepDiveCard.tsx';
 import { ForYou } from './ForYou.tsx';
-import { SinceVisit } from './SinceVisit.tsx';
+import { SinceVisit, useSinceVisit } from './SinceVisit.tsx';
 
 const KEY_STATS: MetricKey[] = ['marketCap', 'revenueGrowth', 'roic'];
 
@@ -86,7 +86,8 @@ function QuickRead({ report }: { report: Report }) {
 export function TodayScreen() {
   const { data, loading } = useResource('today', api.today);
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
-
+  // Kept here so For you can leave out what "Since your last visit" already lists.
+  const since = useSinceVisit(data?.report?.id);
 
   if (loading) return <main className="screen"><div className="skeleton" style={{ height: 60 }} /><div className="skeleton" style={{ height: 420 }} /></main>;
 
@@ -104,7 +105,7 @@ export function TodayScreen() {
         {report && <CopyOverviewButton report={report} />}
       </header>
 
-      <SinceVisit todayPickId={report?.id} />
+      <SinceVisit state={since} />
 
       {!report && (
         <section className="card hero stack" style={{ alignItems: 'flex-start' }}>
@@ -162,7 +163,7 @@ export function TodayScreen() {
 
       {dives.map((d) => <DeepDiveCard key={d.id} report={d} />)}
 
-      <ForYou report={report} owned={data?.portfolioCount ?? 0} />
+      <ForYou report={report} owned={data?.portfolioCount ?? 0} listedAbove={since.listed} />
 
       <NotifyPrompt compact />
 

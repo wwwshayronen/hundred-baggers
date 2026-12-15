@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FOCUS_MAX_ROWS, FOCUS_ORDER, alsoLabel, todayFocus, type FocusItem, type FocusKind } from './todayFocus.ts';
+import { FOCUS_MAX_ROWS, FOCUS_ORDER, LEAD_WHY, alsoLabel, leadWhy, todayFocus, type FocusItem, type FocusKind } from './todayFocus.ts';
 
 const item = (kind: FocusKind, title: string = kind): FocusItem => ({ kind, title, sub: '', icon: 'sparkle', to: { name: 'today' } });
 
@@ -47,5 +47,42 @@ describe('todayFocus', () => {
   it('the heading only counts when some rows wait out of sight', () => {
     expect(alsoLabel({ rest: [item('lesson')], hidden: 0 })).toBe('Also for you');
     expect(alsoLabel({ rest: [item('lesson'), item('practice'), item('plan-make')], hidden: 2 })).toBe('Also for you · 3 of 5');
+  });
+});
+
+describe('todayFocus · nothing twice on Today', () => {
+  const tip = { ...item('tip-answer'), sinceKey: 't-zephyr' };
+  const look = { ...item('look-back'), sinceKey: 'lookback' };
+
+  it('leaves out what "Since your last visit" is already listing, and the next one leads', () => {
+    const f = todayFocus([tip, look, item('lesson')], new Set(['t-zephyr']));
+    expect(f.lead?.kind).toBe('look-back');
+    expect(f.rest.map((i) => i.kind)).toEqual(['lesson']);
+    expect(todayFocus([tip, look, item('lesson')], new Set(['t-zephyr', 'lookback'])).lead?.kind).toBe('lesson');
+  });
+
+  it('a different tip in the strip does not hide this one; once the strip is gone it is back', () => {
+    expect(todayFocus([tip], new Set(['t-other'])).lead?.kind).toBe('tip-answer');
+    expect(todayFocus([tip]).lead?.kind).toBe('tip-answer');
+  });
+
+  it('items with no strip row are never left out', () => {
+    expect(todayFocus([item('lesson')], new Set(['lookback', 't-zephyr'])).lead?.kind).toBe('lesson');
+  });
+});
+
+describe('leadWhy', () => {
+  it('says why the lead is first only when something else is waiting', () => {
+    expect(leadWhy(todayFocus([item('lesson')]))).toBeNull();
+    expect(leadWhy(todayFocus([]))).toBeNull();
+    expect(leadWhy(todayFocus([item('practice'), item('tip-answer')]))).toBe('Claude answered something you asked');
+  });
+
+  it('has a short, plain reason for every kind — never advice', () => {
+    for (const k of FOCUS_ORDER) {
+      expect(LEAD_WHY[k].length).toBeGreaterThan(5);
+      expect(LEAD_WHY[k].length).toBeLessThanOrEqual(45);
+      expect(LEAD_WHY[k]).not.toMatch(/\b(buy|sell|should|must)\b/i);
+    }
   });
 });

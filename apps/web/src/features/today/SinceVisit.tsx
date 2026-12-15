@@ -3,7 +3,7 @@ import { api, useDemo, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { weekFromApp } from '../../lib/notify.ts';
 import {
-  cleanMark, markSeen, newlyDue, recordVisit, sinceLine, sinceRows, sinceStart, visibleRows, type VisitMark,
+  cleanMark, markSeen, newlyDue, recordVisit, sinceLine, sinceRows, sinceStart, visibleRows, type SinceRow, type VisitMark,
 } from '../../lib/sinceVisit.ts';
 import { storage } from '../../lib/storage.ts';
 import { Icon } from '../../ui/Icon.tsx';
@@ -26,20 +26,25 @@ function useVisitMark(demo: boolean): [VisitMark, (m: VisitMark) => void] {
   return [mark, save];
 }
 
+export interface SinceVisitState {
+  since: { start: Date; capped: boolean } | null;
+  rows: SinceRow[];
+  seen: boolean;
+  markAsSeen: () => void;
+  /** Keys of the rows on screen right now — For you leaves those out so nothing shows twice. */
+  listed: ReadonlySet<string>;
+}
+
+const NONE: ReadonlySet<string> = new Set();
+
 /**
- * Today's "Since your last visit": what's new for you since you last opened Today — the place a tap on the 9:00 note
- * (daily or the Sunday summary) lands. Hidden on your first visit, while loading, and when nothing is new.
+ * What the strip shows, kept by Today so "For you" can see it too (see `todayFocus`'s `listedAbove`).
+ * Records this visit once per mount.
  */
-export function SinceVisit({ todayPickId }: { todayPickId?: string }) {
+export function useSinceVisit(todayPickId?: string): SinceVisitState {
   const demo = useDemo();
   const [mark, setMark] = useVisitMark(demo);
-  const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(false);
-  const headingId = useId();
-  const moreRef = useRef<HTMLUListElement>(null);
-  const doneRef = useRef<HTMLParagraphElement>(null);
-  // After "Mark as seen" the button is gone: keep keyboard and screen reader users on the confirmation.
-  useEffect(() => { if (seen) doneRef.current?.focus({ preventScroll: true }); }, [seen]);
 
   const { data: today } = useResource('today', api.today);
   const { data: tips } = useResource('tips', api.tips);
@@ -56,6 +61,23 @@ export function SinceVisit({ todayPickId }: { todayPickId?: string }) {
     });
     return sinceRows(week, todayPickId);
   }, [since, today, tips, reports, look, todayPickId]);
+  const listed = useMemo(() => (seen || !rows.length ? NONE : new Set(rows.map((r) => r.key))), [seen, rows]);
+
+  return { since, rows, seen, listed, markAsSeen: () => { setMark(markSeen()); setSeen(true); } };
+}
+
+/**
+ * Today's "Since your last visit": what's new for you since you last opened Today — the place a tap on the 9:00 note
+ * (daily or the Sunday summary) lands. Hidden on your first visit, while loading, and when nothing is new.
+ */
+export function SinceVisit({ state }: { state: SinceVisitState }) {
+  const { since, rows, seen, markAsSeen } = state;
+  const [open, setOpen] = useState(false);
+  const headingId = useId();
+  const moreRef = useRef<HTMLUListElement>(null);
+  const doneRef = useRef<HTMLParagraphElement>(null);
+  // After "Mark as seen" the button is gone: keep keyboard and screen reader users on the confirmation.
+  useEffect(() => { if (seen) doneRef.current?.focus({ preventScroll: true }); }, [seen]);
 
   if (seen) {
     return (
@@ -98,7 +120,7 @@ export function SinceVisit({ todayPickId }: { todayPickId?: string }) {
             Show {more} more
           </button>
         )}
-        <button type="button" className="btn small ghost since-seen" onClick={() => { setMark(markSeen()); setSeen(true); }}>
+        <button type="button" className="btn small ghost since-seen" onClick={markAsSeen}>
           Mark as seen
         </button>
       </div>
