@@ -1,5 +1,64 @@
 # Week of 2026-12-04 — feature plan
 
+## Feature 9 (in progress): "One next step" — Today stops being a pile of cards
+
+### Problem & job to be done
+*"I open the app for two minutes in the morning. Show me the one thing worth doing — I can't choose between five."*
+Every feature this week brought its own personal card to Today (tip answer, look back, money plan, next lesson,
+practice), each with a big green button and a "Not now". On a normal demo morning a beginner scrolls past the pick
+into four stacked calls to action — choice overload (Hick), no hierarchy, and the newest feature always fighting the
+others for attention.
+
+### Evidence from the current app
+- `TodayScreen` rendered `TipAnswerToday`, `LookBackTodayCard`, `NextStepCard` (plan / lesson / practice) and the
+  notification prompt one after another; `today.png` (before) is ~6 screens tall with 4 primary buttons below the pick.
+- `NextStepCard` already hid all but one of plan / lesson / practice — the right instinct, but it silently dropped the
+  others (a beginner with no plan never saw the next lesson), and it didn't cover the tip or look-back cards.
+- The tip answer also appears in *Since your last visit* at the top, so it was on screen twice.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **One next step — Today leads with one personal card, the rest as a short ordered list** | 10 | 2 | 0.8 | 3 | **5.3** |
+| "What to watch next" — results dates per stock (needs new research fields + pipeline) | 6 | 1.5 | 0.5 | 4 | 1.1 |
+| "Your file on a stock" — one timeline of research, dives, calls, look-backs (overlaps History/report) | 5 | 1 | 0.6 | 3 | 1.0 |
+| Portfolio value in money — no live price feed, would mislead | 6 | 2 | 0.3 | 5 | 0.7 |
+
+### The experience
+1. **For you** (below *Your call*): the most useful ready thing is shown as its full card (its own actions intact);
+   everything else ready sits under it in **Also for you** — one quiet card of rows (icon · plain title · whose it is
+   and how long · chevron), at most 3, then "n more after these".
+2. **Order** (shared, tested `lib/todayFocus.ts`): what Claude did for you (tip answer) → your own calls (look back) →
+   safety before money (plan check-in, then making a plan) → learning (next lesson, then practice). Explainable in a
+   sentence, never a black box.
+3. **Moves up**: "Not now" / finishing the lead hides it under its existing rules and the next row becomes the lead —
+   no new storage, no new rules.
+4. **Empty**: nothing ready → nothing shown (Today is the pick, your call and the tip check).
+5. (M2) No duplicates with *Since your last visit*; snooze from a row; (M3) polish.
+
+### Success signal
+Fewer primary buttons below the pick (1 instead of up to 4); taps on Today's personal items spread to things that
+used to sit at the bottom (lesson / plan); no drop in tip-answer opens.
+
+### Milestones (one run each)
+- [x] M1 — Shared `todayFocus` (order, one per kind, ≤3 rows, hidden count) + 8 tests; `useTodayFocus` gathers each
+  source's own show-rules; `ForYou` on Today: lead card + *Also for you* rows; `NextStepCard` retired (plan cards
+  exported); smoke updated (one full card, rows in order, look-back "Not now" moves the next one up).
+- [ ] M2 — No double billing with *Since your last visit* (a tip answer already listed there leads For you only once);
+  "Not now" for a row from a small ⋯ button (≥44px); the lead says why it's first in
+  one faint line ("Claude answered this for you").
+- [ ] M3 — Polish: copy review (never advice), a11y (list semantics, focus after the lead goes, 200% zoom), motion
+  (rows slide up ≤200ms, none with reduced motion), final shots.
+
+### Non-goals
+No new data, no rules change, no change to when each card shows (snoozes and rests stay with their feature).
+No ranking by engagement or ML — a fixed, explainable order.
+
+### References
+Mobbin needs a paid plan this run (search refused), so references are from known patterns, adapted not copied:
+Duolingo's home path (one glowing next lesson, the rest visible but quiet), Robinhood / Public "to-do" stacks (one
+expanded card, others collapsed), Apple Fitness+ "Up next". Laws of UX: Hick, Miller (≤3 rows), goal-gradient.
+
 ## Feature 8 (done): "Mornings about you" — a 9:00 note that leads with what's yours
 
 ### Problem & job to be done
@@ -553,3 +612,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-14 — Feature 8 M3: *Once a week* is live — the Sunday 9:00 note sums up your last 7 days (shared `weekInput` + `weeklyNote`: *Your week: your question on NWND answered* · *Also: a tip answer on Zephyr Hydrogen · 3 calls to look back on · 3 new picks (KITS, CLMB and 1 more).*; one thing → opens it, several → Today; empty week → no note); the 9:00 job reads the week's feed, dives with your question, tip answers and look-backs due (`weekInputFor`; the 30/90-day rule moved to shared `isLookBackDue` so app and server agree); Setup offers *Once a week*, previews your own week with *This is what Sunday's would say right now*, lists the 5 things it sums up (this week's marked) and says *Sundays at 9:00* (`whenLine`, incl. other time zones). No rules change. +11 tests, smoke covers the weekly choice. Next: M4 "since your last visit" strip on Today.
 - 2026-12-15 — Feature 8 M4: *Since your last visit* on top of Today — where a tap on the 9:00 note (daily or Sunday's) lands. What's new for you since you last opened Today, in the Sunday note's order and sorting (shared `weekInput` now takes `since`): each answered question and each tip answer gets its own row (*Claude looked into Zephyr Hydrogen · Your tip · Not a fit*), then calls that became ready to look back on, new deep dives, and earlier picks (today's pick is left out — it's right below); every row opens the exact place. Hidden on your first visit and when nothing's new; opening Today again within 30 minutes is the same visit, so the strip stays while you tap through; never looks back more than 30 days (*It's been a while — here's the last 30 days*); up to 5 rows, the rest behind *Show n more* (focus moves to the first new row); *Mark as seen* → *All caught up* (focused, announced). Kept on this device (`hb.visit`; demo keeps its own and starts 3 days back). `lib/sinceVisit.ts` + 10 tests; smoke: strip, rows, no repeat of today's pick, row opens its link, quick return keeps it, 320px, Mark as seen sticks after reload. Demo: the newest holding moved a day past the 30-day mark so it isn't "newly due" on every reload. No rules change. Mobbin still needs a paid plan. Next: M5 polish (copy review, a11y, motion, final shots).
 - 2026-12-15 — Feature 8 M5 (feature complete): Setup → Morning notification now reads in the order you act — preview, then the on/blocked state with its fix-it steps and button (was at the very bottom, under a long explainer), then *What should it tell you about?*, then the explainer folded under *What it leads with* (summary says this morning's lead, e.g. *This morning: a tip you asked Claude about*; the weekly choice shows *What Sunday's note sums up · 3 of 5 this week*); repeated lead lines dropped; 56px tap target, focus ring, 200ms fade off with reduced motion. *Since your last visit*: screen readers hear the count in the heading (*Since your last visit: 4 new*) instead of an unannounced badge. Copy re-checked against "never advice". Smoke checks the new order, the folded summary and opens it. Next: pick the week's next feature.
+- 2026-12-15 — Feature 9 "One next step" M1: shared `todayFocus` + 8 tests; Today's personal cards now lead with one full card (tip answer → look back → plan → lesson → practice) and list the rest under *Also for you* (≤3 rows); `NextStepCard` retired; smoke covers one-full-card, row order and "moves up after Not now". Next: M2 no duplicates with Since your last visit, Not now from a row, why-it's-first line.

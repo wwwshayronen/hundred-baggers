@@ -8,12 +8,10 @@ import { ScoreRing } from '../../ui/ScoreRing.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { CopyOverviewButton } from '../report/ReportScreen.tsx';
-import { NextStepCard } from '../plan/PlanNudgeCard.tsx';
 import { NotifyPrompt } from './NotifyPrompt.tsx';
 import { DeepDiveCard } from './DeepDiveCard.tsx';
-import { TipAnswerToday } from './TipAnswerToday.tsx';
+import { ForYou } from './ForYou.tsx';
 import { SinceVisit } from './SinceVisit.tsx';
-import { LookBackTodayCard } from '../lookback/LookBackTodayCard.tsx';
 
 const KEY_STATS: MetricKey[] = ['marketCap', 'revenueGrowth', 'roic'];
 
@@ -164,11 +162,7 @@ export function TodayScreen() {
 
       {dives.map((d) => <DeepDiveCard key={d.id} report={d} />)}
 
-      <TipAnswerToday />
-
-      <LookBackTodayCard />
-
-      <NextStepCard owned={data?.portfolioCount ?? 0} report={report} />
+      <ForYou report={report} owned={data?.portfolioCount ?? 0} />
 
       <NotifyPrompt compact />
 

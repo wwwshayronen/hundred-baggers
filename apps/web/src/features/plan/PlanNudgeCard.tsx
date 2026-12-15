@@ -1,39 +1,12 @@
-import type { Report } from '@hb/shared';
-import { useMemo } from 'react';
 import { useDemo } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
-import { summarize, useCourseProgress } from '../../lib/course.ts';
-import { RECHECK_DAYS, planNudge, recheckCopy } from '../../lib/moneyPlan.ts';
+import { RECHECK_DAYS, recheckCopy } from '../../lib/moneyPlan.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { useToast } from '../../ui/Toast.tsx';
-import { offerTodayPractice, questionsOn, usePractice, useSkippedPractice } from '../../lib/practice.ts';
-import { NextLessonCard } from '../learn/NextLessonCard.tsx';
-import { TodayPracticeCard } from '../learn/TodayPracticeCard.tsx';
-import { dismissPlanNudge, keepPlanAsIs, useMoneyPlan, usePlanNudgeDismissed } from './planStore.ts';
+import { dismissPlanNudge, keepPlanAsIs, useMoneyPlan } from './planStore.ts';
 
-/**
- * Today shows at most one "next step" card below the research: the money plan when it's due (an invite once
- * you've started, or a "ready now?" check-in for a "not yet" plan), otherwise the next lesson — and once the
- * course is done, "Practice on today's pick" (once per pick).
- */
-export function NextStepCard({ owned, report }: { owned: number; report?: Report }) {
-  const plan = useMoneyPlan();
-  const dismissed = usePlanNudgeDismissed();
-  const course = summarize(useCourseProgress());
-  const progress = usePractice();
-  const skipped = useSkippedPractice();
-  const questions = useMemo(() => (report ? questionsOn(report) : 0), [report]);
-  const nudge = planNudge({ plan, dismissed, owned, lessonsDone: course.done });
-  if (nudge === 'make') return <MakePlanCard />;
-  if (nudge === 'recheck' && plan) return <RecheckCard />;
-  if (course.next) return <NextLessonCard />;
-  if (report && offerTodayPractice({ reportId: report.id, questions, courseDone: !course.next, progress, skipped })) {
-    return <TodayPracticeCard report={report} />;
-  }
-  return null;
-}
-
-function MakePlanCard() {
+/** Today: the invite to make a money plan (led by "For you" — see `useTodayFocus`). */
+export function MakePlanCard() {
   const demo = useDemo();
   const toast = useToast();
   return (
@@ -63,7 +36,8 @@ function MakePlanCard() {
   );
 }
 
-function RecheckCard() {
+/** Today: "Ready now?" for a not-yet plan whose check-in is due. */
+export function RecheckCard() {
   const demo = useDemo();
   const toast = useToast();
   const plan = useMoneyPlan()!;

@@ -1196,3 +1196,8 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 @media (prefers-reduced-motion: reduce) { .since-done { animation: none; } }
 .since-foot .btn.ghost { border-color: transparent; color: var(--muted); }
 @media (hover: hover) { .since-foot .btn.ghost:hover { color: var(--text); background: var(--surface-2); } }
+
+/* Today · "For you": the lead card in full, the rest as one short list */
+.also { padding: 16px 16px 8px; }
+.also-title { margin: 0 0 2px; color: var(--muted); }
+.also-more { margin: 4px 0 6px; font-size: 13px; }

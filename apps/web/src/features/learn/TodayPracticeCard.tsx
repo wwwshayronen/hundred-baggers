@@ -7,7 +7,7 @@ import { useToast } from '../../ui/Toast.tsx';
 
 /**
  * On Today, for people who've finished the course (or practised before): a short round that opens with today's
- * pick — so reading the day's research becomes practice. Shown once per pick; `NextStepCard` decides when.
+ * pick — so reading the day's research becomes practice. Shown once per pick; `useTodayFocus` decides when.
  */
 export function TodayPracticeCard({ report }: { report: Report }) {
   const toast = useToast();

@@ -489,33 +489,27 @@ await page.waitForTimeout(1000);
   await hero.screenshot({ path: `${out}/today-glance.png` });
   await chrome.evaluate((el) => el.remove());
 }
-// Today: someone who already tracks stocks but has no money plan is invited to make one — one card at a time
+// Today · For you: one next step in full, everything else that's ready as a short list under it.
+// The demo has a tip answer waiting, calls to look back on, no money plan and the course not started.
 {
-  const invite = page.locator('section.next-lesson', { has: page.getByRole('heading', { name: 'How much should go into each stock?' }) });
-  await invite.waitFor();
-  if ((await invite.getByRole('link', { name: 'Make my money plan' }).getAttribute('href')) !== '#/plan') errors.push('plan M3: Today invite does not open the plan');
-  if ((await page.locator('section.next-lesson').count()) !== 1) errors.push('plan M3: Today shows more than one next-step card');
-  await invite.scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollBy(0, 120));
+  const full = page.locator('section.today-tip-answer, section.lookback-card, section.next-lesson');
+  await page.locator('section.today-tip-answer').waitFor();
+  if ((await full.count()) !== 1) errors.push(`for you: ${await full.count()} full next-step cards on Today (want 1)`);
+  const also = page.locator('section.also');
+  await also.waitFor();
+  const rows = also.locator('a.since-row');
+  if ((await rows.count()) !== 3) errors.push(`for you: ${await rows.count()} rows under the lead (want 3)`);
+  const hrefs = await rows.evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  if (hrefs[0] !== '#/lookback') errors.push(`for you: first row is ${hrefs[0]}, want the look-back`);
+  // Someone who already tracks stocks but has no money plan is invited to make one — as a row, never blocking
+  if (hrefs[1] !== '#/plan') errors.push(`for you: money plan row missing (rows: ${hrefs.join(', ')})`);
+  if (!/^#\/lesson\//.test(hrefs[2] ?? '')) errors.push(`for you: next lesson row missing (rows: ${hrefs.join(', ')})`);
+  await also.getByRole('heading', { name: 'Also for you' }).waitFor();
+  await page.locator('section.today-tip-answer').scrollIntoViewIfNeeded();
+  await page.evaluate(() => window.scrollBy(0, 40));
   await page.waitForTimeout(400);
   const pill = await page.addStyleTag({ content: '.demo-pill { visibility: hidden !important; }' });
-  await page.screenshot({ path: `${out}/today-plan-invite.png` });
-  await pill.evaluate((el) => el.remove());
-  await invite.getByRole('button', { name: 'Not now' }).click();
-  await page.getByRole('status').getByText(/your money plan is always in My 10/).waitFor();
-  await invite.waitFor({ state: 'detached' });
-  await page.evaluate(() => window.scrollTo(0, 0));
-}
-// Today: the course's first lesson is offered to people who haven't started (the plan invite is gone for good now)
-{
-  const card = page.locator('section.next-lesson');
-  await card.getByText('New to investing? Start here').waitFor();
-  await card.getByRole('link', { name: 'Start the first lesson' }).waitFor();
-  await card.scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollBy(0, 120));
-  await page.waitForTimeout(400);
-  const pill = await page.addStyleTag({ content: '.demo-pill { visibility: hidden !important; }' });
-  await page.screenshot({ path: `${out}/today-next-lesson.png` });
+  await page.screenshot({ path: `${out}/today-for-you.png` });
   await pill.evaluate((el) => el.remove());
   await page.evaluate(() => window.scrollTo(0, 0));
 }
@@ -609,26 +603,12 @@ await page.screenshot({ path: `${out}/course.png` });
   await page.screenshot({ path: `${out}/course-progress.png` });
   await page.reload();
   await page.getByText('1/6').waitFor();
-  // Today now says where you are, links to lesson 2, and "Not now" hides it for a few days
+  // Today now says where you are and links to lesson 2 — as a row under For you's lead while other things wait
   await page.goto(`${url}/#/today`);
   {
-    const card = page.locator('section.next-lesson');
-    await card.getByText('Keep learning · 1 of 6 done').waitFor();
-    await card.getByRole('heading', { name: 'The two engines' }).waitFor();
-    if ((await card.getByRole('link', { name: 'Continue' }).getAttribute('href')) !== '#/lesson/two-engines') errors.push('today: next lesson link is not lesson 2');
-    await card.scrollIntoViewIfNeeded();
-    await page.evaluate(() => window.scrollBy(0, 120));
-    await page.waitForTimeout(400);
-    const pill = await page.addStyleTag({ content: '.demo-pill { visibility: hidden !important; }' });
-    await page.screenshot({ path: `${out}/today-next-lesson-progress.png` });
-    await pill.evaluate((el) => el.remove());
-    await card.getByRole('button', { name: 'Not now' }).click();
-    await page.getByRole('status').getByText(/Hidden for 3 days/).waitFor();
-    await card.waitFor({ state: 'detached' });
-    await page.reload();
-    await page.waitForTimeout(800);
-    if (await page.locator('section.next-lesson').count()) errors.push('today: "Not now" did not survive a reload');
-    await page.evaluate(() => localStorage.removeItem('hb.course.snoozeUntil'));
+    const row = page.locator('section.also a.since-row', { hasText: 'The two engines' });
+    await row.getByText(/Lesson 2 of 6/).waitFor();
+    if ((await row.getAttribute('href')) !== '#/lesson/two-engines') errors.push('today: next lesson link is not lesson 2');
   }
   // Lesson 5's figure: engine 2 running backwards
   await page.goto(`${url}/#/lesson/price-you-pay`);
@@ -1215,6 +1195,26 @@ if (notifyLabel === 'Blocked') {
   await page.keyboard.press('Escape');
 }
 
+// Today · For you shows one next step in full. The demo always has a tip answer waiting (it resets on reload) and
+// calls to look back on, so blocks that test another full card read the tip answer and rest the look-back first.
+async function makeWayOnToday(page, { restLookBack = true } = {}) {
+  await page.locator('.hero').first().waitFor();
+  if (restLookBack) await page.evaluate(() => localStorage.setItem('hb.lookback.snooze.demo', JSON.stringify(new Date().toISOString())));
+  const tip = page.locator('section.today-tip-answer');
+  // Tips load a moment after the pick: give the answer card time to appear before deciding it isn't there
+  await tip.waitFor({ timeout: 2500 }).catch(() => {});
+  for (let n = 0; n < 3 && (await tip.count()); n++) {
+    const to = await tip.getByRole('link', { name: /Read the answer/ }).getAttribute('href');
+    await page.evaluate((h) => { location.hash = h; }, to);
+    await page.waitForFunction(() => location.hash.startsWith('#/tips/'));
+    await page.waitForTimeout(500);
+    await page.evaluate(() => { location.hash = '#/today'; });
+    await page.locator('.hero').first().waitFor();
+    await page.waitForTimeout(800);
+  }
+}
+const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb.lookback.snooze.demo'));
+
 // Money plan M3: "Not now" on the invite is for good; a "not yet" plan gets a "ready now?" check-in after 30 days
 {
   await page.goto(`${url}/#/today`);
@@ -1226,6 +1226,7 @@ if (notifyLabel === 'Blocked') {
   const stale = { v: 1, ready: { cushion: 'no', debt: 'yes', horizon: 'yes', stomach: 'yes' }, total: 5000, monthly: 200, rules: ['explain'], savedAt: old };
   await page.evaluate((p) => localStorage.setItem('hb.plan.demo', JSON.stringify(p)), stale);
   await page.reload();
+  await makeWayOnToday(page);
   const card = page.locator('section.next-lesson', { has: page.getByRole('heading', { name: 'Ready now?' }) });
   await card.waitFor();
   await card.getByText('Build a safety cushion first').waitFor();
@@ -1244,6 +1245,7 @@ if (notifyLabel === 'Blocked') {
   // "Update my answers": the questions, pre-filled; now ready → saved, card gone
   await page.evaluate((p) => localStorage.setItem('hb.plan.demo', JSON.stringify(p)), stale);
   await page.reload();
+  await makeWayOnToday(page);
   await card.getByRole('link', { name: 'Update my answers' }).click();
   await page.getByRole('heading', { name: 'Anything changed?' }).waitFor();
   if ((await page.getByRole('radiogroup', { name: 'Do you have a safety cushion?' }).getByRole('radio', { name: 'Not yet' }).getAttribute('aria-checked')) !== 'true') errors.push('plan M3: check-in did not pre-fill the answers');
@@ -1264,10 +1266,12 @@ if (notifyLabel === 'Blocked') {
   await page.evaluate((p) => localStorage.setItem('hb.plan.demo', JSON.stringify(p)), stale);
   await page.setViewportSize({ width: 320, height: 640 });
   await page.reload();
+  await makeWayOnToday(page);
   await card.waitFor();
   const wide = await page.evaluate(() => document.documentElement.scrollWidth);
   if (wide > 321) errors.push(`plan M3: Today is ${wide}px wide at 320px with the check-in`);
   await page.setViewportSize({ width: 390, height: 844 });
+  await unrestLookBack(page);
 }
 
 // Practice with real research: Learn card → a round of 5 → answer each → results → card remembers it
@@ -1409,6 +1413,7 @@ if (notifyLabel === 'Blocked') {
     localStorage.setItem('hb.practice', JSON.stringify(pr));
   });
   await page.reload();
+  await makeWayOnToday(page);
   const card = page.locator('section', { has: page.getByRole('heading', { name: /Can you read .+’s numbers\?/ }) });
   await card.waitFor();
   if (await page.locator('#next-lesson-title').count()) errors.push('practice M3: next lesson shown to a course finisher');
@@ -1453,6 +1458,7 @@ if (notifyLabel === 'Blocked') {
   });
   await page.setViewportSize({ width: 320, height: 640 });
   await page.reload();
+  await makeWayOnToday(page);
   await card.waitFor();
   const wide = await page.evaluate(() => document.documentElement.scrollWidth);
   if (wide > 321) errors.push(`practice M3: Today is ${wide}px wide at 320px with the practice card`);
@@ -1463,6 +1469,7 @@ if (notifyLabel === 'Blocked') {
   await page.waitForTimeout(500);
   if (await card.count()) errors.push('practice M3: "Not now" did not hide the card for this pick');
   await page.setViewportSize({ width: 390, height: 844 });
+  await unrestLookBack(page);
 }
 
 // "Heard about a stock?" (tip check M1–M2): Today and History open it; which company → how you heard → the check → ask Claude
@@ -1633,6 +1640,7 @@ if (notifyLabel === 'Blocked') {
   await page.setViewportSize({ width: 390, height: 844 });
   // M2 — Today offers the look-back while calls are ready; "Not now" rests it
   await page.goto(`${url}/#/today`);
+  await makeWayOnToday(page, { restLookBack: false });
   const lbCard = page.locator('section[aria-labelledby="lookback-card-title"]');
   await lbCard.waitFor({ timeout: 8000 }).catch(() => errors.push('lookback: Today has no look-back card'));
   if (!(await lbCard.getByText(/Your calls on TIDE, KORA and MRLN are a month old/).count())) errors.push(`lookback: Today card copy (${await lbCard.innerText().catch(() => '')})`);
@@ -1646,6 +1654,8 @@ if (notifyLabel === 'Blocked') {
   }
   await lbCard.getByRole('button', { name: 'Not now' }).click().catch(() => errors.push('lookback: Today card has no Not now'));
   await lbCard.waitFor({ state: 'detached', timeout: 3000 }).catch(() => errors.push('lookback: Not now does not hide the card'));
+  // For you: with the look-back resting, the next thing that's ready moves up into the full card
+  if ((await page.locator('section.next-lesson, section.lookback-card, section.today-tip-answer').count()) > 1) errors.push('for you: more than one full card after Not now');
   await page.evaluate(() => { localStorage.removeItem('hb.lookback.snooze.demo'); localStorage.removeItem('hb.lookback.snooze'); });
   // My 10's check-up points at the stocks you own that are due
   await page.goto(`${url}/#/portfolio`);
