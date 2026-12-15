@@ -1,0 +1,380 @@
+{
+  "date": "2026-12-15",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "ticker": "MUM",
+        "name": "Mensch und Maschine Software SE",
+        "exchange": "XETRA",
+        "sector": "Engineering software",
+        "why": "A founder-controlled German software company that earns about €30 on every €100 tied up in the business and pays nearly all of it out as a dividend (about 5.6% a year at today's price). The shares are down about a quarter this year because a change in how Autodesk pays its resellers dented profits, and the company says that drag ends in 2027. It fits every default filter, but it is a mature, slow-growing business, so a 100× outcome is a long shot.",
+        "whatTheyDo": "Writes programs that engineers use to design bridges and to tell factory machines how to cut metal parts, and it sells, sets up and supports Autodesk drawing programs for thousands of German-speaking firms, earning a commission.",
+        "oneLiner": "A 40-year-old, founder-run German maker of engineering software that pays you a fat dividend while it waits out an Autodesk hiccup.",
+        "story": "Mensch und Maschine (\"people and machines\", MuM for short) was founded in 1984 by Adi Drotleff, who still owns about half of it. It has two halves. The Software half writes its own programs: hyperMILL, made by its OPEN MIND unit, tells milling machines exactly how to carve a metal part and has over 10,000 customers; SOFiSTiK helps engineers calculate bridges, tunnels and buildings. The other half, which it calls Digitization, sells Autodesk programs such as AutoCAD and Revit to engineering and architecture firms, mostly in German-speaking Europe, and trains and supports them.\n\nCustomers pay because switching is painful. A factory that has written years of machining programs in hyperMILL, or an engineering office whose staff are trained on SOFiSTiK, does not change tools lightly. That shows in the numbers: about 90 of every 100 euros the Software half takes in is left after direct costs, and the Software half earned an operating profit margin of about 28% in 2025.\n\nWhy it could get bigger: the company aims to roughly double profit per share from €1.91 in 2025 to more than €3.80 by 2030, about 15% a year. Its own software grew sales 8.7% and operating profit 18% in the first nine months of 2026. Profit per share has risen every year since 2016, from €0.40 to €1.91.\n\nWhy the market may be missing it: in 2024 Autodesk stopped letting resellers buy and resell its licences and started paying them a commission instead. MuM's reported sales fell 27% in 2025 even though gross profit rose, which makes the company look like it is shrinking on many screens. Then in 2026 Autodesk billing changes cut the Digitization half's gross profit 12.5% in nine months. Two big banks cut their price targets in October and the shares sit near €36, down from about €59 at their high in the year to February 2026. The company says the Autodesk drag is gone from 2027.\n\nThe biggest worry: MuM is not really a small company with a long runway any more. It is a profitable, mature business that pays out almost everything it earns as dividends and buybacks, so there is little left to reinvest for fast growth. About 40% of its gross profit still depends on Autodesk's rules, which Autodesk can change again. And it lives mostly off the German and European engineering economy.",
+        "fitScore": 5.3,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "Worth about €621M (about $670M) on December 14, 2026."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "Our estimate is about €30 of after-tax operating profit for every €100 tied up in the business in 2025."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "Management targets about 15% yearly profit growth to 2030, but gross profit grows nearer 8% a year and it already pays out nearly all profit."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Founder Adi Drotleff owned 48.4% and other managers 5.4% at the end of 2025, and he took his 2026 dividend in new shares."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 19 times last year's profit with a 5.6% dividend yield; cheap if the 2027 recovery happens, fair if not."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "pass",
+            "note": "Its own engineering programs are hard to swap out once a firm's staff and files depend on them, though the Autodesk half is only as strong as Autodesk."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "pass",
+            "note": "A conservative, founder-run business with a long record of rising profit and dividends, as long as Autodesk stays a good partner."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "verdict": "Slow but steady: sales up 6.9% in the first nine months of 2026, with its own software growing faster than the Autodesk side.",
+            "grade": "ok"
+          },
+          {
+            "id": "profitability",
+            "verdict": "Very high: about 71 of every 100 euros of sales is left after direct costs, and returns on the money invested are around 30%.",
+            "grade": "good"
+          },
+          {
+            "id": "safety",
+            "verdict": "Some debt (about €34M more borrowed than in the bank at the end of 2025) but small next to roughly €60M of yearly operating earnings.",
+            "grade": "ok"
+          },
+          {
+            "id": "price",
+            "verdict": "Fair to cheap: about 19 times profit and a 5.6% dividend after a 25% fall this year.",
+            "grade": "good"
+          },
+          {
+            "id": "owners",
+            "verdict": "Excellent: the founder owns about half and managers own more on top.",
+            "grade": "good"
+          }
+        ],
+        "metrics": [
+          {
+            "key": "revenueGrowth",
+            "value": 6.9,
+            "explain": "Sales grew 6.9% in the first nine months of 2026 (€189.3M vs €177.1M). The 2025 bar drops only because Autodesk switched resellers to commissions, so MuM no longer books the full licence price as its sales; gross profit actually rose that year. Bars are yearly sales converted to USD at today's rate of about $1.078 per euro.",
+            "series": [
+              {
+                "label": "2016",
+                "value": 180100000
+              },
+              {
+                "label": "2017",
+                "value": 173500000
+              },
+              {
+                "label": "2018",
+                "value": 199900000
+              },
+              {
+                "label": "2019",
+                "value": 265100000
+              },
+              {
+                "label": "2020",
+                "value": 263000000
+              },
+              {
+                "label": "2021",
+                "value": 287000000
+              },
+              {
+                "label": "2022",
+                "value": 345500000
+              },
+              {
+                "label": "2023",
+                "value": 347400000
+              },
+              {
+                "label": "2024",
+                "value": 351300000
+              },
+              {
+                "label": "2025",
+                "value": 257200000
+              }
+            ]
+          },
+          {
+            "key": "freeCashFlow",
+            "value": 19400000,
+            "explain": "About €18M (about $19M) of spare cash in the 12 months to June 2026 (stockanalysis.com). That is well below the €44–52M of 2023–2024 because Autodesk ended up-front three-year billing; operating cash flow in the first nine months of 2026 recovered to €27.7M from €16.6M a year earlier.",
+            "series": [
+              {
+                "label": "2021",
+                "value": 34100000
+              },
+              {
+                "label": "2022",
+                "value": 36000000
+              },
+              {
+                "label": "2023",
+                "value": 47600000
+              },
+              {
+                "label": "2024",
+                "value": 56100000
+              },
+              {
+                "label": "2025",
+                "value": 6800000
+              },
+              {
+                "label": "TTM Jun 2026",
+                "value": 19400000
+              }
+            ]
+          },
+          {
+            "key": "roic",
+            "value": 30,
+            "explain": "Our estimate: in 2025 MuM made about €36M of after-tax operating profit on about €118M tied up in the business (equity plus debt and leases, minus cash), so about €30 for every €100. No source we opened publishes this number, so treat it as approximate; no yearly history is shown."
+          },
+          {
+            "key": "grossMargin",
+            "value": 71.3,
+            "explain": "Of every €100 of sales, about €71 is left after direct costs (first nine months of 2026). It jumped from about 54% to 76% in 2025 only because the Autodesk commission model removed resold licences from sales; its own software keeps about €90 of every €100.",
+            "series": [
+              {
+                "label": "2016",
+                "value": 54.7
+              },
+              {
+                "label": "2017",
+                "value": 58.9
+              },
+              {
+                "label": "2018",
+                "value": 56.0
+              },
+              {
+                "label": "2019",
+                "value": 52.0
+              },
+              {
+                "label": "2020",
+                "value": 52.5
+              },
+              {
+                "label": "2021",
+                "value": 52.0
+              },
+              {
+                "label": "2022",
+                "value": 50.3
+              },
+              {
+                "label": "2023",
+                "value": 52.3
+              },
+              {
+                "label": "2024",
+                "value": 53.6
+              },
+              {
+                "label": "2025",
+                "value": 76.2
+              },
+              {
+                "label": "9M 2026",
+                "value": 71.3
+              }
+            ]
+          },
+          {
+            "key": "netCash",
+            "value": -36300000,
+            "explain": "At the end of 2025 MuM had €15.8M in cash against €35.8M of bank debt and about €13.6M of lease debts, so about €34M (about $36M) more owed than held. That is modest for a company with about €60M of yearly operating earnings before depreciation."
+          },
+          {
+            "key": "shareCount",
+            "value": -1.4,
+            "explain": "The average share count fell about 1.4% in 2025 because MuM bought back about 658,000 shares; over ten years it barely moved. Bars are average shares in millions (annual report).",
+            "series": [
+              {
+                "label": "2016",
+                "value": 16.306
+              },
+              {
+                "label": "2017",
+                "value": 16.281
+              },
+              {
+                "label": "2018",
+                "value": 16.351
+              },
+              {
+                "label": "2019",
+                "value": 16.82
+              },
+              {
+                "label": "2020",
+                "value": 16.783
+              },
+              {
+                "label": "2021",
+                "value": 16.897
+              },
+              {
+                "label": "2022",
+                "value": 16.769
+              },
+              {
+                "label": "2023",
+                "value": 16.773
+              },
+              {
+                "label": "2024",
+                "value": 16.908
+              },
+              {
+                "label": "2025",
+                "value": 16.663
+              }
+            ]
+          },
+          {
+            "key": "insiderOwnership",
+            "value": 53.7,
+            "explain": "Founder Adi Drotleff owned 48.38% and other managers 5.36% at the end of 2025 (annual report). In June 2026 he took about €13.7M of his dividend as new shares instead of cash."
+          },
+          {
+            "key": "marketCap",
+            "value": 669000000,
+            "explain": "About €621M (about $669M at $1.078 per euro) at €35.80 a share on December 14, 2026 (Google Finance). The 52-week range was €31.85 to €45.25."
+          },
+          {
+            "key": "priceToFcf",
+            "value": 34.5,
+            "explain": "About €34.50 for every €1 of spare cash over the 12 months to June 2026. That cash was squeezed by Autodesk billing changes; if it recovers toward the €30M+ analysts expect, the multiple would be closer to 20."
+          },
+          {
+            "key": "peRatio",
+            "value": 18.8,
+            "explain": "You pay about €19 for each €1 of profit (€1.90 per share over the last year, Google Finance). If 2026 lands in the guided €2.11–2.26 per share, it is about 16–17 times."
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 12,
+          "multipleNow": 19,
+          "multipleFair": 20,
+          "explain": "Rough math, not a forecast. Today you pay about 19 times profit; a steady software firm like this is often worth about 20 times, so the price multiple adds little. For 100× the profit would need to grow about 95-fold. Growing 12–15% a year for 20 years gives about 10- to 16-fold. With the 5–6% dividend reinvested, a good case is roughly 15–25× over 20 years; 100× would need MuM to become a much faster grower than it has ever been."
+        },
+        "bull": [
+          "Founder owns about half and keeps buying via scrip dividends, so his interests match yours.",
+          "Its own software (hyperMILL, SOFiSTiK) keeps about €90 of every €100 of sales and grew operating profit 18% in nine months of 2026.",
+          "Profit per share rose every year from €0.40 in 2016 to €1.91 in 2025, and the dividend rose 11 years in a row.",
+          "If the Autodesk drag truly ends in 2027, profit and cash flow could jump while the shares still price in the bad news."
+        ],
+        "bear": [
+          "It pays out about all its profit, so little is reinvested; that caps how fast it can grow.",
+          "About 40% of gross profit depends on Autodesk, which has already changed the rules twice in two years.",
+          "Mostly tied to German and European engineering and construction, which are weak; management now says only the lower half of its 2026 profit range is within reach, and only with a strong fourth quarter.",
+          "Deutsche Bank cut the shares to Hold and Berenberg kept Hold in October 2026, with €37–38 targets close to today's price."
+        ],
+        "mustGoRight": [
+          "The Autodesk side stops shrinking in 2027, as management promises.",
+          "Its own software keeps growing profit at double digits and wins customers outside German-speaking Europe.",
+          "Earnings per share actually head toward the €3.80 target for 2030."
+        ],
+        "killSwitches": [
+          "Autodesk cuts commissions again or takes more customers direct.",
+          "2027 profit falls short of 2025's €1.91 per share.",
+          "The dividend is cut or the founder starts selling shares.",
+          "Software segment growth falls below about 5% a year."
+        ],
+        "sources": [
+          {
+            "title": "Mensch und Maschine Annual Report 2025",
+            "url": "https://www.mum.de/-/media/mum/downloads/investor-relations/berichte-reports/mm-ar2025.pdf"
+          },
+          {
+            "title": "Mensch und Maschine Half-Year Report 2026",
+            "url": "https://www.mum.de/-/media/mum/downloads/investor-relations/berichte-reports/2026-q2-mum-report.pdf"
+          },
+          {
+            "title": "Mensch und Maschine presents Q3 report 2026 (EQS release via MENAFN)",
+            "url": "https://menafn.com/1111835482/Mensch-Und-Maschine-Software-SE-Presents-Q3-Report-2026"
+          },
+          {
+            "title": "Quartr: MUM Q3 2026 earnings summary",
+            "url": "https://quartr.com/events/mensch-und-maschine-software-se-mum-q3-2026_FGoZGCgP"
+          },
+          {
+            "title": "Google Finance: MUMG quote",
+            "url": "https://www.google.com/finance/beta/quote/MUMG:VIE"
+          },
+          {
+            "title": "StockAnalysis: MUM income statement",
+            "url": "https://stockanalysis.com/quote/etr/MUM/financials/income-statement/"
+          },
+          {
+            "title": "SMC Research update on MUM, February 2026",
+            "url": "https://www.mum.de/-/media/mum/downloads/investor-relations/analysen/2026/2026-02-13--smc-update-mum.pdf"
+          },
+          {
+            "title": "Goldesel: Deutsche Bank and Berenberg cut targets after nine-month figures",
+            "url": "https://goldesel.de/aktien/news/mensch-und-maschine-aktie-berenberg-senkt-kursziel-nach-neunmonatszahlen-auf-37-euro"
+          },
+          {
+            "title": "Goldesel: Drotleff takes shares via scrip dividend",
+            "url": "https://goldesel.de/aktien/news/mensch-und-maschine-drotleff-und-aufsichtsrat-lies-erhohen-aktienanteil-uber-aktiendividende"
+          },
+          {
+            "title": "Aktienwelt360: dividend and an Autodesk drag that ends in 2027",
+            "url": "https://www.aktienwelt360.de/2026/10/21/mensch-und-maschine-aktie-60-dividende-und-ein-bremsklotz-der-2027-wegfaellt/"
+          },
+          {
+            "title": "OPEN MIND Technologies: About us",
+            "url": "https://www.openmind-tech.com/en/about-us.html"
+          },
+          {
+            "title": "EUR/USD 2026 history (Pound Sterling Live)",
+            "url": "https://www.poundsterlinglive.com/data/currencies/eur-pairs/EURUSD-exchange-rate/history/2026"
+          }
+        ]
+      }
+    }
+  ],
+  "deepDives": []
+}
