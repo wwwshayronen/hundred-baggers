@@ -1221,4 +1221,8 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .focus-why b { color: var(--accent); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .also-later { animation: none; } }
 .for-you-lead { display: contents; }
+/* Something went and the next one moves up: a short slide (≤200ms), not the slow page-load rise */
+@keyframes move-up { from { opacity: 0; transform: translateY(8px); } }
+.for-you-lead.moved-up > .rise, .also-item.row-in { animation: move-up 180ms var(--ease) both; animation-delay: 0ms; }
+@media (prefers-reduced-motion: reduce) { .for-you-lead.moved-up > .rise, .also-item.row-in { animation: none; } }
 .for-you-lead h2:focus { outline: none; }

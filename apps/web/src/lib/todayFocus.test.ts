@@ -75,7 +75,7 @@ describe('leadWhy', () => {
   it('says why the lead is first only when something else is waiting', () => {
     expect(leadWhy(todayFocus([item('lesson')]))).toBeNull();
     expect(leadWhy(todayFocus([]))).toBeNull();
-    expect(leadWhy(todayFocus([item('practice'), item('tip-answer')]))).toBe('Claude answered something you asked');
+    expect(leadWhy(todayFocus([item('practice'), item('tip-answer')]))).toBe('Claude answered a tip you asked about');
   });
 
   it('has a short, plain reason for every kind — never advice', () => {
@@ -84,5 +84,10 @@ describe('leadWhy', () => {
       expect(LEAD_WHY[k].length).toBeLessThanOrEqual(45);
       expect(LEAD_WHY[k]).not.toMatch(/\b(buy|sell|should|must)\b/i);
     }
+  });
+
+  it('never hurries you — the order explains itself without urgency or hype (M3 copy review)', () => {
+    for (const k of FOCUS_ORDER) expect(LEAD_WHY[k]).not.toMatch(/\b(now|hurry|quick(ly)?|don.t miss|urgent|today only|before it.s too late)\b|!/i);
+    expect(alsoLabel({ rest: [item('lesson')], hidden: 2 })).toBe('Also for you · 1 of 3');
   });
 });

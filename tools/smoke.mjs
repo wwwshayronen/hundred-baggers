@@ -502,7 +502,7 @@ await page.waitForTimeout(1000);
   if ((await since.locator('a[href="#/lookback"]').count()) && (await page.locator('section.lookback-card').count())) errors.push('for you: look-back shown twice (strip and For you)');
   if ((await full.count()) !== 1) errors.push(`for you: ${await full.count()} full next-step cards on Today (want 1)`);
   const why = page.locator('p.focus-why');
-  if ((await why.innerText().catch(() => '')).trim() !== 'Up first · set your limits before real money goes in') errors.push(`for you: "Up first" line wrong (${await why.innerText().catch(() => 'none')})`);
+  if ((await why.innerText().catch(() => '')).trim() !== 'Up first · your money limits come first') errors.push(`for you: "Up first" line wrong (${await why.innerText().catch(() => 'none')})`);
   const also = page.locator('section.also');
   await also.getByRole('heading', { name: 'Also for you' }).waitFor();
   const hrefs = await also.locator('a.since-row').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
@@ -537,6 +537,44 @@ await page.waitForTimeout(1000);
   await page.evaluate(() => localStorage.removeItem('hb.course.snoozeUntil'));
   await page.reload();
   await also.locator('a.since-row[href^="#/lesson/"]').waitFor({ timeout: 5000 }).catch(() => errors.push('for you: lesson row did not come back after clearing the snooze'));
+  if ((await also.locator('ul').getAttribute('role')) !== 'list') errors.push('for you: rows are not announced as a list');
+  if (await page.locator('.also-item.row-in, .for-you-lead.moved-up').count()) errors.push('for you: rows slide in on page load (only after something moves up)');
+  // 320px wide (WCAG reflow): no sideways scroll with the lead, "Up first" and a row with its ⋯
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.waitForTimeout(200);
+  const wideFY = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (wideFY > 321) errors.push(`for you: Today is ${wideFY}px wide at 320px`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  // The lead goes from its own card ("Not now" on the plan invite): the lesson moves up with a short slide, a screen
+  // reader hears what's up next, and focus lands on the new lead's heading instead of falling to the top of the page
+  await page.locator('section.next-lesson').filter({ has: page.locator('#plan-nudge-title') }).getByRole('button', { name: 'Not now' }).click();
+  await page.locator('#next-lesson-title').waitFor({ timeout: 3000 }).catch(() => errors.push('for you: the lesson did not move up after the lead went'));
+  await page.waitForTimeout(120);
+  if (!(await page.locator('.for-you-lead.moved-up').count())) errors.push('for you: the new lead does not slide up');
+  const dur = await page.locator('.for-you-lead.moved-up > section').evaluate((el) => parseFloat(getComputedStyle(el).animationDuration) * 1000).catch(() => 0);
+  if (!(dur > 0 && dur <= 200)) errors.push(`for you: move-up animation is ${dur}ms (want ≤200ms)`);
+  await page.waitForTimeout(300);
+  if (!(await page.evaluate(() => document.activeElement?.id === 'next-lesson-title'))) errors.push(`for you: focus not on the new lead after its card went (on ${await page.evaluate(() => document.activeElement?.tagName)})`);
+  const said = (await page.locator('main p.sr-only[role="status"]').innerText().catch(() => '')).trim();
+  if (!/^Up next: /.test(said)) errors.push(`for you: moving up is not announced (${said || 'nothing'})`);
+  const pill2 = await page.addStyleTag({ content: '.demo-pill { visibility: hidden !important; }' });
+  await page.locator('#next-lesson-title').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/today-moved-up.png` });
+  await pill2.evaluate((el) => el.remove());
+  // With reduced motion nothing slides
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => localStorage.removeItem('hb.plan.nudgeOff.demo'));
+  await page.reload();
+  await page.locator('#plan-nudge-title').waitFor({ timeout: 5000 });
+  await page.locator('section.next-lesson').filter({ has: page.locator('#plan-nudge-title') }).getByRole('button', { name: 'Not now' }).click();
+  await page.locator('#next-lesson-title').waitFor({ timeout: 3000 });
+  const anim = await page.locator('#next-lesson-title').evaluate((el) => getComputedStyle(el.closest('section')).animationName);
+  if (anim !== 'none') errors.push(`for you: the new lead animates with reduced motion (${anim})`);
+  await page.emulateMedia({ reducedMotion: null });
+  await page.evaluate(() => localStorage.removeItem('hb.plan.nudgeOff.demo'));
+  await page.reload();
+  await page.waitForTimeout(800);
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 await page.getByRole('button', { name: 'Add to my 10' }).first().click();

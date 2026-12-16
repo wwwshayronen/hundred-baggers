@@ -1,5 +1,5 @@
 import type { Report } from '@hb/shared';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { href } from '../../app/router.ts';
 import { alsoLabel, leadWhy, type FocusItem, type FocusKind } from '../../lib/todayFocus.ts';
 import { useToast } from '../../ui/Toast.tsx';
@@ -24,11 +24,30 @@ function LeadCard({ kind, report }: { kind: FocusKind; report?: Report }) {
 }
 
 /**
+ * Only a change right after you tapped or pressed something is "you moved on". Sources settling while Today loads
+ * (a tip answer arriving, the strip taking something) never slide, speak or move focus.
+ */
+const AFTER_INPUT_MS = 1500;
+let lastInput = -Infinity;
+if (typeof document !== 'undefined') {
+  const mark = () => { lastInput = performance.now(); };
+  document.addEventListener('pointerdown', mark, true);
+  document.addEventListener('keydown', mark, true);
+}
+
+/** Holds the lead card. When it took over from one that just went, it slides up quickly instead of the slow page rise. */
+function LeadSlot({ movedUp, children }: { movedUp: boolean; children: ReactNode }) {
+  const [moved] = useState(movedUp);
+  return <div className={moved ? 'for-you-lead moved-up' : 'for-you-lead'}>{children}</div>;
+}
+
+/**
  * One "Also for you" row: the link, and a small ⋯ button that opens "Not now" right under it (the same snooze the
  * full card uses, with what it means in one faint line). Esc closes it and puts you back on the ⋯ button.
  */
-function AlsoRow({ item, onHidden }: { item: FocusItem; onHidden: () => void }) {
+function AlsoRow({ item, entering, onHidden }: { item: FocusItem; entering: boolean; onHidden: () => void }) {
   const [open, setOpen] = useState(false);
+  const [slideIn] = useState(entering); // fixed at mount, so a later render never cuts the slide short
   const toast = useToast();
   const panelId = useId();
   const moreRef = useRef<HTMLButtonElement>(null);
@@ -37,7 +56,7 @@ function AlsoRow({ item, onHidden }: { item: FocusItem; onHidden: () => void }) 
   const close = () => { setOpen(false); moreRef.current?.focus(); };
   const later = item.later;
   return (
-    <li className="also-item">
+    <li className={slideIn ? 'also-item row-in' : 'also-item'}>
       <div className="also-line">
         <a className="since-row" href={href(item.to)}>
           <span className="since-icon" aria-hidden="true"><Icon name={item.icon} size={18} /></span>
@@ -77,8 +96,38 @@ export function ForYou({ report, owned, listedAbove }: { report?: Report; owned:
   const focus = useTodayFocus(report, owned, listedAbove);
   const headingId = useId();
   const headRef = useRef<HTMLHeadingElement>(null);
-  if (!focus.lead) return null;
+  const [said, setSaid] = useState('');
+  // What was on screen last time, so only a real "moved up" (something you finished or snoozed went, and the next one
+  // took its place, just after you tapped something) slides or speaks.
+  const prev = useRef<{ lead: FocusKind | null; rows: ReadonlySet<FocusKind> } | null>(null);
+  const leadKind = focus.lead?.kind ?? null;
+  const leadTitle = focus.lead?.title ?? '';
+  const nowKinds = new Set<FocusKind>([...(leadKind ? [leadKind] : []), ...focus.rest.map((i) => i.kind)]);
+  const before = prev.current;
+  const settled = !!before && performance.now() - lastInput < AFTER_INPUT_MS;
+  const went = settled && [...(before.lead ? [before.lead] : []), ...before.rows].some((k) => !nowKinds.has(k));
+  const leadWent = settled && !!before.lead && !nowKinds.has(before.lead);
+
+  useEffect(() => {
+    prev.current = { lead: leadKind, rows: new Set(focus.rest.map((i) => i.kind)) };
+    if (!leadWent) return;
+    // The lead went — finished or snoozed from its own card. Say what moved up, and if its button took focus with it,
+    // land on the new lead's heading (or, with nothing left, on what follows For you) instead of the top of the page.
+    setSaid(leadKind ? `Up next: ${leadTitle}` : 'That’s everything for you today.');
+    const a = document.activeElement;
+    if (a && a !== document.body && a.isConnected) return;
+    requestAnimationFrame(() => {
+      const to = document.querySelector<HTMLElement>('.for-you-lead h2') ?? document.querySelector<HTMLElement>('a.today-tip');
+      if (!to) return;
+      if (to.tagName === 'H2' && !to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
+      to.focus({ preventScroll: true });
+    });
+  });
+
+  const live = <p className="sr-only" role="status">{said}</p>;
+  if (!focus.lead) return live;
   const why = leadWhy(focus);
+  const movedUp = leadWent;
   // A row hidden from its ⋯ menu is gone: land keyboard and screen reader users on the list's heading.
   // If that was the last row, the list is gone too: land on the lead card's heading instead.
   const hidden = () => requestAnimationFrame(() => {
@@ -89,13 +138,15 @@ export function ForYou({ report, owned, listedAbove }: { report?: Report; owned:
   });
   return (
     <>
+      {live}
       {why && <p className="focus-why" tabIndex={-1}><b>Up first</b> · {why}</p>}
-      <div className="for-you-lead"><LeadCard kind={focus.lead.kind} report={report} /></div>
+      <LeadSlot key={leadKind} movedUp={movedUp}><LeadCard kind={focus.lead.kind} report={report} /></LeadSlot>
       {focus.rest.length > 0 && (
         <section className="card also rise" aria-labelledby={headingId}>
           <h2 id={headingId} ref={headRef} tabIndex={-1} className="eyebrow also-title">{alsoLabel(focus)}</h2>
-          <ul className="since-list">
-            {focus.rest.map((i) => <AlsoRow key={i.kind} item={i} onHidden={hidden} />)}
+          {/* role="list": Safari drops list semantics from an unstyled list, and "1 of 3" helps here */}
+          <ul className="since-list" role="list">
+            {focus.rest.map((i) => <AlsoRow key={i.kind} item={i} entering={went && !before!.rows.has(i.kind)} onHidden={hidden} />)}
           </ul>
           {focus.hidden > 0 && <p className="faint also-more">{focus.hidden} more after these — they move up as you go.</p>}
         </section>

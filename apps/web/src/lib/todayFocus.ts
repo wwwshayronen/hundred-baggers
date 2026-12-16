@@ -74,12 +74,12 @@ export function alsoLabel(f: Pick<TodayFocus, 'rest' | 'hidden'>): string {
 
 /** Why the lead is first, in a few plain words — the order is never a black box. */
 export const LEAD_WHY: Record<FocusKind, string> = {
-  'tip-answer': 'Claude answered something you asked',
+  'tip-answer': 'Claude answered a tip you asked about',
   'look-back': 'your own calls come before anything new',
   'plan-recheck': 'a check-in you asked for',
-  'plan-make': 'set your limits before real money goes in',
-  lesson: 'your next lesson',
-  practice: 'practice on today’s pick',
+  'plan-make': 'your money limits come first',
+  lesson: 'the basics before the practice',
+  practice: 'a few questions on today’s pick',
 };
 
 /** "Up first · …" above the lead — only when something else is waiting (alone, it needs no reason). */
