@@ -5,6 +5,7 @@ import { href } from '../../app/router.ts';
 import { changeWords } from '../../lib/deepDives.ts';
 import { answeredQuestion, pendingQuestion, questionText } from '../../lib/digQuestion.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { PlainWordsProvider } from '../../ui/PlainWords.tsx';
 import { DiveAnswer } from '../report/DiveAnswer.tsx';
 import { Paragraphs } from '../report/StoryTab.tsx';
 
@@ -23,6 +24,7 @@ export function DeepDiveCard({ report: d }: { report: Report }) {
   const skipToTomorrow = () => { if (demoAnswerTomorrow(d.id)) invalidate('today', 'reports', `report:${d.id}`); };
 
   return (
+    <PlainWordsProvider reportId={d.id} ticker={d.ticker} where={`${d.ticker}’s deep dive`}>
     <section className="card rise">
       <div className="spread" style={{ marginBottom: 6 }}>
         <span className="eyebrow" style={{ color: 'var(--accent)' }}>{fresh ? `Deep dive · day ${last.day}` : 'Researching'} · {d.ticker}</span>
@@ -50,5 +52,6 @@ export function DeepDiveCard({ report: d }: { report: Report }) {
         </button>
       )}
     </section>
+    </PlainWordsProvider>
   );
 }

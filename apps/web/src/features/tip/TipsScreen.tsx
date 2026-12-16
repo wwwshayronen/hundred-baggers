@@ -9,6 +9,7 @@ import {
   waitingText,
 } from '../../lib/yourTips.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { PlainWordsProvider, Worded, useMarked } from '../../ui/PlainWords.tsx';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'today' }));
 const toList = () => navigate({ name: 'tips' });
@@ -196,6 +197,21 @@ function TipDetail({ tip, headingRef }: { tip: TipRequest; headingRef: React.Ref
     );
   }
 
+  return (
+    <PlainWordsProvider reportId={a.reportId} ticker={a.ticker} where={`Claude’s answer on ${tipName(tip)}`}>
+      <TipAnswered tip={tip} headingRef={headingRef} warnings={warnings} source={source} hooks={hooks} />
+    </PlainWordsProvider>
+  );
+}
+
+function TipAnswered({ tip, headingRef, warnings, source, hooks }: {
+  tip: TipRequest; headingRef: React.RefObject<HTMLHeadingElement | null>;
+  warnings: ReturnType<typeof tipNotes>; source: (typeof TIP_SOURCES)[number] | undefined; hooks: typeof TIP_HOOKS;
+}) {
+  const a = tip.answer!;
+  const reasons = a.reasons ?? [];
+  // The answer and its "Why not" read as one piece: each money word is underlined the first time only.
+  const marked = useMarked([a.answer, ...reasons]);
   const tone = VERDICT_TONE[a.verdict];
   return (
     <>
@@ -204,19 +220,19 @@ function TipDetail({ tip, headingRef }: { tip: TipRequest; headingRef: React.Ref
 
       <section className={`story-verdict tone-${tone} tip-verdict tips-answer`} aria-labelledby="tips-verdict">
         <h2 id="tips-verdict" className="tips-answer-label">{VERDICT_LABEL[a.verdict]}</h2>
-        <p>{a.answer}</p>
+        <p><Worded text={a.answer} segs={marked?.[0]} /></p>
       </section>
 
       {a.reportId && (
         <a className="btn primary block" href={href({ name: 'report', id: a.reportId })}>Read the research on {tipName(tip)}</a>
       )}
 
-      {a.reasons && a.reasons.length > 0 && (
+      {reasons.length > 0 && (
         <section aria-labelledby="tips-why">
           <h2 id="tips-why" className="label-s">Why not</h2>
           <ol className="tips-reasons">
-            {a.reasons.map((r, i) => (
-              <li key={r}><span className="tip-check-n num" aria-hidden="true">{i + 1}</span><span>{r}</span></li>
+            {reasons.map((r, i) => (
+              <li key={r}><span className="tip-check-n num" aria-hidden="true">{i + 1}</span><span><Worded text={r} segs={marked?.[i + 1]} /></span></li>
             ))}
           </ol>
         </section>

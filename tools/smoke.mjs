@@ -1052,6 +1052,8 @@ if (notifyLabel === 'Blocked') {
   await card.getByText('You asked').waitFor();
   await card.getByText('Could a bigger rival crush it?').waitFor();
   await card.getByRole('link', { name: /Make your call/ }).waitFor();
+  // Money words M3: the deep dive on Today explains its money words too
+  if (!(await card.locator('.word').count())) errors.push('words: the deep dive card on Today marks no money words');
   const answered = page.locator('.dig-answered');
   await answered.getByText('Your question · answered today').waitFor();
   await page.getByText('Ready to decide?').first().waitFor();
@@ -1979,10 +1981,10 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.keyboard.press('Enter');
   if (!(await page.getByRole('dialog').count())) errors.push('words: Enter on a word did not open its sheet');
   await page.keyboard.press('Escape');
-  // Outside a report, text stays plain
+  // Today's pick card is one big link to the research: no buttons inside it (the words wait in the report)
   await page.goto(`${url}/#/today`);
   await page.waitForTimeout(1000);
-  if (await page.locator('.word').count()) errors.push('words: Today should not mark words');
+  if (await page.locator('a.card.hero .word').count()) errors.push('words: the pick card is a link — no words inside it');
   // 320px: no sideways scroll with the sheet open
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(`${url}/#/report/demo-nwnd`);
@@ -2048,6 +2050,27 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.reload();
   await page.waitForTimeout(900);
   if (!(await page.locator('#your-words').getByText(/money words have a dotted underline/).count())) errors.push('words: Learn card has no empty state');
+}
+
+// Money words M3: a tip answer explains its words too — the sheet names the answer, and has no number to point at
+{
+  await page.goto(`${url}/?words=3#/tips/zephyr-hydrogen`);
+  await page.getByRole('heading', { name: 'ZPHR · Zephyr Hydrogen', level: 1 }).waitFor({ timeout: 5000 }).catch(() => errors.push('words: tip answer did not open'));
+  const w = page.locator('main .tips-answer .word');
+  if ((await w.count()) !== 1) errors.push(`words: expected one money word in the tip answer, found ${await w.count()}`);
+  if (await page.locator('.tips-reasons .word', { hasText: /new shares/ }).count()) errors.push('words: "new shares" marked twice in one answer');
+  await w.first().click().catch(() => {});
+  const sheet = page.getByRole('dialog', { name: 'Dilution' });
+  await sheet.waitFor({ timeout: 3000 }).catch(() => errors.push('words: tip answer word did not open its sheet'));
+  if (!(await sheet.getByText('In Claude’s answer on Zephyr Hydrogen').count())) errors.push('words: sheet should say the sentence is from Claude’s answer');
+  if (await sheet.getByRole('link', { name: /See .*number/ }).count()) errors.push('words: no research behind this answer, so no number link');
+  if (!(await sheet.getByRole('link', { name: /More in Investing words/ }).count())) errors.push('words: tip sheet has no way to read more');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/words-tip.png` });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  const focused = await page.evaluate(() => document.activeElement?.className ?? '');
+  if (!/\bword\b/.test(focused)) errors.push(`words: focus should return to the word after closing, was "${focused}"`);
 }
 
 await browser.close();

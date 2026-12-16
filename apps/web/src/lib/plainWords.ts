@@ -110,7 +110,7 @@ export const PLAIN_WORDS: PlainWord[] = [
     meaning: 'A loan a bank has agreed to lend on demand, up to a limit, like an overdraft for a company.',
   },
   {
-    id: 'dilution', label: 'Dilution', match: ['dilut(?:ion|ed|es|e|ing)', 'share counts?', 'issu(?:e|ed|es|ing) new shares'],
+    id: 'dilution', label: 'Dilution', match: ['dilut(?:ion|ed|es|e|ing)', 'share counts?', 'issu(?:e|ed|es|ing) new shares', '(?:sells?|selling|sold) new shares'],
     meaning: 'When a company makes new shares (to raise money or pay staff), each existing share owns a smaller slice of the business.',
     why: 'Even a growing company can be a poor investment if your slice keeps shrinking.', metric: 'shareCount', learn: 'shareCount',
   },

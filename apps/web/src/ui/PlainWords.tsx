@@ -6,15 +6,28 @@ import { Icon } from './Icon.tsx';
 import { Sheet } from './Sheet.tsx';
 
 /**
- * "Money words, in plain words": inside a report, finance words in Claude's sentences get a quiet
- * dotted underline; a tap opens what the word means, the sentence it came from, and where to read more.
- * Outside a <PlainWordsProvider> text renders exactly as before.
+ * "Money words, in plain words": wherever Claude's research is read (a report, a deep dive on Today, an answer to
+ * your tip), finance words get a quiet dotted underline; a tap opens what the word means, the sentence it came from,
+ * and where to read more. Outside a <PlainWordsProvider> text renders exactly as before.
  */
 interface Open { word: string; context?: string }
 interface Ctx { open: (o: Open) => void; skip: string[] }
 const WordsContext = createContext<Ctx | null>(null);
 
-export function PlainWordsProvider({ reportId, ticker, children }: { reportId: string; ticker: string; children: ReactNode }) {
+export interface WordsSource {
+  /** The research the words sit in: "See its number" needs it, and Learn links back to it. */
+  reportId?: string;
+  ticker?: string;
+  /** Where the sentence comes from, for "In …" in the sheet (default "NWND’s research"). */
+  where?: string;
+}
+
+/** "NWND’s research", or the source's own name ("Claude’s answer on Zephyr Hydrogen"). */
+export function sourceName({ ticker, where }: WordsSource): string {
+  return where ?? (ticker ? `${ticker}’s research` : 'the research');
+}
+
+export function PlainWordsProvider({ reportId, ticker, where, children }: WordsSource & { children: ReactNode }) {
   const [open, setOpen] = useState<Open | null>(null);
   const words = useWords();
   // Words you said you know stop being underlined (the key keeps the list stable between renders).
@@ -27,7 +40,7 @@ export function PlainWordsProvider({ reportId, ticker, children }: { reportId: s
   return (
     <WordsContext.Provider value={value}>
       {children}
-      {open && <WordSheet {...open} reportId={reportId} ticker={ticker} onClose={close} />}
+      {open && <WordSheet {...open} reportId={reportId} ticker={ticker} where={sourceName({ ticker, where })} onClose={close} />}
     </WordsContext.Provider>
   );
 }
@@ -92,6 +105,12 @@ export function WordedParagraphs({ text }: { text: string }) {
   return <div className="prose body">{paras.map((p, i) => <p key={i}><Worded text={p} segs={marked?.[i]} /></p>)}</div>;
 }
 
+/** One paragraph of research (e.g. a short answer), with its money words explained. */
+export function WordedText({ text, className }: { text: string; className?: string }) {
+  const marked = useMarked([text]);
+  return <p className={className}><Worded text={text} segs={marked?.[0]} /></p>;
+}
+
 /** The sentence, with the word itself picked out. */
 export function Quote({ context, word }: { context: string; word: string }) {
   const [segs] = markWords([context]);
@@ -102,7 +121,7 @@ export function Quote({ context, word }: { context: string; word: string }) {
   );
 }
 
-function WordSheet({ word, context, reportId, ticker, onClose }: Open & { reportId: string; ticker: string; onClose: () => void }) {
+function WordSheet({ word, context, reportId, ticker, where, onClose }: Open & { reportId?: string; ticker?: string; where: string; onClose: () => void }) {
   const w = plainWord(word);
   const known = !!useWords().known[word]?.on;
   if (!w) return null;
@@ -113,7 +132,7 @@ function WordSheet({ word, context, reportId, ticker, onClose }: Open & { report
 
         {context && (
           <div>
-            <div className="eyebrow" style={{ marginBottom: 6 }}>In {ticker}’s research</div>
+            <div className="eyebrow" style={{ marginBottom: 6 }}>In {where}</div>
             <Quote context={context} word={word} />
           </div>
         )}
@@ -125,11 +144,11 @@ function WordSheet({ word, context, reportId, ticker, onClose }: Open & { report
           </div>
         )}
 
-        {(w.metric || w.learn) && (
+        {((w.metric && reportId) || w.learn) && (
           <div className="stack" style={{ gap: 8 }}>
-            {w.metric && (
+            {w.metric && reportId && (
               <a className="btn block" href={href({ name: 'report', id: reportId, tab: 'numbers', focus: [w.metric] })} onClick={onClose}>
-                See {ticker}’s number <Icon name="chevron" size={16} />
+                {ticker ? `See ${ticker}’s number` : 'See the number'} <Icon name="chevron" size={16} />
               </a>
             )}
             {w.learn && (
@@ -143,7 +162,7 @@ function WordSheet({ word, context, reportId, ticker, onClose }: Open & { report
         <KnowThis id={word} label={w.label} known={known} />
 
         <p className="faint" style={{ fontSize: 12, margin: 0 }}>
-          A general meaning, written for the app. The sentence above is how {ticker}’s research uses it.
+          A general meaning, written for the app.{context ? ` The sentence above is how ${where} uses it.` : ''}
         </p>
       </div>
     </Sheet>

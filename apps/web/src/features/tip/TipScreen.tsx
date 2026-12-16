@@ -11,6 +11,7 @@ import type { ReportSummary } from '../../api/types.ts';
 import { isNewAnswer, needsUpdate, notFoundBefore, researchDateLine, tipsLine } from '../../lib/yourTips.ts';
 import { AskUpdate } from './TipsScreen.tsx';
 import { Icon } from '../../ui/Icon.tsx';
+import { PlainWordsProvider, Worded, useMarked } from '../../ui/PlainWords.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'today' }));
@@ -318,13 +319,25 @@ function AskClaude({ text, name, source, hooks, reports }: {
 /** Claude's answer to a tip you asked about — the essentials, with the full answer (sources, your tip) one tap away. */
 function TipAnswerCard({ tip, onAsked }: { tip: TipRequest; onAsked: () => void }) {
   const a = tip.answer!;
+  return (
+    <PlainWordsProvider reportId={a.reportId} ticker={a.ticker} where={`Claude’s answer on ${a.ticker ?? tip.query}`}>
+      <TipAnswerBody tip={tip} onAsked={onAsked} />
+    </PlainWordsProvider>
+  );
+}
+
+function TipAnswerBody({ tip, onAsked }: { tip: TipRequest; onAsked: () => void }) {
+  const a = tip.answer!;
+  const reasons = a.reasons ?? [];
+  // The answer and its reasons read as one piece: each money word is underlined the first time only.
+  const marked = useMarked([a.answer, ...reasons]);
   const tone = a.verdict === 'researched' ? 'good' : a.verdict === 'not-a-fit' ? 'bad' : 'ok';
   return (
     <section className="card tip-ask is-answered" aria-labelledby="tip-ask-head">
       <div className={`tip-ask-status tone-${tone}`}>{VERDICT_LABEL[a.verdict]}</div>
       <h2 id="tip-ask-head" className="title-s">Claude’s answer on {a.ticker ?? tip.query}</h2>
-      <p>{a.answer}</p>
-      {a.reasons && a.reasons.length > 0 && <ul className="tip-ask-reasons">{a.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
+      <p><Worded text={a.answer} segs={marked?.[0]} /></p>
+      {reasons.length > 0 && <ul className="tip-ask-reasons">{reasons.map((r, i) => <li key={r}><Worded text={r} segs={marked?.[i + 1]} /></li>)}</ul>}
       {a.reportId && <a className="btn primary block" href={href({ name: 'report', id: a.reportId })}>Read the research</a>}
       <a className="tips-link" href={href({ name: 'tips', key: tip.key })}>{a.sources?.length ? 'Sources and the full answer' : 'The full answer'} <Icon name="chevron" size={14} /></a>
       {needsUpdate(tip) ? <AskUpdate tip={tip} onAsked={onAsked} /> : <p className="faint tip-ask-date">{researchDateLine(tip)}</p>}

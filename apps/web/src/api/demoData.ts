@@ -197,7 +197,7 @@ export const nwndDives: Record<DigAngle, Omit<Chapter, 'day' | 'date' | 'addedAt
   },
   moat: {
     title: 'Moat & competitors: could a big vendor squeeze it out?', angle: 'moat',
-    answer: 'Probably not soon. Big vendors sell to large fleets and charge 3× more; small fleets that switch to Northwind rarely leave, but a cheap “lite” product is the risk to watch.',
+    answer: 'Probably not soon. Big vendors sell to large fleets and charge 3× more; high switching costs keep small fleets on Northwind, but a cheap “lite” product is the risk to watch.',
     body: 'The two largest route-planning vendors focus on fleets of 500+ trucks and price per seat at roughly three times Northwind’s rate. Neither has a product built for a 20-truck company.\n\nOnce a fleet runs dispatch, invoicing and driver apps on Northwind, switching means retraining every driver — which is why only about 6 in 100 customers leave each year.',
     findings: ['About 6% of customers leave each year — low for small-business software', 'Big vendors price at ~3× per truck', 'Risk: one vendor tested a “lite” plan in Texas this year'],
     scoreChange: 0.4,

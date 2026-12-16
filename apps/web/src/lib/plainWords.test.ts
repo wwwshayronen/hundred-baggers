@@ -78,4 +78,9 @@ describe('plain words — phrases', () => {
   it('“subscription revenue” is one word to explain, not two touching links', () => {
     expect(ids('Almost all of it is subscription revenue.')).toEqual(['recurring']);
   });
+  it('selling new shares is dilution, said plainly — and only with “new”', () => {
+    expect(ids('It pays its bills by selling new shares.')).toEqual(['dilution']);
+    expect(ids('It sold new shares four times in two years.')).toEqual(['dilution']);
+    expect(ids('The founder sold shares last year.')).toEqual([]);
+  });
 });
