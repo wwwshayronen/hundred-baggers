@@ -1952,6 +1952,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   const story = page.locator('section.card', { hasText: 'The story' }).first();
   const marked = await story.locator('.word').allInnerTexts();
   if (new Set(marked.map((t) => t.toLowerCase())).size !== marked.length) errors.push(`words: a word is marked twice in one block: ${marked.join(', ')}`);
+  if (!(await story.locator('.words-hint').count())) errors.push('words: no first-time "tap an underlined word" hint on the first report');
   await story.screenshot({ path: `${out}/words-story.png` });
   const fcf = story.locator('.word', { hasText: /free cash flow/i }).first();
   await fcf.click().catch(() => errors.push('words: no "free cash flow" in the story'));
@@ -1992,6 +1993,61 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (wide > 320) errors.push(`words: sideways scroll at 320px (${wide}px)`);
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 390, height: 844 });
+}
+
+// Money words M2: made yours — the hint retires, "I know this word" stops the underline, Learn keeps what you looked up
+{
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await page.waitForTimeout(1000);
+  const story = page.locator('section.card', { hasText: 'The story' }).first();
+  if (await story.locator('.words-hint').count()) errors.push('words: hint still shown after opening a word');
+  const marked = await story.locator('.word').allInnerTexts();
+  const pick = marked.find((t) => !/free cash flow/i.test(t));
+  if (!pick) errors.push(`words: need a second word in the story (got ${marked.join(', ')})`);
+  else {
+    await story.locator('.word', { hasText: pick }).first().click();
+    const sheet = page.getByRole('dialog');
+    await sheet.waitFor({ timeout: 3000 });
+    await sheet.getByRole('button', { name: 'I know this word' }).click().catch(() => errors.push('words: no "I know this word" in the sheet'));
+    await sheet.getByText('Got it.').waitFor({ timeout: 2000 }).catch(() => errors.push('words: no confirmation after "I know this word"'));
+    const focused = await page.evaluate(() => document.activeElement?.textContent ?? '');
+    if (!/Underline it again/.test(focused)) errors.push(`words: focus should move to "Underline it again", was "${focused}"`);
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: `${out}/words-know.png` });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    const after = (await story.locator('.word').allInnerTexts()).map((t) => t.toLowerCase());
+    if (after.includes(pick.toLowerCase())) errors.push(`words: "${pick}" still underlined after "I know this word"`);
+    if (after.length < 2) errors.push('words: other words should stay underlined');
+
+    // Learn: Words you looked up — newest first, where you met it; the known word is listed with its undo
+    await page.goto(`${url}/#/learn/your-words`);
+    const card = page.locator('#your-words');
+    await card.waitFor({ timeout: 4000 }).catch(() => errors.push('words: no "Words you looked up" card on Learn'));
+    await page.waitForTimeout(900);
+    const rows = await card.locator('.words-row b').allInnerTexts();
+    // Newest first: the last word opened above (on the Risks tab, by keyboard) leads; Free cash flow is further down.
+    if (rows.length < 2 || !rows.includes('Free cash flow') || rows[0] === 'Free cash flow') errors.push(`words: Learn should list your words newest first (got ${rows.join(', ')})`);
+    if (!(await card.getByText(/In NWND’s research · today/).count())) errors.push('words: Learn row should say where and when');
+    if (!(await card.locator('.words-known li').count())) errors.push('words: the known word is not listed under "Words you know"');
+    await card.locator('.words-row .learn-head', { hasText: 'Free cash flow' }).click();
+    if (!(await card.locator('.word-quote').count())) errors.push('words: an opened row should show the sentence you met it in');
+    await card.screenshot({ path: `${out}/words-learn.png` });
+    if (!(await card.getByRole('link', { name: /Open NWND research/ }).count())) errors.push('words: no link back to the research');
+    await card.getByRole('button', { name: /Underline .* again/ }).first().click();
+    await page.waitForTimeout(200);
+    if (await card.locator('.words-known li').count()) errors.push('words: "Underline again" did not bring the word back');
+    await page.goto(`${url}/#/report/demo-nwnd`);
+    await page.waitForTimeout(900);
+    const back = (await page.locator('section.card', { hasText: 'The story' }).first().locator('.word').allInnerTexts()).map((t) => t.toLowerCase());
+    if (!back.includes(pick.toLowerCase())) errors.push(`words: "${pick}" not underlined again after undo in Learn`);
+  }
+  // Fresh visitor on Learn sees the designed empty state
+  await page.evaluate(() => localStorage.removeItem('hb.words'));
+  await page.goto(`${url}/#/learn`);
+  await page.reload();
+  await page.waitForTimeout(900);
+  if (!(await page.locator('#your-words').getByText(/money words have a dotted underline/).count())) errors.push('words: Learn card has no empty state');
 }
 
 await browser.close();

@@ -3,6 +3,7 @@ import { demoHistory, demoPortfolio, demoReport, demoTide, demoTips, nwndDives, 
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
+import type { WordsProgress } from '../lib/wordsLog.ts';
 import { cleanLookBack, mergeLookBack, type LookBackLog } from '../lib/lookBack.ts';
 import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import type { Api, PortfolioItem } from './types.ts';
@@ -17,6 +18,7 @@ const state = {
   course: {} as CourseProgress,
   plan: null as MoneyPlan | null,
   practice: null as PracticeProgress | null,
+  words: null as WordsProgress | null,
   tips: demoTips(),
   lookBack: { reviews: {} } as LookBackLog,
   morning: DEFAULT_MORNING_CHOICE as MorningChoice,
@@ -151,6 +153,9 @@ export const demoApi: Api = {
   // Practice progress isn't synced in the demo (it stays on the device); here so the Api is complete.
   practiceProgress: () => wait(state.practice),
   savePracticeProgress: async (p) => { state.practice = p; await wait(null); },
+  // Looked-up words aren't synced in the demo either (they stay on the device).
+  wordsProgress: () => wait(state.words),
+  saveWordsProgress: async (p) => { state.words = p; await wait(null); },
   tips: () => wait(state.tips.map((t) => ({ ...t }))),
   async askTip({ query, source, hooks }) {
     const key = tipKey(query);

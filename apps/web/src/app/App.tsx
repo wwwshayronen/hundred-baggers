@@ -2,6 +2,7 @@ import { api, resetCache, useDemo } from '../api/index.ts';
 import { startCourseSync } from '../lib/courseSync.ts';
 import { startPlanSync } from '../lib/planSync.ts';
 import { startPracticeSync } from '../lib/practiceSync.ts';
+import { startWordsSync } from '../lib/wordsSync.ts';
 import { devicePlanStore } from '../features/plan/planStore.ts';
 import { useEffect } from 'react';
 import { SignInScreen } from '../features/auth/SignInScreen.tsx';
@@ -75,6 +76,7 @@ export function App() {
   // So does the money plan (the demo keeps its own on the device).
   useEffect(() => (uid && !demo ? startPlanSync(api, uid, devicePlanStore) : undefined), [uid, demo]);
   useEffect(() => (uid && !demo ? startPracticeSync(api, uid) : undefined), [uid, demo]);
+  useEffect(() => (uid && !demo ? startWordsSync(api, uid) : undefined), [uid, demo]);
   return (
     <ToastProvider>
       <div className={`app${demo ? ' is-demo' : ''}`}>

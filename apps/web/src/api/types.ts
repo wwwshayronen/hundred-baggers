@@ -1,6 +1,7 @@
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
+import type { WordsProgress } from '../lib/wordsLog.ts';
 import type { LookBackLog } from '../lib/lookBack.ts';
 import type { DigQuestion, Holding, MorningChoice, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck, TipRequest, TipSourceId } from '@hb/shared';
 
@@ -78,6 +79,10 @@ export interface Api {
   practiceProgress(): Promise<unknown>;
   /** Replace the account's practice progress (already merged with this device's). */
   savePracticeProgress(p: PracticeProgress): Promise<void>;
+  /** "Money words" you looked up / know, as saved in the account (raw: read it with `cleanWords`), or null. */
+  wordsProgress(): Promise<unknown>;
+  /** Replace the account's words (already merged with this device's). */
+  saveWordsProgress(p: WordsProgress): Promise<void>;
   /** Companies you asked Claude to look into ("Heard about a stock?"), newest first, with answers once they come. */
   tips(): Promise<TipRequest[]>;
   /** Ask Claude to research a company you heard about; the next daily run answers. Asking again starts over. */

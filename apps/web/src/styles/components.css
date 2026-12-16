@@ -1251,3 +1251,38 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
   flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
   background: var(--accent-soft); color: var(--accent);
 }
+
+/* Money words M2 — the one-time hint, "I know this word", Words you looked up (Learn) */
+.words-hint {
+  display: flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 4px 4px 4px 12px;
+  border-radius: var(--radius-s); background: var(--accent-soft); color: var(--text); font-size: 13px; line-height: 1.4;
+}
+.words-hint p { margin: 0; flex: 1; min-width: 0; }
+.words-hint-sample {
+  font-weight: 600; text-decoration: underline dotted; text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+}
+.words-hint-close { flex: none; width: 44px; height: 44px; background: none; border: 0; color: var(--muted); }
+.know-btn { gap: 8px; }
+.know-btn.small { min-height: 44px; gap: 6px; color: var(--muted); align-self: flex-start; margin-top: -4px; }
+.know-done {
+  display: grid; gap: 8px; padding: 12px 14px; border-radius: var(--radius-s); background: var(--surface-2);
+  font-size: 14px; line-height: 1.45; color: var(--muted);
+}
+.know-done p { margin: 0; }
+.know-done b { color: var(--text); }
+.know-undo { justify-self: start; min-height: 44px; }
+.words-list { list-style: none; margin: -4px 0 0; padding: 0; display: grid; }
+.words-row + .words-row { border-top: 1px solid var(--line); }
+.words-row .learn-head { padding-left: 0; padding-right: 0; }
+.words-row .learn-body { padding-left: 0; padding-right: 0; }
+.words-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.words-row-actions .btn.small { min-height: 44px; gap: 6px; }
+.words-known-tag {
+  display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; vertical-align: 1px;
+  background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600;
+}
+.words-known { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.words-known ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.words-known li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 15px; }
+.words-known .btn.small { min-height: 44px; color: var(--muted); }

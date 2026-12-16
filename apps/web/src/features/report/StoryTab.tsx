@@ -3,7 +3,7 @@ import { ChartCard } from '../../charts/ChartCard.tsx';
 import { LineChart } from '../../charts/LineChart.tsx';
 import { StatusIcon } from '../../ui/GradeChip.tsx';
 import { TwoEngines } from './TwoEngines.tsx';
-import { WordedParagraphs, Worded, useMarked } from '../../ui/PlainWords.tsx';
+import { WordedParagraphs, Worded, WordsHint, useMarked } from '../../ui/PlainWords.tsx';
 
 /** Research paragraphs; inside a report, money words in them can be tapped for a plain meaning. */
 export function Paragraphs({ text }: { text: string }) {
@@ -19,6 +19,7 @@ export function StoryTab({ report }: { report: Report }) {
     <>
       <section className="card rise">
         <div className="eyebrow" style={{ marginBottom: 8 }}>The story</div>
+        <WordsHint texts={[report.story]} />
         <Paragraphs text={report.story} />
       </section>
 

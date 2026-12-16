@@ -1,6 +1,7 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { href } from '../app/router.ts';
-import { markWords, plainWord, type Segment } from '../lib/plainWords.ts';
+import { findWords, markWords, plainWord, type Segment } from '../lib/plainWords.ts';
+import { closeWordsHint, knowWord, knownIds, lookUpWord, useWords } from '../lib/wordsLog.ts';
 import { Icon } from './Icon.tsx';
 import { Sheet } from './Sheet.tsx';
 
@@ -10,12 +11,18 @@ import { Sheet } from './Sheet.tsx';
  * Outside a <PlainWordsProvider> text renders exactly as before.
  */
 interface Open { word: string; context?: string }
-interface Ctx { open: (o: Open) => void }
+interface Ctx { open: (o: Open) => void; skip: string[] }
 const WordsContext = createContext<Ctx | null>(null);
 
 export function PlainWordsProvider({ reportId, ticker, children }: { reportId: string; ticker: string; children: ReactNode }) {
   const [open, setOpen] = useState<Open | null>(null);
-  const value = useMemo<Ctx>(() => ({ open: setOpen }), []);
+  const words = useWords();
+  // Words you said you know stop being underlined (the key keeps the list stable between renders).
+  const skipKey = knownIds(words).join(',');
+  const value = useMemo<Ctx>(() => ({
+    open: (o) => { lookUpWord({ id: o.word, ticker, reportId, context: o.context }); setOpen(o); },
+    skip: skipKey ? skipKey.split(',') : [],
+  }), [skipKey, ticker, reportId]);
   const close = useCallback(() => setOpen(null), []);
   return (
     <WordsContext.Provider value={value}>
@@ -27,10 +34,35 @@ export function PlainWordsProvider({ reportId, ticker, children }: { reportId: s
 
 /** Mark a group of texts once (first time each word appears); plain segments when there's no provider. */
 export function useMarked(texts: string[]): Segment[][] | null {
-  const on = !!useContext(WordsContext);
+  const ctx = useContext(WordsContext);
   const key = texts.join('\u0000');
+  const skip = ctx?.skip.join(',') ?? '';
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  return useMemo(() => (on ? markWords(texts) : null), [on, key]);
+  return useMemo(() => (ctx ? markWords(texts, { skip: ctx.skip }) : null), [!!ctx, key, skip]);
+}
+
+/**
+ * A one-time hint in the first report you read: underlined words can be tapped. Retired for good once you open a
+ * word (anywhere) or close it. Only shown when these texts really have a word to tap.
+ */
+export function WordsHint({ texts }: { texts: string[] }) {
+  const ctx = useContext(WordsContext);
+  const words = useWords();
+  const has = useMemo(() => {
+    if (!ctx) return false;
+    const skip = new Set(ctx.skip);
+    return texts.some((t) => findWords(t).some((h) => !skip.has(h.id)));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!!ctx, texts.join('\u0000'), ctx?.skip.join(',')]);
+  if (!ctx || words.hintDone || !has) return null;
+  return (
+    <div className="words-hint" role="note">
+      <p><span className="words-hint-sample" aria-hidden="true">Dotted</span> words are money words. Tap one to see what it means here.</p>
+      <button type="button" className="icon-btn words-hint-close" aria-label="Close the tip about underlined words" onClick={closeWordsHint}>
+        <Icon name="x" size={16} />
+      </button>
+    </div>
+  );
 }
 
 /** Renders one marked text (or the plain text when nothing is marked). */
@@ -61,7 +93,7 @@ export function WordedParagraphs({ text }: { text: string }) {
 }
 
 /** The sentence, with the word itself picked out. */
-function Quote({ context, word }: { context: string; word: string }) {
+export function Quote({ context, word }: { context: string; word: string }) {
   const [segs] = markWords([context]);
   return (
     <blockquote className="word-quote">
@@ -72,6 +104,7 @@ function Quote({ context, word }: { context: string; word: string }) {
 
 function WordSheet({ word, context, reportId, ticker, onClose }: Open & { reportId: string; ticker: string; onClose: () => void }) {
   const w = plainWord(word);
+  const known = !!useWords().known[word]?.on;
   if (!w) return null;
   return (
     <Sheet open onClose={onClose} title={w.label}>
@@ -107,10 +140,42 @@ function WordSheet({ word, context, reportId, ticker, onClose }: Open & { report
           </div>
         )}
 
+        <KnowThis id={word} label={w.label} known={known} />
+
         <p className="faint" style={{ fontSize: 12, margin: 0 }}>
           A general meaning, written for the app. The sentence above is how {ticker}’s research uses it.
         </p>
       </div>
     </Sheet>
+  );
+}
+
+/**
+ * "I know this one": the word stops being underlined in the research (here and on your other devices).
+ * Undo sits right where the button was, and Learn → Words you looked up can bring it back later.
+ */
+export function KnowThis({ id, label, known, compact, onFlip }: { id: string; label: string; known: boolean; compact?: boolean; onFlip?: (on: boolean) => void }) {
+  const undoRef = useRef<HTMLButtonElement>(null);
+  const knowRef = useRef<HTMLButtonElement>(null);
+  const flipped = useRef(false);
+  useEffect(() => {
+    if (!flipped.current) return;
+    flipped.current = false;
+    (known ? undoRef : knowRef).current?.focus();
+  }, [known]);
+  const flip = (on: boolean) => { flipped.current = true; onFlip?.(on); knowWord(id, on); };
+
+  if (!known) {
+    return (
+      <button ref={knowRef} type="button" className={`btn ghost${compact ? ' small' : ' block'} know-btn`} onClick={() => flip(true)}>
+        <Icon name="check" size={compact ? 14 : 18} /> I know this word
+      </button>
+    );
+  }
+  return (
+    <div className="know-done" role="status">
+      <p><b>Got it.</b> “{label}” won’t be underlined in the research any more{compact ? '' : ' — you can bring it back from Learn'}.</p>
+      <button ref={undoRef} type="button" className="btn ghost know-undo" onClick={() => flip(false)}>Underline it again</button>
+    </div>
   );
 }

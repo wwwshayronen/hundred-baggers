@@ -5,6 +5,7 @@ import { Icon } from '../../ui/Icon.tsx';
 import { CourseCard } from './CourseCard.tsx';
 import { PracticeCard } from './PracticeCard.tsx';
 import { YourRulesCard } from '../lookback/YourRulesCard.tsx';
+import { WordsCard } from './WordsCard.tsx';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'setup' }));
 
@@ -17,8 +18,10 @@ export function LearnScreen({ term }: { term?: string }) {
 
   // Arriving from an ⓘ link (#/learn/roic): bring that word into view.
   // #/learn/your-rules (from "All notes" at a decision): bring your notes into view once they've loaded.
+  // #/learn/your-words: your looked-up money words. A word link while already on Learn opens that word too.
   useEffect(() => {
-    const id = findTerm(term) ? `term-${term}` : term === 'your-rules' ? 'your-rules' : null;
+    if (findTerm(term)) setOpen((prev) => (prev.has(term!) ? prev : new Set(prev).add(term!)));
+    const id = findTerm(term) ? `term-${term}` : term === 'your-rules' || term === 'your-words' ? term : null;
     if (!id) return;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let tries = 0;
@@ -52,6 +55,7 @@ export function LearnScreen({ term }: { term?: string }) {
       <CourseCard />
       <PracticeCard />
       <YourRulesCard />
+      <WordsCard />
 
       <div style={{ marginTop: 8 }}>
         <h2 className="title-l">Investing words</h2>

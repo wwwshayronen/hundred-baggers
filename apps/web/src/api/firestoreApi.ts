@@ -24,6 +24,7 @@ import type { Api, PortfolioItem } from './types.ts';
  *   users/{uid}/pushSubs/{id}        PushSubscription
  *   users/{uid}/learn/course         { lessons: { [lessonId]: { doneAt, firstTry } }, updatedAt } — course progress
  *   users/{uid}/learn/practice       { progress: PracticeProgress, updatedAt } — practice rounds, skills, last pick practised
+ *   users/{uid}/learn/words          { progress: WordsProgress, updatedAt } — money words you looked up / know, the hint
  *   users/{uid}/plan/current         { plan: MoneyPlan, updatedAt } — "Your money plan" (readiness answers, amount, rules)
  *   users/{uid}/tips/{key}           { key, query, source?, hooks, askedAt, answer?, answeredAt? } — "Heard about a stock?":
  *                                    a company you asked Claude to look into; the queue counts them (no user ids), the
@@ -279,6 +280,17 @@ export const firestoreApi: Api = {
   async savePracticeProgress(progress) {
     const { db, uid } = await ctx();
     await setDoc(doc(db, `users/${uid}/learn/practice`), { progress: JSON.parse(JSON.stringify(progress)), updatedAt: serverTimestamp() });
+  },
+
+  async wordsProgress() {
+    const { db, uid } = await ctx();
+    const snap = await getDoc(doc(db, `users/${uid}/learn/words`));
+    return snap.exists() ? (snap.get('progress') as unknown) ?? null : null;
+  },
+
+  async saveWordsProgress(progress) {
+    const { db, uid } = await ctx();
+    await setDoc(doc(db, `users/${uid}/learn/words`), { progress: JSON.parse(JSON.stringify(progress)), updatedAt: serverTimestamp() });
   },
 
   async tips() {
