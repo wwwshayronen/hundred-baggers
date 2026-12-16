@@ -1941,6 +1941,59 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (await page.locator('section.since').count()) errors.push('since: strip came back after Mark as seen: ' + (await page.locator('section.since').innerText()));
 }
 
+
+// Money words, in plain words: finance terms in the research can be tapped for a plain meaning
+{
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await page.waitForTimeout(1000);
+  const words = page.locator('main .word');
+  const n = await words.count();
+  if (n < 3) errors.push(`words: expected money words marked in the story, found ${n}`);
+  const story = page.locator('section.card', { hasText: 'The story' }).first();
+  const marked = await story.locator('.word').allInnerTexts();
+  if (new Set(marked.map((t) => t.toLowerCase())).size !== marked.length) errors.push(`words: a word is marked twice in one block: ${marked.join(', ')}`);
+  await story.screenshot({ path: `${out}/words-story.png` });
+  const fcf = story.locator('.word', { hasText: /free cash flow/i }).first();
+  await fcf.click().catch(() => errors.push('words: no "free cash flow" in the story'));
+  const sheet = page.getByRole('dialog', { name: 'Free cash flow' });
+  await sheet.waitFor({ timeout: 3000 }).catch(() => errors.push('words: sheet did not open'));
+  const mark = (await sheet.locator('.word-quote mark').innerText().catch(() => '')).toLowerCase();
+  if (mark !== 'free cash flow') errors.push(`words: quote should pick out the word, got "${mark}"`);
+  if (!(await sheet.getByText('In NWND’s research').count())) errors.push('words: no "In NWND’s research" quote');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/words-sheet.png` });
+  await page.keyboard.press('Escape');
+  if (await sheet.count()) errors.push('words: Esc did not close the sheet');
+  await fcf.click();
+  await sheet.getByRole('link', { name: /See NWND’s number/ }).click().catch(() => errors.push('words: no link to the number'));
+  await page.waitForTimeout(800);
+  if (!page.url().includes('#/report/demo-nwnd/numbers/freeCashFlow')) errors.push(`words: number link went to ${page.url()}`);
+  // Numbers verdicts and Risks get words too; keyboard reaches them
+  if (!(await page.locator('main .word').count())) errors.push('words: none on the Numbers tab');
+  await page.goto(`${url}/#/report/demo-nwnd/risks`);
+  await page.waitForTimeout(800);
+  if (!(await page.locator('main .word').count())) errors.push('words: none on the Risks tab');
+  const first = page.locator('main .word').first();
+  await first.focus();
+  await page.keyboard.press('Enter');
+  if (!(await page.getByRole('dialog').count())) errors.push('words: Enter on a word did not open its sheet');
+  await page.keyboard.press('Escape');
+  // Outside a report, text stays plain
+  await page.goto(`${url}/#/today`);
+  await page.waitForTimeout(1000);
+  if (await page.locator('.word').count()) errors.push('words: Today should not mark words');
+  // 320px: no sideways scroll with the sheet open
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await page.waitForTimeout(800);
+  await page.locator('main .word').first().click();
+  await page.waitForTimeout(300);
+  const wide = await page.evaluate(() => document.scrollingElement.scrollWidth);
+  if (wide > 320) errors.push(`words: sideways scroll at 320px (${wide}px)`);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

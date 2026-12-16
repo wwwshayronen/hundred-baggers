@@ -9,6 +9,7 @@ import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { useSpotlight } from '../../ui/spotlight.ts';
+import { PlainWordsProvider } from '../../ui/PlainWords.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { DeepDivesTab } from './DeepDivesTab.tsx';
 import { NumbersTab } from './NumbersTab.tsx';
@@ -42,6 +43,7 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
   if (!report) return <main className="screen"><div className="skeleton" style={{ height: 120 }} /><div className="skeleton" style={{ height: 320 }} /></main>;
 
   return (
+    <PlainWordsProvider reportId={report.id} ticker={report.ticker}>
     <main className="screen">
       <header className="spread">
         <button className="icon-btn" onClick={() => history.length > 1 ? history.back() : navigate({ name: 'today' })} aria-label="Back"><Icon name="back" /></button>
@@ -81,5 +83,6 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
       </section>
       <p className="faint" style={{ fontSize: 12 }}>Research written by Claude to help you think — not financial advice. Small companies can lose most of their value.</p>
     </main>
+    </PlainWordsProvider>
   );
 }

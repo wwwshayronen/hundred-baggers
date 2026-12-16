@@ -1,5 +1,70 @@
 # Week of 2026-12-04 — feature plan
 
+## Feature 10 (in progress): "Money words, in plain words" — tap any finance word in the research
+
+### Problem & job to be done
+*"I'm reading Claude's research and hit 'backlog', 'free cash flow', 'OTCQX', 'dilution'. I don't want to leave the
+page and google it — I want to know what it means here, in this sentence, and keep reading."*
+The app explains every **number** (ⓘ on each metric) and has an *Investing words* guide in Learn, but the research
+**sentences** — the part a beginner actually reads — use finance words with nothing next to them. CLAUDE.md's own rule
+is "no jargon without an instant explanation"; the prose is where we break it.
+
+### Evidence from the current app
+- Across the 17 drops in `research/`, the story / checklist / risks / verdicts use (counts): margin 61, quarter 53,
+  gross margin 24, free cash flow 21, OTC/OTCQX/OTCQB 24, backlog + order book 18, analyst 13, fiscal year 11,
+  operating profit 12, dividend 26, share count 7, guidance 7, accounting controls 4, … — none explained in place.
+- Today's SMID story alone: order book, royalties, licensees, backlog, free cash flow, accounting controls, cyclical.
+- The only way to an explanation was leaving the report for Learn and searching — most beginners won't.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **Money words, in plain words — tappable finance terms in the research text** | 10 | 2 | 0.8 | 3 | **5.3** |
+| Watchlist "waiting for what" + timed check-in (overlaps the watchlist reasons + look back already shipped) | 5 | 1 | 0.6 | 3 | 1.0 |
+| "What to watch next" — results dates per stock (needs new research fields + pipeline) | 6 | 1.5 | 0.5 | 4 | 1.1 |
+| "Your file on a stock" — one timeline (overlaps History / report / look back) | 5 | 1 | 0.6 | 3 | 1.0 |
+
+### The experience
+1. In a report (Story, checklist notes, section verdicts, Risks, deep dives), money words get a quiet dotted
+   underline — only the **first** time each appears in a card, so the research never turns into a wall of links.
+2. Tap (or Enter) → a sheet: the word, its meaning in 1–2 everyday sentences, **In NWND's research** — the exact
+   sentence it came from with the word picked out — *Why it matters* (when it does), and where to go next: **See NWND's
+   number** (the metric on the Numbers tab, pointed out) and/or **More in Investing words** (Learn).
+3. Words come from one shared, tested dictionary (`lib/plainWords.ts`, ~45 entries) built from what the research
+   actually says; acronyms (SEC, AIM, FDA, OTC, ARR) only match in capitals; verbs that look like nouns are avoided
+   ("the market values it" is not a market value).
+4. (M2) *Words you looked up* on Learn + "I know this one" to stop underlining it; a one-time hint that underlined
+   words can be tapped. (M3) the same on Today's pick card, deep-dive cards, tip answers and Compare; practice asks
+   about words you looked up. (M4) polish.
+5. Empty: text with no money words renders exactly as before. Outside a report (M1), text stays plain.
+
+### Success signal
+Word sheets opened per report view (target: ≥1 in 3 report views in the first week); fewer exits from a report to
+Learn search; no drop in "Your call" taps from the report.
+
+### Milestones (one run each)
+- [x] M1 — Shared dictionary + matcher (`plainWords.ts`: longest match, word edges without lookbehind for older iOS,
+  capitals-only acronyms, first-per-group marking, the sentence around a word) + 10 tests; `PlainWordsProvider` /
+  `Worded` / `WordedParagraphs`; words in Story, checklist notes, section verdicts, Risks and deep dives; the word
+  sheet (meaning, the sentence, why it matters, See the number / Investing words); smoke (marked once per card, sheet,
+  quote, number link, keyboard, Today stays plain, 320px).
+- [ ] M2 — Make it yours: *Words you looked up* on Learn (device + account, `users/{uid}/learn/words`), "I know this
+  one" in the sheet (stops underlining it; undo in Learn), a one-time "Tap an underlined word" hint on the first report.
+- [ ] M3 — Everywhere you read research: Today's pick card + deep-dive card, tip answers, Compare; practice
+  questions on words you looked up.
+- [ ] M4 — Polish: copy review of every meaning (never advice), a11y (focus returns to the word, screen reader names,
+  200% zoom), motion (sheet ≤200ms, none with reduced motion), final shots.
+
+### Non-goals
+No AI calls at read time, no change to the research pipeline or GUIDE; not a full dictionary (only words the research
+uses); no hover-only UI (tap and keyboard first).
+
+### References
+Mobbin still needs a paid plan (search refused this run), so references are from known patterns, adapted not
+copied: Apple Books / Kindle tap-a-word dictionary (meaning + your sentence), Robinhood's tappable underlined terms in
+stock pages, Duolingo's word hints (dotted underline, tap for meaning). Heuristics: recognition over recall, help in
+context (Nielsen 10), progressive disclosure.
+
 ## Feature 9 (done): "One next step" — Today stops being a pile of cards
 
 ### Problem & job to be done
@@ -615,3 +680,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-15 — Feature 9 "One next step" M1: shared `todayFocus` + 8 tests; Today's personal cards now lead with one full card (tip answer → look back → plan → lesson → practice) and list the rest under *Also for you* (≤3 rows); `NextStepCard` retired; smoke covers one-full-card, row order and "moves up after Not now". Next: M2 no duplicates with Since your last visit, Not now from a row, why-it's-first line.
 - 2026-12-15 — Feature 9 M2: nothing twice on Today — what *Since your last visit* lists (a tip answer, calls newly ready to look back on) is left out of For you while the strip shows it, and comes back after *Mark as seen* (Today now owns the strip's state via `useSinceVisit`; shared `todayFocus(ready, listedAbove)` with `sinceKey`); each *Also for you* row has a 44px ⋯ that opens *Not now* / *Not yet* with what it means (*Hidden for 3 days · the course is always in Setup → Learn*) — the same snooze its full card uses; Esc returns to ⋯, hiding moves focus to the list (or the lead's heading when it was the last row); the lead says why it's first when something else waits (*Up first · set your limits before real money goes in*). +5 tests; smoke covers no double billing, ⋯ menu (size, focus, Esc), hiding the last row, and the Lumen Bio answer landing in the strip. Mobbin still needs a paid plan. Next: M3 polish (copy, a11y, motion, final shots).
 - 2026-12-16 — Feature 9 M3 (feature complete): when the lead goes from its own card (*Not now*, or finishing it), the next one slides up in 180ms (was the 420ms page rise; nothing slides with reduced motion), a screen reader hears *Up next: What makes a 100-bagger* (or *That’s everything for you today.*), and focus lands on the new lead's heading — or on *Heard about a stock…* when nothing's left — instead of falling to the top of the page; a row that comes into view after one goes slides in too. Only changes right after you tap or press something count, so sources settling while Today loads never slide, speak or move focus. Rows are `role="list"` (Safari drops list semantics from unstyled lists). Copy: *Up first* no longer repeats the plan card's own eyebrow (*your money limits come first*), the lesson says why it's ahead of practice (*the basics before the practice*), the tip says *Claude answered a tip you asked about*. +1 test (reasons never hurry: no now/quick/don't miss/!), smoke: list role, no slide on load, 320px no sideways scroll, lead goes → slide ≤200ms + focus + announcement, reduced motion → no animation. Mobbin still needs a paid plan. Next: pick the week's next feature (Friday review is close).
+- 2026-12-16 — Feature 10 "Money words, in plain words" M1: shared `lib/plainWords.ts` (~45 words picked from what the research actually uses — backlog, free cash flow, OTC, dilution, guidance, accounting controls …) + 10 tests; in a report, the first time a money word appears in a card it gets a dotted underline (Story, checklist notes, Numbers verdicts, Risks, deep dives); a tap or Enter opens its plain meaning, the sentence from this stock's research with the word picked out, why it matters, and *See NWND's number* / *More in Investing words*. Demo NWND story gained one sentence with real research words. Smoke covers marking once per card, the sheet, the number link, keyboard, plain Today, 320px. No rules change. Mobbin still needs a paid plan. Next: M2 words you looked up + "I know this one" + first-time hint.

@@ -1,7 +1,9 @@
 import type { Report } from '@hb/shared';
 import { Icon, type IconName } from '../../ui/Icon.tsx';
+import { Worded, useMarked } from '../../ui/PlainWords.tsx';
 
 function Block({ title, hint, items, tone, icon }: { title: string; hint: string; items: string[]; tone: 'good' | 'bad' | 'ok'; icon: IconName }) {
+  const marked = useMarked(items);
   return (
     <section className="card rise">
       <h3 className="title-m">{title}</h3>
@@ -9,7 +11,7 @@ function Block({ title, hint, items, tone, icon }: { title: string; hint: string
       {items.map((t, i) => (
         <div key={i} className="check">
           <span className="check-icon" style={{ background: `var(--${tone}-soft)`, color: `var(--${tone})` }}><Icon name={icon} size={15} strokeWidth={2.2} /></span>
-          <p>{t}</p>
+          <p><Worded text={t} segs={marked?.[i]} /></p>
         </div>
       ))}
     </section>

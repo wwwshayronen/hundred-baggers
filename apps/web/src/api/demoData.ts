@@ -42,7 +42,7 @@ export const demoReport: Report = {
   oneLiner: 'Small software company that helps regional trucking firms plan routes — loved by customers, cash-rich, and still tiny versus its market.',
   story:
     'Northwind sells route-planning software to small and mid-size trucking companies — the 90% of the industry that the big vendors ignore.\n\n' +
-    'Once a fleet runs its daily operations on Northwind, switching is painful, so customers stay and buy more modules. Last year, existing customers spent 24% more than the year before.\n\n' +
+    'Once a fleet runs its daily operations on Northwind, switching is painful, so customers stay and buy more modules. Last year, existing customers spent 24% more than the year before. Almost all of it is subscription revenue: gross margin is about 71%, and $17 of every $100 of sales ends up as free cash flow.\n\n' +
     'It serves about 4% of its target market today. If it keeps growing 25–30% a year for a decade and the market values it like peers, the stock could rise 20–40×. Reaching 100× needs a second product line, which it has started (fuel cards).\n\n' +
     'Why might the market miss it? It is tiny, covered by only one analyst, and its customers are unglamorous.',
   fitScore: 7.4,

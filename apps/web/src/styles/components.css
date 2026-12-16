@@ -1226,3 +1226,28 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .for-you-lead.moved-up > .rise, .also-item.row-in { animation: move-up 180ms var(--ease) both; animation-delay: 0ms; }
 @media (prefers-reduced-motion: reduce) { .for-you-lead.moved-up > .rise, .also-item.row-in { animation: none; } }
 .for-you-lead h2:focus { outline: none; }
+
+/* Money words, in plain words — tappable finance terms inside research text */
+.word {
+  display: inline; padding: 0; margin: 0; border: 0; background: none; font: inherit; color: inherit;
+  text-align: inherit; cursor: pointer; border-radius: 3px;
+  text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+  -webkit-tap-highlight-color: transparent;
+}
+.word:hover { text-decoration-style: solid; text-decoration-color: var(--accent); }
+.word:active { background: var(--accent-soft); }
+.word:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.word-meaning { font-size: 17px; line-height: 1.5; margin: 0; }
+.word-quote {
+  margin: 0; padding: 12px 14px; border-left: 3px solid var(--accent); border-radius: 0 12px 12px 0;
+  background: var(--surface-2); color: var(--muted); font-size: 15px; line-height: 1.5;
+}
+.word-quote mark { background: none; color: var(--text); font-weight: 600; }
+.word-why { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); }
+.word-why p { margin: 0; line-height: 1.45; }
+.word-why b { color: var(--text); font-weight: 600; }
+.word-why-icon {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent);
+}
