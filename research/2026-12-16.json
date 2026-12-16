@@ -1,0 +1,430 @@
+{
+  "date": "2026-12-16",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-12-16-SMID",
+        "createdAt": "2026-12-16T06:00:00.000Z",
+        "ticker": "SMID",
+        "name": "Smith-Midland Corporation",
+        "exchange": "NASDAQ",
+        "sector": "Precast concrete products",
+        "whatTheyDo": "Pours concrete into the big pieces roads and buildings need: highway barriers, sound walls, underground boxes for power cables and small buildings. It sells or rents them to builders and states, and charges about 70 other factories a fee to copy its designs.",
+        "oneLiner": "A small, family-run Virginia concrete maker with patented highway barriers and a record order book, cheap-ish after a 45% fall but lumpy and far from a sure thing.",
+        "story": "Smith-Midland started in 1960 on a Virginia farm as a maker of cattle guards and now makes precast concrete: pieces cast in a factory and trucked to the job site. Its best-known product is the J-J Hooks highway barrier, crash-tested and approved in 42 states plus Washington DC. It also makes sound walls along highways, a light wall panel called SlenderWall, small ready-made buildings, and underground vaults that hold power cables, including for new data centers.\n\nCustomers are road builders, state transport departments and contractors in the eastern US. Money comes four ways: selling products (about half of 2025's $93.4M sales), renting barriers to road crews ($19.7M in 2025), installing and shipping them, and royalties. That last one is the hidden gem: about 70 other factories in the US, Canada and abroad pay 4–6% of their sales to make Smith-Midland's designs, $4.2M in 2025, almost all of it profit.\n\nWhy it could get bigger: US road money keeps flowing, barriers wear out and need replacing, data centers need lots of underground electrical vaults, and the order book hit a record $72.4M in November 2026, up 32% from a year earlier. The CEO's stated goal is $100M of backlog within two years, backed by bigger plants in Virginia and North Carolina.\n\nWhy the market may be missing it: it is tiny ($151M), no Wall Street analysts publish on it, only about 2.7M shares trade freely, and 2026 looked bad on paper (nine-month profit down 45%) because the big barrier-rental jobs of 2025 did not repeat until the third quarter.\n\nThe biggest worry: this is a lumpy, cyclical concrete business. Profit swung from $7.6M in 2021 to $0.8M in 2022 and up to $12.5M in 2025. It burns cash building plants and barrier fleets, customers pay slowly (about 106 days), and the company itself reports weaknesses in its accounting controls that are not yet fixed. Turning $151M into $15B, a true 100-bagger, would need it to become something very different from a regional concrete maker.",
+        "fitScore": 4.9,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About $151M at $28.53 on December 15, 2026."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "unclear",
+            "note": "About 27% in 2025 and about 15% over the last 12 months, but under 3% in 2023: high in good years, poor in bad ones."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "pass",
+            "note": "Record $72.4M backlog, steady US road spending, data-center vaults and a licensing network that can add factories without its own money."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "The Smith family (former CEO Rodney Smith and his sons, CEO Ashley and director Matthew) own about 14%, and insiders bought shares in September and December 2026."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "unclear",
+            "note": "About 19× the last 12 months' profit and about 12× 2025's record profit, but free cash flow over the last year was negative."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Patented, state-approved J-J Hooks barriers and ~70 licensees help, but concrete is heavy, local and has many competitors."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "The family has run it since 1960, but profits swing hard with road projects and accounting controls still have known weaknesses."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Sales roughly doubled from $46.7M in 2019 to $93.4M in 2025, but 2026 is slightly down so far, so growth comes in bursts.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": -3.7,
+                "grade": "bad",
+                "explain": "Sales in the first nine months of 2026 were $67.7M, 3.7% below the $70.3M a year earlier, because 2025's big barrier-rental jobs did not repeat until the third quarter (Q3 sales were up 6%). Bars are yearly sales; 2019–2020 are rounded figures from the company's press release.",
+                "series": [
+                  {
+                    "label": "2019",
+                    "value": 46700000
+                  },
+                  {
+                    "label": "2020",
+                    "value": 43800000
+                  },
+                  {
+                    "label": "2021",
+                    "value": 50642000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 50131000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 59580000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 78508000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 93446000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Good years are very good (27% return on its money in 2025), but bad years like 2022–2023 earned almost nothing.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": -4270000,
+                "grade": "bad",
+                "explain": "Our math from the filings: in the 12 months to September 2026 it took in about $4.0M of cash from operations but spent about $8.2M on plants, equipment and barriers, so about $4.3M more went out than came in. Cash flow is lumpy: 2025 was +$5.0M, 2022 was −$9.1M.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 3759000
+                  },
+                  {
+                    "label": "2022",
+                    "value": -9083000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 2722000
+                  },
+                  {
+                    "label": "2024",
+                    "value": -1045000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 4963000
+                  },
+                  {
+                    "label": "TTM Sep 2026",
+                    "value": -4270000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 14.8,
+                "grade": "ok",
+                "explain": "Our estimate: over the last 12 months it made about $8.2M of after-tax operating profit on about $55M tied up in the business (equity plus debt minus cash), so about $15 for every $100. Stockanalysis.com showed 15.9% in October. In 2025 it was about $27 per $100; in 2023 under $3.",
+                "series": [
+                  {
+                    "label": "2023",
+                    "value": 2.7
+                  },
+                  {
+                    "label": "2024",
+                    "value": 19.7
+                  },
+                  {
+                    "label": "2025",
+                    "value": 26.6
+                  },
+                  {
+                    "label": "TTM Sep 2026",
+                    "value": 14.8
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 24.4,
+                "grade": "bad",
+                "explain": "Of every $100 of sales in the first nine months of 2026, about $24 was left after the costs of making and delivering the concrete. It reached 29.8% in the third quarter thanks to high-margin barrier rentals; it was 17.9% in weak 2023.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 28.5
+                  },
+                  {
+                    "label": "2022",
+                    "value": 18.9
+                  },
+                  {
+                    "label": "2023",
+                    "value": 17.9
+                  },
+                  {
+                    "label": "2024",
+                    "value": 25.5
+                  },
+                  {
+                    "label": "2025",
+                    "value": 27.9
+                  },
+                  {
+                    "label": "9M 2026",
+                    "value": 24.4
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "More cash than debt and only about $4M owed, though building plants has eaten the cash it makes.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": 4480000,
+                "grade": "good",
+                "explain": "At September 30, 2026 it had $8.5M of cash against about $4.0M of bank and property loans (plus under $0.1M of leases), so about $4.5M more cash than debt. It also has an unused $5M credit line.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 9350000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 378000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 3447000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 2454000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 7437000
+                  },
+                  {
+                    "label": "Sep 2026",
+                    "value": 4480000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": 0.1,
+                "grade": "good",
+                "explain": "The share count barely moves: about 5.3M shares for years, so owners are not being diluted, but there are no buybacks either. Bars are diluted average shares in millions from the 10-K and 10-Q.",
+                "series": [
+                  {
+                    "label": "2023",
+                    "value": 5.292
+                  },
+                  {
+                    "label": "2024",
+                    "value": 5.289
+                  },
+                  {
+                    "label": "2025",
+                    "value": 5.305
+                  },
+                  {
+                    "label": "9M 2026",
+                    "value": 5.307
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "Not expensive on profits, but you are paying for future cash, not cash it is making today.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 151410000,
+                "grade": "good",
+                "explain": "About 5.31M shares at $28.53 (close December 15, 2026) is about $151M, down from a peak of about $275M when the stock hit $51.96 in December 2024.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": null,
+                "grade": "ok",
+                "explain": "Not meaningful today: free cash flow over the last 12 months was negative (about −$4.3M) because it is spending heavily on plants and its barrier rental fleet. On 2025's $5.0M of free cash it would be about 30×.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 19.4,
+                "grade": "good",
+                "explain": "$28.53 per share divided by about $1.47 of profit per share over the last 12 months (our math from the 10-K and 10-Q). On 2025's record $2.36 it would be about 12×.",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "Family-run for three generations with about 14% owned and recent insider buys; an outside investment firm owns about 36%.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 14.2,
+                "grade": "ok",
+                "explain": "Individual insiders own about 14% (Simply Wall St, November 2026): Rodney Smith 10.1%, CEO Ashley Smith 3.5%, Matthew Smith 0.3%, plus directors. Richmond investment firm Thompson Davis owns about 36%, which is not family but is a long-term holder.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 10,
+          "multipleNow": 19,
+          "multipleFair": 18,
+          "explain": "If profit grows about 10% a year for 15 years (roughly 4×) and the price stays near 18× profit, the stock might do about 4×, not 100×. A 100-bagger would need it to grow profit 25%+ a year for two decades, for example by turning its licensing and rental businesses into the main engine, which nothing so far proves."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Record $72.4M backlog in November 2026, up 32% in a year, including the third-largest contract in company history.",
+          "About 70 licensees pay 4–6% royalties on Smith-Midland designs, nearly pure profit that grows without new plants.",
+          "More cash than debt, insiders buying in September and December 2026, and no analysts covering it, so good news can surprise."
+        ],
+        "bear": [
+          "Profits swing wildly with road projects: $7.6M in 2021, $0.8M in 2022, $12.5M in 2025, and nine-month 2026 profit fell 45%.",
+          "It spends more on plants and barriers than it earns in cash, and customers take about 106 days to pay.",
+          "Known weaknesses in its accounting controls are not yet fixed, and one customer was about 14% of 2025 sales."
+        ],
+        "mustGoRight": [
+          "The backlog has to turn into revenue at margins near 2025's 28%, not 2023's 18%.",
+          "The new plant and fleet spending must start producing steady free cash flow within two to three years."
+        ],
+        "killSwitches": [
+          "Backlog falls back below about $50M or barrier rentals dry up for several quarters.",
+          "Accounting-control problems lead to a restatement or late filings.",
+          "Debt climbs to fund expansion while free cash flow stays negative."
+        ],
+        "sources": [
+          {
+            "title": "Smith-Midland Q3 2026 results press release (SEC 8-K)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000924719/000165495426009852/smid_ex991.htm"
+          },
+          {
+            "title": "Smith-Midland Q3 2026 10-Q",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000924719/000165495426009855/smid_10q.htm"
+          },
+          {
+            "title": "Smith-Midland FY2025 results press release",
+            "url": "https://www.sec.gov/Archives/edgar/data/924719/000165495426003503/smid_ex991.htm"
+          },
+          {
+            "title": "Smith-Midland FY2025 10-K",
+            "url": "https://www.sec.gov/Archives/edgar/data/924719/000165495426003505/smid_10k.htm"
+          },
+          {
+            "title": "Smith-Midland FY2024 10-K",
+            "url": "https://www.sec.gov/Archives/edgar/data/924719/000165495425006144/smid_10k.htm"
+          },
+          {
+            "title": "Smith-Midland FY2022 results press release",
+            "url": "https://www.sec.gov/Archives/edgar/data/924719/000165495423004875/smid_ex991.htm"
+          },
+          {
+            "title": "Smith-Midland FY2020 results press release",
+            "url": "https://www.sec.gov/Archives/edgar/data/924719/000165495421003476/smid-20201231_ex991.htm"
+          },
+          {
+            "title": "Stockanalysis.com: SMID market cap",
+            "url": "https://stockanalysis.com/stocks/smid/market-cap/"
+          },
+          {
+            "title": "Stockanalysis.com: SMID statistics",
+            "url": "https://stockanalysis.com/stocks/smid/statistics/"
+          },
+          {
+            "title": "Simply Wall St: SMID ownership",
+            "url": "https://simplywall.st/stocks/us/materials/nasdaq-smid/smith-midland/ownership"
+          },
+          {
+            "title": "WallStreetZen: SMID ownership and insider buys",
+            "url": "https://www.wallstreetzen.com/stocks/us/nasdaq/smid/ownership"
+          },
+          {
+            "title": "Barchart via Yahoo Finance: An unexpected rally in a tiny stock (March 2026)",
+            "url": "https://finance.yahoo.com/markets/stocks/articles/unexpected-rally-tiny-stock-turning-171500620.html"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-16",
+            "title": "Why Claude picked it",
+            "body": "A third-generation family business with no net debt, a record $72.4M order book and a stock that has fallen about 45% from its 2024 high. Returns on its money swing with the building cycle (about 27% in 2025, about 15% over the last year, under 3% in 2023), so it sits right at the 15% filter line, and free cash flow has been thin because it keeps building new plants and barriers.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
