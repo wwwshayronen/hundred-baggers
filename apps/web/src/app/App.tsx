@@ -11,6 +11,7 @@ import { ensureUserDoc } from '../api/firestoreApi.ts';
 import { CompareScreen } from '../features/compare/CompareScreen.tsx';
 import { LessonScreen } from '../features/learn/LessonScreen.tsx';
 import { LearnScreen } from '../features/learn/LearnScreen.tsx';
+import { WordsPracticeScreen } from '../features/learn/WordsPracticeScreen.tsx';
 import { PracticeScreen } from '../features/learn/PracticeScreen.tsx';
 import { HistoryScreen } from '../features/history/HistoryScreen.tsx';
 import { PortfolioScreen } from '../features/portfolio/PortfolioScreen.tsx';
@@ -39,7 +40,7 @@ const TABS: { route: Route; label: string; icon: IconName }[] = [
 ];
 
 /** Screens that take the whole page for one job (no tab bar). */
-const FULL_SCREEN = new Set<Route['name']>(['lesson', 'practice', 'sell', 'plan', 'tip', 'tips', 'lookback']);
+const FULL_SCREEN = new Set<Route['name']>(['lesson', 'practice', 'sell', 'plan', 'tip', 'tips', 'lookback', 'words']);
 
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
@@ -57,6 +58,7 @@ function Screen({ route }: { route: Route }) {
     case 'tip': return <TipScreen q={route.q} key={route.q ?? ''} />;
     case 'tips': return <TipsScreen tipKey={route.key} key={route.key ?? ''} />;
     case 'lookback': return <LookBackScreen />;
+    case 'words': return <WordsPracticeScreen />;
     case 'learn': return <LearnScreen term={route.term} key={route.term ?? ''} />;
   }
 }

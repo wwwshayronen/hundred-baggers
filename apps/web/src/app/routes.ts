@@ -25,7 +25,9 @@ export type Route =
   /** "Your tips": the companies you asked Claude to look into; `key` opens one answer. */
   | { name: 'tips'; key?: string }
   /** "Look back on your calls": your month-old buys, waits, passes and sells, looked at again. */
-  | { name: 'lookback' };
+  | { name: 'lookback' }
+  /** "Do you remember?": a short round on the money words you looked up in the research. */
+  | { name: 'words' };
 
 const dec = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
 const list = (s: string | undefined) => {
@@ -58,6 +60,7 @@ export function parse(hash: string): Route {
     case 'tips': return id ? { name: 'tips', key: dec(id) } : { name: 'tips' };
     case 'portfolio': { const slot = Number(id); return Number.isInteger(slot) && slot > 0 ? { name: 'portfolio', slot } : { name: 'portfolio' }; }
     case 'lookback':
+    case 'words':
     case 'history':
       return { name };
     case 'setup': return id === 'notify' ? { name: 'setup', section: 'notify' } : { name: 'setup' };

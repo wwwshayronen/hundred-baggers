@@ -3,6 +3,7 @@ import { href } from '../../app/router.ts';
 import { agoText } from '../../lib/lookBack.ts';
 import { plainWord } from '../../lib/plainWords.ts';
 import { knowWord, knownIds, useWords, type LookedUp } from '../../lib/wordsLog.ts';
+import { WORDS_MIN, lastRoundLine, roundSize } from '../../lib/wordsQuiz.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { KnowThis, Quote } from '../../ui/PlainWords.tsx';
 
@@ -56,6 +57,8 @@ export function WordsCard() {
         </button>
       )}
 
+      {learning.length > 0 && <Remember />}
+
       {known.length > 0 && (
         <div className="words-known">
           <h3 className="label-s">Words you know · not underlined</h3>
@@ -72,6 +75,29 @@ export function WordsCard() {
         </div>
       )}
     </section>
+  );
+}
+
+/** "Do you remember?" — a quick round on these words, once there are enough of them to ask about. */
+function Remember() {
+  const words = useWords();
+  const size = roundSize(words);
+  const learning = words.looked.filter((l) => !words.known[l.id]?.on).length;
+  if (!size) {
+    const more = WORDS_MIN - learning;
+    return <p className="faint words-remember-soon">Open {more === 1 ? 'one more word' : `${more} more words`} in the research to practice them in a quick round.</p>;
+  }
+  const last = lastRoundLine(words);
+  return (
+    <div className="words-remember">
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <b>Do you remember?</b>
+        <span className="faint">{last ?? `${size} of your words · about a minute`}</span>
+      </div>
+      <a className="btn small" href={href({ name: 'words' })} aria-label={`Do you remember? Practice ${size} of your words`}>
+        {last ? 'Practice again' : 'Practice'}
+      </a>
+    </div>
   );
 }
 

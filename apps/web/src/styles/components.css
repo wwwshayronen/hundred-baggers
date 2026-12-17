@@ -1286,3 +1286,31 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .words-known ul { list-style: none; margin: 0; padding: 0; display: grid; }
 .words-known li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 15px; }
 .words-known .btn.small { min-height: 44px; color: var(--muted); }
+
+/* Money words M4: "Do you remember?" — a quick round on the words you looked up */
+.words-remember {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2);
+}
+.words-remember b { display: block; font-size: 15px; }
+.words-remember .faint { display: block; font-size: 12px; margin-top: 2px; }
+.words-remember .btn.small { min-height: 44px; padding: 0 16px; flex: none; }
+.words-remember-soon { margin: 0; font-size: 13px; }
+.recall-clue { margin: 4px 0 20px; }
+.recall-clue blockquote {
+  margin: 0; padding: 14px 16px; border-radius: 0 14px 14px 0; background: var(--surface-2); border-left: 3px solid var(--accent);
+  font-size: 16px; line-height: 1.55; color: var(--text);
+}
+.recall-clue figcaption { margin-top: 8px; font-size: 12px; color: var(--faint); }
+.recall-blank {
+  display: inline-block; width: 4.5em; height: 1.1em; margin: 0 2px; vertical-align: -0.2em;
+  border-bottom: 2px dashed var(--accent);
+}
+.recall-review { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.recall-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); }
+.recall-row b { display: block; font-size: 15px; font-weight: 600; color: var(--text); }
+.recall-row .muted { display: block; font-size: 13px; margin-top: 4px; line-height: 1.45; }
+.recall-row.good .practice-row-mark { background: var(--good-soft); color: var(--good); }
+.recall-row.bad .practice-row-mark { background: var(--bad-soft); color: var(--bad); }
+.recall-know { display: grid; gap: 6px; margin-top: 10px; }
+.recall-know .faint { font-size: 12px; }
+.recall-know .btn.small { justify-self: start; min-height: 44px; gap: 6px; }

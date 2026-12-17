@@ -2073,6 +2073,89 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (!/\bword\b/.test(focused)) errors.push(`words: focus should return to the word after closing, was "${focused}"`);
 }
 
+// Money words M4: "Do you remember?" — a quick round on the words you looked up
+{
+  // Too few words: the round explains how to get there
+  await page.evaluate(() => localStorage.removeItem('hb.words'));
+  await page.goto(`${url}/#/words`);
+  await page.reload();
+  await page.getByRole('heading', { name: /more words? first/ }).waitFor({ timeout: 4000 }).catch(() => errors.push('recall: no "open more words first" state'));
+
+  // Four words looked up (each right once before), so a round can start
+  await page.evaluate(() => {
+    const at = new Date(Date.now() - 5 * 86400000).toISOString();
+    const looked = [
+      ['backlog', 'Its order book grew to $40 million, about a year of sales.'],
+      ['free-cash-flow', 'Free cash flow was positive for the fifth year running.'],
+      ['dilution', 'The company sold new shares twice last year.'],
+      ['guidance', 'Management raised its guidance for the year.'],
+    ].map(([id, context], i) => ({ id, at: new Date(Date.now() - (i + 1) * 3600000).toISOString(), times: 1, ticker: 'NWND', reportId: 'demo-nwnd', context }));
+    const recall = Object.fromEntries(looked.map((l) => [l.id, { at, right: true, streak: 1 }]));
+    localStorage.setItem('hb.words', JSON.stringify({ looked, known: {}, hintDone: at, recall }));
+  });
+  await page.goto(`${url}/#/learn/your-words`);
+  await page.reload();
+  const card = page.locator('#your-words');
+  await card.waitFor({ timeout: 4000 });
+  await page.waitForTimeout(800);
+  const start = card.getByRole('link', { name: /Do you remember\? Practice 4 of your words/ });
+  if (!(await start.count())) errors.push('recall: no "Do you remember?" entry on the Words card');
+  const box = await start.boundingBox().catch(() => null);
+  if (box && box.height < 44) errors.push(`recall: Practice button is ${box.height}px tall (< 44)`);
+  await card.locator('.words-remember').evaluate((el) => el.scrollIntoView({ block: 'center' })).catch(() => {});
+  await page.waitForTimeout(200);
+  await card.screenshot({ path: `${out}/recall-entry.png` }).catch(() => {});
+  await start.click().catch(() => {});
+  await page.getByRole('progressbar', { name: 'Round progress' }).waitFor({ timeout: 4000 }).catch(() => errors.push('recall: round did not open'));
+  let rights = 0, sawSentence = false;
+  for (let n = 0; n < 4; n++) {
+    const h = (await page.locator('h1').innerText()).replace(/^Word \d of \d: /, '');
+    if (/fills the gap/.test(h)) {
+      sawSentence = true;
+      if (!(await page.locator('.recall-blank').count())) errors.push('recall: a sentence question has no blank');
+      if (!(await page.getByText('From NWND’s research — where you met it').count())) errors.push('recall: sentence question does not say where it came from');
+    }
+    const clue = (await page.locator('.recall-clue blockquote').innerText()).toLowerCase();
+    if (/order book|backlog|free cash flow|guidance|new shares/.test(clue)) errors.push(`recall: the clue gives the word away: "${clue}"`);
+    if ((await page.locator('.lesson-options .lesson-option').count()) !== 4) errors.push('recall: expected 4 answers');
+    await page.keyboard.press('a');
+    const fb = page.locator('.lesson-feedback');
+    await fb.waitFor({ timeout: 2000 }).catch(() => errors.push('recall: no feedback after answering'));
+    if (/^Right\./.test(await fb.innerText())) rights++;
+    if (n === 0) { await page.waitForTimeout(250); await page.screenshot({ path: `${out}/recall-question.png` }); }
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(150);
+  }
+  if (!sawSentence) errors.push('recall: no question used the sentence you met the word in');
+  await page.getByText('round done').waitFor({ timeout: 3000 }).catch(() => errors.push('recall: no results after the last word'));
+  const score = await page.locator('.practice-score').innerText().catch(() => '');
+  if (score.replace(/\s/g, '') !== `${rights}/4`) errors.push(`recall: score "${score}" ≠ ${rights}/4`);
+  // Right twice in a row (once before, once now) → "I know this word" right there
+  const know = await page.getByRole('button', { name: 'I know this word' }).count();
+  if (know !== rights) errors.push(`recall: expected ${rights} "I know this word" offers, got ${know}`);
+  if ((await page.locator('.recall-row').count()) !== 4) errors.push('recall: results should list all 4 words');
+  const focused = await page.evaluate(() => document.activeElement?.tagName);
+  if (focused !== 'H1') errors.push(`recall: focus should land on the result heading, was ${focused}`);
+  await page.screenshot({ path: `${out}/recall-results.png` });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.waitForTimeout(200);
+  const wide = await page.evaluate(() => document.scrollingElement.scrollWidth);
+  await page.setViewportSize({ width: 390, height: 844 });
+  if (wide > 320) errors.push(`recall: sideways scroll at 320px (${wide}px)`);
+  // Back on Learn: the card remembers the round
+  await page.getByRole('button', { name: 'Back to your words' }).click();
+  await page.waitForTimeout(800);
+  const line = `Last time: ${rights} of 4 remembered${rights < 4 ? ` · ${4 - rights} to look at again` : ''}`;
+  if (!(await page.locator('#your-words').getByText(line).count())) errors.push(`recall: Learn card should say "${line}"`);
+  // Esc leaves a round
+  await page.goto(`${url}/#/words`);
+  await page.getByRole('progressbar', { name: 'Round progress' }).waitFor({ timeout: 3000 }).catch(() => {});
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  if (!page.url().includes('#/learn/your-words')) errors.push(`recall: Esc should go back to your words, went to ${page.url()}`);
+  await page.evaluate(() => localStorage.removeItem('hb.words'));
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

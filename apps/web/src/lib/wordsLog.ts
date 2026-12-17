@@ -25,11 +25,25 @@ export interface LookedUp {
 /** "I know this one": on/off with when, so an undo on one device beats an older tap on another. */
 export interface Known { on: boolean; at: string }
 
+/** "Do you remember?": how you did on a word the last time it came up. */
+export interface Recall {
+  /** When it last came up. */
+  at: string;
+  /** Your last answer was right. */
+  right: boolean;
+  /** Right answers in a row (0 after a miss). */
+  streak: number;
+}
+
 export interface WordsProgress {
   looked: LookedUp[];
   known: Record<string, Known>;
   /** When the "tap an underlined word" hint was retired (you opened a word, or closed the hint). */
   hintDone?: string;
+  /** "Do you remember?" — per word, the last time it came up. */
+  recall?: Record<string, Recall>;
+  /** The last "Do you remember?" round. */
+  lastRound?: { at: string; right: number; total: number };
 }
 
 /** The most looked-up words kept (oldest drop off). */
@@ -73,7 +87,37 @@ export function cleanWords(raw: unknown): WordsProgress {
     }
   }
   if (isIso(r.hintDone)) out.hintDone = r.hintDone;
+  if (r.recall && typeof r.recall === 'object') {
+    const recall: Record<string, Recall> = {};
+    for (const [id, v] of Object.entries(r.recall as Record<string, unknown>)) {
+      if (!plainWord(id) || !v || typeof v !== 'object') continue;
+      const x = v as Record<string, unknown>;
+      if (!isIso(x.at) || typeof x.right !== 'boolean') continue;
+      const streak = typeof x.streak === 'number' && x.streak >= 0 ? Math.min(99, Math.floor(x.streak)) : 0;
+      recall[id] = { at: x.at, right: x.right, streak: x.right ? Math.max(1, streak) : 0 };
+    }
+    if (Object.keys(recall).length) out.recall = recall;
+  }
+  const lr = r.lastRound as Record<string, unknown> | undefined;
+  if (lr && typeof lr === 'object' && isIso(lr.at) && typeof lr.right === 'number' && typeof lr.total === 'number'
+    && lr.total >= 1 && lr.total <= 20 && lr.right >= 0 && lr.right <= lr.total) {
+    out.lastRound = { at: lr.at, right: Math.floor(lr.right), total: Math.floor(lr.total) };
+  }
   return out;
+}
+
+/** A "Do you remember?" round is over: each word's answer is kept, and the round's score. */
+export function recordRecall(p: WordsProgress, answers: { id: string; right: boolean }[], now = new Date()): WordsProgress {
+  const at = now.toISOString();
+  const recall = { ...(p.recall ?? {}) };
+  let right = 0;
+  for (const a of answers) {
+    if (!plainWord(a.id)) continue;
+    if (a.right) right++;
+    recall[a.id] = { at, right: a.right, streak: a.right ? (recall[a.id]?.right ? recall[a.id]!.streak : 0) + 1 : 0 };
+  }
+  if (!answers.length) return p;
+  return { ...p, recall, lastRound: { at, right, total: answers.length } };
 }
 
 /** You opened a word: it moves to the top of "Words you looked up" with this sentence and stock. */
@@ -127,6 +171,17 @@ export function mergeWords(a: WordsProgress, b: WordsProgress): WordsProgress {
   const hints = [a.hintDone, b.hintDone].filter(isIso).sort();
   const out: WordsProgress = { looked: [...byId.values()].sort((m, n) => newestFirst(m, n) || (m.id < n.id ? -1 : 1)).slice(0, MAX_LOOKED), known };
   if (hints[0]) out.hintDone = hints[0];
+  // Each word's recall: the later answer wins. The last round: the later one.
+  const ra = a.recall ?? {}, rb = b.recall ?? {};
+  const recall: Record<string, Recall> = {};
+  for (const id of new Set([...Object.keys(ra), ...Object.keys(rb)])) {
+    const x = ra[id], y = rb[id];
+    recall[id] = !x ? y! : !y ? x : Date.parse(y.at) > Date.parse(x.at) || (y.at === x.at && JSON.stringify(y) > JSON.stringify(x)) ? y : x;
+  }
+  if (Object.keys(recall).length) out.recall = recall;
+  const rounds = [a.lastRound, b.lastRound].filter((x): x is NonNullable<typeof x> => !!x)
+    .sort((m, n) => Date.parse(n.at) - Date.parse(m.at) || JSON.stringify(n).localeCompare(JSON.stringify(m)));
+  if (rounds[0]) out.lastRound = rounds[0];
   return out;
 }
 
@@ -134,9 +189,11 @@ const canon = (p: WordsProgress) => JSON.stringify({
   looked: p.looked,
   known: Object.keys(p.known).sort().map((id) => [id, p.known[id]!.on, p.known[id]!.at]),
   hintDone: p.hintDone ?? null,
+  recall: Object.keys(p.recall ?? {}).sort().map((id) => [id, p.recall![id]!.at, p.recall![id]!.right, p.recall![id]!.streak]),
+  lastRound: p.lastRound ?? null,
 });
 export const sameWords = (a: WordsProgress, b: WordsProgress) => canon(a) === canon(b);
-export const wordsEmpty = (p: WordsProgress) => !p.looked.length && !Object.keys(p.known).length && !p.hintDone;
+export const wordsEmpty = (p: WordsProgress) => !p.looked.length && !Object.keys(p.known).length && !p.hintDone && !p.recall && !p.lastRound;
 
 /* ── This device ─────────────────────────────────────────────────────────── */
 
@@ -158,6 +215,7 @@ export function writeWords(p: WordsProgress) {
 
 export const lookUpWord = (w: Parameters<typeof recordLookup>[1]) => writeWords(recordLookup(readWords(), w));
 export const knowWord = (id: string, on: boolean) => writeWords(setKnown(readWords(), id, on));
+export const saveRecall = (answers: { id: string; right: boolean }[]) => writeWords(recordRecall(readWords(), answers));
 export const closeWordsHint = () => { const p = readWords(); if (!p.hintDone) writeWords(retireHint(p)); };
 
 export function onWordsChange(l: () => void): () => void {
