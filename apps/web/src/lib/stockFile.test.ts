@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Chapter, TipRequest } from '@hb/shared';
-import { buildStockFile, currentCall, fitOn, momentDate, showAllLabel, thenNow, tipFor, type FileInput } from './stockFile.ts';
+import { buildStockFile, caseWord, currentCall, fileCount, fileLine, fitOn, momentDate, showAllLabel, thenNow, tipFor, waitingMoment, type FileInput } from './stockFile.ts';
 
 const now = new Date('2026-12-17T10:00:00Z');
 const ago = (d: number) => new Date(now.getTime() - d * 864e5).toISOString();
@@ -121,5 +121,47 @@ describe('labels', () => {
   it('drops the year this year', () => {
     expect(momentDate('2026-12-03T12:00:00Z', now)).toBe('Dec 3');
     expect(momentDate('2025-12-03T12:00:00Z', now)).toBe('Dec 3, 2025');
+  });
+});
+
+describe('researching: what you asked, and the dive you are waiting on', () => {
+  it('records your question as your moment and shows the next dive as coming up', () => {
+    const r = report({ status: 'researching', decidedAt: ago(1), question: 'moat' });
+    const f = buildStockFile({ report: r }, now);
+    expect(f.moments[0]).toMatchObject({ kind: 'asked', mine: true, quote: { label: 'Your question', text: 'Could a bigger rival crush it?' } });
+    expect(f.mine).toBe(1);
+    expect(f.waiting).toMatchObject({ kind: 'waiting', upcoming: true, mine: false, detail: 'It answers your question — on Today when it’s ready' });
+    expect(f.moments.some((m) => m.kind === 'waiting')).toBe(false);
+  });
+  it('a goal question reads as that goal; "let Claude choose" reads as such', () => {
+    const goal = report({ status: 'researching', decidedAt: ago(1), question: 'goal:0', mustGoRight: ['Win 20 more ports by 2028'] });
+    expect(waitingMoment(goal, now)?.detail).toBe('It answers your question — on Today when it’s ready');
+    const any = buildStockFile({ report: report({ status: 'researching', decidedAt: ago(1) }) }, now);
+    expect(any.moments[0]).toMatchObject({ kind: 'asked', detail: 'You let Claude choose what to dig into' });
+    expect(any.waiting?.detail).toBe('On what matters most next — on Today when it’s ready');
+  });
+  it('stops waiting once a dive came after you asked', () => {
+    const answered = report({ status: 'researching', decidedAt: ago(20), chapters: [ch(1, 120), ch(2, 10, 0.3, { angle: 'moat' })], question: 'moat' });
+    expect(waitingMoment(answered, now)).toBeNull();
+    const chose = report({ status: 'researching', decidedAt: ago(20) });
+    expect(waitingMoment(chose, now)).toBeNull();
+    expect(waitingMoment(report({ status: 'watchlist', decidedAt: ago(2) }), now)).toBeNull();
+  });
+});
+
+describe('fileCount / fileLine', () => {
+  it('counts the same moments the file shows, from a History summary', () => {
+    const holding = { addedAt: ago(100), note: 'x', storyCheck: { at: ago(40), keep: ['good' as const], rethink: [] } };
+    const r = report({ status: 'added' });
+    const f = buildStockFile({ report: r, holding }, now);
+    expect(fileCount({ report: r, holding, days: r.chapters.length }, now)).toBe(f.moments.length);
+    expect(fileCount({ report: report(), days: 3 }, now)).toBe(0);
+    expect(fileCount({ report: report({ status: 'passed', decidedAt: ago(2) }), days: 1 }, now)).toBe(2);
+  });
+  it('says how many moments and how the case moved', () => {
+    const f = buildStockFile({ report: report({ status: 'added' }), holding: { addedAt: ago(100) } }, now);
+    expect(fileLine(f)).toBe('4 moments · fit 7.1 → 8.2 since you bought it');
+    expect(fileLine({ moments: f.moments.slice(0, 1), thenNow: null })).toBe('1 moment');
+    expect([caseWord('good'), caseWord('bad'), caseWord('neutral')]).toEqual(['Case stronger', 'Case weaker', 'About the same']);
   });
 });

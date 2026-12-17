@@ -9,6 +9,7 @@ import {
   type LookReview, type LookVerdict, type PastCall,
 } from '../../lib/lookBack.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { fileHref } from '../report/YourFile.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'history' }));
@@ -314,14 +315,18 @@ function Done({ done, left, headingRef, onAgain }: { done: LookReview[]; left: n
         <ul className="lookback-list" aria-label="Your answers">
           {done.map((r) => (
             <li key={r.id}>
-              <span className="avatar">{r.ticker.slice(0, 4)}</span>
-              <span style={{ flex: 1, minWidth: 0 }}>
-                <b>{r.ticker}</b>
-                <span className="faint">{KIND_LABEL[r.kind]} {agoText(r.callAt)}</span>
-              </span>
-              <span className={`chip ${r.verdict === 'same' ? 'good' : r.verdict === 'different' ? 'ok' : ''}`}>
-                {r.verdict === 'same' ? 'Holds' : r.verdict === 'different' ? 'Changed' : 'Not sure'}
-              </span>
+              {/* Your answer is now part of the stock's file: one tap to see it next to the research. */}
+              <a className="lookback-file" href={fileHref(r.id)}>
+                <span className="avatar">{r.ticker.slice(0, 4)}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <b>{r.ticker}</b>
+                  <span className="faint">{KIND_LABEL[r.kind]} {agoText(r.callAt)}<span className="sr-only">, {r.verdict === 'same' ? 'holds' : r.verdict === 'different' ? 'changed' : 'not sure'} — open your file on {r.ticker}</span></span>
+                </span>
+                <span className={`chip ${r.verdict === 'same' ? 'good' : r.verdict === 'different' ? 'ok' : ''}`} aria-hidden="true">
+                  {r.verdict === 'same' ? 'Holds' : r.verdict === 'different' ? 'Changed' : 'Not sure'}
+                </span>
+                <Icon name="chevron" size={16} />
+              </a>
             </li>
           ))}
         </ul>

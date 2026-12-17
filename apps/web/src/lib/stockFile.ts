@@ -1,5 +1,6 @@
 import type { CallKind, KeptMoment, Report, StoryCheck, TipRequest } from '@hb/shared';
 import { scoreJourney } from './deepDives.ts';
+import { pendingQuestion, questionText } from './digQuestion.ts';
 import { agoText, verdictLabel, type LookReview } from './lookBack.ts';
 import { reasonWords, soldReasonText } from './sellCheck.ts';
 import { verdict as storyVerdict } from './storyCheck.ts';
@@ -12,7 +13,7 @@ import { answeredOn, VERDICT_SHORT } from './yourTips.ts';
  * above all *what you thought then* next to *what the research says now*. Pure: no window, no storage.
  */
 
-export type MomentKind = 'researched' | 'dive' | 'tip' | 'call' | 'story' | 'kept' | 'sold' | 'lookback';
+export type MomentKind = 'researched' | 'dive' | 'tip' | 'call' | 'asked' | 'story' | 'kept' | 'sold' | 'lookback' | 'waiting';
 export type MomentTone = 'good' | 'ok' | 'bad' | 'neutral';
 
 export interface Moment {
@@ -33,6 +34,8 @@ export interface Moment {
   change?: number;
   /** A call: which one. */
   call?: 'added' | 'watchlist' | 'passed';
+  /** Not happened yet (the deep dive you're waiting on): shown first, labelled "Coming up", not counted as a moment. */
+  upcoming?: boolean;
 }
 
 /** The holding fields the file reads (from My 10). */
@@ -44,7 +47,8 @@ export interface FileHolding {
 }
 
 export interface FileInput {
-  report: Pick<Report, 'id' | 'ticker' | 'createdAt' | 'fitScore' | 'chapters' | 'status' | 'decisionNote' | 'decidedAt' | 'sold'>;
+  report: Pick<Report, 'id' | 'ticker' | 'createdAt' | 'fitScore' | 'chapters' | 'status' | 'decisionNote' | 'decidedAt' | 'sold'>
+    & Partial<Pick<Report, 'question' | 'mustGoRight'>>;
   /** This stock in your 10, if it is. */
   holding?: FileHolding | null;
   /** Your latest look-back at this stock. */
@@ -76,6 +80,8 @@ export interface ThenNow {
 export interface StockFile {
   /** Newest first. */
   moments: Moment[];
+  /** The deep dive you're waiting on (not happened yet, so not in `moments`) — shown above the timeline. */
+  waiting: Moment | null;
   /** Moments that are yours (a call, a check-up, a look-back, a tip). The file only shows when there's one. */
   mine: number;
   call: FileCall | null;
@@ -140,29 +146,15 @@ export function tipFor(report: Pick<Report, 'id' | 'ticker'>, tips: readonly Tip
 
 const scoreText = (n: number) => `fit ${n.toFixed(1)}`;
 
-/** Everything between you and this stock, newest first. */
-export function buildStockFile(input: FileInput, now = new Date()): StockFile {
+/** The report fields your own moments read — a History summary has them too (minus the question). */
+export type YourInput = Omit<FileInput, 'report'> & {
+  report: Pick<Report, 'id' | 'ticker' | 'status' | 'decisionNote' | 'decidedAt' | 'sold'> & Partial<Pick<Report, 'question' | 'mustGoRight'>>;
+};
+
+/** Your side of the file: the tip you asked, your call in your words, check-ups, kept moments, your look-back. */
+export function yourMoments(input: YourInput, now = new Date()): Moment[] {
   const { report: r, holding: h, review } = input;
   const moments: Moment[] = [];
-  const steps = scoreJourney(r);
-
-  // Claude's research: the first report, then each deep dive.
-  r.chapters.forEach((ch, i) => {
-    const at = i === 0 && isIso(r.createdAt) ? r.createdAt : chapterAt(ch);
-    if (!isIso(at)) return;
-    if (ch.day <= 1) {
-      moments.push({ kind: 'researched', at, title: 'Claude researched it', detail: `First look · ${scoreText(steps[i]!.scoreAfter)}`, tone: 'neutral', mine: false });
-    } else {
-      moments.push({
-        kind: 'dive', at, title: `Deep dive: ${ch.title}`, detail: ch.answer, tone: ch.scoreChange > 0.04 ? 'good' : ch.scoreChange < -0.04 ? 'bad' : 'neutral',
-        mine: false, day: ch.day, change: ch.scoreChange,
-      });
-    }
-  });
-  if (!r.chapters.length && isIso(r.createdAt)) {
-    moments.push({ kind: 'researched', at: r.createdAt, title: 'Claude researched it', detail: `First look · ${scoreText(r.fitScore)}`, tone: 'neutral', mine: false });
-  }
-
   // The tip that brought it to you.
   const tip = tipFor(r, input.tips);
   if (tip && isIso(tip.askedAt)) {
@@ -180,6 +172,10 @@ export function buildStockFile(input: FileInput, now = new Date()): StockFile {
     const note = r.decisionNote?.trim();
     moments.push({ kind: 'sold', at: r.sold.at, title: 'You sold it', detail: 'It moved to your watchlist', tone: 'ok', mine: true,
       ...(note ? { quote: { label: 'Why you sold', text: soldReasonText(note) } } : {}) });
+  } else if (r.status === 'researching' && isIso(r.decidedAt)) {
+    const q = r.question ? questionText(r.question, r.mustGoRight) : null;
+    moments.push({ kind: 'asked', at: r.decidedAt, title: 'You asked Claude to keep researching', tone: 'neutral', mine: true,
+      ...(q ? { quote: { label: 'Your question', text: q } } : { detail: 'You let Claude choose what to dig into' }) });
   } else if ((r.status === 'watchlist' || r.status === 'passed') && isIso(r.decidedAt)) {
     const note = r.decisionNote?.trim();
     const watch = r.status === 'watchlist';
@@ -210,12 +206,63 @@ export function buildStockFile(input: FileInput, now = new Date()): StockFile {
       ...(lesson ? { quote: { label: 'Your note for future you', text: lesson } } : {}) });
   }
 
+  return moments;
+}
+
+/**
+ * "7 moments" for a History row: Claude's first look and deep dives (one per research day) plus yours.
+ * 0 when you haven't done anything with the stock — it has no file then.
+ */
+export function fileCount(input: YourInput & { days: number }, now = new Date()): number {
+  const mine = yourMoments(input, now).length;
+  return mine ? Math.max(1, input.days) + mine : 0;
+}
+
+/** The deep dive you're waiting on, while you're researching the stock: your question, or "Claude chooses". */
+export function waitingMoment(r: FileInput['report'], now = new Date()): Moment | null {
+  if (r.status !== 'researching' || !isIso(r.decidedAt)) return null;
+  const pending = pendingQuestion(r);
+  const after = r.chapters.some((ch) => ch.day > 1 && time(chapterAt(ch)) > time(r.decidedAt!));
+  if (!pending && (r.question || after)) return null;
+  return {
+    kind: 'waiting', at: now.toISOString(), upcoming: true, mine: false, tone: 'neutral',
+    title: 'Claude’s next deep dive',
+    // Your question itself is quoted right below (on "You asked Claude to keep researching"), so it isn't repeated here.
+    detail: pending ? 'It answers your question — on Today when it’s ready' : 'On what matters most next — on Today when it’s ready',
+  };
+}
+
+/** Everything between you and this stock, newest first. */
+export function buildStockFile(input: FileInput, now = new Date()): StockFile {
+  const { report: r } = input;
+  const moments: Moment[] = [];
+  const steps = scoreJourney(r);
+
+  // Claude's research: the first report, then each deep dive.
+  r.chapters.forEach((ch, i) => {
+    const at = i === 0 && isIso(r.createdAt) ? r.createdAt : chapterAt(ch);
+    if (!isIso(at)) return;
+    if (ch.day <= 1) {
+      moments.push({ kind: 'researched', at, title: 'Claude researched it', detail: `First look · ${scoreText(steps[i]!.scoreAfter)}`, tone: 'neutral', mine: false });
+    } else {
+      moments.push({
+        kind: 'dive', at, title: `Deep dive: ${ch.title}`, detail: ch.answer, tone: ch.scoreChange > 0.04 ? 'good' : ch.scoreChange < -0.04 ? 'bad' : 'neutral',
+        mine: false, day: ch.day, change: ch.scoreChange,
+      });
+    }
+  });
+  if (!r.chapters.length && isIso(r.createdAt)) {
+    moments.push({ kind: 'researched', at: r.createdAt, title: 'Claude researched it', detail: `First look · ${scoreText(r.fitScore)}`, tone: 'neutral', mine: false });
+  }
+
+  moments.push(...yourMoments(input, now));
+
   // Newest first; on the same moment, yours after Claude's research (you read, then decided).
-  const order: Record<MomentKind, number> = { researched: 0, dive: 1, tip: 2, call: 3, story: 4, kept: 5, sold: 6, lookback: 7 };
+  const order: Record<MomentKind, number> = { researched: 0, dive: 1, tip: 2, call: 3, asked: 3, story: 4, kept: 5, sold: 6, lookback: 7, waiting: 8 };
   moments.sort((a, b) => time(b.at) - time(a.at) || order[b.kind] - order[a.kind]);
 
   const call = currentCall(input);
-  return { moments, mine: moments.filter((m) => m.mine).length, call, thenNow: thenNow(r, call, now) };
+  return { moments, waiting: waitingMoment(r, now), mine: moments.filter((m) => m.mine).length, call, thenNow: thenNow(r, call, now) };
 }
 
 /** How many moments the file shows before "Show all". */
@@ -231,4 +278,17 @@ export function momentDate(iso: string, now = new Date()): string {
   const d = new Date(iso);
   const sameYear = d.getFullYear() === now.getFullYear();
   return d.toLocaleDateString('en-US', sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+/** "7 moments · fit 7.1 → 8.2 since you bought it" — the one line that points to the file from elsewhere. */
+export function fileLine(file: Pick<StockFile, 'moments' | 'thenNow'>): string {
+  const n = file.moments.length;
+  const count = `${n} moment${n === 1 ? '' : 's'}`;
+  const t = file.thenNow;
+  return t ? `${count} · fit ${t.then.toFixed(1)} → ${t.now.toFixed(1)} since ${t.when.replace(/^when /, '')}` : count;
+}
+
+/** The short then-vs-now verdict: "Case stronger" / "Case weaker" / "About the same". */
+export function caseWord(tone: MomentTone): string {
+  return tone === 'good' ? 'Case stronger' : tone === 'bad' ? 'Case weaker' : 'About the same';
 }

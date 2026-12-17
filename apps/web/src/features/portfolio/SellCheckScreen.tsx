@@ -15,6 +15,7 @@ import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 import { useToast } from '../../ui/Toast.tsx';
 import { StoryCheckCard } from './StoryCheckCard.tsx';
 import { NeedMoneyNote } from '../plan/PlanNotes.tsx';
+import { FileSince } from '../report/YourFile.tsx';
 
 const toMy10 = () => navigate({ name: 'portfolio' });
 const draftKey = (slot: number) => `hb:sell:${slot}`;
@@ -158,6 +159,7 @@ function SellFlow({ holding: h }: { holding: PortfolioItem }) {
             <p className="muted sell-lead">
               No wrong answers. You’ve held {h.name} for {heldFor(h.addedAt)} — your reason decides what’s worth checking before you decide.
             </p>
+            <FileSince report={report} />
             {before && <p className="sell-before"><Icon name="anchor" size={16} /><span>{before}</span></p>}
             <div className="lesson-options" role="radiogroup" aria-label="Your reason" onKeyDown={onRadioKeys}>
               {SELL_REASONS.map((r, i) => (

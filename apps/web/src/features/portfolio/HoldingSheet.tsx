@@ -8,6 +8,7 @@ import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { ThesisField } from '../decide/ThesisField.tsx';
+import { FileEntry } from '../report/YourFile.tsx';
 import { StoryCheckCard } from './StoryCheckCard.tsx';
 
 /**
@@ -86,6 +87,8 @@ function HoldingBody({ holding: h, onClose }: { holding: PortfolioItem; onClose:
       )}
 
       <KeptMoments holding={h} />
+
+      <FileEntry report={report} onClick={onClose} />
 
       <a className="btn block" href={href({ name: 'report', id: h.reportId })} onClick={onClose}>Open the research</a>
       <a className="btn ghost block" href={href({ name: 'sell', slot: h.slot })} onClick={onClose}>Thinking of selling?</a>

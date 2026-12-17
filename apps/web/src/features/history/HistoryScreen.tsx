@@ -11,6 +11,7 @@ import { soldReasonText, soldShort } from '../../lib/sellCheck.ts';
 import { findTip, isNewAnswer, tipName, tipsLine } from '../../lib/yourTips.ts';
 import { lookBackLine, lookedBackText, reviewFor, type LookReview } from '../../lib/lookBack.ts';
 import { useLookBack } from '../lookback/useLookBack.ts';
+import { fileCount } from '../../lib/stockFile.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 
@@ -41,6 +42,17 @@ export function HistoryScreen() {
   const list = useMemo(() => visibleReports(data, filter, q, sort), [data, filter, q, sort]);
   const help = FILTER_HELP[filter];
   const { data: tips } = useResource('tips', api.tips);
+  const { data: holdings } = useResource('portfolio', api.portfolio);
+  // "7 moments in your file" on rows you've done something with (the same count the report's file shows).
+  const files = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const r of data) {
+      const holding = holdings?.find((h) => h.reportId === r.id) ?? null;
+      const n = fileCount({ report: r, holding, review: lookState?.log.reviews[r.id] ?? null, tips: tips ?? [], days: r.days });
+      if (n) m.set(r.id, n);
+    }
+    return m;
+  }, [data, holdings, lookState, tips]);
   const askedTip = q.trim() && list.length === 0 && !loading ? findTip(q, tips ?? []) : undefined;
 
   return (
@@ -118,6 +130,7 @@ export function HistoryScreen() {
                   {looked.has(r.id) && <span className={`history-looked tone-${looked.get(r.id)!.verdict}`}>{lookedBackText(looked.get(r.id)!)}</span>}
                   <span className="faint" style={{ display: 'block', fontSize: 12, marginTop: 4 }}>
                     {r.sold && r.status !== 'added' ? `${soldShort(r.sold)} · researched ${researchedWhen(r.createdAt)}` : `${relativeDay(r.createdAt)}${dives}`}
+                    {files.has(r.id) && <> · <span className="history-file">{files.get(r.id)} moments in your file</span></>}
                   </span>
                 </span>
                 <span className="history-fit" aria-label={`100× fit ${r.fitScore.toFixed(1)} out of 10, ${band.word.toLowerCase()}`}>

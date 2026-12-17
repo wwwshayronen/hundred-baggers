@@ -1811,6 +1811,9 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.getByRole('heading', { name: 'You looked back at 3 calls', level: 1 }).waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: summary missing'));
   if (!(await page.getByText(/1 still holds, 1 you see differently now and 1 you’re not sure about/).count())) errors.push('lookback: summary text');
   if (!(await page.getByText('“I liked the moat story more than the numbers”', { exact: false }).count())) errors.push('lookback: lesson not in summary');
+  // Your file: each answer links to the stock's file, where it now sits next to the research
+  const doneLinks = await page.locator('a.lookback-file').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  if (doneLinks.join() !== '#/report/d4/story/file,#/report/d3/story/file,#/report/p1/story/file') errors.push(`lookback: summary rows don't open your file (${doneLinks.join()})`);
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${out}/lookback-done.png`, fullPage: true });
   await page.getByRole('button', { name: 'Next 3' }).click().catch(() => errors.push('lookback: no next round'));
@@ -2282,6 +2285,66 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   const wide = await page.evaluate(() => document.scrollingElement.scrollWidth);
   if (wide > 320) errors.push(`file: sideways scroll at 320px (${wide}px)`);
   await page.setViewportSize({ width: 390, height: 844 });
+
+  // M2 — reach it from where you think about a stock: the holding sheet, the sell check, History
+  await page.goto(`${url}/#/portfolio`);
+  await page.reload(); // fresh demo state
+  await page.waitForTimeout(900);
+  await page.addStyleTag({ content: '.toast, .demo-pill { visibility: hidden !important; }' });
+  await page.getByRole('button', { name: /TIDE/ }).first().click();
+  const entry = page.getByRole('link', { name: /^Your file on TIDE/ });
+  await entry.waitFor({ timeout: 4000 }).catch(() => errors.push('file: no "Your file" link in the holding sheet'));
+  const line = await entry.innerText().catch(() => '');
+  if (!/\d+ moments · fit \d\.\d → \d\.\d since you bought it/.test(line)) errors.push(`file: holding sheet line reads "${line.replace(/\n/g, ' / ')}"`);
+  const eb = await entry.boundingBox().catch(() => null);
+  if (eb && eb.height < 44) errors.push(`file: holding sheet link is ${eb.height}px tall`);
+  await entry.evaluate((el) => el.scrollIntoView({ block: 'center' })).catch(() => {});
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/file-sheet.png` });
+  await entry.click().catch(() => {});
+  await page.waitForTimeout(1400);
+  if (!/#\/report\/d4\/story\/file$/.test(page.url())) errors.push(`file: holding sheet link went to ${page.url()}`);
+  if (!(await page.locator('section.file.spotlight').count())) errors.push('file: not pointed out after following the link');
+  if ((await page.evaluate(() => document.activeElement?.id)) !== 'file-title') errors.push('file: focus did not move to the file heading');
+  if (await page.locator('.sheet').count()) errors.push('file: holding sheet still open on the report');
+  // the sell check's first step: how the research moved since you bought it
+  await page.goto(`${url}/#/sell/1`);
+  const since = page.locator('.file-since');
+  await since.waitFor({ timeout: 4000 }).catch(() => errors.push('file: sell check has no "since you bought it" line'));
+  const sinceText = await since.innerText().catch(() => '');
+  if (!/^(Case stronger|Case weaker|About the same) since you bought it: Claude’s fit score/.test(sinceText)) errors.push(`file: sell check line reads "${sinceText}"`);
+  if (!/not the price/.test(sinceText)) errors.push('file: sell check line should say it is the research, not the price');
+  if ((await since.getByRole('link').getAttribute('href').catch(() => '')) !== '#/report/d4/story/file') errors.push('file: sell check link is wrong');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/file-sell.png` });
+  // History: rows you've done something with count their moments; untouched ones don't
+  await page.goto(`${url}/#/history`);
+  await page.waitForTimeout(900);
+  const tideRow = page.locator('a.history-item', { hasText: 'Tidewater' });
+  if (!/\d+ moments in your file/.test(await tideRow.innerText().catch(() => ''))) errors.push('file: History row for TIDE has no moments count');
+  await tideRow.scrollIntoViewIfNeeded().catch(() => {});
+  await tideRow.screenshot({ path: `${out}/file-history.png` }).catch(() => {});
+  if (/moments in your file/.test(await page.locator('a.history-item', { hasText: 'Northwind' }).innerText().catch(() => ''))) errors.push('file: an untouched stock shows a moments count');
+  // researching: your question is in the file, and the dive you're waiting on leads it
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await page.waitForTimeout(800);
+  await page.getByRole('button', { name: 'Not sure yet — keep researching' }).click();
+  const dig = page.getByRole('dialog', { name: 'What’s holding you back?' });
+  await dig.getByRole('radio', { name: /Could a bigger rival crush it\?/ }).click();
+  await dig.getByRole('button', { name: 'Ask Claude to dig in' }).click();
+  await page.waitForTimeout(1000);
+  const wfile = page.locator('section.file');
+  const up = wfile.locator('.file-moment.upcoming');
+  if (!(await up.count())) errors.push('file: no "Coming up" deep dive while researching');
+  else {
+    if (!/Coming up · Claude/.test(await up.innerText())) errors.push('file: the waiting dive is not labelled "Coming up"');
+    if (!/answers your question/.test(await up.innerText())) errors.push('file: the waiting dive does not point to your question');
+  }
+  if (!(await wfile.locator('.file-title', { hasText: 'You asked Claude to keep researching' }).count())) errors.push('file: asking Claude to keep researching is missing');
+  if (!(await wfile.locator('.file-quote', { hasText: 'Your question' }).count())) errors.push('file: your question is not quoted');
+  await page.waitForTimeout(3500); // let the toast go
+  await page.addStyleTag({ content: '.tabbar { visibility: hidden !important; }' });
+  await wfile.screenshot({ path: `${out}/file-waiting.png` }).catch(() => {});
 }
 
 await browser.close();

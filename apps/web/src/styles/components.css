@@ -1118,6 +1118,10 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 /* ---------- Look back on your calls ---------- */
 .lookback-list { list-style: none; margin: 0; display: grid; gap: 2px; background: var(--surface); border-radius: var(--radius); padding: 4px 14px; }
 .lookback-list li { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; }
+.lookback-list li:has(.lookback-file) { display: block; padding: 0; }
+.lookback-file { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; color: var(--text); text-decoration: none; }
+.lookback-file > svg { color: var(--faint); flex: none; }
+@media (hover: hover) { .lookback-file:hover b { color: var(--accent); } }
 .lookback-list li + li { border-top: 1px solid var(--line); }
 .lookback-list b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lookback-list .faint { display: block; font-size: 13px; margin-top: 1px; }
@@ -1351,3 +1355,17 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .file-quote { margin-top: 6px; }
 .file-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -8px 0 -12px; align-self: flex-start; font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
 .file-foot { font-size: 12px; margin: 0; }
+/* the deep dive you're waiting on: above the timeline, a dashed dot and thread (it hasn't happened yet) */
+.file-next { margin-bottom: -14px; }
+.file-next .file-moment { padding-bottom: 16px; }
+.file-next .file-moment::before { display: block; background: none; border-left: 2px dashed var(--line); width: 0; }
+.file-moment.upcoming .file-dot { background: none; box-shadow: none; border: 1.5px dashed var(--line-strong); color: var(--muted); }
+.file-moment.upcoming .file-when { color: var(--accent); font-weight: 600; }
+.file-moment.upcoming .file-title { color: var(--text); }
+/* "Your file on TIDE · 7 moments" — the way to the file from My 10, the sell check and look-backs */
+.file-since { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 12px; background: var(--surface); font-size: 14px; line-height: 1.45; color: var(--muted); }
+.file-since b { color: var(--text); font-weight: 600; }
+.file-since.is-good b.case { color: var(--good); }
+.file-since.is-bad b.case { color: var(--bad); }
+.file-since a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -6px 0 -10px; align-self: flex-start; font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.history-file { display: inline-flex; align-items: center; gap: 4px; }
