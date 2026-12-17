@@ -1,0 +1,344 @@
+{
+  "date": "2026-12-17",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "ticker": "CER",
+        "name": "Cerillion plc",
+        "exchange": "LSE AIM",
+        "sector": "Telecom billing software",
+        "why": "The founder-CEO still owns about 20%, it earns very high returns on its money, holds about £35M of net cash and has no meaningful debt, yet the shares have roughly halved in a year to about 15× profit after sales growth stalled. It just signed its largest-ever contract (Omantel, £42.5M) and its order book hit a record £67M, so today's price bets that growth stays stuck.",
+        "whatTheyDo": "Writes the computer system phone and internet companies use to sign up customers, work out each person's monthly bill and charge them. About 80 phone companies in about 45 countries pay it for the software, yearly support and help setting it up.",
+        "oneLiner": "A founder-run London software firm that runs the billing for phone companies in 45 countries, very profitable and cash-rich, now at half last year's price after growth stalled.",
+        "story": "Cerillion started in 1999 when CEO Louis Hall led a buyout of a billing-software unit from the IT company Logica, and it listed on London's small-company market (AIM) in March 2016. It sells one packaged system that lets a phone or internet company handle orders, customer accounts, pricing and bills, mostly to small and mid-sized operators such as Virgin Media Ireland, Telesur in Suriname, Ucom in Armenia and Omantel in Oman.\n\nWhy customers pay: billing is the cash register of a phone company. Once it is installed, ripping it out is slow, risky and expensive, so customers tend to stay for years and keep paying for support, upgrades and extra licences. In FY2025, 93% of revenue came from existing customers.\n\nWhy it could get bigger: revenue grew from £8.4M in 2016 to £46.5M in the year to September 2026, while profit margins rose. New orders hit a record £49.3M, the total value of contracts signed reached £216.9M, the back-order book is £67.0M, and it says its pipeline of possible new deals is £255M. It is also adding AI helpers (a customer-care agent, churn prediction) to the product.\n\nWhy the market may be missing it: the last two years looked flat. Revenue rose only 4% in FY2025 and 3% in FY2026, deals slipped, the company warned it would miss analysts' hopes, and profit fell 12%. The shares dropped from a 52-week high of £17.70 to about £7.30. Few US investors look at tiny AIM software companies.\n\nThe biggest worry: deals are big and lumpy, so a few delayed contracts can wreck a year, and its market (billing for smaller telecom operators) is a niche with giant rivals like Amdocs, Netcracker and CSG. Louis Hall sold about a third of his shares (10.3% of the company) at £15 in June 2025, and a 100-bagger from about $275M would need a business many times bigger than this niche allows.",
+        "fitScore": 5.6,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About £216M (about $275M) at £7.30 on December 16, 2026."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "About 37–40% return on the money tied up in the business, by Simply Wall St and StockAnalysis."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "Record orders and a £255M pipeline, but sales grew only 3–4% a year in 2025–2026 and its niche is limited."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "CEO Louis Hall, who led the 1999 buyout, owns 20.1%, though he sold 10.3% of the company in June 2025."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 15× FY2026 profit with about 16% of the company's value sitting in net cash."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Billing systems are hard to swap out, but it fights much bigger rivals for every new contract."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "pass",
+            "note": "Debt-free, profitable every year shown, a rising dividend and the same founder for 27 years."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "verdict": "Sales grew more than 5× from 2016 to 2026, but only 3–4% a year in the last two years as deals slipped.",
+            "grade": "ok"
+          },
+          {
+            "id": "profitability",
+            "verdict": "Very profitable: about £78 of every £100 of sales is left after direct costs and about £31 ends up as profit.",
+            "grade": "good"
+          },
+          {
+            "id": "safety",
+            "verdict": "About £35.9M of cash against a £1.2M loan and £2.5M of leases.",
+            "grade": "good"
+          },
+          {
+            "id": "price",
+            "verdict": "About 15× profit after a roughly 59% fall from its 52-week high, though last year's free cash flow was weak.",
+            "grade": "good"
+          },
+          {
+            "id": "owners",
+            "verdict": "The founder-CEO owns about 20%, but he sold a third of his stake in 2025.",
+            "grade": "ok"
+          }
+        ],
+        "metrics": [
+          {
+            "key": "revenueGrowth",
+            "value": 2.5,
+            "explain": "Sales in the year to September 2026 were £46.5M, up 2.5% from £45.4M, because some licence orders were delayed. Bars are yearly sales converted to dollars at about $1.274 per £ (December 2026). The 2016 figure (£8.4M) is as StockAnalysis lists it; we did not check why 2017 nearly doubled.",
+            "series": [
+              {
+                "label": "FY2017",
+                "value": 20422220
+              },
+              {
+                "label": "FY2018",
+                "value": 22103900
+              },
+              {
+                "label": "FY2019",
+                "value": 23887500
+              },
+              {
+                "label": "FY2020",
+                "value": 26511940
+              },
+              {
+                "label": "FY2021",
+                "value": 33213180
+              },
+              {
+                "label": "FY2022",
+                "value": 41698020
+              },
+              {
+                "label": "FY2023",
+                "value": 49902580
+              },
+              {
+                "label": "FY2024",
+                "value": 55737500
+              },
+              {
+                "label": "FY2025",
+                "value": 57788640
+              },
+              {
+                "label": "FY2026",
+                "value": 59252466
+              }
+            ]
+          },
+          {
+            "key": "freeCashFlow",
+            "value": 7785414,
+            "explain": "Our math from the filings: £10.0M of cash from operations minus £1.8M of capitalised development and £2.0M of equipment (mostly hardware for a customer) left about £6.1M ($7.8M) in FY2026, down from £10.9M. Converted at about $1.274 per £.",
+            "series": [
+              {
+                "label": "FY2023",
+                "value": 10606050
+              },
+              {
+                "label": "FY2024",
+                "value": 12353978
+              },
+              {
+                "label": "FY2025",
+                "value": 13949026
+              },
+              {
+                "label": "FY2026",
+                "value": 7785414
+              }
+            ]
+          },
+          {
+            "key": "roic",
+            "value": 36.8,
+            "explain": "About $37 of profit for every $100 tied up in the business (Simply Wall St, FY2026; StockAnalysis showed 39.9% in October). Software needs few factories, so returns are high. We could not find a checked yearly history.",
+            "series": [
+              {
+                "label": "TTM Mar 2026",
+                "value": 39.9
+              },
+              {
+                "label": "FY2026",
+                "value": 36.8
+              }
+            ]
+          },
+          {
+            "key": "grossMargin",
+            "value": 77.8,
+            "explain": "About £78 of every £100 of sales is left after direct costs. It slipped from 81.5% because more sales were pass-through hardware and hosting from other companies.",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 78.3
+              },
+              {
+                "label": "FY2022",
+                "value": 77.9
+              },
+              {
+                "label": "FY2023",
+                "value": 78.6
+              },
+              {
+                "label": "FY2024",
+                "value": 80.5
+              },
+              {
+                "label": "FY2025",
+                "value": 81.5
+              },
+              {
+                "label": "FY2026",
+                "value": 77.8
+              }
+            ]
+          },
+          {
+            "key": "netCash",
+            "value": 44181046,
+            "explain": "£35.9M of cash minus a £1.2M bank loan is about £34.7M ($44M) at September 30, 2026; counting £2.5M of office leases it is about £32.2M. Converted at about $1.274 per £.",
+            "series": [
+              {
+                "label": "FY2023",
+                "value": 31516212
+              },
+              {
+                "label": "FY2024",
+                "value": 38028900
+              },
+              {
+                "label": "FY2025",
+                "value": 43824326
+              },
+              {
+                "label": "FY2026",
+                "value": 44181046
+              }
+            ]
+          },
+          {
+            "key": "shareCount",
+            "value": -0.2,
+            "explain": "Diluted shares fell about 0.2% in FY2026, to 29.53M, so owners are not being diluted. Earlier years were about 30M (rounded).",
+            "series": [
+              {
+                "label": "FY2025",
+                "value": 29.57
+              },
+              {
+                "label": "FY2026",
+                "value": 29.53
+              }
+            ]
+          },
+          {
+            "key": "insiderOwnership",
+            "value": 20.1,
+            "explain": "Founder-CEO Louis Hall owns 20.1% (company shareholder list, November 2026), down from about 30% before he sold 3.04M shares at £15 in June 2025."
+          },
+          {
+            "key": "marketCap",
+            "value": 274800000,
+            "explain": "About £216M ($275M) at £7.30 per share on December 16, 2026 (Simply Wall St), with 29.5M shares."
+          },
+          {
+            "key": "priceToFcf",
+            "value": 35.3,
+            "explain": "Our math: £216M divided by FY2026 free cash flow of £6.1M is about 35×. On FY2025's £10.9M it would be about 20×, so this year's figure looks high because of a weak cash year."
+          },
+          {
+            "key": "peRatio",
+            "value": 14.8,
+            "explain": "Our math: £7.30 share price divided by FY2026 earnings of 49.3p per share is about 15×. Take out the net cash and you pay about 12× for the business itself."
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 10,
+          "multipleNow": 15,
+          "multipleFair": 20,
+          "explain": "If profit grows about 10% a year for 15 years (roughly 4×) and the price rises from about 15× to 20× profit, the stock might do about 5–6× plus dividends, not 100×. A 100-bagger would need profit to grow 25%+ a year for two decades, meaning Cerillion would have to win large operators worldwide, far beyond what it has shown."
+        },
+        "bull": [
+          "Record £49.3M of new orders in FY2026, a £67.0M back-order book and the largest contract in its history (Omantel, £42.5M).",
+          "Very high returns, about £35M of net cash, a dividend raised again to 16.7p and no share dilution.",
+          "Priced at about 15× profit after a fall of roughly 59% from its 52-week high, so a few deals landing could re-rate it."
+        ],
+        "bear": [
+          "Growth stalled at 3–4% a year in 2025–2026 and delayed orders made it miss analysts' hopes; profit fell 12%.",
+          "Lumpy: two unnamed customers made about £12.9M and £10.4M of FY2026 sales, so a lost or delayed deal hurts.",
+          "The founder sold a third of his shares in 2025 at £15, and giant rivals (Amdocs, Netcracker, CSG) compete for each contract."
+        ],
+        "mustGoRight": [
+          "The £255M pipeline must start turning into signed orders again, beyond Omantel.",
+          "Margins must stay near 45% adjusted EBITDA while it invests in AI features and installs big new systems."
+        ],
+        "killSwitches": [
+          "Another year of flat or falling sales and new orders below about £40M.",
+          "Louis Hall sells more shares or steps back without a clear successor.",
+          "Losing a top customer or a major installation going badly wrong."
+        ],
+        "sources": [
+          {
+            "title": "Cerillion FY2026 final results (RNS, 23 Nov 2026) – Halifax/Sharecast",
+            "url": "https://www.investments.halifax.co.uk/research-centre/news-centre/article/?id=36369057&type=rns"
+          },
+          {
+            "title": "Cerillion FY2026 final results (RNS) – shareprices.com",
+            "url": "https://shareprices.com/rns/final-results-qowoxt8ieeehu3a/"
+          },
+          {
+            "title": "Cerillion FY2026 results news PDF (DirectorsTalk)",
+            "url": "https://www.directorstalkinterviews.com/wp-content/uploads/2026/11/CER-News-1.pdf"
+          },
+          {
+            "title": "Cerillion warns full-year results to miss market guidance (AJ Bell / Alliance News)",
+            "url": "https://www.ajbell.co.uk/news/articles/brief-cerillion-warns-full-year-results-miss-market-guidance"
+          },
+          {
+            "title": "Cerillion major shareholders",
+            "url": "https://www.cerillion.com/Investors/Major-Shareholders"
+          },
+          {
+            "title": "Louis Hall sells 10.3% stake in Cerillion (Investing.com)",
+            "url": "https://ng.investing.com/news/company-news/louis-hall-sells-103-stake-in-cerillion-for-456-million-93CH-1964606"
+          },
+          {
+            "title": "Cerillion FY2024 final results (RNS)",
+            "url": "https://shareprices.com/rns/final-results-rpsgpxyd5babvee/"
+          },
+          {
+            "title": "Cerillion revenue history (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/aim/CER/revenue/"
+          },
+          {
+            "title": "Cerillion income statement (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/aim/CER/financials/income-statement/"
+          },
+          {
+            "title": "Cerillion statistics (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/aim/CER/statistics/"
+          },
+          {
+            "title": "Cerillion ownership (Simply Wall St)",
+            "url": "https://simplywall.st/stocks/gb/software/aim-cer/cerillion-shares/ownership"
+          },
+          {
+            "title": "Cerillion past performance (Simply Wall St)",
+            "url": "https://simplywall.st/stocks/gb/software/aim-cer/cerillion-shares/past"
+          }
+        ]
+      }
+    }
+  ],
+  "deepDives": []
+}
