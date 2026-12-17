@@ -2213,6 +2213,77 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 }
 
+// Your file on a stock: your calls and Claude's research in one timeline on the report
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/report/d4`);
+  await page.reload(); // fresh demo state: TIDE in your 10 again
+  await page.waitForTimeout(900);
+  const file = page.locator('section.file');
+  if (!(await file.count())) errors.push('file: no "Your file" on a stock in your 10');
+  else {
+    const title = (await file.locator('h3').textContent())?.trim();
+    if (title !== 'Your file on TIDE') errors.push(`file: title was "${title}"`);
+    if (!(await file.locator('.file-then').count())) errors.push('file: no then-vs-now fit row');
+    const label = await file.locator('.file-then').getAttribute('aria-label');
+    if (!/^Fit \d+\.\d when you bought it/.test(label ?? '')) errors.push(`file: then-vs-now reads "${label}"`);
+    const rows = await file.locator('.file-moment').count();
+    if (rows !== 4) errors.push(`file: should preview 4 moments, shows ${rows}`);
+    const why = await file.locator('.file-quote', { hasText: 'Why you bought it' }).count();
+    const more = file.locator('button[aria-expanded]');
+    if (!/^Show all \d+ moments$/.test((await more.textContent().catch(() => '')) ?? '')) errors.push('file: no "Show all N moments"');
+    if (await more.count()) {
+      await more.click();
+      await page.waitForTimeout(150);
+      if ((await file.locator('.file-moment').count()) <= 4) errors.push('file: Show all did not show more');
+      if ((await more.getAttribute('aria-expanded')) !== 'true') errors.push('file: Show all should say it is expanded');
+    }
+    if (!why && !(await file.locator('.file-quote', { hasText: 'Why you bought it' }).count())) errors.push('file: your reason for buying is missing');
+    const kinds = await file.locator('.file-title').allTextContents();
+    for (const want of ['You added it to your 10', 'Claude researched it', 'You thought about selling — and kept it']) {
+      if (!kinds.includes(want)) errors.push(`file: missing "${want}" (has ${kinds.join(' | ')})`);
+    }
+    const times = await file.locator('time').evaluateAll((els) => els.map((e) => Date.parse(e.getAttribute('datetime'))));
+    if (times.some((t, i) => i && t > times[i - 1])) errors.push('file: moments are not newest first');
+    await page.addStyleTag({ content: '.tabbar, .toast, .demo-pill { visibility: hidden !important; }' });
+    await file.screenshot({ path: `${out}/file-report.png` });
+    // the dive link opens that dive
+    const dive = file.locator('.file-link').first();
+    if (await dive.count()) {
+      const box = await dive.boundingBox();
+      if (box && box.height < 44) errors.push(`file: dive link is ${box.height}px tall (needs 44)`);
+      await dive.click();
+      await page.waitForTimeout(900);
+      if (!/\/dives\/day-\d+/.test(page.url())) errors.push(`file: dive link went to ${page.url()}`);
+    }
+  }
+  // a stock you haven't touched: no file
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await page.waitForTimeout(800);
+  if (await page.locator('section.file').count()) errors.push('file: shown on a stock you have not made a call on');
+  // pass on it with a reason: the file appears, with your words
+  await page.getByRole('button', { name: /^Pass( instead)?$/ }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Pass on NWND' });
+  await sheet.locator('textarea').fill('I don’t understand how it beats the big vendors.').catch(() => {});
+  await sheet.getByRole('button', { name: 'Pass on it' }).click();
+  await page.waitForTimeout(900);
+  const pass = page.locator('section.file');
+  if (!(await pass.locator('.file-quote', { hasText: 'beats the big vendors' }).count())) errors.push('file: your reason for passing is missing');
+  if (!(await pass.locator('.file-title', { hasText: 'You passed on it' }).count())) errors.push('file: a pass is missing from its file');
+  else {
+    await page.waitForTimeout(3500); // let the "Passed" toast go
+    await page.addStyleTag({ content: '.tabbar { visibility: hidden !important; }' });
+    await pass.screenshot({ path: `${out}/file-pass.png` });
+  }
+  // 320px: no sideways scroll
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto(`${url}/#/report/d4`);
+  await page.waitForTimeout(800);
+  const wide = await page.evaluate(() => document.scrollingElement.scrollWidth);
+  if (wide > 320) errors.push(`file: sideways scroll at 320px (${wide}px)`);
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

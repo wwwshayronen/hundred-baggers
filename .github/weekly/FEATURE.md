@@ -1,5 +1,71 @@
 # Week of 2026-12-04 — feature plan
 
+## Feature 11 (in progress): "Your file on a stock" — your calls and Claude's research in one timeline
+
+### Problem & job to be done
+*"I bought TIDE six months ago. Why did I buy it, what has Claude found since, did I ever check the story, did I nearly
+sell — and is the case stronger or weaker than when I decided?"*
+Every piece of that exists in the app, but on five different screens: your reason sits in the holding sheet, deep dives
+on the report's Deep dives tab, story check-ups and "kept it" moments in My 10, look-backs in History / Learn, the tip
+that brought it to you in Your tips. A beginner judging a call needs *what I thought then* next to *what the research
+says now* — in one place, on the stock itself.
+
+### Evidence from the current app
+- Ten features this week each added per-stock moments (look-backs, kept moments, story checks, tip answers, asked
+  questions, sold records) — none of them is visible from the stock's own report except the current call line.
+- "Your file on a stock" was a candidate in five earlier plans (scored ~1.0 while most of these moments didn't exist
+  yet); with them shipped, it's now consolidation of real data, not new surface area.
+- The report's *Your call* card says "In your 10 since Jun 20" and nothing else: no reason, no history, no then-vs-now.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **Your file on a stock — one timeline of research + your calls, then vs now** | 6 | 1.5 | 0.8 | 2 | **3.6** |
+| Reading comfort (text size, contrast) — WCAG resize already works at 200% | 10 | 0.5 | 0.6 | 2 | 1.5 |
+| "What to watch next" — results dates per stock (needs new research fields + pipeline) | 6 | 1.5 | 0.5 | 4 | 1.1 |
+| Watchlist "buy when…" conditions — no live prices to trigger on | 5 | 2 | 0.4 | 3 | 1.3 |
+
+### The experience
+1. On the report of any stock you've done something with (bought, watched, passed, sold, asked a tip about), above
+   *Your call*: **Your file on TIDE** — "What you decided and why, next to what the research found — newest first."
+2. **Then vs now**: the 100× fit score when you made your call (read from the research as it stood that day) → the
+   score now, *after 2 deep dives*, with a calm pill (*Case stronger / weaker / About the same*). Footnote: this is
+   Claude's research score, not the share price (the app has no live prices — never imply gains).
+3. **Timeline** (ordered list, newest first, 4 shown + *Show all N moments*): Claude's first look (fit then), each deep
+   dive (its short answer + *Read this dive* → the Deep dives tab at that dive), the tip you asked, your call with your
+   words quoted (*Why you bought it / Your reason / Why you sold*), story check-ups (*3 of 4 parts still holding*), times
+   you nearly sold and kept it, your look-back (*Yes — I'd still buy it* + your note for future you). Your moments have a
+   solid tinted dot; Claude's are outlined and muted, labelled *· Claude*.
+4. Empty: a stock you haven't touched shows no file (the report is already the whole story). Loading: the file
+   appears once My 10 / look-backs / tips load; if My 10 can't load, an added stock still shows its call from the report.
+5. (M2) Reach it from where you think about a stock: the My 10 holding sheet, the sell check and look-back cards link
+   to the file; History rows say *5 moments*. (M3) polish.
+
+### Success signal
+Report views of stocks you own / watch that scroll to the file (target: ≥1 in 3); more story checks and look-backs
+started from the report; no drop in *Your call* taps.
+
+### Milestones (one run each)
+- [x] M1 — Shared `lib/stockFile.ts` (moments from report chapters, holding, sold record, look-back, tip; fit on a
+  date; then-vs-now; tip matching) + 14 tests; **Your file on <TICKER>** card on the report (then vs now, timeline,
+  Show all, dive links, footnote); demo TIDE research dated before you bought it; smoke (title, then-now, 4-row
+  preview, Show all + aria-expanded, newest first, dive link 44px → that dive, none on an untouched stock, a pass with
+  your reason, 320px).
+- [ ] M2 — Reach it: *Your file* links from the My 10 holding sheet, the sell check's first step and look-back cards
+  (`#/report/<id>/story/file` spotlight); History rows show *N moments*; the question you're waiting on appears as a
+  *Waiting* moment.
+- [ ] M3 — Polish: copy review of every moment (never advice), screen-reader pass (each row reads as one sentence),
+  reduced motion for Show all, 320px / 200% zoom, older dates (*Jun 20, 2025*).
+
+### Non-goals
+No prices or gains in money (no live price feed — it would mislead). No editing past moments here (each has its home
+screen). No new stored data or Firestore rules: the file only reads what's already saved.
+
+### References
+Mobbin needs a paid plan (no access this run). Patterns adapted from memory: Robinhood / Public per-stock *History*
+(your orders on the stock's page), Linear / GitHub issue activity feeds (actor + date + one line, system events muted),
+Day One's timeline (your own words quoted in place), Morningstar's fair-value "then vs now".
+
 ## Feature 10 (done): "Money words, in plain words" — tap any finance word in the research
 
 ### Problem & job to be done
@@ -693,3 +759,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-16 — Feature 10 M3: money words wherever you read Claude's research — the deep-dive card on Today (its short answer and paragraph) and every tip answer (Today card, tip screen, Your tips incl. *Why not*, one underline per answer). The provider now takes any source: the sheet says *In Claude’s answer on Zephyr Hydrogen* and drops *See the number* when there's no research behind it. *Dilution* also matches the plain way research says it (*selling / sold new shares*, +1 test; *sold shares* alone doesn't). Sheets: Escape now closes only the sheet (it used to also send Your tips back to the list) and focus returns to the word you tapped. Demo NWND dive answer says *switching costs*. Smoke: dive card words, tip sheet source + no number link, focus return, pick card has no buttons. Mobbin still needs a paid plan. Next: M4 practice on your words.
 - 2026-12-17 — Feature 10 M4: *Do you remember?* — a quick round on the money words you looked up (`#/words`, from Learn → Words you looked up once you have 3+ words you're still learning; fewer → *Open one more word…*). Each word is asked either by its meaning (sentences that name the word, like *Also called the order book*, are dropped) or by the very sentence you met it in, word blanked out (*From NWND’s research — where you met it*); 4 answers, wrong ones from your other looked-up words first, never a word the clue names; after answering: the meaning or the sentence, and what the word you picked really means. Missed words come back first next round, then new ones, then ones rested 3+ days. Results list each word with its meaning; right twice in a row → *I know this word* right there. Learn card says *Last time: 3 of 4 remembered · 1 to look at again*. Answers kept with your words (`recall` + `lastRound` in `users/{uid}/learn/words`, merged across devices — no rules change). Shared `wordsQuiz.ts` + 9 tests, route test; smoke covers not-enough state, entry (44px), clue never gives the word away, sentence question, score, know offers = right answers, focus, 320px, Learn line, Esc. Mobbin still needs a paid plan (refs: Duolingo word review, Kindle Vocabulary Builder flashcards with the book sentence, Anki-style missed-first ordering). Next: M5 polish.
 - 2026-12-17 — Feature 10 M5 (feature complete): checked every money word against every sentence in the 17 drops — 10 of 127 "quarter" hits were fractions (*Insiders own about a quarter*, *about a quarter of sales*) — now left plain via per-word `notBefore`/`notAfter` guards, while *in one quarter* and *the last quarter of each year* stay explained (also outlook/proxy *for*, *acquire new customers*, *the stakes are high*; acquirer now explained) + 3 tests (17 cases); meanings re-read for plain, never-advice copy (EBITDA, net cash, dividend, dilution names the share count). Every bottom sheet is now a real modal — focus moves to its title, Tab stays inside, the page behind is `inert`, focus returns to what opened it; sheets slide in 220ms ease-out (was 380ms with overshoot), none with reduced motion. Word buttons keep the word as their name, with a shared description. Smoke: modal focus/Tab/inert/return, 250ms cap, reduced motion, 320×568. Next: pick the next feature.
+- 2026-12-17 — Feature 11 "Your file on a stock" M1: shared `lib/stockFile.ts` + 14 tests; **Your file on TIDE** on the report of any stock you've made a call on — 100× fit when you decided → now (read from the research as it stood that day, *after 2 deep dives*, *Case stronger*), then a newest-first timeline of Claude's first look, deep dives (*Read this dive* → that dive), your tip, your call in your own words, story check-ups, "kept it" moments and your look-back; 4 shown + *Show all*. Nothing on untouched stocks. Demo TIDE research now dated just before you bought it (it said researched 3 days ago but owned 6 months). No rules change. Mobbin still needs a paid plan. Next: M2 — links from My 10, the sell check and look-backs; *N moments* on History.

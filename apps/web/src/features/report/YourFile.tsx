@@ -1,0 +1,93 @@
+import { useMemo, useState } from 'react';
+import type { Report } from '@hb/shared';
+import { api, useResource } from '../../api/index.ts';
+import { href } from '../../app/router.ts';
+import { cleanLookBack } from '../../lib/lookBack.ts';
+import { buildStockFile, FILE_PREVIEW, momentDate, showAllLabel, type FileHolding, type Moment, type MomentKind, type ThenNow } from '../../lib/stockFile.ts';
+import { Icon, type IconName } from '../../ui/Icon.tsx';
+
+const ICON: Record<MomentKind, IconName> = {
+  researched: 'sparkle', dive: 'search', tip: 'question', call: 'check', story: 'book', kept: 'anchor', sold: 'exit', lookback: 'calendar',
+};
+const CALL_ICON = { added: 'plus', watchlist: 'bell', passed: 'x' } as const satisfies Record<NonNullable<Moment['call']>, IconName>;
+const callIcon = (m: Moment): IconName => (m.call ? CALL_ICON[m.call] : ICON[m.kind]);
+
+const CASE: Record<ThenNow['tone'], string> = { good: 'Case stronger', bad: 'Case weaker', ok: 'About the same', neutral: 'About the same' };
+
+/** Fit score when you made your call next to the score now — the research, not the price. */
+function ThenNowRow({ t }: { t: ThenNow }) {
+  return (
+    <div className={`file-then is-${t.tone}`} role="group" aria-label={t.text}>
+      <div aria-hidden="true">
+        <span className="file-then-num num">{t.then.toFixed(1)}</span>
+        <span className="file-then-label">{t.when.charAt(0).toUpperCase() + t.when.slice(1)}<br /><span className="faint">{t.ago}</span></span>
+      </div>
+      <span className="file-then-arrow" aria-hidden="true">→</span>
+      <div aria-hidden="true">
+        <span className="file-then-num num now">{t.now.toFixed(1)}</span>
+        <span className="file-then-label">Now<br /><span className="faint">{t.dives ? `after ${t.dives} deep dive${t.dives === 1 ? '' : 's'}` : 'no new research'}</span></span>
+      </div>
+      <span className={`file-then-pill ${t.tone}`} aria-hidden="true">{CASE[t.tone]}</span>
+    </div>
+  );
+}
+
+function MomentRow({ m, reportId }: { m: Moment; reportId: string }) {
+  return (
+    <li className={`file-moment ${m.mine ? 'mine' : 'claude'} is-${m.tone}`}>
+      <span className="file-dot" aria-hidden="true"><Icon name={callIcon(m)} size={14} strokeWidth={2.2} /></span>
+      <div className="file-body">
+        <time className="file-when" dateTime={m.at}>{momentDate(m.at)}{m.mine ? '' : ' · Claude'}</time>
+        <b className="file-title">{m.title}</b>
+        {m.detail && <span className="file-detail">{m.detail}</span>}
+        {m.quote && <blockquote className="decided-note file-quote"><span className="faint">{m.quote.label}</span>{m.quote.text}</blockquote>}
+        {m.kind === 'dive' && m.day && (
+          <a className="file-link" href={href({ name: 'report', id: reportId, tab: 'dives', focus: [`day-${m.day}`] })}>
+            Read this dive<span className="sr-only">: {m.title.replace(/^Deep dive: /, '')}</span> <Icon name="chevron" size={14} />
+          </a>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/**
+ * "Your file on <TICKER>" — on the report, once you've done something with the stock: Claude's research and your
+ * calls, check-ups and look-backs in one timeline, with the fit score then vs. now. Nothing for a stock you haven't
+ * touched (the report already is the whole story then).
+ */
+export function YourFile({ report }: { report: Report }) {
+  const { data: holdings } = useResource('portfolio', api.portfolio);
+  const { data: rawLook } = useResource('lookback', api.lookBack);
+  const { data: tips } = useResource('tips', api.tips);
+  const [all, setAll] = useState(false);
+
+  const file = useMemo(() => {
+    const h = holdings?.find((x) => x.reportId === report.id);
+    // If My 10 can't load, an added stock still has its call date on the report.
+    const holding: FileHolding | null = h ?? (report.status === 'added' && report.decidedAt ? { addedAt: report.decidedAt } : null);
+    const review = cleanLookBack(rawLook ?? null).reviews[report.id] ?? null;
+    return buildStockFile({ report, holding, review, tips: tips ?? [] });
+  }, [holdings, rawLook, tips, report]);
+
+  if (!file.mine) return null;
+  const shown = all ? file.moments : file.moments.slice(0, FILE_PREVIEW);
+  const more = showAllLabel(file.moments.length);
+
+  return (
+    <section className="card file" aria-labelledby="file-title" data-spot="file">
+      <h3 id="file-title" className="title-m">Your file on {report.ticker}</h3>
+      <p className="muted file-sub">What you decided and why, next to what the research found — newest first.</p>
+      {file.thenNow && <ThenNowRow t={file.thenNow} />}
+      <ol className="file-list" aria-label={`${file.moments.length} moments with ${report.ticker}, newest first`}>
+        {shown.map((m, i) => <MomentRow key={`${m.kind}-${m.at}-${i}`} m={m} reportId={report.id} />)}
+      </ol>
+      {more && (
+        <button className="btn ghost small block" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+          {all ? 'Show less' : more}
+        </button>
+      )}
+      <p className="faint file-foot">The numbers are Claude’s 0–10 100× fit score for the research — not the share price.</p>
+    </section>
+  );
+}

@@ -107,7 +107,8 @@ const tideVerdicts: Record<SectionId, [string, Metric['grade']]> = {
 export const demoTide: Report = {
   ...demoReport,
   id: 'd4',
-  createdAt: new Date(Date.now() - 3 * 864e5).toISOString(),
+  // Researched (after your tip) a little before you bought it six months ago; the deep dives are recent.
+  createdAt: new Date(Date.now() - 182 * 864e5).toISOString(),
   ticker: 'TIDE',
   name: 'Tidewater Analytics',
   sector: 'Data for ports and shipping',
@@ -141,7 +142,7 @@ export const demoTide: Report = {
   bear: ['Growth is slowing', 'Debt from the 2023 acquisition', 'Founder has stepped back'],
   sources: [{ title: 'Demo data — Tidewater Analytics is a fictional company', url: 'https://example.com' }],
   chapters: [
-    { day: 1, date: new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10), title: 'Why Claude picked it', body: 'Strong cash flow and a data network that is hard to copy.', findings: [], scoreChange: 0 },
+    { day: 1, date: new Date(Date.now() - 182 * 864e5).toISOString().slice(0, 10), title: 'Why Claude picked it', body: 'Strong cash flow and a data network that is hard to copy.', findings: [], scoreChange: 0 },
     { day: 2, date: new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), title: 'Moat & competitors: can anyone copy the port data?',
       angle: 'moat', answer: 'Not soon. Its data covers 41 ports and a rival would need years of history to match it; the bigger risk is a shipping line building its own tracker.',
       body: 'Tidewater’s edge is its data: every port that joins adds ship and container movements that make its arrival predictions sharper for every other customer. A rival starting today would need years of history to match it.\n\nThe two big shipping software firms both sell tracking, but as an add-on. Port managers interviewed in trade press say they switch only when a contract ends — and Tidewater’s contracts run 3–5 years.',
@@ -159,7 +160,7 @@ export const demoHistory: ReportSummary[] = [
   { id: demoReport.id, createdAt: ago(0), ticker: 'NWND', name: 'Northwind Labs', oneLiner: demoReport.oneLiner, fitScore: 7.4, status: 'new', days: 1 },
   { id: 'd2', createdAt: ago(1), ticker: 'ALPN', name: 'Alpine Grid', oneLiner: 'Builds small solar farms and sells the power — growing fast, but borrows heavily and barely profits.', fitScore: 3.8, status: 'passed', days: 1, decidedAt: ago(1), decisionNote: 'Too much debt for a company that barely makes money.' },
   { id: 'd3', createdAt: ago(74), decidedAt: ago(72), ticker: 'KORA', name: 'Kora Biofoods', oneLiner: 'Makes high-protein snacks for gyms and grocery chains — popular brand, thin margins, founder-run.', fitScore: 6.1, status: 'watchlist', days: 3, decisionNote: 'Good business, but the price feels high. Wait for next results.' },
-  { id: 'd4', createdAt: ago(3), ticker: 'TIDE', name: 'Tidewater Analytics', oneLiner: demoTide.oneLiner, fitScore: 8.2, status: 'added', days: 3 },
+  { id: 'd4', createdAt: ago(182), ticker: 'TIDE', name: 'Tidewater Analytics', oneLiner: demoTide.oneLiner, fitScore: 8.2, status: 'added', days: 3 },
   { id: 'd6', createdAt: ago(200), decidedAt: ago(26), ticker: 'HALO', name: 'Halo Kitchens', oneLiner: 'Rents fitted-out kitchens to delivery-only restaurants — grew fast, but leaned on one big customer.', fitScore: 5.2, status: 'watchlist', days: 2,
     decisionNote: 'Sold — something about the company changed. Their biggest customer, a meal-kit chain, left.',
     sold: { at: ago(26), addedAt: ago(178), reason: 'story-broke' } },

@@ -16,6 +16,7 @@ import { NumbersTab } from './NumbersTab.tsx';
 import { ResearchTrust } from './ResearchTrust.tsx';
 import { RisksTab } from './RisksTab.tsx';
 import { StoryTab } from './StoryTab.tsx';
+import { YourFile } from './YourFile.tsx';
 
 type Tab = ReportTab;
 
@@ -73,6 +74,8 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
       {tab === 'numbers' && <NumbersTab report={report} />}
       {tab === 'risks' && <RisksTab report={report} />}
       {tab === 'dives' && <DeepDivesTab report={report} />}
+
+      <YourFile report={report} />
 
       <section className="card" id="your-call" data-spot="call">
         <h3 className="title-m" style={{ marginBottom: 12 }}>Your call</h3>
