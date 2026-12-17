@@ -2156,6 +2156,63 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.evaluate(() => localStorage.removeItem('hb.words'));
 }
 
+// Money words M5: the sheet is a real modal (focus in, Tab stays, page behind inert, focus back), words keep their
+// own names for screen readers, and nothing breaks at 200% text size
+{
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await page.waitForTimeout(1000);
+  const word = page.locator('main .word').first();
+  const name = (await word.innerText()).trim();
+  const label = await word.evaluate((el) => el.getAttribute('aria-label'));
+  if (label) errors.push(`words: a word's button should be named by the word itself, has aria-label "${label}"`);
+  const desc = await word.evaluate((el) => document.getElementById(el.getAttribute('aria-describedby') ?? '')?.textContent ?? '');
+  if (!/what it means/i.test(desc)) errors.push(`words: a word should describe what tapping does, got "${desc}"`);
+  await word.focus();
+  await page.keyboard.press('Enter');
+  const sheet = page.getByRole('dialog');
+  await sheet.waitFor({ timeout: 3000 }).catch(() => errors.push('modal: sheet did not open'));
+  const inside = await page.evaluate(() => !!document.activeElement?.closest('.sheet'));
+  if (!inside) errors.push('modal: focus should move into the sheet when it opens');
+  const head = await page.evaluate(() => document.activeElement?.tagName);
+  if (head !== 'H2') errors.push(`modal: focus should land on the sheet's title, was ${head}`);
+  if (!(await page.evaluate(() => document.getElementById('root')?.hasAttribute('inert')))) errors.push('modal: the page behind the sheet should be inert');
+  for (let i = 0; i < 12; i++) await page.keyboard.press('Tab');
+  if (!(await page.evaluate(() => !!document.activeElement?.closest('.sheet')))) errors.push('modal: Tab left the sheet');
+  await page.keyboard.press('Shift+Tab');
+  if (!(await page.evaluate(() => !!document.activeElement?.closest('.sheet')))) errors.push('modal: Shift+Tab left the sheet');
+  const anim = await page.locator('.sheet').evaluate((el) => getComputedStyle(el).animationDuration);
+  if (parseFloat(anim) > 0.25) errors.push(`modal: the sheet should slide in within 250ms, takes ${anim}`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  if (await page.evaluate(() => document.getElementById('root')?.hasAttribute('inert'))) errors.push('modal: page stayed inert after closing');
+  const back = await page.evaluate(() => document.activeElement?.textContent?.trim());
+  if (back !== name) errors.push(`modal: focus should return to "${name}", was "${back}"`);
+  // 200% zoom on a small phone ≈ 320×568 CSS px: the open sheet fits on screen and scrolls rather than spilling
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.waitForTimeout(200);
+  await page.locator('main .word', { hasText: /free cash flow/i }).first().focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(350);
+  const wide = await page.evaluate(() => document.scrollingElement.scrollWidth);
+  if (wide > 320) errors.push(`words: sideways scroll at 200% zoom (${wide}px)`);
+  const box = await page.locator('.sheet').evaluate((el) => ({ top: el.getBoundingClientRect().top, wide: el.scrollWidth > el.clientWidth }));
+  if (box.top < 0 || box.wide) errors.push(`words: the sheet doesn't fit at 200% zoom (${JSON.stringify(box)})`);
+  await page.screenshot({ path: `${out}/words-zoom.png` });
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+// Reduced motion: the sheet just appears
+{
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await page.waitForTimeout(800);
+  await page.locator('main .word').first().click();
+  const anim = await page.locator('.sheet').evaluate((el) => getComputedStyle(el).animationName);
+  if (anim !== 'none') errors.push(`modal: with reduced motion the sheet should not slide (animation ${anim})`);
+  await page.keyboard.press('Escape');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

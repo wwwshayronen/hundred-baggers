@@ -84,3 +84,31 @@ describe('plain words — phrases', () => {
     expect(ids('The founder sold shares last year.')).toEqual([]);
   });
 });
+
+describe('plain words — same spelling, different meaning', () => {
+  it('a quarter of something is a fraction, not three months', () => {
+    expect(ids('A founder who still owns over a quarter of it.')).toEqual([]);
+    expect(ids('Insiders own about a quarter and the CEO 16%.')).toEqual(['insider']);
+    expect(ids('OTC Link, about a quarter of sales.')).toEqual(['otc']);
+    expect(ids('The shares are down about a quarter this year.')).toEqual([]);
+    expect(ids('Three quarters of revenue is recurring.')).toEqual(['revenue']);
+  });
+
+  it('still explains a quarter that is three months', () => {
+    expect(ids('Sales rose 37% last quarter.')).toEqual(['quarter']);
+    expect(ids('It pays $0.30 a quarter.')).toEqual(['quarter']);
+    expect(ids('Growth slowed in the third quarter of 2026.')).toEqual(['quarter']);
+    expect(ids('Sales grew for 28 quarters in a row.')).toEqual(['quarter']);
+    expect(ids('A $1.6M tax bill in one quarter.')).toEqual(['quarter']);
+    expect(ids('Diluted shares in the last quarter of each year.')).toEqual(['dilution', 'quarter']);
+    expect(ids('A founder who owns three-quarters of it.')).toEqual([]);
+  });
+
+  it('other look-alikes', () => {
+    expect(ids('The outlook for hydrogen is uncertain; the company cut its outlook.')).toEqual(['guidance']);
+    expect(ids('Orders are a proxy for demand. In the 2025 proxy, the CEO held 17%.')).toEqual(['proxy']);
+    expect(ids('It spends a lot to acquire new customers.')).toEqual([]);
+    expect(ids('It acquired NeoVAD in France; serial acquirers can overpay.')).toEqual(['acquisition', 'acquisition']);
+    expect(ids('The stakes are high. Danone sold its 23% stake.')).toEqual(['stake']);
+  });
+});

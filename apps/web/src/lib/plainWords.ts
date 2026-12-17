@@ -27,6 +27,13 @@ export interface PlainWord {
   learn?: string;
   /** The number on the Numbers tab that measures it, when there is one. */
   metric?: MetricKey;
+  /**
+   * Same spelling, different meaning: a hit is skipped when the text right before it matches `notBefore` (anchored
+   * with `$`) or the text right after it matches `notAfter` (anchored with `^`). "About a quarter of sales" is a
+   * fraction, not three months; "acquire customers" isn't buying a company.
+   */
+  notBefore?: RegExp;
+  notAfter?: RegExp;
 }
 
 export const PLAIN_WORDS: PlainWord[] = [
@@ -87,7 +94,7 @@ export const PLAIN_WORDS: PlainWord[] = [
   },
   {
     id: 'ebitda', label: 'EBITDA', match: ['=EBITDA'],
-    meaning: 'Profit before interest, tax and the cost of wear on equipment. Companies like it because it looks bigger than real profit.',
+    meaning: 'Profit before interest, tax and the cost of equipment wearing out. It’s usually bigger than the profit that’s really left, which is why companies like to quote it.',
     why: 'It leaves out real costs, so cash flow is usually the more honest number.',
   },
   {
@@ -103,7 +110,7 @@ export const PLAIN_WORDS: PlainWord[] = [
   {
     id: 'net-cash', label: 'Net cash', match: ['net cash', 'net debt'],
     meaning: 'Cash in the bank minus everything it owes. Net debt is the opposite: it owes more than it holds.',
-    why: 'Companies with net cash can survive bad years without begging for money.', metric: 'netCash', learn: 'netCash',
+    why: 'A company with net cash can get through bad years without borrowing or selling new shares.', metric: 'netCash', learn: 'netCash',
   },
   {
     id: 'credit-line', label: 'Credit line', match: ['credit lines?', 'lines? of credit', 'revolver', 'revolving credit'],
@@ -111,7 +118,7 @@ export const PLAIN_WORDS: PlainWord[] = [
   },
   {
     id: 'dilution', label: 'Dilution', match: ['dilut(?:ion|ed|es|e|ing)', 'share counts?', 'issu(?:e|ed|es|ing) new shares', '(?:sells?|selling|sold) new shares'],
-    meaning: 'When a company makes new shares (to raise money or pay staff), each existing share owns a smaller slice of the business.',
+    meaning: 'When a company makes new shares (to raise money or pay staff), each existing share owns a smaller slice of the business. A rising share count is how you spot it.',
     why: 'Even a growing company can be a poor investment if your slice keeps shrinking.', metric: 'shareCount', learn: 'shareCount',
   },
   {
@@ -121,7 +128,7 @@ export const PLAIN_WORDS: PlainWord[] = [
   {
     id: 'dividend', label: 'Dividend', match: ['dividends?', 'dividend yields?'],
     meaning: 'Cash a company pays out to its shareholders, usually every quarter or year.',
-    why: 'Paying cash out means less is reinvested in growth — fine, just a different kind of company.',
+    why: 'Cash paid out can’t also be reinvested in growth. Not bad — just a different kind of company.',
   },
   {
     id: 'reinvest', label: 'Reinvesting', match: ['reinvest(?:s|ed|ing|ment)?'],
@@ -145,10 +152,16 @@ export const PLAIN_WORDS: PlainWord[] = [
   },
   {
     id: 'guidance', label: 'Guidance', match: ['guidance', 'outlook'],
+    // "The outlook for hydrogen" is the industry's prospects, not the company's own forecast.
+    notAfter: /^ for\b/i,
     meaning: 'The company’s own forecast of its sales or profit for the coming months. Bosses can be too hopeful — or play it safe.',
   },
   {
     id: 'quarter', label: 'Quarter', match: ['quarters?', 'quarterly', 'Q[1-4]'],
+    // A fraction, not three months: "about a quarter of sales", "insiders own about a quarter", "three-quarters of it".
+    // Still three months: "in one quarter", "the last quarter of each year", "$0.30 a quarter".
+    notBefore: /(?:\b(?:about|over|nearly|almost|roughly|around|under|only|just|than|own|owns|owned|hold|holds|held|by) a\s|\b(?:one|three)-)$/i,
+    notAfter: /^ of (?!(?:20\d\d|each|every|fiscal|(?:the|its|this|last|that|next) (?:fiscal |financial )?year)\b)/i,
     meaning: 'Three months. Listed companies report their results every quarter; “Q3” is the third one of their year.',
   },
   {
@@ -171,6 +184,7 @@ export const PLAIN_WORDS: PlainWord[] = [
   },
   {
     id: 'stake', label: 'Stake', match: ['stakes?'],
+    notBefore: /\b(?:high|low) $/i, notAfter: /^ (?:are|were) (?:high|low)\b/i,
     meaning: 'The part of a company someone owns, usually as a percentage of all its shares.',
   },
   {
@@ -202,6 +216,8 @@ export const PLAIN_WORDS: PlainWord[] = [
   },
   {
     id: 'proxy', label: 'Proxy statement', match: ['proxy(?: statements?)?'],
+    // "A proxy for demand" is a stand-in, not the shareholder document.
+    notAfter: /^ for\b/i,
     meaning: 'A yearly document for shareholders before their vote: who sits on the board, what bosses are paid, who owns how much.',
   },
   {
@@ -218,8 +234,10 @@ export const PLAIN_WORDS: PlainWord[] = [
     meaning: 'A government body (or its rules) that oversees an industry — what can be sold, at what price, and how.',
   },
   {
-    id: 'acquisition', label: 'Acquisition', match: ['acquisitions?', 'acquir(?:e|ed|es|ing)'],
-    meaning: 'Buying another company, or part of one, to grow faster than the business could on its own.',
+    id: 'acquisition', label: 'Acquisition', match: ['acquisitions?', 'acquir(?:e|ed|es|ing|er|ers)'],
+    // Winning customers or getting a licence isn't buying a company.
+    notAfter: /^ (?:(?:new|more|the|its|their) )?(?:customers?|clients?|users?|subscribers?|licen[cs]es?|land|data|skills?|talent)\b/i,
+    meaning: 'Buying another company, or part of one, to grow faster than the business could on its own. An acquirer is a company that does this often.',
     why: 'Buying growth can work, but it often costs more than it brings in.',
   },
   {
@@ -275,6 +293,13 @@ function build(words: PlainWord[]): Pattern[] {
 }
 
 const PATTERNS = build(PLAIN_WORDS);
+
+/** Same spelling, different meaning (see `notBefore` / `notAfter`). */
+function falseFriend(text: string, start: number, end: number, id: string): boolean {
+  const w = BY_ID.get(id);
+  if (!w) return false;
+  return !!(w.notBefore?.test(text.slice(Math.max(0, start - 40), start)) || w.notAfter?.test(text.slice(end, end + 60)));
+}
 const WORDY = /[\w-]/;
 
 interface Hit { start: number; end: number; id: string }
@@ -287,7 +312,8 @@ export function findWords(text: string): Hit[] {
     for (let m = p.re.exec(text); m; m = p.re.exec(text)) {
       if (m.index > 0 && WORDY.test(text[m.index - 1]!)) { p.re.lastIndex = m.index + 1; continue; }
       const i = m.slice(1).findIndex((g) => g !== undefined);
-      hits.push({ start: m.index, end: m.index + m[0].length, id: p.ids[i]! });
+      const hit = { start: m.index, end: m.index + m[0].length, id: p.ids[i]! };
+      if (!falseFriend(text, hit.start, hit.end, hit.id)) hits.push(hit);
     }
   }
   hits.sort((a, b) => a.start - b.start || b.end - a.end);

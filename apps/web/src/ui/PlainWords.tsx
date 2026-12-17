@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { href } from '../app/router.ts';
 import { findWords, markWords, plainWord, type Segment } from '../lib/plainWords.ts';
 import { closeWordsHint, knowWord, knownIds, lookUpWord, useWords } from '../lib/wordsLog.ts';
@@ -11,7 +11,7 @@ import { Sheet } from './Sheet.tsx';
  * and where to read more. Outside a <PlainWordsProvider> text renders exactly as before.
  */
 interface Open { word: string; context?: string }
-interface Ctx { open: (o: Open) => void; skip: string[] }
+interface Ctx { open: (o: Open) => void; skip: string[]; descId: string }
 const WordsContext = createContext<Ctx | null>(null);
 
 export interface WordsSource {
@@ -30,15 +30,20 @@ export function sourceName({ ticker, where }: WordsSource): string {
 export function PlainWordsProvider({ reportId, ticker, where, children }: WordsSource & { children: ReactNode }) {
   const [open, setOpen] = useState<Open | null>(null);
   const words = useWords();
+  // One short description every word button points to: the word itself stays the button's name, so a screen
+  // reader reading the sentence hears "backlog, button" in place — then, if it pauses there, what the tap does.
+  const descId = useId();
   // Words you said you know stop being underlined (the key keeps the list stable between renders).
   const skipKey = knownIds(words).join(',');
   const value = useMemo<Ctx>(() => ({
     open: (o) => { lookUpWord({ id: o.word, ticker, reportId, context: o.context }); setOpen(o); },
     skip: skipKey ? skipKey.split(',') : [],
-  }), [skipKey, ticker, reportId]);
+    descId,
+  }), [skipKey, ticker, reportId, descId]);
   const close = useCallback(() => setOpen(null), []);
   return (
     <WordsContext.Provider value={value}>
+      <span id={descId} className="sr-only" hidden>Money word. Opens what it means here.</span>
       {children}
       {open && <WordSheet {...open} reportId={reportId} ticker={ticker} where={sourceName({ ticker, where })} onClose={close} />}
     </WordsContext.Provider>
@@ -88,9 +93,8 @@ export function Worded({ text, segs }: { text: string; segs?: Segment[] | null }
         if (!s.word) return <span key={i}>{s.text}</span>;
         const w = plainWord(s.word);
         return (
-          <button key={i} type="button" className="word" aria-haspopup="dialog"
-            aria-label={`${s.text} — what does it mean?`}
-            title={w?.label}
+          <button key={i} type="button" className="word" aria-haspopup="dialog" aria-describedby={ctx.descId}
+            title={w ? `${w.label}: what it means` : undefined}
             onClick={() => ctx.open({ word: s.word!, context: s.context })}>{s.text}</button>
         );
       })}

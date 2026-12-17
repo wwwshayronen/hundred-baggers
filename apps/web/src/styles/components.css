@@ -79,7 +79,7 @@
 /* Bottom sheet */
 .sheet-backdrop {
   position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 40;
-  animation: fade 220ms var(--ease) both;
+  animation: fade 200ms var(--ease) both;
 }
 .sheet {
   position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
@@ -87,10 +87,13 @@
   background: var(--surface); border: 1px solid var(--line); border-bottom: 0;
   border-radius: 28px 28px 0 0; z-index: 41;
   padding: 10px 20px calc(24px + var(--safe-b));
-  animation: sheet-up 380ms var(--spring) both;
+  /* Quick and calm: ease-out, no overshoot (reduced motion: none, see base.css). */
+  animation: sheet-up 220ms var(--ease) both;
 }
+.sheet-title:focus { outline: none; }
 .sheet-grip { width: 40px; height: 5px; border-radius: 3px; background: var(--line-strong); margin: 0 auto 14px; }
 @keyframes sheet-up { from { transform: translate(-50%, 100%); } }
+@media (prefers-reduced-motion: reduce) { .sheet, .sheet-backdrop { animation: none; } }
 @keyframes fade { from { opacity: 0; } }
 
 /* Toast */
