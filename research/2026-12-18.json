@@ -1,0 +1,392 @@
+{
+  "date": "2026-12-18",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-12-18-W7L",
+        "createdAt": "2026-12-18T06:00:00.000Z",
+        "ticker": "W7L",
+        "name": "Warpaint London plc",
+        "exchange": "LSE AIM",
+        "sector": "Budget cosmetics",
+        "whatTheyDo": "Makes cheap lipstick, eyeshadow, nail polish and Christmas gift sets under names like W7, Technic and Barry M. Shops such as Boots, Tesco, Superdrug, Walmart, CVS and Germany's Rossmann buy them to put on their shelves, and it also sells some online.",
+        "oneLiner": "A founder-owned, debt-free UK maker of cheap makeup sold in big chains on two continents, now very cheap after a second profit warning, but with shrinking sales and a few customers holding the keys.",
+        "story": "Warpaint London sells low-price makeup. Its biggest brand, W7, made £63.9M of its £105.1M of sales in 2025; Technic, Barry M (bought out of administration for £1.4M in February 2026) and brands from Brand Architekts (bought for £13.9M in 2025) make up most of the rest. It sells them to chemists, supermarkets and discount chains in the UK, Europe, the US and Australia.\n\nWhy shops pay: it offers a fast-changing range at pocket-money prices, so a shopper can try a trend for a few pounds and a retailer gets a busy, profitable shelf. About £47 of every £100 of sales was left after product costs in the first half of 2026, high for budget makeup.\n\nWhy it could get bigger: sales doubled from £50M in 2021 to £105M in 2025. The US is still small (£6.9M in 2025) even though W7 is in 918 CVS stores and has a bigger Walmart Christmas order, and a pilot in all 2,200 Rossmann stores in Germany began in May 2026. Selling more of the same products through more shelves needs little extra money.\n\nWhy the market may be missing it: 2026 has been bad. Sales fell 17.8% in the first half as shops ordered cautiously, a big customer (Bodycare) went bust and US tariffs hit Christmas orders. On December 17 it cut its outlook to about £97M of sales and about £18M of adjusted profit before interest, tax and write-downs (EBITDA), versus forecasts of £22–24M. The shares are down from a 52-week high near 279p and far below the 2024 peak, and few US investors follow tiny AIM stocks.\n\nThe biggest worry: cheap makeup is easy to copy, shoppers switch brands, and a few retailers decide everything. Its top ten customers made 68% of 2025 sales and one unnamed customer alone about 29%. If the slump is not temporary, today's low price may be fair, and a 100-bagger from about $150M would need it to become a global mass-market brand.",
+        "fitScore": 5.4,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About £119M (about $152M) at roughly 150p after the December 17, 2026 fall, with about 79.6M shares."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "About 15.4% return on the money tied up in the business (StockAnalysis), just over the 15% bar, and higher in 2023–2024."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "Plenty of new shelves (US, Germany's Rossmann), but sales are set to fall about 8% in 2026."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "CEO Sam Bazini and MD Eoin Macleod each own about 20.1%, with no insider trades in the last 12 months."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 10× trailing profit and about 8× trailing free cash flow, though 2026 profit will be lower."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "fail",
+            "note": "Budget makeup has low barriers; its edge is speed, price and retailer relationships, not anything patented."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "Debt-free and founder-run, but one customer is about 29% of sales and tastes change fast."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Sales doubled from 2021 to 2025, but the company now expects 2026 sales to fall about 8% to roughly £97M.",
+            "grade": "bad",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": -8.4,
+                "grade": "bad",
+                "explain": "Sales over the 12 months to June 2026 were £96.3M, down 8.4%, and the company now expects about £97M for 2026 versus £105.1M in 2025. Bars are yearly sales converted at about $1.274 per £.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 63700000
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 81612440
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 114137660
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 129451140
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 133871920
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Product margins are rising (47% in early 2026), but yearly profit has fallen two years running.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 19708780,
+                "grade": "good",
+                "explain": "About £15.5M ($19.7M) of spare cash in the 12 months to June 2026, roughly £16 of every £100 of sales, helped by holding less stock. Converted at about $1.274 per £.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 5720260
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 9797060
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 12612600
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 8816080
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 15491840
+                  },
+                  {
+                    "label": "TTM Jun 2026",
+                    "value": 19708780
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 15.4,
+                "grade": "good",
+                "explain": "About $15 of profit a year for every $100 tied up in the business (StockAnalysis, latest 12 months). Selling more through existing shelves needs little extra money. We could not find a checked yearly history.",
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 43.7,
+                "grade": "ok",
+                "explain": "About £44 of every £100 of sales is left after product costs (12 months to June 2026), up from about £34 in 2021 as it sold more of its own higher-priced lines. The first half of 2026 was 47.3%, partly a one-off from cheap Barry M stock.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 33.8
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 36.7
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 39.9
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 41.2
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 42.4
+                  },
+                  {
+                    "label": "TTM Jun 2026",
+                    "value": 43.7
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "About £20.7M of cash, no bank borrowings and about £9M of shop and warehouse leases.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": 14918540,
+                "grade": "good",
+                "explain": "About £20.7M of cash and no bank borrowings at June 30, 2026; after about £9.0M of lease debts that is about £11.7M ($14.9M). The 2024 figure includes £14.0M held in escrow to buy Brand Architekts. Converted at about $1.274 per £.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 1184820
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 0
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 4586400
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 22473360
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 7860580
+                  },
+                  {
+                    "label": "Jun 2026",
+                    "value": 14918540
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": 1.3,
+                "grade": "ok",
+                "explain": "Shares rose about 1.3% over the past year (StockAnalysis), mostly from shares used for staff schemes and an acquisition; a £2.5M buyback in 2026 bought some back. Bars mix average shares for 2024–2025 with shares outstanding in October 2026.",
+                "series": [
+                  {
+                    "label": "FY2024 avg",
+                    "value": 77.69
+                  },
+                  {
+                    "label": "FY2025 avg",
+                    "value": 80.77
+                  },
+                  {
+                    "label": "Oct 2026",
+                    "value": 79.6
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "About 10× last year's profit and 8× its spare cash, cheap if the slump is temporary.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 152115600,
+                "grade": "good",
+                "explain": "Our math: about 79.6M shares at roughly 150p (after the December 17, 2026 fall) is about £119M, or about $152M at $1.274 per £.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 7.7,
+                "grade": "good",
+                "explain": "Our math: about £119M divided by £15.5M of free cash flow in the 12 months to June 2026 is about 8×. That year's cash flow was flattered by lower stock levels.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 10.3,
+                "grade": "good",
+                "explain": "Our math: about £119M divided by £11.55M of profit over the 12 months to June 2026 is about 10×. 2026 profit will be lower after the new guidance, so the true figure for this year is likely higher; we found no checked forecast.",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "The two founders own about 40% between them and still run the business.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 40.6,
+                "grade": "good",
+                "explain": "CEO Sam Bazini and MD Eoin Macleod each own about 16.0M shares (20.1%); all individual insiders own about 40.6% (Simply Wall St, December 2026).",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 10,
+          "multipleNow": 10,
+          "multipleFair": 15,
+          "explain": "If profit recovers and then grows about 10% a year for 15 years (roughly 4×) and the price moves from about 10× to 15× profit, the stock might do about 6× plus a large dividend, not 100×. A 100-bagger would need profit to grow 25%+ a year for two decades, meaning W7 becomes a global drugstore brand, far beyond what it has shown."
+        },
+        "priceHistory": [],
+        "bull": [
+          "The founders own about 40%, have run it for years, and the company has no bank debt and about £20.7M of cash.",
+          "About 10× profit and 8× free cash flow after the December 17 fall, with a dividend of about 13p a year (near 9% at 150p).",
+          "Lots of shelves still to win: W7 is in 918 CVS stores, a bigger Walmart Christmas order, and a pilot in all 2,200 Rossmann stores in Germany."
+        ],
+        "bear": [
+          "Two profit warnings in a row: 2026 sales expected near £97M (down about 8%) and adjusted EBITDA near £18M, versus £25.0M in 2024.",
+          "Highly concentrated: top ten customers were 68% of 2025 sales and one unnamed customer about 29%; a retailer going bust (Bodycare) cost about £3.3M of sales.",
+          "Budget makeup is easy to copy, and sales are sensitive to tight wallets and US tariffs."
+        ],
+        "mustGoRight": [
+          "Retailers must start ordering normally again in 2027, with sales back above £105M.",
+          "The US (CVS, Walmart) and Germany (Rossmann) must turn into big, repeat customers, not one-off trials."
+        ],
+        "killSwitches": [
+          "Another profit warning or sales falling again in 2027.",
+          "Losing the biggest customer or a big chain cutting W7 shelf space.",
+          "The founders selling large amounts of stock or the dividend being cut."
+        ],
+        "sources": [
+          {
+            "title": "Warpaint London interim results, H1 2026 (Nasdaq press release, 23 Sep 2026)",
+            "url": "https://www.nasdaq.com/press-release/warpaint-london-plc-announces-interim-results-2026-09-23"
+          },
+          {
+            "title": "Warpaint London interim results (StockTitan)",
+            "url": "https://www.stocktitan.net/news/WPNTF/warpaint-london-plc-announces-interim-oki7d0ttgux0.html"
+          },
+          {
+            "title": "Warpaint London results for the year ended 31 Dec 2025 (RNS 2948C)",
+            "url": "https://www.ticker.app/lse/W7L/rns/2026-04-29/Results-for-the-year-ended-31-December-2025/2948C"
+          },
+          {
+            "title": "Why is Warpaint London stock tumbling today? (Investing.com, 17 Dec 2026)",
+            "url": "https://in.investing.com/news/stock-market-news/why-is-warpaint-london-stock-tumbling-today-93CH-5762457"
+          },
+          {
+            "title": "Warpaint London trading update cites H2 2026 sales of about £56.5M (TipRanks)",
+            "url": "https://www.tipranks.com/news/company-announcements/warpaint-london-trading-update-cites-h2-2026-sales-of-approximately-56-5-million"
+          },
+          {
+            "title": "Warpaint London ownership (Simply Wall St)",
+            "url": "https://simplywall.st/stocks/gb/household/aim-w7l/warpaint-london-shares/ownership"
+          },
+          {
+            "title": "Warpaint London statistics (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/aim/W7L/statistics/"
+          },
+          {
+            "title": "Warpaint London financials (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/aim/W7L/financials/"
+          },
+          {
+            "title": "Warpaint London market cap history (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/aim/W7L/market-cap/"
+          },
+          {
+            "title": "Warpaint London sets new 1-year low (MarketBeat via Daily Political, 20 Nov 2026)",
+            "url": "https://www.dailypolitical.com/2026/11/20/warpaint-london-lonw7l-sets-new-1-year-low-whats-next.html"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-18",
+            "title": "Why Claude picked it",
+            "body": "Its two founders still own about 40% and run it day to day, it has no bank debt, and it has earned about 15% or more on its money while doubling sales from 2021 to 2025. Yesterday (December 17, 2026) it warned that 2026 sales and profit will come in well below forecasts, and the shares fell about 14% to around 150p, roughly 10× last year's profit with a dividend near 9%. The price now assumes the slump lasts.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
