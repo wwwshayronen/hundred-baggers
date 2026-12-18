@@ -2284,6 +2284,40 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.waitForTimeout(800);
   const wide = await page.evaluate(() => document.scrollingElement.scrollWidth);
   if (wide > 320) errors.push(`file: sideways scroll at 320px (${wide}px)`);
+  // M3 — polish: each row is one sentence for a screen reader, dives say how they moved the score,
+  // Show all reveals calmly (≤200ms, nothing with reduced motion), nothing spills out of the card at 320px
+  {
+    const f = page.locator('section.file');
+    await f.waitFor({ timeout: 4000 }).catch(() => {});
+    const said = await f.locator('.file-moment').evaluateAll((els) => els.map((li) => ({
+      sr: li.querySelector('.file-body > .sr-only')?.textContent ?? '',
+      hidden: li.querySelector('.file-seen')?.getAttribute('aria-hidden'),
+    })));
+    if (!said.length || said.some((x) => !/^(Coming up, from Claude|[A-Z][a-z]{2} \d{1,2}(, \d{4})?, (you|Claude)): .+\.|”$/.test(x.sr))) errors.push(`file: rows don't read as one sentence (${said.map((x) => x.sr).join(' | ')})`);
+    if (said.some((x) => x.hidden !== 'true')) errors.push('file: visual row pieces are read twice by screen readers');
+    await f.locator('button[aria-expanded]').click();
+    await page.waitForTimeout(50);
+    const allSaid = await f.locator('.file-body > .sr-only').allTextContents();
+    if (!allSaid.some((t) => /, you: You added it to your 10\. Why you bought it: “/.test(t))) errors.push(`file: your call does not read with your reason (${allSaid.join(' | ')})`);
+    const anim = await f.locator('.file-moment.revealed').first().evaluate((el) => getComputedStyle(el).animationDuration).catch(() => 'none');
+    if (!/^0?\.?\d+m?s$/.test(anim) || parseFloat(anim) * (anim.endsWith('ms') ? 1 : 1000) > 200) errors.push(`file: Show all reveal lasts ${anim} (max 200ms)`);
+    const chips = await f.locator('.file-change').allTextContents();
+    if (!chips.length || chips.some((c) => !/^fit ([+\u2212]\d\.\d|unchanged)$/.test(c))) errors.push(`file: deep dives don't say how they moved the score (${chips.join(', ')})`);
+    const spill = await f.evaluate((el) => [...el.querySelectorAll('*')].filter((n) => n.getBoundingClientRect().right > el.getBoundingClientRect().right + 1).length);
+    if (spill) errors.push(`file: ${spill} element(s) spill out of the card at 320px`);
+    const foot = await f.locator('.file-foot').textContent();
+    if (!/not the share price/.test(foot) || !/not a signal to buy or sell/.test(foot)) errors.push(`file: footnote reads "${foot}"`);
+    await page.addStyleTag({ content: '.tabbar, .toast, .demo-pill { visibility: hidden !important; }' });
+    await page.waitForTimeout(250);
+    await f.screenshot({ path: `${out}/file-320.png` });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.reload();
+    await page.waitForTimeout(900);
+    await page.locator('section.file button[aria-expanded]').click().catch(() => {});
+    const still = await page.locator('section.file .file-moment.revealed').first().evaluate((el) => getComputedStyle(el).animationName).catch(() => 'none');
+    if (still !== 'none') errors.push(`file: Show all still animates with reduced motion (${still})`);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+  }
   await page.setViewportSize({ width: 390, height: 844 });
 
   // M2 — reach it from where you think about a stock: the holding sheet, the sell check, History

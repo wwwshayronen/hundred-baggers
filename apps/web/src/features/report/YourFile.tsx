@@ -3,7 +3,7 @@ import type { Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { cleanLookBack } from '../../lib/lookBack.ts';
-import { buildStockFile, caseWord, fileLine, FILE_PREVIEW, momentDate, showAllLabel, type FileHolding, type Moment, type MomentKind, type StockFile, type ThenNow } from '../../lib/stockFile.ts';
+import { buildStockFile, caseWord, changeText, momentSentence, fileLine, FILE_PREVIEW, momentDate, showAllLabel, type FileHolding, type Moment, type MomentKind, type StockFile, type ThenNow } from '../../lib/stockFile.ts';
 import { Icon, type IconName } from '../../ui/Icon.tsx';
 
 const ICON: Record<MomentKind, IconName> = {
@@ -50,17 +50,24 @@ function ThenNowRow({ t }: { t: ThenNow }) {
   );
 }
 
-function MomentRow({ m, reportId }: { m: Moment; reportId: string }) {
+function MomentRow({ m, reportId, revealed }: { m: Moment; reportId: string; revealed?: boolean }) {
+  const change = m.kind === 'dive' ? changeText(m.change) : null;
+  const changeTone = m.change && m.change > 0.04 ? 'good' : m.change && m.change < -0.04 ? 'bad' : 'neutral';
   return (
-    <li className={`file-moment ${m.mine ? 'mine' : 'claude'} is-${m.tone}${m.upcoming ? ' upcoming' : ''}`}>
+    <li className={`file-moment ${m.mine ? 'mine' : 'claude'} is-${m.tone}${m.upcoming ? ' upcoming' : ''}${revealed ? ' revealed' : ''}`}>
       <span className="file-dot" aria-hidden="true"><Icon name={callIcon(m)} size={14} strokeWidth={2.2} /></span>
       <div className="file-body">
-        {m.upcoming
-          ? <span className="file-when">Coming up · Claude</span>
-          : <time className="file-when" dateTime={m.at}>{momentDate(m.at)}{m.mine ? '' : ' · Claude'}</time>}
-        <b className="file-title">{m.title}</b>
-        {m.detail && <span className="file-detail">{m.detail}</span>}
-        {m.quote && <blockquote className="decided-note file-quote"><span className="faint">{m.quote.label}</span>{m.quote.text}</blockquote>}
+        {/* One sentence for a screen reader; the pieces below are for the eye. */}
+        <span className="sr-only">{momentSentence(m)}</span>
+        <div className="file-seen" aria-hidden="true">
+          {m.upcoming
+            ? <span className="file-when">Coming up · Claude</span>
+            : <span className="file-when"><time dateTime={m.at}>{momentDate(m.at)}</time>{m.mine ? '' : ' · Claude'}
+              {change && <span className={`file-change ${changeTone}`}>{change}</span>}</span>}
+          <b className="file-title">{m.title}</b>
+          {m.detail && <span className="file-detail">{m.detail}</span>}
+          {m.quote && <blockquote className="decided-note file-quote"><span className="faint">{m.quote.label}</span>{m.quote.text}</blockquote>}
+        </div>
         {m.kind === 'dive' && m.day && (
           <a className="file-link" href={href({ name: 'report', id: reportId, tab: 'dives', focus: [`day-${m.day}`] })}>
             Read this dive<span className="sr-only">: {m.title.replace(/^Deep dive: /, '')}</span> <Icon name="chevron" size={14} />
@@ -95,14 +102,14 @@ export function YourFile({ report }: { report: Report }) {
         </ul>
       )}
       <ol className="file-list" aria-label={`${file.moments.length} moments with ${report.ticker}, newest first`}>
-        {shown.map((m, i) => <MomentRow key={`${m.kind}-${m.at}-${i}`} m={m} reportId={report.id} />)}
+        {shown.map((m, i) => <MomentRow key={`${m.kind}-${m.at}-${i}`} m={m} reportId={report.id} revealed={i >= FILE_PREVIEW} />)}
       </ol>
       {more && (
         <button className="btn ghost small block" aria-expanded={all} onClick={() => setAll((v) => !v)}>
           {all ? 'Show less' : more}
         </button>
       )}
-      <p className="faint file-foot">The numbers are Claude’s 0–10 100× fit score for the research — not the share price.</p>
+      <p className="faint file-foot">The numbers are Claude’s 0–10 100× fit score for the research — not the share price, and not a signal to buy or sell on its own.</p>
     </section>
   );
 }

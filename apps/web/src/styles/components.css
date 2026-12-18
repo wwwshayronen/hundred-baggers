@@ -1351,7 +1351,15 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .file-when { font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
 .file-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
 .file-moment.claude .file-title { font-weight: 500; color: var(--muted); }
+.file-seen { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.file-change { margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--surface-3); color: var(--muted); }
+.file-change.good { background: var(--good-soft); color: var(--good); }
+.file-change.bad { background: var(--bad-soft); color: var(--bad); }
+.file-moment.revealed { animation: file-in 180ms ease-out both; }
+@keyframes file-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .file-moment.revealed { animation: none; } }
 .file-detail { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.file-moment.claude .file-detail { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .file-quote { margin-top: 6px; }
 .file-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -8px 0 -12px; align-self: flex-start; font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
 .file-foot { font-size: 12px; margin: 0; }

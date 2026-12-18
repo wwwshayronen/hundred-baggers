@@ -292,3 +292,31 @@ export function fileLine(file: Pick<StockFile, 'moments' | 'thenNow'>): string {
 export function caseWord(tone: MomentTone): string {
   return tone === 'good' ? 'Case stronger' : tone === 'bad' ? 'Case weaker' : 'About the same';
 }
+
+/** How a deep dive moved the fit score: "fit +0.4" / "fit −0.3" / "fit unchanged" (true minus sign). */
+export function changeText(change: number | undefined): string | null {
+  if (change === undefined || !Number.isFinite(change)) return null;
+  const c = round1(change);
+  if (Math.abs(c) < 0.05) return 'fit unchanged';
+  return `fit ${c > 0 ? '+' : '\u2212'}${Math.abs(c).toFixed(1)}`;
+}
+
+const stop = (s: string) => (/[.!?…”"]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
+
+/**
+ * The whole row as one sentence for a screen reader — so a timeline row isn't read as five loose fragments:
+ * "Jun 20, 2025, you: You added it to your 10. Why you bought it: “Ferries are going electric.”"
+ * "Dec 1, Claude: Deep dive: Who pays for the new hulls? Fit up 0.4. Two operators signed …"
+ */
+export function momentSentence(m: Moment, now = new Date()): string {
+  const who = m.mine ? 'you' : 'Claude';
+  const head = m.upcoming ? 'Coming up, from Claude' : `${momentDate(m.at, now)}, ${who}`;
+  const parts = [`${head}: ${stop(m.title)}`];
+  if (m.kind === 'dive') {
+    const c = m.change === undefined ? null : round1(m.change);
+    if (c !== null && Number.isFinite(c)) parts.push(Math.abs(c) < 0.05 ? 'Fit score unchanged.' : `Fit score ${c > 0 ? 'up' : 'down'} ${Math.abs(c).toFixed(1)}.`);
+  }
+  if (m.detail) parts.push(stop(m.detail));
+  if (m.quote) parts.push(`${m.quote.label}: “${m.quote.text.trim().replace(/^[“"]|[”"]$/g, '')}”`);
+  return parts.join(' ');
+}

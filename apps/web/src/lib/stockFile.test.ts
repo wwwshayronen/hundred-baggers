@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Chapter, TipRequest } from '@hb/shared';
-import { buildStockFile, caseWord, currentCall, fileCount, fileLine, fitOn, momentDate, showAllLabel, thenNow, tipFor, waitingMoment, type FileInput } from './stockFile.ts';
+import { buildStockFile, caseWord, changeText, currentCall, momentSentence, fileCount, fileLine, fitOn, momentDate, showAllLabel, thenNow, tipFor, waitingMoment, type FileInput } from './stockFile.ts';
 
 const now = new Date('2026-12-17T10:00:00Z');
 const ago = (d: number) => new Date(now.getTime() - d * 864e5).toISOString();
@@ -163,5 +163,53 @@ describe('fileCount / fileLine', () => {
     expect(fileLine(f)).toBe('4 moments · fit 7.1 → 8.2 since you bought it');
     expect(fileLine({ moments: f.moments.slice(0, 1), thenNow: null })).toBe('1 moment');
     expect([caseWord('good'), caseWord('bad'), caseWord('neutral')]).toEqual(['Case stronger', 'Case weaker', 'About the same']);
+  });
+});
+
+describe('M3 polish: one sentence per row, older dates, never advice', () => {
+  const owned = () => buildStockFile({
+    report: report({ status: 'added', chapters: [ch(1, 120), ch(2, 90, 0.5, { answer: 'Founders bought more' }), ch(3, 10, -0.3)] }),
+    holding: {
+      addedAt: ago(100), note: 'Ferries are going electric.',
+      storyCheck: { at: ago(30), keep: ['good', 'good'], rethink: ['meh'] } as never,
+      kept: [{ at: ago(20), reason: 'dropped' } as never],
+    },
+    review: { at: ago(5), verdict: 'same', kind: 'added', lesson: 'Patience paid off' },
+  }, now);
+
+  it('names how a dive moved the score, with a true minus sign', () => {
+    expect(changeText(0.5)).toBe('fit +0.5');
+    expect(changeText(-0.34)).toBe('fit \u22120.3');
+    expect(changeText(0.01)).toBe('fit unchanged');
+    expect(changeText(undefined)).toBeNull();
+  });
+
+  it('reads each row as one sentence: when, who, what, your words', () => {
+    const f = owned();
+    const call = f.moments.find((m) => m.kind === 'call')!;
+    expect(momentSentence(call, now)).toBe('Sep 8, you: You added it to your 10. Why you bought it: “Ferries are going electric.”');
+    const dive = f.moments.find((m) => m.kind === 'dive' && m.day === 2)!;
+    expect(momentSentence(dive, now)).toBe('Sep 18, Claude: Deep dive: Dive 2. Fit score up 0.5. Founders bought more.');
+    const down = f.moments.find((m) => m.kind === 'dive' && m.day === 3)!;
+    expect(momentSentence(down, now)).toContain('Fit score down 0.3.');
+    const w = waitingMoment(report({ status: 'researching', decidedAt: ago(1), chapters: [ch(1, 5)] }), now)!;
+    expect(momentSentence(w, now)).toMatch(/^Coming up, from Claude: Claude’s next deep dive\. On what matters most next/);
+  });
+
+  it('keeps the year on calls from an earlier year, and says "a year ago"', () => {
+    const r = report({ status: 'added', createdAt: ago(420), chapters: [ch(1, 420), ch(2, 30, 0.4)] });
+    const f = buildStockFile({ report: r, holding: { addedAt: ago(400), note: 'Long runway' } }, now);
+    expect(f.thenNow?.ago).toBe('a year ago');
+    const call = f.moments.find((m) => m.kind === 'call')!;
+    expect(momentSentence(call, now)).toMatch(/^Nov \d+, 2025, you: /);
+    expect(momentDate(call.at, now)).toMatch(/, 2025$/);
+  });
+
+  it('never tells you what to do: no advice, hurry or price words anywhere in a file', () => {
+    const f = owned();
+    const text = [...f.moments.map((m) => momentSentence(m, now)), f.thenNow!.text, caseWord('good'), caseWord('bad'), caseWord('neutral')].join(' ');
+    // Your own words are quoted as yours; Claude's copy around them must stay descriptive.
+    const ours = text.replace(/“[^”]*”/g, '');
+    expect(ours).not.toMatch(/\b(should|must|buy more|sell now|time to|don’t miss|price target|profit|gain|\$)\b|!/i);
   });
 });
