@@ -11,11 +11,12 @@ import { Sheet } from '../../ui/Sheet.tsx';
 const PREVIEW = 3;
 
 /** The 100× fit ring as a button: tap for what the number means and what it rests on. */
-export function FitButton({ report }: { report: Report }) {
-  const [open, setOpen] = useState(false);
+export function FitButton({ report, startOpen = false, className = '' }: { report: Report; startOpen?: boolean; className?: string }) {
+  // Arriving from a link that asks for it (#/report/<id>?focus=fit — from My 10, History…) opens the sheet straight away.
+  const [open, setOpen] = useState(startOpen);
   return (
     <>
-      <button className="fit-btn" onClick={() => setOpen(true)} aria-label={fitLabel(report.fitScore)} aria-haspopup="dialog">
+      <button className={`fit-btn ${className}`.trim()} onClick={() => setOpen(true)} aria-label={fitLabel(report.fitScore)} aria-haspopup="dialog">
         <ScoreRing score={report.fitScore} />
         <span className="fit-btn-hint" aria-hidden="true"><Icon name="info" size={12} />What it means</span>
       </button>
@@ -128,6 +129,10 @@ export function FitSheet({ report, open, onClose }: { report: Report; open: bool
               </a>
             </section>
           )}
+
+          <a className="btn ghost small" style={{ alignSelf: 'flex-start' }} href={href({ name: 'learn', term: 'fit-score' })}>
+            The bands, in Investing words <Icon name="chevron" size={14} />
+          </a>
 
           <p className="faint" style={{ fontSize: 12 }}>
             The score is Claude’s overall call, not a sum of the lines above — they are what it rests on, so you can check

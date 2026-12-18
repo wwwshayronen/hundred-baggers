@@ -2441,6 +2441,91 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.setViewportSize({ width: 390, height: 844 });
 }
 
+// 100× fit everywhere: Today's pick, Compare (why one fits better), My 10's average, History's bands
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Today: the ring sits on the pick card as its own button — never a button inside the card's link
+  await page.goto(`${url}/#/today`);
+  const pickRing = page.locator('.pick-wrap > button.fit-btn');
+  await pickRing.waitFor({ timeout: 5000 }).catch(() => errors.push('fit+: no fit button on Today’s pick'));
+  if (await page.locator('a.card.hero button').count()) errors.push('fit+: a button is nested inside the pick card link');
+  const pb = await pickRing.boundingBox();
+  if (!pb || pb.width < 44 || pb.height < 44) errors.push(`fit+: Today ring is too small (${pb?.width}×${pb?.height})`);
+  if (!/^100× fit: \d\.\d out of 10, a .+ fit\. What does it mean\?$/.test((await pickRing.getAttribute('aria-label')) ?? '')) errors.push('fit+: Today ring has no one-sentence name');
+  // The ring must sit inside the card, over its reserved space, not on the text
+  const card = await page.locator('a.card.hero').boundingBox();
+  if (pb && card && (pb.x + pb.width > card.x + card.width || pb.y < card.y)) errors.push('fit+: Today ring sits outside the card');
+  const name = await page.locator('a.card.hero .title-l').first().boundingBox();
+  if (pb && name && name.x + name.width > pb.x) errors.push('fit+: Today ring overlaps the ticker');
+  await page.locator('.pick-wrap').screenshot({ path: `${out}/fit-today.png` });
+  await pickRing.click();
+  await page.getByRole('dialog', { name: /’s 100× fit$/ }).waitFor({ timeout: 3000 }).catch(() => errors.push('fit+: Today ring does not open the fit sheet'));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  if (!(await pickRing.evaluate((el) => el === document.activeElement))) errors.push('fit+: focus did not return to Today’s ring');
+
+  // Compare: the lines where the research differs, and each score's own sheet
+  await page.goto(`${url}/#/compare/demo-nwnd/d4`);
+  const why = page.locator('section[aria-labelledby="fit-cmp"]');
+  await why.waitFor({ timeout: 5000 }).catch(() => errors.push('fit+: Compare has no “Why one fits better”'));
+  const head = await why.locator('p.body').innerText();
+  if (!/^(\w+ scores \d\.\d higher\.|Both score \d\.\d\.)/.test(head)) errors.push(`fit+: Compare headline reads "${head}"`);
+  if (/\b(buy|sell)\b/i.test(head.replace(/better buy/, ''))) errors.push('fit+: Compare headline reads like advice');
+  const rows = await why.locator('.fit-cmp-row').count();
+  if (!rows && !/read the same/.test(head)) errors.push('fit+: Compare lists no differing lines');
+  const sides = await why.locator('.fit-cmp-row').first().locator('.fit-cmp-side').count();
+  if (rows && sides !== 2) errors.push('fit+: a Compare row does not show both companies');
+  await why.screenshot({ path: `${out}/fit-compare.png` });
+  await why.getByRole('button', { name: /^TIDE’s \d\.\d$/ }).click();
+  await page.getByRole('dialog', { name: 'TIDE’s 100× fit' }).waitFor({ timeout: 3000 }).catch(() => errors.push('fit+: Compare does not open TIDE’s fit sheet'));
+  await page.keyboard.press('Escape');
+
+  // My 10: the average is a button that explains itself and lists each stock, lowest first
+  await page.goto(`${url}/#/portfolio`);
+  const tile = page.getByRole('button', { name: /^Average 100× fit: / });
+  await tile.waitFor({ timeout: 5000 }).catch(() => errors.push('fit+: My 10 average is not a button'));
+  const tb = await tile.boundingBox();
+  if (!tb || tb.height < 44) errors.push(`fit+: My 10 average is too small to tap (${tb?.height}px)`);
+  await tile.click();
+  const avg = page.getByRole('dialog', { name: 'Your 10’s 100× fit' });
+  await avg.waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/fit-my10.png` });
+  const scores = await avg.locator('.fit-holding b.num').allInnerTexts();
+  if (scores.length && scores.map(Number).some((x, i, a) => i && x < a[i - 1])) errors.push('fit+: My 10 holdings are not lowest first');
+  if (!(await avg.getByText(/good fit or better/).count())) errors.push('fit+: My 10 sheet has no good-fit count');
+  // Following a stock lands on its report with the fit sheet open
+  const first = avg.locator('a.fit-holding').first();
+  if (await first.count()) {
+    await first.click();
+    await page.getByRole('dialog', { name: /’s 100× fit$/ }).waitFor({ timeout: 4000 }).catch(() => errors.push('fit+: a My 10 row does not open that stock’s fit sheet'));
+    await page.keyboard.press('Escape');
+  }
+
+  // History: band words match the fit sheet, and the guide counts the companies per band
+  await page.goto(`${url}/#/history`);
+  await page.locator('.history-fit').first().waitFor();
+  const words = await page.locator('.history-fit .faint').allInnerTexts();
+  if (words.some((w) => !/^(Rare|Good|Partial|Weak) fit$/.test(w))) errors.push(`fit+: History band words: ${[...new Set(words)].join(', ')}`);
+  await page.getByRole('button', { name: 'What’s the 100× fit?' }).click();
+  const guide = page.getByRole('dialog', { name: 'What’s the 100× fit?' });
+  await guide.waitFor();
+  const here = (await guide.locator('.fit-bands li').allInnerTexts()).map((t) => Number(/(\d+) of \d+/.exec(t)?.[1] ?? NaN));
+  const total = await page.evaluate(() => Number(/^(\d+)/.exec(document.querySelector('main .eyebrow')?.textContent ?? '')?.[1]));
+  if (here.length !== 4 || here.reduce((a, b) => a + b, 0) !== total) errors.push(`fit+: band counts ${here.join('+')} do not add up to ${total}`);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/fit-history-guide.png` });
+  await page.keyboard.press('Escape');
+  // 320px: nothing spills sideways on the changed screens
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const h of ['#/today', '#/compare/demo-nwnd/d4', '#/portfolio', '#/history']) {
+    await page.goto(`${url}/${h}`);
+    await page.waitForTimeout(700);
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push(`fit+: ${h} scrolls sideways at 320px`);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

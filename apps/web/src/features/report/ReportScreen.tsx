@@ -57,7 +57,7 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
           <h1 className="title-xl">{report.ticker}</h1>
           <p className="muted">{report.name}</p>
         </div>
-        <FitButton report={report} />
+        <FitButton report={report} startOpen={!!focus?.includes('fit')} />
       </section>
       <WhatTheyDo text={report.whatTheyDo} />
       <p style={{ fontSize: 17, fontWeight: 500 }}>{report.oneLiner}</p>

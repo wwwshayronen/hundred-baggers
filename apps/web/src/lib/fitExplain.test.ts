@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Chapter, ChecklistItem, Section } from '@hb/shared';
-import { FIT_BANDS, fitBand, fitDrivers, fitLabel, fitMove, fitPct, fitRank } from './fitExplain.ts';
+import { FIT_BANDS, fitAverage, fitBand, fitBandCounts, fitDiff, fitDrivers, fitLabel, fitMove, fitPct, fitRank } from './fitExplain.ts';
 
 const check = (key: string, status: ChecklistItem['status'], label = key): ChecklistItem => ({ key, label, status, note: `${key} note` });
 const section = (id: Section['id'], grade: Section['grade']): Section => ({ id, title: `${id}?`, verdict: `${id} verdict`, grade, metrics: [] });
@@ -94,5 +94,75 @@ describe('labels', () => {
   });
   it('clamps the scale position', () => {
     expect([fitPct(-2), fitPct(7.8), fitPct(12)]).toEqual([0, 78, 100]);
+  });
+});
+
+describe('fitDiff', () => {
+  const A = {
+    ticker: 'TIDE', fitScore: 8.2,
+    checklist: [check('smallCap', 'pass'), check('runway', 'pass'), check('highRoic', 'pass'), check('moat', 'unclear')],
+    sections: [section('growth', 'good'), section('profitability', 'good'), section('safety', 'ok'), section('price', 'bad')],
+  };
+  const B = {
+    ticker: 'CER', fitScore: 5.6,
+    checklist: [check('smallCap', 'pass'), check('runway', 'fail'), check('highRoic', 'unclear'), check('moat', 'pass')],
+    sections: [section('growth', 'bad'), section('profitability', 'good'), section('safety', 'bad'), section('price', 'ok')],
+  };
+  const d = fitDiff(A, B);
+
+  it('names the higher score and the gap at one decimal', () => {
+    expect(d.leader).toBe('a');
+    expect(d.gap).toBe(2.6);
+    expect(d.headline).toBe('TIDE scores 2.6 higher.');
+  });
+  it('lists only lines that differ, widest first, then the leader’s', () => {
+    expect(d.rows.map((r) => `${r.key}:${r.favours}${r.wide ? '!' : ''}`)).toEqual(['runway:a!', 'highRoic:a', 'safety:a', 'moat:b', 'price:b']);
+    expect(d.rows.some((r) => r.key === 'smallCap' || r.key === 'profitability')).toBe(false);
+  });
+  it('drops a section its checklist twin already says for the same side', () => {
+    // growth (good vs bad) says what runway (pass vs fail) says → once.
+    expect(d.rows.some((r) => r.key === 'growth')).toBe(false);
+    // price (bad vs ok) favours CER while valuation isn't in either checklist → kept.
+    expect(d.rows.find((r) => r.key === 'price')?.b.status).toBe('So-so');
+  });
+  it('says honestly when the lines lean the other way', () => {
+    const flip = fitDiff({ ...A, fitScore: 5 }, B);
+    expect(flip.leader).toBe('b');
+    expect(flip.line).toBe('3 lines read better for TIDE and 2 for CER — Claude weighs some lines more than others.');
+    expect(d.line).toBe('3 lines read better for TIDE, 2 for CER.');
+  });
+  it('handles equal scores and identical research', () => {
+    const same = fitDiff(A, { ...A, ticker: 'TWIN', fitScore: 8.24 });
+    expect(same.leader).toBeNull();
+    expect(same.headline).toBe('Both score 8.2.');
+    expect(same.rows).toEqual([]);
+    expect(same.line).toMatch(/read the same/);
+  });
+  it('never reads as advice', () => {
+    for (const x of [d, fitDiff({ ...A, fitScore: 5 }, B), fitDiff(A, { ...A, fitScore: 8.2 })]) {
+      expect(`${x.headline} ${x.line}`).not.toMatch(/\b(buy|sell|better investment|will rise|guarantee)\b/i);
+    }
+  });
+});
+
+describe('fitAverage', () => {
+  it('averages the holdings that have a score', () => {
+    const a = fitAverage([8.2, 6.4, null, 7.1]);
+    expect(a?.avg).toBe(7.2);
+    expect(a?.band.label).toBe('A good fit');
+    expect(a?.count).toBe(3);
+    expect(a?.line).toBe('2 of your 3 are a good fit or better.');
+  });
+  it('one stock and none', () => {
+    expect(fitAverage([6])?.line).toBe('Your one stock is below a good fit.');
+    expect(fitAverage([null])).toBeNull();
+    expect(fitAverage([])).toBeNull();
+  });
+});
+
+describe('fitBandCounts', () => {
+  it('counts companies per band, highest band first, at one decimal', () => {
+    expect(fitBandCounts([8.4, 7.96, 7.1, 5.6, 4.2, 6.95]).map((x) => `${x.band.short}:${x.n}`))
+      .toEqual(['Rare fit:2', 'Good fit:2', 'Partial fit:1', 'Weak fit:1']);
   });
 });

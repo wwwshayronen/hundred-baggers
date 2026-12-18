@@ -1,3 +1,4 @@
+import { fitBand as explainBand } from './fitExplain.ts';
 import type { ReportStatus } from '@hb/shared';
 import type { ReportSummary } from '../api/types.ts';
 
@@ -43,11 +44,10 @@ export const FILTER_HELP: Record<HistoryFilter, { help: string; empty: string }>
 };
 
 export type FitBand = { tone: 'good' | 'ok' | 'bad'; word: string };
-/** Same bands as the glossary: 7+ strong, 5–7 okay, under 5 weak. */
+/** The same bands the fit sheet explains (8+ rare, 7+ good, 5+ partial, under 5 weak), in two words. */
 export function fitBand(score: number): FitBand {
-  if (score >= 7) return { tone: 'good', word: 'Strong fit' };
-  if (score >= 5) return { tone: 'ok', word: 'Okay fit' };
-  return { tone: 'bad', word: 'Weak fit' };
+  const b = explainBand(score);
+  return { tone: b.tone, word: b.short };
 }
 
 export function countByFilter(list: ReportSummary[]): Record<HistoryFilter, number> {

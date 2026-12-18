@@ -16,20 +16,24 @@ export interface FitBand {
   /** Lowest score in the band. */
   min: number;
   label: string;
+  /** Two words for tight rows (History, the watchlist): "Rare fit". */
+  short: string;
   line: string;
   tone: FitTone;
 }
 
 /** Highest first. The research guide says "8+ is rare"; the ring turns green at 7 and amber at 5. */
 export const FIT_BANDS: readonly FitBand[] = [
-  { min: 8, label: 'A rare fit', tone: 'good', line: 'Few companies Claude researches score this high: most of the 100-bagger profile is there.' },
-  { min: 7, label: 'A good fit', tone: 'good', line: 'Much of the 100-bagger profile is there, with a gap or two still to watch.' },
-  { min: 5, label: 'A partial fit', tone: 'ok', line: 'Some of the profile is there; other parts are missing or not proven yet.' },
-  { min: 0, label: 'A weak fit', tone: 'bad', line: 'Too much of the profile is missing for this method, even if it’s a fine company.' },
+  { min: 8, label: 'A rare fit', short: 'Rare fit', tone: 'good', line: 'Few companies Claude researches score this high: most of the 100-bagger profile is there.' },
+  { min: 7, label: 'A good fit', short: 'Good fit', tone: 'good', line: 'Much of the 100-bagger profile is there, with a gap or two still to watch.' },
+  { min: 5, label: 'A partial fit', short: 'Partial fit', tone: 'ok', line: 'Some of the profile is there; other parts are missing or not proven yet.' },
+  { min: 0, label: 'A weak fit', short: 'Weak fit', tone: 'bad', line: 'Too much of the profile is missing for this method, even if it’s a fine company.' },
 ];
 
 export function fitBand(score: number): FitBand {
-  return FIT_BANDS.find((b) => score >= b.min) ?? FIT_BANDS[FIT_BANDS.length - 1]!;
+  // Judged at one decimal, like every screen shows it: a 6.96 reads "7.0", so it's a good fit.
+  const s = Math.round(score * 10) / 10;
+  return FIT_BANDS.find((b) => s >= b.min) ?? FIT_BANDS[FIT_BANDS.length - 1]!;
 }
 
 export type DriverKind = 'check' | 'section';
@@ -169,3 +173,120 @@ export function fitLabel(score: number): string {
 
 /** Where a score sits on the 0–10 scale, as a percentage (clamped). */
 export const fitPct = (score: number) => Math.max(0, Math.min(100, score * 10));
+
+// ── Compare: why one fits better ───────────────────────────────────────────────────────────────────────────────
+
+export type FitSide = 'a' | 'b';
+
+export interface FitDiffRow {
+  kind: DriverKind;
+  key: string;
+  label: string;
+  a: { status: string; tone: FitTone };
+  b: { status: string; tone: FitTone };
+  /** The side the research reads better on for this line. */
+  favours: FitSide;
+  /** Strong on one side and weak on the other (not just one step apart). */
+  wide: boolean;
+}
+
+export interface FitDiff {
+  /** Higher score, compared at one decimal like the numbers show. Null when they score the same. */
+  leader: FitSide | null;
+  /** How far apart, one decimal. */
+  gap: number;
+  rows: FitDiffRow[];
+  /** How many lines read better for each side. */
+  count: Record<FitSide, number>;
+  /** "TIDE scores 1.8 higher." / "Both score 7.1." */
+  headline: string;
+  /** What the rows add up to, honestly — including when they lean the other way. */
+  line: string;
+}
+
+const TONE_RANK: Record<FitTone, number> = { bad: 0, ok: 1, good: 2 };
+
+type DiffInput = Pick<Report, 'ticker' | 'fitScore' | 'checklist' | 'sections'>;
+
+/**
+ * Where two companies' research reads differently — the checklist lines and section grades that aren't the same —
+ * widest gaps first, then the lines that favour the higher score. A section is left out when its checklist twin
+ * already says the same thing for the same side.
+ */
+export function fitDiff(A: DiffInput, B: DiffInput): FitDiff {
+  const sa = round1(A.fitScore);
+  const sb = round1(B.fitScore);
+  const leader: FitSide | null = sa > sb ? 'a' : sb > sa ? 'b' : null;
+  const gap = round1(Math.abs(sa - sb));
+
+  const rows: FitDiffRow[] = [];
+  const row = (kind: DriverKind, key: string, label: string, a: FitDiffRow['a'], b: FitDiffRow['b']) => {
+    const d = TONE_RANK[a.tone] - TONE_RANK[b.tone];
+    if (d === 0) return;
+    rows.push({ kind, key, label, a, b, favours: d > 0 ? 'a' : 'b', wide: Math.abs(d) === 2 });
+  };
+  const bChecks = new Map(B.checklist.map((c) => [c.key, c]));
+  for (const c of A.checklist) {
+    const o = bChecks.get(c.key);
+    if (o) row('check', c.key, c.label, CHECK_STATUS[c.status], CHECK_STATUS[o.status]);
+  }
+  const bSections = new Map(B.sections.map((x) => [x.id, x]));
+  for (const x of A.sections) {
+    const o = bSections.get(x.id);
+    if (!o) continue;
+    const a = SECTION_STATUS[x.grade];
+    const b = SECTION_STATUS[o.grade];
+    const d = TONE_RANK[a.tone] - TONE_RANK[b.tone];
+    const twin = SAME_AS[x.id] ? rows.find((r) => r.kind === 'check' && r.key === SAME_AS[x.id]) : undefined;
+    if (d !== 0 && twin && twin.favours === (d > 0 ? 'a' : 'b')) continue;
+    row('section', x.id, x.title, a, b);
+  }
+
+  const order = (r: FitDiffRow) => (r.wide ? 0 : 4) + (leader && r.favours !== leader ? 2 : 0) + (r.kind === 'check' ? 0 : 1);
+  rows.sort((x, y) => order(x) - order(y));
+  const count = { a: rows.filter((r) => r.favours === 'a').length, b: rows.filter((r) => r.favours === 'b').length };
+
+  const name: Record<FitSide, string> = { a: A.ticker, b: B.ticker };
+  const headline = leader ? `${name[leader]} scores ${gap.toFixed(1)} higher.` : `Both score ${sa.toFixed(1)}.`;
+  let line: string;
+  if (!rows.length) {
+    line = 'Their checklists and section grades read the same, so the difference is in Claude’s overall call — read each story and its risks.';
+  } else if (!leader) {
+    line = `They differ on ${rows.length} line${rows.length === 1 ? '' : 's'}, but Claude weighs them out to the same score.`;
+  } else {
+    const other: FitSide = leader === 'a' ? 'b' : 'a';
+    const lines = (n: number) => `${n} line${n === 1 ? '' : 's'}`;
+    line = count[leader] >= count[other]
+      ? `${lines(count[leader])} read better for ${name[leader]}${count[other] ? `, ${count[other]} for ${name[other]}` : ''}.`
+      : `${lines(count[other])} read better for ${name[other]} and ${count[leader]} for ${name[leader]} — Claude weighs some lines more than others.`;
+  }
+  return { leader, gap, rows, count, headline, line };
+}
+
+// ── My 10: the average ─────────────────────────────────────────────────────────────────────────────────────────
+
+export interface FitAverage {
+  avg: number;
+  band: FitBand;
+  /** Holdings with a score. */
+  count: number;
+  /** "3 of your 7 are a good fit or better." */
+  line: string;
+}
+
+/** The average 100× fit of your holdings (those with a score). Null when none has one. */
+export function fitAverage(scores: readonly (number | null)[]): FitAverage | null {
+  const known = scores.filter((x): x is number => x !== null && Number.isFinite(x));
+  if (!known.length) return null;
+  const avg = round1(known.reduce((a, b) => a + b, 0) / known.length);
+  const good = known.filter((x) => round1(x) >= 7).length;
+  const line = known.length === 1
+    ? (good ? 'Your one stock is a good fit or better.' : 'Your one stock is below a good fit.')
+    : `${good} of your ${known.length} ${good === 1 ? 'is' : 'are'} a good fit or better.`;
+  return { avg, band: fitBand(avg), count: known.length, line };
+}
+
+/** How many companies sit in each band, highest band first — for "what the bands mean" with real counts. */
+export function fitBandCounts(scores: readonly number[]): { band: FitBand; n: number }[] {
+  return FIT_BANDS.map((band) => ({ band, n: scores.filter((x) => fitBand(round1(x)) === band).length }));
+}

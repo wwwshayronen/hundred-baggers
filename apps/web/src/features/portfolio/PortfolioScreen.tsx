@@ -8,6 +8,7 @@ import { perStock } from '../../lib/moneyPlan.ts';
 import { useMoneyPlan } from '../plan/planStore.ts';
 import { checkTiming } from '../../lib/storyCheck.ts';
 import { benchItems, emptySlotLabel } from '../../lib/watchBench.ts';
+import { AvgFitSheet } from '../report/FitGuide.tsx';
 import { Icon } from '../../ui/Icon.tsx';
 import { HoldingSheet } from './HoldingSheet.tsx';
 import { PortfolioHealth } from './PortfolioHealth.tsx';
@@ -29,6 +30,7 @@ export function PortfolioScreen({ slot }: { slot?: number } = {}) {
     if (h) setOpen(h);
   }, [slot, opened, loading, items]);
   const plan = useMoneyPlan();
+  const [fitOpen, setFitOpen] = useState(false);
   // Follow the live item, so a saved note or check-up shows straight away in the open sheet.
   const openItem = open ? items.find((h) => h.slot === open.slot) ?? open : null;
   const scores = items.map((i) => i.fitScore).filter((x): x is number => x !== null);
@@ -54,7 +56,13 @@ export function PortfolioScreen({ slot }: { slot?: number } = {}) {
       <section className="card hero">
         <div className="metric-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
           <div><div className="faint" style={{ fontSize: 12 }}>Slots filled</div><div className="num title-l">{items.length}/{PORTFOLIO_SIZE}</div></div>
-          <div><div className="faint" style={{ fontSize: 12 }}>Avg 100× fit</div><div className={`num title-l ${fitClass(avg)}`}>{avg?.toFixed(1) ?? '—'}</div></div>
+          <div>
+            <button className="fit-tile" onClick={() => setFitOpen(true)} aria-haspopup="dialog"
+              aria-label={avg === null ? 'Average 100× fit: none yet. What does it mean?' : `Average 100× fit: ${avg.toFixed(1)} out of 10. What does it mean?`}>
+              <span className="fit-tile-label" aria-hidden="true">Avg 100× fit <Icon name="info" size={12} /></span>
+              <span className={`num title-l ${fitClass(avg)}`} style={{ display: 'block' }} aria-hidden="true">{avg?.toFixed(1) ?? '—'}</span>
+            </button>
+          </div>
           <div><div className="faint" style={{ fontSize: 12 }}>Each stock</div><div className="num title-l">{plan ? money(perStock(plan.total)) : '10%'}</div></div>
         </div>
         <p className="muted" style={{ fontSize: 13, marginTop: 12 }}>
@@ -106,6 +114,8 @@ export function PortfolioScreen({ slot }: { slot?: number } = {}) {
           )}
         </div>
       </section>
+
+      <AvgFitSheet open={fitOpen} onClose={() => setFitOpen(false)} items={items} />
 
       {!loading && reports && <WatchBench reports={reports} openSlots={PORTFOLIO_SIZE - items.length} />}
 

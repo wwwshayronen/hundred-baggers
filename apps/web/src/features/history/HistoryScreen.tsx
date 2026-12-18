@@ -12,6 +12,7 @@ import { findTip, isNewAnswer, tipName, tipsLine } from '../../lib/yourTips.ts';
 import { lookBackLine, lookedBackText, reviewFor, type LookReview } from '../../lib/lookBack.ts';
 import { useLookBack } from '../lookback/useLookBack.ts';
 import { fileCount } from '../../lib/stockFile.ts';
+import { FitGuideSheet } from '../report/FitGuide.tsx';
 import { Icon } from '../../ui/Icon.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 
@@ -29,6 +30,7 @@ export function HistoryScreen() {
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [sort, setSort] = useState<HistorySort>('newest');
   const [q, setQ] = useState('');
+  const [guide, setGuide] = useState(false);
   const counts = useMemo(() => countByFilter(data), [data]);
   const waiting = useMemo(() => waitingOnYou(data), [data]);
   const lookState = useLookBack();
@@ -57,9 +59,14 @@ export function HistoryScreen() {
 
   return (
     <main className="screen">
-      <header>
-        <div className="eyebrow">{data.length} companies researched</div>
-        <h1 className="title-xl">History</h1>
+      <header className="screen-head">
+        <div>
+          <div className="eyebrow">{data.length} companies researched</div>
+          <h1 className="title-xl">History</h1>
+        </div>
+        <button className="fit-info-btn" onClick={() => setGuide(true)} aria-haspopup="dialog">
+          <Icon name="info" size={16} /> What’s the 100× fit?
+        </button>
       </header>
 
       {filter === 'all' && waiting > 0 && (
@@ -88,6 +95,7 @@ export function HistoryScreen() {
 
       <div className="history-bar">
         <p className="muted" style={{ fontSize: 13, margin: 0, flex: 1 }}>{help.help}</p>
+
         <Segmented label="Sort by" value={sort} onChange={setSort} options={[
           { value: 'newest', label: 'Newest' },
           { value: 'fit', label: 'Best fit' },
@@ -143,6 +151,8 @@ export function HistoryScreen() {
           })}
         </div>
       </section>
+
+      <FitGuideSheet open={guide} onClose={() => setGuide(false)} scores={data.map((r) => r.fitScore)} />
 
       {look && (
         <a className="sell-link" href={href({ name: 'lookback' })}>

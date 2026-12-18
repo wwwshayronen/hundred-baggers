@@ -4,7 +4,7 @@ import { href } from '../../app/router.ts';
 import { formatValue } from '../../lib/format.ts';
 import { biggestRisk, priceCaption, quickRead, quickReadHeadline } from '../../lib/todayGlance.ts';
 import { Icon } from '../../ui/Icon.tsx';
-import { ScoreRing } from '../../ui/ScoreRing.tsx';
+import { FitButton } from '../report/FitSheet.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { CopyOverviewButton } from '../report/ReportScreen.tsx';
@@ -117,6 +117,8 @@ export function TodayScreen() {
 
       {report && (
         <>
+          {/* The card is one link to the research; the fit ring sits on top of it as its own button (no button inside a link). */}
+          <div className="pick-wrap">
           <a href={href({ name: 'report', id: report.id })} className="card hero rise" style={{ display: 'block' }}>
             <div className="row" style={{ gap: 14, alignItems: 'flex-start' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -128,7 +130,7 @@ export function TodayScreen() {
                   </div>
                 </div>
               </div>
-              <ScoreRing score={report.fitScore} />
+              <span className="pick-fit-space" aria-hidden="true" />
             </div>
             {report.whatTheyDo && <div style={{ marginTop: 14 }}><WhatTheyDo text={report.whatTheyDo} /></div>}
             <p style={{ fontSize: 17, fontWeight: 500, margin: '14px 0 6px' }}>{report.oneLiner}</p>
@@ -151,6 +153,8 @@ export function TodayScreen() {
               <span className="row" style={{ gap: 4, color: 'var(--accent)', fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap' }}>Full research <Icon name="chevron" size={16} /></span>
             </div>
           </a>
+          <FitButton report={report} className="pick-fit rise" />
+          </div>
 
 
           <section className="card rise">
