@@ -1,5 +1,68 @@
 # Week of 2026-12-04 — feature plan
 
+## Feature 12 (in progress): "What does 7.8 mean?" — the 100× fit score, explained
+
+### Problem & job to be done
+*"Every pick shows a big 7.8 in a ring. Is that good? Good compared to what? Why not a 9? I don't want to trust a number
+I can't check."* The 100× fit is the most prominent number in the app — on Today, every report, My 10's average, Compare
+and History — and it's the only one with nothing behind it. CLAUDE.md's own rule is "an ⓘ explainer on every number".
+
+### Evidence from the current app
+- `ScoreRing` is a plain `role="img"`: no tap, no ⓘ, no scale. Every metric tile has a sheet; the headline number doesn't.
+- The score is holistic and sometimes surprises: CER (Dec 17) passes 5 of 7 checklist lines and 3 strong sections yet
+  scores 5.6 — the reason (a runway that isn't proven, a hard-to-copy edge that isn't clear) is in the research but
+  nothing connects it to the number.
+- Beginners already lean on the score (practice M1 found it; My 10 averages it); explaining it makes that reliance
+  healthier: "check it, don't just trust it".
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **What does 7.8 mean? — the fit score explained: band, what lifts / holds it back, where it sits, how it moved** | 10 | 1.5 | 0.8 | 3 | **4.0** |
+| Listen to today's pick (read the story aloud with the browser's voice) | 8 | 1 | 0.5 | 2 | 2.0 |
+| Reading comfort (text size, contrast) — 200% zoom already works | 10 | 0.5 | 0.6 | 2 | 1.5 |
+| "What to watch next" — results dates per stock (needs new research fields + pipeline) | 6 | 1.5 | 0.5 | 4 | 1.1 |
+
+### The experience
+1. On a report the ring becomes a button (*ⓘ What it means* under it; name read as one sentence: *100× fit: 7.8 out of
+   10, a good fit. What does it mean?*).
+2. The sheet, **TIDE's 100× fit**: the number + band chip (*A rare fit* 8+ · *A good fit* 7+ · *A partial fit* 5+ ·
+   *A weak fit*) with one plain line; what the score is (Claude's judgement of how closely it looks like the biggest
+   winners did *before* they grew — not a forecast, not a price target); a 0–10 scale with the bands, the other
+   researched companies as faint dots and this one marked, *Higher than 11 of the 16 other companies Claude has
+   researched*; **What lifts it** / **What holds it back** — checklist lines and section grades in the research's own
+   words, most serious first, 3 shown + *Show n more*, each opening its spot in the report (checklist line or the
+   Numbers section, pointed out); **How it moved** (*Started at 7.8 on Dec 2. After 2 deep dives it's 8.2.*); footnote:
+   the score is Claude's overall call, not a sum; a high score isn't a reason to buy on its own.
+3. States: reports list still loading → the rank line waits (no jump); fewer than 3 other companies → *Once Claude has
+   researched a few more…*; no lifts / no holds → a plain line, never an empty heading.
+4. (M2) The same wherever the score shows — Today's pick, Compare (*why one fits better*: lines where they differ), My
+   10's average, History rows; *100× fit* in Investing words. (M3) *What would change it* — the research's must-go-right
+   and rethink-if lists as "could go up if… / down if…"; practice question on reading the score. (M4) polish.
+
+### Success signal
+≥ 1 in 4 report views open the fit sheet in the first week; of those, ≥ 30% follow a row into the research; fewer
+"why is X lower than Y" moments (Compare opens after a fit sheet).
+
+### Milestones (one run each)
+- [x] M1 — Shared `lib/fitExplain.ts` (bands, drivers with checklist/section twins shown once, rank among researched
+  companies, how dives moved it, button label) + 16 tests; ring → button + `FitSheet` on the report; sections get
+  `data-spot="section-<id>"`; smoke (button name + 44px, band, headings, moved line, rank, Show more only when it hides 2+ (aria-expanded),
+  focus back on Esc, a row opens its spot and closes the sheet, 390/320px no sideways scroll).
+- [ ] M2 — Everywhere the score shows: Today's pick, Compare (differences), My 10 average, History; Investing words entry.
+- [ ] M3 — What would change it (must-go-right / rethink-if as up / down), a practice question on the score.
+- [ ] M4 — Polish: copy (never advice), a11y, motion, 200% zoom, final shots.
+
+### Non-goals
+Recomputing or re-weighting the score in the app (it stays Claude's call from the research); any change to the
+research pipeline or GUIDE; price targets.
+
+### References
+Mobbin still needs a paid plan (refused again this run). From known patterns, adapted not copied: Morningstar's star
+rating + "fair value" sheet (a rating with its bands and what drives it), Seeking Alpha's Quant rating factor grades
+(lifts vs. drags), Credit Karma's credit-score factors (what helps / what hurts, each tappable to its detail),
+Robinhood's analyst-rating bar (where this one sits among others).
+
 ## Feature 11 (done): "Your file on a stock" — your calls and Claude's research in one timeline
 
 ### Problem & job to be done
@@ -766,3 +829,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-17 — Feature 11 "Your file on a stock" M1: shared `lib/stockFile.ts` + 14 tests; **Your file on TIDE** on the report of any stock you've made a call on — 100× fit when you decided → now (read from the research as it stood that day, *after 2 deep dives*, *Case stronger*), then a newest-first timeline of Claude's first look, deep dives (*Read this dive* → that dive), your tip, your call in your own words, story check-ups, "kept it" moments and your look-back; 4 shown + *Show all*. Nothing on untouched stocks. Demo TIDE research now dated just before you bought it (it said researched 3 days ago but owned 6 months). No rules change. Mobbin still needs a paid plan. Next: M2 — links from My 10, the sell check and look-backs; *N moments* on History.
 - 2026-12-17 — Feature 11 M2: the file is reachable from where you think about a stock — holding sheet entry (moments + fit then → now), the sell check's first step (*Case stronger since you bought it* + link), look-back summary rows, *N moments in your file* on History (same count as the report, from a shared `fileCount`); the spotlight route retries until the file loads and focuses its heading. Researching stocks get a file: your question quoted + *Coming up* next dive. +5 tests, smoke (sheet link 44px → spotlight + focus, sell line, History count, untouched row has none, waiting dive, look-back links). Mobbin not used this run (paid plan refused in earlier runs). Next: M3 polish.
 - 2026-12-18 — Feature 11 M3 (feature complete): each timeline row now reads to a screen reader as one sentence (*Jun 21, you: You added it to your 10. Why you bought it: “…”* / *Dec 16, Claude: Deep dive: … Fit score up 0.6. …*), the visual pieces are hidden from it so nothing is read twice; every deep dive shows how it moved the score (*fit +0.6* / *fit −0.2*, true minus sign), so the then → now numbers add up on screen; long dive answers clamp to 3 lines (full text behind *Read this dive*); rows revealed by *Show all* fade in over 180ms ease-out, none with reduced motion; footnote now says the score is *not a signal to buy or sell on its own*; calls from an earlier year keep the year (*Nov 13, 2025*, *a year ago*). Shared `changeText` / `momentSentence` + 4 tests (23 total, incl. a never-advice copy check); smoke: one sentence per row, no double reading, fit chips, reveal ≤200ms, reduced motion, nothing spills out at 320px. Mobbin not used (paid plan). Next: Friday review this afternoon; then pick the next feature.
+- 2026-12-18 — Feature 12 "What does 7.8 mean?" M1: the 100× fit ring on a report is now a button (*What it means*) that opens TIDE's 100× fit — band (*A rare fit*), what the score is and isn't, a 0–10 scale with the other researched companies and the rank (*Higher than 11 of the 16…*), *What lifts it* / *What holds it back* in the research's own words (each opens its checklist line or Numbers section), *How it moved* after deep dives, and a never-advice footnote. Shared `fitExplain.ts` + 16 tests (a section and its checklist twin on the same side show once); smoke. No rules change. Mobbin still needs a paid plan. Next: M2 — the explainer wherever the score shows (Today, Compare, My 10, History).

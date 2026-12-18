@@ -2381,6 +2381,66 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await wfile.screenshot({ path: `${out}/file-waiting.png` }).catch(() => {});
 }
 
+// 100× fit explained: the ring on a report opens what the score means and what it rests on
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/report/d4`);
+  const ring = page.getByRole('button', { name: /^100× fit: 8\.2 out of 10, a rare fit\. What does it mean\?$/ });
+  await ring.waitFor();
+  const rb = await ring.boundingBox();
+  if (!rb || rb.height < 44 || rb.width < 44) errors.push(`fit: ring button is too small (${rb?.width}×${rb?.height})`);
+  await ring.click();
+  const sheet = page.getByRole('dialog', { name: 'TIDE’s 100× fit' });
+  await sheet.waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/fit-sheet.png` });
+  for (const t of ['A rare fit', 'not a price target', 'not that the price will rise']) {
+    if (!(await sheet.getByText(t, { exact: false }).count())) errors.push(`fit: "${t}" missing`);
+  }
+  for (const h of ['What lifts it', 'What holds it back', 'How it moved']) {
+    if (!(await sheet.getByRole('heading', { name: new RegExp(`^${h}`) }).count())) errors.push(`fit: heading "${h}" missing`);
+  }
+  if (!(await sheet.getByText('Started at 7.8', { exact: false }).count())) errors.push('fit: how it moved does not match the deep dives (7.8 → 8.2)');
+  if (!(await sheet.getByText(/companies Claude has researched/).count())) errors.push('fit: no rank among the other companies');
+  const more = sheet.locator('button[aria-expanded]').first();
+  if (await more.count()) {
+    if (!/^Show \d+ more$/.test(await more.innerText())) errors.push('fit: the reveal button does not say how many more');
+    await more.click();
+    if ((await more.getAttribute('aria-expanded')) !== 'true') errors.push('fit: Show more is not aria-expanded');
+    await more.click();
+  }
+  const wide = await sheet.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+  if (wide) errors.push('fit: sheet scrolls sideways at 390px');
+  await sheet.evaluate((el) => el.closest('.sheet, [role=dialog]')?.scrollBy?.(0, 600));
+  await page.locator('.fit-list').last().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/fit-sheet-drivers.png` });
+  // Escape gives focus back to the ring
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  if (!(await ring.evaluate((el) => el === document.activeElement))) errors.push('fit: focus did not return to the ring');
+  // A row opens its spot in the report
+  await ring.click();
+  await sheet.waitFor();
+  const row = sheet.locator('.fit-row').first();
+  const target = await row.getAttribute('href');
+  await row.click();
+  await page.waitForURL((u) => u.hash === target);
+  const spot = decodeURIComponent(target.split('/').pop());
+  await page.locator(`[data-spot="${spot}"]`).first().waitFor();
+  await page.getByRole('dialog').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => errors.push('fit: sheet stayed open after following a row'));
+  // 320px: nothing spills out
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await page.getByRole('button', { name: /^100× fit: / }).click();
+  const s2 = page.getByRole('dialog', { name: 'NWND’s 100× fit' });
+  await s2.waitFor();
+  if (await s2.evaluate((el) => el.scrollWidth > el.clientWidth + 1)) errors.push('fit: sheet scrolls sideways at 320px');
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('fit: page scrolls sideways at 320px');
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

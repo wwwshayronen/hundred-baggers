@@ -4,7 +4,6 @@ import { api, useResource } from '../../api/index.ts';
 import { href, navigate, type ReportTab } from '../../app/router.ts';
 import { buildOverview } from '../../lib/overview.ts';
 import { Icon } from '../../ui/Icon.tsx';
-import { ScoreRing } from '../../ui/ScoreRing.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { useToast } from '../../ui/Toast.tsx';
@@ -16,6 +15,7 @@ import { NumbersTab } from './NumbersTab.tsx';
 import { ResearchTrust } from './ResearchTrust.tsx';
 import { RisksTab } from './RisksTab.tsx';
 import { StoryTab } from './StoryTab.tsx';
+import { FitButton } from './FitSheet.tsx';
 import { YourFile } from './YourFile.tsx';
 
 type Tab = ReportTab;
@@ -57,7 +57,7 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
           <h1 className="title-xl">{report.ticker}</h1>
           <p className="muted">{report.name}</p>
         </div>
-        <ScoreRing score={report.fitScore} />
+        <FitButton report={report} />
       </section>
       <WhatTheyDo text={report.whatTheyDo} />
       <p style={{ fontSize: 17, fontWeight: 500 }}>{report.oneLiner}</p>

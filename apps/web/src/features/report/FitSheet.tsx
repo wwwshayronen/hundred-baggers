@@ -1,0 +1,140 @@
+import { useState } from 'react';
+import type { Report } from '@hb/shared';
+import { api, useResource } from '../../api/index.ts';
+import { href } from '../../app/router.ts';
+import { FIT_BANDS, fitBand, fitDrivers, fitLabel, fitMove, fitPct, fitRank, type FitDriver } from '../../lib/fitExplain.ts';
+import { Icon } from '../../ui/Icon.tsx';
+import { ScoreRing } from '../../ui/ScoreRing.tsx';
+import { Sheet } from '../../ui/Sheet.tsx';
+
+/** How many lifts / holds show before "Show n more". */
+const PREVIEW = 3;
+
+/** The 100× fit ring as a button: tap for what the number means and what it rests on. */
+export function FitButton({ report }: { report: Report }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button className="fit-btn" onClick={() => setOpen(true)} aria-label={fitLabel(report.fitScore)} aria-haspopup="dialog">
+        <ScoreRing score={report.fitScore} />
+        <span className="fit-btn-hint" aria-hidden="true"><Icon name="info" size={12} />What it means</span>
+      </button>
+      <FitSheet report={report} open={open} onClose={() => setOpen(false)} />
+    </>
+  );
+}
+
+function DriverList({ title, items, reportId, tone, empty }: { title: string; items: FitDriver[]; reportId: string; tone: 'good' | 'bad'; empty: string }) {
+  const [all, setAll] = useState(false);
+  // "Show 1 more" costs as much space as the row itself — fold only when it hides two or more.
+  const folds = items.length > PREVIEW + 1;
+  const shown = all || !folds ? items : items.slice(0, PREVIEW);
+  const id = `fit-${tone}`;
+  return (
+    <section className="stack" style={{ gap: 6 }} aria-labelledby={id}>
+      <h3 id={id} className="title-m">{title}{items.length > 0 && <span className="faint fit-count"> · {items.length}</span>}</h3>
+      {items.length === 0 ? <p className="muted" style={{ fontSize: 14 }}>{empty}</p> : (
+        <ul className="fit-list" role="list">
+          {shown.map((d) => (
+            <li key={d.key}>
+              <a className="fit-row" href={href({ name: 'report', id: reportId, tab: d.tab, focus: [d.focus] })}>
+                <span className={`fit-mark ${d.tone}`} aria-hidden="true"><Icon name={d.tone === 'good' ? 'check' : d.tone === 'bad' ? 'x' : 'question'} size={14} /></span>
+                <span className="fit-row-text">
+                  <span className="fit-row-head"><b>{d.label}</b> <span className={`fit-status ${d.tone}`}>{d.status}</span></span>
+                  <span className="fit-row-detail">{d.detail}</span>
+                  <span className="sr-only">. See it in the {d.tab === 'story' ? 'checklist' : 'numbers'}.</span>
+                </span>
+                <Icon name="chevron" size={16} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {folds && (
+        <button className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={() => setAll((v) => !v)} aria-expanded={all}>
+          {all ? 'Show fewer' : `Show ${items.length - PREVIEW} more`}
+        </button>
+      )}
+    </section>
+  );
+}
+
+/** Where this score sits on 0–10: the bands, the other companies as faint dots, this one as a marker. */
+function FitScale({ score, others, ticker }: { score: number; others: number[]; ticker: string }) {
+  const bands = [...FIT_BANDS].reverse();
+  return (
+    <div className="fit-scale" aria-hidden="true">
+      <div className="fit-track">
+        {bands.map((b, i) => {
+          const end = bands[i + 1]?.min ?? 10;
+          return <span key={b.min} className={`fit-zone ${b.tone}`} style={{ left: `${fitPct(b.min)}%`, width: `${fitPct(end) - fitPct(b.min)}%` }} />;
+        })}
+        {others.map((s, i) => <span key={i} className="fit-dot" style={{ left: `${fitPct(s)}%` }} />)}
+        <span className="fit-me" style={{ left: `${fitPct(score)}%` }}><span className="fit-me-label">{ticker}</span></span>
+      </div>
+      <div className="fit-axis num"><span>0</span><span>5</span><span>7</span><span>8</span><span>10</span></div>
+    </div>
+  );
+}
+
+export function FitSheet({ report, open, onClose }: { report: Report; open: boolean; onClose: () => void }) {
+  const { data: all } = useResource('reports', api.reports);
+  const band = fitBand(report.fitScore);
+  const drivers = fitDrivers(report);
+  const rank = all ? fitRank(report, all) : null;
+  const move = fitMove(report);
+  const score = report.fitScore.toFixed(1);
+
+  return (
+    <Sheet open={open} onClose={onClose} title={`${report.ticker}’s 100× fit`}>
+      {open && (
+        <div className="stack" style={{ gap: 20 }}>
+          <div className="stack" style={{ gap: 6 }}>
+            <div className="row" style={{ gap: 10, alignItems: 'baseline' }}>
+              <span className="num" style={{ fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em' }}>{score}</span>
+              <span className="faint">out of 10</span>
+              <span className={`chip ${band.tone}`} style={{ marginLeft: 'auto' }}>{band.label}</span>
+            </div>
+            <p className="body">{band.line}</p>
+          </div>
+
+          <div className="card tight fit-what">
+            <p>
+              Claude’s judgement of how closely {report.ticker} looks like the biggest winners did <i>before</i> they
+              grew: small, growing, earning a lot on its money, run by owners, at a sensible price. It’s not a forecast
+              and not a price target.
+            </p>
+          </div>
+
+          <section className="stack" style={{ gap: 8 }} aria-label="Where it sits">
+            <FitScale score={report.fitScore} others={rank?.scores ?? []} ticker={report.ticker} />
+            <p className="muted" style={{ fontSize: 14 }}>
+              {rank ? rank.line : all ? 'Once Claude has researched a few more companies, you’ll see where this one sits among them.' : '\u00a0'}
+              {rank && <span className="faint"> Faint dots are the others.</span>}
+            </p>
+          </section>
+
+          <DriverList title="What lifts it" tone="good" items={drivers.lifts} reportId={report.id}
+            empty="Nothing in the checklist or the numbers stands out as strong yet." />
+          <DriverList title="What holds it back" tone="bad" items={drivers.holds} reportId={report.id}
+            empty="Nothing in the checklist or the numbers is weak or unproven." />
+
+          {move && (
+            <section className="stack" style={{ gap: 6 }} aria-labelledby="fit-move">
+              <h3 id="fit-move" className="title-m">How it moved</h3>
+              <p className="body">{move.line}</p>
+              <a className="btn ghost small" style={{ alignSelf: 'flex-start' }} href={href({ name: 'report', id: report.id, tab: 'dives' })}>
+                See the deep dives <Icon name="chevron" size={14} />
+              </a>
+            </section>
+          )}
+
+          <p className="faint" style={{ fontSize: 12 }}>
+            The score is Claude’s overall call, not a sum of the lines above — they are what it rests on, so you can check
+            it yourself. A high score is not a reason to buy on its own: it says the profile fits, not that the price will rise.
+          </p>
+        </div>
+      )}
+    </Sheet>
+  );
+}

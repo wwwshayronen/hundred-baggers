@@ -11,7 +11,7 @@ import { Worded, useMarked } from '../../ui/PlainWords.tsx';
 export function SectionCard({ section, onInfo }: { section: Section; onInfo: (m: Metric) => void }) {
   const [verdict] = useMarked([section.verdict]) ?? [];
   return (
-    <section className="card rise">
+    <section className="card rise" data-spot={`section-${section.id}`}>
       <div className="spread" style={{ alignItems: 'flex-start', marginBottom: 6 }}>
         <h3 className="title-m">{section.title}</h3>
         <GradeChip grade={section.grade} />
