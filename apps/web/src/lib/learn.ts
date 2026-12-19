@@ -187,8 +187,8 @@ export const LEARN_SECTIONS: LearnSection[] = [
         id: 'fit-score',
         title: '100× fit score',
         what: 'Claude’s overall 0–10 rating of how much a company looks like an early 100-bagger: small, growing, profitable, safe, fairly priced and run by owners.',
-        good: '7+ is a strong fit. 8+ is rare. Under 5 means several important pieces are missing.',
-        why: 'It’s a quick way to compare picks — but it’s an opinion, not a promise. Read the reasons behind it.',
+        good: '8+ is a rare fit, 7+ a good fit, 5+ a partial fit; under 5 is a weak fit — several important pieces are missing.',
+        why: 'It’s a quick way to compare picks — but it’s an opinion, not a promise. Tap the score on any report to see what lifts it and what holds it back, so you can check it yourself.',
         alsoKnownAs: ['fit', 'score', 'rating'],
       },
       {

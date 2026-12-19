@@ -40,9 +40,11 @@ describe('history', () => {
     expect(waitingOnYou(list, new Date('2026-12-01T12:00:00'))).toBe(1);
   });
 
-  it('uses the glossary bands for fit', () => {
-    expect(fitBand(7)).toEqual({ tone: 'good', word: 'Strong fit' });
-    expect(fitBand(6.9).tone).toBe('ok');
+  it('uses the fit sheet’s bands, in two words', () => {
+    expect(fitBand(8.2)).toEqual({ tone: 'good', word: 'Rare fit' });
+    expect(fitBand(7)).toEqual({ tone: 'good', word: 'Good fit' });
+    expect(fitBand(6.96).word).toBe('Good fit'); // shows as 7.0
+    expect(fitBand(6.9)).toEqual({ tone: 'ok', word: 'Partial fit' });
     expect(fitBand(4.9).word).toBe('Weak fit');
   });
 });

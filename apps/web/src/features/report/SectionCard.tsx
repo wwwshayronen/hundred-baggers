@@ -5,21 +5,23 @@ import { describeTrend } from '../../lib/trend.ts';
 import { GradeChip } from '../../ui/GradeChip.tsx';
 import { Icon } from '../../ui/Icon.tsx';
 import { TrendTag } from './Trend.tsx';
+import { Worded, useMarked } from '../../ui/PlainWords.tsx';
 
 /** One question ("Is it growing?") with its verdict and metric tiles. */
 export function SectionCard({ section, onInfo }: { section: Section; onInfo: (m: Metric) => void }) {
+  const [verdict] = useMarked([section.verdict]) ?? [];
   return (
-    <section className="card rise">
+    <section className="card rise" data-spot={`section-${section.id}`}>
       <div className="spread" style={{ alignItems: 'flex-start', marginBottom: 6 }}>
         <h3 className="title-m">{section.title}</h3>
         <GradeChip grade={section.grade} />
       </div>
-      <p className="body" style={{ marginBottom: 14 }}>{section.verdict}</p>
+      <p className="body" style={{ marginBottom: 14 }}><Worded text={section.verdict} segs={verdict} /></p>
       <div className="metric-grid">
         {section.metrics.map((m) => {
           const trend = describeTrend(m);
           return (
-          <button key={m.key} className="metric" onClick={() => onInfo(m)} aria-label={`${m.label}: ${formatValue(m.value, m.unit)}${trend ? `, ${trend.short.toLowerCase()}` : ''} (${BENCHMARKS[m.key].short.toLowerCase()}). What does this mean?`}>
+          <button key={m.key} className="metric" data-spot={m.key} onClick={() => onInfo(m)} aria-label={`${m.label}: ${formatValue(m.value, m.unit)}${trend ? `, ${trend.short.toLowerCase()}` : ''} (${BENCHMARKS[m.key].short.toLowerCase()}). What does this mean?`}>
             <span className="metric-label">
               {m.label}
               <span style={{ color: 'var(--faint)' }}><Icon name="info" size={16} /></span>

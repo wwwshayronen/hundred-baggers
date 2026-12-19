@@ -1,6 +1,7 @@
 import type { ReportSummary } from '../../api/types.ts';
 import { href } from '../../app/router.ts';
 import { fitBand } from '../../lib/history.ts';
+import { soldReasonText } from '../../lib/sellCheck.ts';
 import { benchIntro, benchItems, secondLookLine } from '../../lib/watchBench.ts';
 import { Icon } from '../../ui/Icon.tsx';
 
@@ -38,7 +39,7 @@ export function WatchBench({ reports, openSlots }: { reports: ReportSummary[]; o
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <b>{r.ticker}</b>
                     <span className="history-name">{r.name}</span>
-                    {r.decisionNote && <span className="history-reason"><span className="sr-only">Your reason: </span>{r.decisionNote}</span>}
+                    {r.decisionNote && <span className="history-reason"><span className="sr-only">{r.sold ? 'Why you sold: ' : 'Your reason: '}</span>{r.sold ? soldReasonText(r.decisionNote) : r.decisionNote}</span>}
                     <span className={`bench-since ${it.secondLook ? 'ok' : 'faint'}`}>
                       {it.secondLook && <span className="story-due-dot" aria-hidden="true" />}
                       {it.since}

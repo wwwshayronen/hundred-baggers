@@ -2,6 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { navigate } from '../../app/router.ts';
 import { ALL_TERMS, findTerm, searchLearn, type LearnTerm } from '../../lib/learn.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { CourseCard } from './CourseCard.tsx';
+import { PracticeCard } from './PracticeCard.tsx';
+import { YourRulesCard } from '../lookback/YourRulesCard.tsx';
+import { WordsCard } from './WordsCard.tsx';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'setup' }));
 
@@ -13,11 +17,20 @@ export function LearnScreen({ term }: { term?: string }) {
   const shown = sections.reduce((n, s) => n + s.terms.length, 0);
 
   // Arriving from an ⓘ link (#/learn/roic): bring that word into view.
+  // #/learn/your-rules (from "All notes" at a decision): bring your notes into view once they've loaded.
+  // #/learn/your-words: your looked-up money words. A word link while already on Learn opens that word too.
   useEffect(() => {
-    if (!findTerm(term)) return;
-    const el = document.getElementById(`term-${term}`);
+    if (findTerm(term)) setOpen((prev) => (prev.has(term!) ? prev : new Set(prev).add(term!)));
+    const id = findTerm(term) ? `term-${term}` : term === 'your-rules' || term === 'your-words' ? term : null;
+    if (!id) return;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    requestAnimationFrame(() => el?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }));
+    let tries = 0;
+    const go = () => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+      else if (tries++ < 20) setTimeout(go, 100);
+    };
+    requestAnimationFrame(go);
   }, [term]);
 
   const toggle = (id: string) => setOpen((prev) => {
@@ -32,10 +45,22 @@ export function LearnScreen({ term }: { term?: string }) {
         <button className="icon-btn" onClick={goBack} aria-label="Back"><Icon name="back" /></button>
       </header>
       <div>
-        <div className="eyebrow">{ALL_TERMS.length} words, in plain language</div>
-        <h1 className="title-xl">Investing words</h1>
+        <div className="eyebrow">Plain language, no jargon</div>
+        <h1 className="title-xl">Learn</h1>
         <p className="muted" style={{ marginTop: 6 }}>
-          Everything the research talks about, explained without jargon. Tap a word to open it.
+          A short course on the 100-bagger way, practice on real research, and every investing word it uses.
+        </p>
+      </div>
+
+      <CourseCard />
+      <PracticeCard />
+      <YourRulesCard />
+      <WordsCard />
+
+      <div style={{ marginTop: 8 }}>
+        <h2 className="title-l">Investing words</h2>
+        <p className="muted" style={{ fontSize: 13, marginTop: 2 }}>
+          {ALL_TERMS.length} words, explained. Tap a word to open it.
         </p>
       </div>
 

@@ -1,21 +1,24 @@
 import { useState } from 'react';
 import type { Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
-import { href, navigate } from '../../app/router.ts';
+import { href, navigate, type ReportTab } from '../../app/router.ts';
 import { buildOverview } from '../../lib/overview.ts';
 import { Icon } from '../../ui/Icon.tsx';
-import { ScoreRing } from '../../ui/ScoreRing.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { useToast } from '../../ui/Toast.tsx';
+import { useSpotlight } from '../../ui/spotlight.ts';
+import { PlainWordsProvider } from '../../ui/PlainWords.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { DeepDivesTab } from './DeepDivesTab.tsx';
 import { NumbersTab } from './NumbersTab.tsx';
 import { ResearchTrust } from './ResearchTrust.tsx';
 import { RisksTab } from './RisksTab.tsx';
 import { StoryTab } from './StoryTab.tsx';
+import { FitButton } from './FitSheet.tsx';
+import { YourFile } from './YourFile.tsx';
 
-type Tab = 'story' | 'numbers' | 'risks' | 'dives';
+type Tab = ReportTab;
 
 export function CopyOverviewButton({ report, label = false }: { report: Report; label?: boolean }) {
   const toast = useToast();
@@ -32,14 +35,16 @@ export function CopyOverviewButton({ report, label = false }: { report: Report; 
     : <button className="icon-btn" onClick={copy} aria-label="Copy overview for another AI agent"><Icon name="copy" size={18} /></button>;
 }
 
-export function ReportScreen({ id }: { id: string }) {
+export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?: Tab; focus?: string[] }) {
   const { data: report, error } = useResource(`report:${id}`, () => api.report(id));
-  const [tab, setTab] = useState<Tab>('story');
+  const [tab, setTab] = useState<Tab>(initialTab ?? 'story');
+  useSpotlight(focus, !!report);
 
   if (error) return <main className="screen"><p className="muted">{error.message}</p></main>;
   if (!report) return <main className="screen"><div className="skeleton" style={{ height: 120 }} /><div className="skeleton" style={{ height: 320 }} /></main>;
 
   return (
+    <PlainWordsProvider reportId={report.id} ticker={report.ticker}>
     <main className="screen">
       <header className="spread">
         <button className="icon-btn" onClick={() => history.length > 1 ? history.back() : navigate({ name: 'today' })} aria-label="Back"><Icon name="back" /></button>
@@ -52,7 +57,7 @@ export function ReportScreen({ id }: { id: string }) {
           <h1 className="title-xl">{report.ticker}</h1>
           <p className="muted">{report.name}</p>
         </div>
-        <ScoreRing score={report.fitScore} />
+        <FitButton report={report} startOpen={!!focus?.includes('fit')} />
       </section>
       <WhatTheyDo text={report.whatTheyDo} />
       <p style={{ fontSize: 17, fontWeight: 500 }}>{report.oneLiner}</p>
@@ -70,7 +75,9 @@ export function ReportScreen({ id }: { id: string }) {
       {tab === 'risks' && <RisksTab report={report} />}
       {tab === 'dives' && <DeepDivesTab report={report} />}
 
-      <section className="card" id="your-call">
+      <YourFile report={report} />
+
+      <section className="card" id="your-call" data-spot="call">
         <h3 className="title-m" style={{ marginBottom: 12 }}>Your call</h3>
         <DecisionBar report={report} />
         <a className="btn ghost block" style={{ marginTop: 10 }} href={href({ name: 'compare', a: report.id })}>
@@ -79,5 +86,6 @@ export function ReportScreen({ id }: { id: string }) {
       </section>
       <p className="faint" style={{ fontSize: 12 }}>Research written by Claude to help you think — not financial advice. Small companies can lose most of their value.</p>
     </main>
+    </PlainWordsProvider>
   );
 }

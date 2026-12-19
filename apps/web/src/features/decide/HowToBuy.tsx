@@ -3,6 +3,7 @@ import type { Report } from '@hb/shared';
 import { href } from '../../app/router.ts';
 import { buySteps, listingFor, spreadExample } from '../../lib/howToBuy.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { useMoneyPlan } from '../plan/planStore.ts';
 
 const BID = 9.8;
 const ASK = 10.2;
@@ -14,7 +15,8 @@ const ASK = 10.2;
  */
 export function HowToBuy({ report }: { report: Report }) {
   const listing = useMemo(() => listingFor(report.exchange), [report.exchange]);
-  const steps = useMemo(() => buySteps(report), [report]);
+  const plan = useMoneyPlan();
+  const steps = useMemo(() => buySteps(report, plan), [report, plan]);
   const spread = spreadExample(BID, ASK);
 
   return (

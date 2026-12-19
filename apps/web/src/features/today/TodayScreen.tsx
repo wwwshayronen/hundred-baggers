@@ -3,14 +3,15 @@ import { api, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { formatValue } from '../../lib/format.ts';
 import { biggestRisk, priceCaption, quickRead, quickReadHeadline } from '../../lib/todayGlance.ts';
-import { changeWords } from '../../lib/deepDives.ts';
 import { Icon } from '../../ui/Icon.tsx';
-import { ScoreRing } from '../../ui/ScoreRing.tsx';
+import { FitButton } from '../report/FitSheet.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { CopyOverviewButton } from '../report/ReportScreen.tsx';
-import { Paragraphs } from '../report/StoryTab.tsx';
 import { NotifyPrompt } from './NotifyPrompt.tsx';
+import { DeepDiveCard } from './DeepDiveCard.tsx';
+import { ForYou } from './ForYou.tsx';
+import { SinceVisit, useSinceVisit } from './SinceVisit.tsx';
 
 const KEY_STATS: MetricKey[] = ['marketCap', 'revenueGrowth', 'roic'];
 
@@ -85,7 +86,8 @@ function QuickRead({ report }: { report: Report }) {
 export function TodayScreen() {
   const { data, loading } = useResource('today', api.today);
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
-
+  // Kept here so For you can leave out what "Since your last visit" already lists.
+  const since = useSinceVisit(data?.report?.id);
 
   if (loading) return <main className="screen"><div className="skeleton" style={{ height: 60 }} /><div className="skeleton" style={{ height: 420 }} /></main>;
 
@@ -103,6 +105,8 @@ export function TodayScreen() {
         {report && <CopyOverviewButton report={report} />}
       </header>
 
+      <SinceVisit state={since} />
+
       {!report && (
         <section className="card hero stack" style={{ alignItems: 'flex-start' }}>
           <Icon name="sparkle" size={28} />
@@ -113,6 +117,8 @@ export function TodayScreen() {
 
       {report && (
         <>
+          {/* The card is one link to the research; the fit ring sits on top of it as its own button (no button inside a link). */}
+          <div className="pick-wrap">
           <a href={href({ name: 'report', id: report.id })} className="card hero rise" style={{ display: 'block' }}>
             <div className="row" style={{ gap: 14, alignItems: 'flex-start' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -124,7 +130,7 @@ export function TodayScreen() {
                   </div>
                 </div>
               </div>
-              <ScoreRing score={report.fitScore} />
+              <span className="pick-fit-space" aria-hidden="true" />
             </div>
             {report.whatTheyDo && <div style={{ marginTop: 14 }}><WhatTheyDo text={report.whatTheyDo} /></div>}
             <p style={{ fontSize: 17, fontWeight: 500, margin: '14px 0 6px' }}>{report.oneLiner}</p>
@@ -147,6 +153,8 @@ export function TodayScreen() {
               <span className="row" style={{ gap: 4, color: 'var(--accent)', fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap' }}>Full research <Icon name="chevron" size={16} /></span>
             </div>
           </a>
+          <FitButton report={report} className="pick-fit rise" />
+          </div>
 
 
           <section className="card rise">
@@ -157,28 +165,17 @@ export function TodayScreen() {
         </>
       )}
 
-      {dives.map((d) => {
-        const last = d.chapters[d.chapters.length - 1]!;
-        const fresh = d.chapters.length > 1;
-        return (
-          <section key={d.id} className="card rise">
-            <div className="spread" style={{ marginBottom: 6 }}>
-              <span className="eyebrow" style={{ color: 'var(--accent)' }}>{fresh ? `Deep dive · day ${last.day}` : 'Researching'} · {d.ticker}</span>
-              <span className="row" style={{ gap: 6 }}>
-                {fresh && last.scoreChange !== 0 && <span className={`chip ${last.scoreChange > 0 ? 'good' : 'bad'}`}>{changeWords(last.scoreChange).text}</span>}
-                <span className="num muted" style={{ fontSize: 13 }}>fit {d.fitScore.toFixed(1)}</span>
-              </span>
-            </div>
-            <h2 className="title-m" style={{ marginBottom: 8 }}>{fresh ? last.title : `Claude is digging deeper into ${d.name}`}</h2>
-            {fresh
-              ? <Paragraphs text={last.body.split(/\n\s*\n/).slice(0, 2).join('\n\n')} />
-              : <p className="body">The next chapter arrives with tomorrow’s 9:00 research.</p>}
-            <a href={href({ name: 'report', id: d.id })} className="btn small" style={{ marginTop: 12 }}>Open {d.ticker}</a>
-          </section>
-        );
-      })}
+      {dives.map((d) => <DeepDiveCard key={d.id} report={d} />)}
+
+      <ForYou report={report} owned={data?.portfolioCount ?? 0} listedAbove={since.listed} />
 
       <NotifyPrompt compact />
+
+      <a className="sell-link today-tip" href={href({ name: 'tip' })}>
+        <span className="tip-entry-icon" aria-hidden="true"><Icon name="question" size={18} /></span>
+        <span style={{ flex: 1, minWidth: 0 }}><b>Heard about a stock somewhere else?</b><span className="faint">Check the tip before you trust it · 1 min</span></span>
+        <Icon name="chevron" size={16} />
+      </a>
     </main>
   );
 }

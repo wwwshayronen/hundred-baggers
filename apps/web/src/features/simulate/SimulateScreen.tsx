@@ -6,8 +6,13 @@ import { DEFAULT_INPUTS, isOrdered, runSimulation, sortScenarios, tryUpdateScena
 import { useToast } from '../../ui/Toast.tsx';
 import { storage } from '../../lib/storage.ts';
 import { Segmented } from '../../ui/Segmented.tsx';
+import { useSpotlight } from '../../ui/spotlight.ts';
 import { BumpyRoad } from './BumpyRoad.tsx';
 import { ScenarioEditor } from './ScenarioEditor.tsx';
+import { href } from '../../app/router.ts';
+import { Icon } from '../../ui/Icon.tsx';
+import { simFromPlan, simMatchesPlan } from '../../lib/moneyPlan.ts';
+import { useMoneyPlan } from '../plan/planStore.ts';
 
 const COLORS: Record<ScenarioId, string> = { worst: 'var(--bad)', mediocre: 'var(--ok)', best: 'var(--good)' };
 
@@ -26,9 +31,13 @@ function Slider({ id, label, value, min, max, step, format, onChange }: {
   );
 }
 
-export function SimulateScreen() {
+export function SimulateScreen({ focus }: { focus?: string[] } = {}) {
+  useSpotlight(focus);
+  const plan = useMoneyPlan();
   const [inputs, setInputs] = useState<SimInputs>(() => {
-    const saved = storage.get('hb.sim', DEFAULT_INPUTS);
+    const saved = storage.get<SimInputs | null>('hb.sim', null);
+    // First visit with a money plan: start from your own numbers instead of made-up ones.
+    if (!saved) return plan ? { ...DEFAULT_INPUTS, ...simFromPlan(plan) } : DEFAULT_INPUTS;
     return isOrdered(saved.scenarios) ? saved : sortScenarios(saved);
   });
   const toast = useToast();
@@ -105,12 +114,31 @@ export function SimulateScreen() {
 
       <section className="card stack" style={{ gap: 16 }}>
         <h2 className="title-m">Your money</h2>
+        {plan && simMatchesPlan(inputs, plan) && (
+          <div className="sim-plan">
+            <span className="chip good"><Icon name="check" size={14} strokeWidth={2.6} /> From your money plan</span>
+            <a className="prebuy-link" style={{ margin: 0 }} href={href({ name: 'plan' })}>Edit plan</a>
+          </div>
+        )}
+        {plan && !simMatchesPlan(inputs, plan) && (
+          <div className="sim-plan">
+            <span className="muted">Your plan: <b className="num" style={{ color: 'var(--text)' }}>{money(plan.total, { compact: false })}{plan.monthly ? ` + ${money(plan.monthly, { compact: false })}/mo` : ''}</b></span>
+            <button className="btn ghost small" onClick={() => set(simFromPlan(plan))}>Use my plan</button>
+          </div>
+        )}
+        {!plan && (
+          <a className="plan-line" style={{ marginTop: 0 }} href={href({ name: 'plan' })}>
+            <Icon name="shield" size={20} />
+            <span style={{ flex: 1, minWidth: 0 }}><b>Use your own numbers</b><span className="faint">Make your money plan — how much for your 10 · 2 min</span></span>
+            <Icon name="chevron" size={16} />
+          </a>
+        )}
         <div className="field">
           <label htmlFor="start">Starting amount ($)</label>
           <input id="start" className="input num" type="number" inputMode="numeric" min={0} step={1000} value={inputs.start}
             onChange={(e) => set({ start: Math.max(0, Number(e.target.value) || 0) })} />
         </div>
-        <Slider id="monthly" label="Added every month" value={inputs.monthly} min={0} max={5000} step={50} format={(v) => money(v)} onChange={(monthly) => set({ monthly })} />
+        <Slider id="monthly" label="Added every month" value={inputs.monthly} min={0} max={Math.max(5000, Math.ceil(inputs.monthly / 50) * 50)} step={50} format={(v) => money(v)} onChange={(monthly) => set({ monthly })} />
         <Slider id="bench" label="Index fund comparison" value={inputs.benchmarkPct} min={0} max={15} step={0.5} format={(v) => `${v}% / yr`} onChange={(benchmarkPct) => set({ benchmarkPct })} />
       </section>
 

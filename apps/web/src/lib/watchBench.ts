@@ -1,4 +1,5 @@
 import type { ReportSummary } from '../api/types.ts';
+import { soldShort } from './sellCheck.ts';
 
 /**
  * "Your watchlist" on My 10 — the stocks you liked but didn't buy, shown where you'd
@@ -37,7 +38,10 @@ export function benchItems(list: ReportSummary[], now = Date.now()): BenchItem[]
       const from = new Date(report.decidedAt ?? report.createdAt).getTime();
       const days = Number.isNaN(from) ? 0 : Math.max(0, Math.floor((now - from) / DAY));
       const d = durationWords(days);
-      return { report, days, since: days < 1 ? 'Watching since today' : `Watching for ${d}`, secondLook: days >= SECOND_LOOK_DAYS };
+      const since = report.sold
+        ? `${soldShort(report.sold)} · ${days < 1 ? 'today' : `${d} ago`}`
+        : days < 1 ? 'Watching since today' : `Watching for ${d}`;
+      return { report, days, since, secondLook: days >= SECOND_LOOK_DAYS };
     })
     .sort((a, b) => b.report.fitScore - a.report.fitScore || a.days - b.days);
 }

@@ -8,6 +8,7 @@ import { gradeLabel } from '../../lib/format.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { ComparePicker } from './ComparePicker.tsx';
+import { FitCompare } from './FitCompare.tsx';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'history' }));
 
@@ -102,6 +103,8 @@ function Comparison({ A, B, head, picker }: { A: Report; B: Report; head: ReactN
           100-bagger checklist: {A.ticker} gets a clear “yes” on {c.checks.a.pass} of {c.checks.a.total}, {B.ticker} on {c.checks.b.pass} of {c.checks.b.total}.
         </p>
       </section>
+
+      <FitCompare A={A} B={B} />
 
       {c.groups.map((g) => (
         <section key={g.id} className="card" style={{ paddingTop: 14, paddingBottom: 6 }}>

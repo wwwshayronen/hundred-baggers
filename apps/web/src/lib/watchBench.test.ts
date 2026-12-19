@@ -27,6 +27,11 @@ describe('watch bench', () => {
     expect(fresh.since).toBe('Watching since today');
   });
 
+  it('says when a watched stock is one you sold', () => {
+    const [sold] = benchItems([r('a', 5, 'watchlist', { decidedAt: ago(26), sold: { at: ago(26), addedAt: ago(178), reason: 'story-broke' } })], NOW);
+    expect(sold.since).toBe('Sold after 4 months · 4 weeks ago');
+  });
+
   it('nudges a second look from 60 days', () => {
     expect(benchItems([r('a', 5, 'watchlist', { decidedAt: ago(59) })], NOW)[0].secondLook).toBe(false);
     expect(benchItems([r('a', 5, 'watchlist', { decidedAt: ago(60) })], NOW)[0].secondLook).toBe(true);

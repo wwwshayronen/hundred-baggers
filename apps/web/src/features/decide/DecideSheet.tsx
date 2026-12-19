@@ -4,6 +4,8 @@ import { api, invalidate, useResource } from '../../api/index.ts';
 import { ThesisField } from './ThesisField.tsx';
 import { PreBuyCheck } from './PreBuyCheck.tsx';
 import { HowToBuy } from './HowToBuy.tsx';
+import { AddPlanLine } from '../plan/PlanNotes.tsx';
+import { FutureNotes } from '../lookback/FutureNotes.tsx';
 import type { PreBuyId } from '../../lib/preBuy.ts';
 import { navigate } from '../../app/router.ts';
 import { Icon } from '../../ui/Icon.tsx';
@@ -82,9 +84,13 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
 
         <PreBuyCheck report={report} ticked={ticked} onToggle={toggle} />
 
+        <FutureNotes moment="buy" about={report.id} ticker={report.ticker} />
+
         <ThesisField id="why-note" label="Why I’m buying (you’ll thank yourself in 5 years)" report={report} value={note} onChange={setNote} />
 
         <HowToBuy report={report} />
+
+        <AddPlanLine ticker={report.ticker} owned={holdings.length} replacing={effectiveMode === 'replace' ? targetHolding?.ticker ?? null : null} />
 
         <button className="btn primary block" onClick={confirm} disabled={busy}>
           <Icon name={effectiveMode === 'replace' ? 'swap' : 'plus'} />
