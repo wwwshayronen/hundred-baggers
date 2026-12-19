@@ -290,3 +290,56 @@ export function fitAverage(scores: readonly (number | null)[]): FitAverage | nul
 export function fitBandCounts(scores: readonly number[]): { band: FitBand; n: number }[] {
   return FIT_BANDS.map((band) => ({ band, n: scores.filter((x) => fitBand(round1(x)) === band).length }));
 }
+
+// ── What would change it ───────────────────────────────────────────────────────────────────────────────────────
+
+export interface FitChange {
+  key: string;
+  /** The research's own words (a "must go right" or "sell signal" line), or a checklist line still to prove. */
+  text: string;
+  /** A second line for a checklist line still to prove: the research's note. The lists' rows need none. */
+  from?: string;
+  tab: 'story' | 'risks';
+  focus: string;
+}
+
+export interface FitChanges {
+  up: FitChange[];
+  down: FitChange[];
+}
+
+/** How many unproven checklist lines "could go up if" lists before the research's own list. */
+const UNPROVEN_MAX = 2;
+
+/**
+ * What would move the score, from the research itself — never a forecast. Up: checklist lines that are still
+ * not proven (proof would lift it; not the price line, which turns on the price), then the "must go right" list. Down: the research's sell signals (the
+ * "rethink if" list). Empty lines are dropped; nothing is invented when the research has no list.
+ */
+/** Where a side's lines come from, said once under its heading. */
+export function changeSource(items: readonly FitChange[], dir: 'up' | 'down'): string {
+  if (dir === 'down') return 'From the research’s sell signals';
+  const checks = items.some((c) => c.tab === 'story');
+  const must = items.some((c) => c.tab === 'risks');
+  return checks && must ? 'From the checklist and the research’s “What must go right”'
+    : checks ? 'From the checklist' : 'From the research’s “What must go right”';
+}
+
+export function fitChanges(report: Pick<Report, 'checklist' | 'mustGoRight' | 'killSwitches'>): FitChanges {
+  // Keep each line's own index: the Risks tab marks its lines by position (must-2 is the third line, blank or not).
+  const lines = (xs: readonly string[] | undefined) => (xs ?? []).map((t, i) => ({ t: t.trim(), i })).filter((x) => x.t);
+  // "Reasonable price" turns on the price, not on proof — it isn't something a deep dive can settle.
+  const unproven = report.checklist.filter((c) => c.status === 'unclear' && c.key !== 'valuation').slice(0, UNPROVEN_MAX).map((c): FitChange => ({
+    key: `check-${c.key}`,
+    text: `Claude finds proof for “${c.label}”`,
+    from: c.note.trim() ? `Not proven yet: ${c.note.trim()}` : 'Not proven yet in the checklist',
+    tab: 'story', focus: `check-${c.key}`,
+  }));
+  const must = lines(report.mustGoRight).map(({ t, i }): FitChange => ({
+    key: `must-${i}`, text: t, tab: 'risks', focus: `must-${i}`,
+  }));
+  const down = lines(report.killSwitches).map(({ t, i }): FitChange => ({
+    key: `kill-${i}`, text: t, tab: 'risks', focus: `kill-${i}`,
+  }));
+  return { up: [...unproven, ...must], down };
+}

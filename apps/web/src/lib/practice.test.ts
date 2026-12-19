@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Report } from '@hb/shared';
 import { demoReport, demoTide } from '../api/demoData.ts';
-import { buildRound, checkQuestions, cleanPractice, emptyPractice, isAbout, LEAD_QUESTIONS, leadQuestions, mergePractice, offerTodayPractice, questionsOn, samePractice, MIN_LEAD, type PracticeProgress, engineQuestions, gradeQuestions, gradeRule, MIN_ROUND, pairQuestions, readPractice, recordRound, resetPracticeCache, riskQuestions, rightAnswerLine, roundVerdict, yourAnswerLine, practiceKey, ROUND_SIZE, seeded, skillName, weakness, weakSkills } from './practice.ts';
+import { FIT_MEANING, fitQuestions, kindsByRecency, buildRound, checkQuestions, cleanPractice, emptyPractice, isAbout, LEAD_QUESTIONS, leadQuestions, mergePractice, offerTodayPractice, questionsOn, samePractice, MIN_LEAD, type PracticeProgress, engineQuestions, gradeQuestions, gradeRule, MIN_ROUND, pairQuestions, readPractice, recordRound, resetPracticeCache, riskQuestions, rightAnswerLine, roundVerdict, yourAnswerLine, practiceKey, ROUND_SIZE, seeded, skillName, weakness, weakSkills } from './practice.ts';
 
 const mem = new Map<string, string>();
 (globalThis as { localStorage?: unknown }).localStorage = {
@@ -148,6 +148,50 @@ describe('leaning on your misses', () => {
       // a different question on the same skill whenever one exists
       expect(others.every((f) => f.id !== q.id) || q.kind === 'risk').toBe(true);
     }
+  });
+});
+
+describe('reading the 100× fit', () => {
+  it('asks what the number means — a profile match, never a forecast or a safety rating', () => {
+    const [q] = fitQuestions(nwnd, seeded(3));
+    expect(q!.id).toBe(`fit:${nwnd.id}:meaning`);
+    expect(q!.skill).toBe('fit');
+    expect(q!.prompt).toContain(nwnd.fitScore.toFixed(1));
+    expect(right(q!).map((o) => o.text)).toEqual([FIT_MEANING.right]);
+    expect(q!.options).toHaveLength(3);
+    expect(q!.rule).toMatch(/not a forecast/);
+    expect(q!.see).toMatchObject({ reportId: nwnd.id, focus: ['fit'] });
+    expect(q!.answerLine).not.toMatch(/\b(buy|sell)\b/i);
+  });
+
+  it('asks which line holds it back: a fail before a line not proven yet, among two that pass', () => {
+    const hold = fitQuestions(tide, seeded(5)).find((q) => q.id.includes(':hold:'))!;
+    expect(hold.id).toBe(`fit:${tide.id}:hold:ownerOperator`); // fails; runway and valuation are only unclear
+    expect(hold.options).toHaveLength(3);
+    expect(right(hold)[0]!.sub).toBe('Founder retired; managers own 9%.');
+    expect(hold.options.filter((o) => !o.correct).every((o) => tide.checklist.find((c) => c.label === o.text)?.status === 'pass')).toBe(true);
+    expect(hold.see).toMatchObject({ tab: 'story', focus: ['check-ownerOperator'] });
+    expect(yourAnswerLine(hold, hold.options.findIndex((o) => !o.correct))).toBe('You picked a line that lifts it');
+    // NWND fails nothing: its hold is a line not proven yet (moat or valuation).
+    const n = fitQuestions(nwnd, seeded(5)).find((q) => q.id.includes(':hold:'))!;
+    expect(['moat', 'valuation'].some((k) => n.id.endsWith(k))).toBe(true);
+  });
+
+  it('skips the hold question when nothing holds it back', () => {
+    const all = structuredClone(nwnd);
+    all.checklist = all.checklist.map((c) => ({ ...c, status: 'pass' as const }));
+    expect(fitQuestions(all).map((q) => q.id)).toEqual([`fit:${nwnd.id}:meaning`]);
+  });
+
+  it('rounds bring back the kind you haven’t met lately', () => {
+    expect(kindsByRecency(['grade', 'pair', 'check', 'risk', 'engines', 'fit'], [])).toEqual(['grade', 'pair', 'check', 'risk', 'engines', 'fit']);
+    expect(kindsByRecency(['grade', 'pair', 'check', 'risk', 'engines', 'fit'], ['grade:a:roic', 'pair:a+b:roic', 'check:a:moat', 'risk:a:0', 'compound:a']))
+      .toEqual(['fit', 'grade', 'pair', 'check', 'risk', 'engines']);
+    const first = buildRound([nwnd, tide], { rng: seeded(2) });
+    expect(first.some((q) => q.kind === 'fit')).toBe(false);
+    const next = buildRound([nwnd, tide], { rng: seeded(2), recent: first.map((q) => q.id) });
+    expect(next.some((q) => q.kind === 'fit')).toBe(true);
+    expect(skillName('fit')).toBe('reading the 100× fit');
   });
 });
 

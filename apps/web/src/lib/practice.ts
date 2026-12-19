@@ -2,21 +2,22 @@ import { METRIC_META, type Grade, type Metric, type MetricKey, type Report } fro
 import { gradeMetric } from '@hb/shared/grading';
 import { useSyncExternalStore } from 'react';
 import { BENCHMARKS } from './benchmark.ts';
+import { fitBand, fitDrivers } from './fitExplain.ts';
 import { times } from './twinEngines.ts';
 import { formatValue, gradeLabel } from './format.ts';
 import { storage } from './storage.ts';
 
 /*
  * "Practice with real research": short rounds of questions built from the reports Claude wrote for you.
- * Five kinds — is this number strong (grade), which of two looks better for a 100-bagger (pair), which line is a
- * reason it could fail (risk), does it pass a checklist line (check), and the two engines (engines: how growth
- * compounds, and whether the price investors pay helps or hurts). Rounds lean toward the skills you miss most.
+ * Six kinds — is this number strong (grade), which of two looks better for a 100-bagger (pair), which line is a
+ * reason it could fail (risk), does it pass a checklist line (check), the two engines (engines: how growth
+ * compounds, and whether the price investors pay helps or hurts), and reading the 100× fit score (fit). Rounds lean toward the skills you miss most.
  * Pure question building + a small progress store.
  */
 
-export type PracticeKind = 'grade' | 'pair' | 'risk' | 'check' | 'engines';
+export type PracticeKind = 'grade' | 'pair' | 'risk' | 'check' | 'engines' | 'fit';
 /** What a question trains: a metric key, "risk", or one of the two-engine ideas. */
-export type PracticeSkill = MetricKey | 'risk' | 'compound' | 'engine2';
+export type PracticeSkill = MetricKey | 'risk' | 'compound' | 'engine2' | 'fit';
 
 export interface PracticeOption {
   text: string;
@@ -48,6 +49,8 @@ export interface PracticeQuestion {
   see: PracticeSee;
   /** Investing-words entry to read more. */
   term?: string;
+  /** "Not quite — <this>." when the right answer doesn't read well inside a sentence on its own. */
+  answerLine?: string;
 }
 
 export const ROUND_SIZE = 5;
@@ -173,6 +176,65 @@ export function riskQuestions(r: Report, rng: () => number = Math.random): Pract
     see: { reportId: r.id, ticker: r.ticker, tab: 'risks' },
     term: 'thesis',
   }];
+}
+
+/** The right answer to "what does the 100× fit tell you?" — and the two readings beginners fall for. */
+export const FIT_MEANING = {
+  right: 'How closely it looks like the biggest winners did before they grew',
+  wrong: ['How much Claude expects the price to rise', 'How safe it is to buy now'],
+} as const;
+
+/**
+ * Reading the 100× fit score:
+ * - meaning: "TIDE's fit is 7.8 — what does that tell you?" (a profile match, not a forecast or a safety rating);
+ * - hold: "which of these holds TIDE's fit back?" — one line that fails or isn't proven yet, among two that pass,
+ *   each shown with the research's own words.
+ */
+export function fitQuestions(r: Report, rng: () => number = Math.random): PracticeQuestion[] {
+  if (!Number.isFinite(r.fitScore)) return [];
+  const score = (Math.round(r.fitScore * 10) / 10).toFixed(1);
+  const band = fitBand(r.fitScore);
+  const out: PracticeQuestion[] = [{
+    id: `fit:${r.id}:meaning`,
+    kind: 'fit',
+    skill: 'fit',
+    eyebrow: `${r.ticker} · Reading the 100× fit`,
+    prompt: `${r.ticker}’s 100× fit is ${score} out of 10. What does that number tell you?`,
+    options: shuffle([
+      { text: FIT_MEANING.right, correct: true },
+      ...FIT_MEANING.wrong.map((text) => ({ text, correct: false })),
+    ], rng),
+    rule: 'The 100× fit is Claude’s judgement of how much of the 100-bagger profile is there: small, growing, earning a lot on its money, run by owners, at a sensible price. It’s not a forecast or a price target, and a high score is not a reason to buy on its own.',
+    detail: `${score} is ${band.label.toLowerCase()}. ${band.line}`,
+    recap: `${r.ticker}’s ${score}: how closely it fits the profile — not a forecast`,
+    see: { reportId: r.id, ticker: r.ticker, tab: 'story', focus: ['fit'] },
+    term: 'fit-score',
+    answerLine: 'it says how closely it fits the profile, not where the price goes',
+  }];
+
+  // Checklist lines only: their notes are short and in plain words. A clear fail first, else one not proven yet.
+  const d = fitDrivers(r);
+  const lifts = d.lifts.filter((x) => x.kind === 'check' && x.detail.trim());
+  const holds = d.holds.filter((x) => x.kind === 'check' && x.detail.trim());
+  const hold = holds.find((x) => x.tone === 'bad') ?? holds[0];
+  if (hold && lifts.length >= 2) {
+    const two = shuffle(lifts, rng).slice(0, 2);
+    out.push({
+      id: `fit:${r.id}:hold:${hold.key}`,
+      kind: 'fit',
+      skill: 'fit',
+      eyebrow: `${r.ticker} · Reading the 100× fit`,
+      prompt: `${r.ticker}’s 100× fit is ${score}. Going by the research’s notes, which of these holds it back?`,
+      options: shuffle([hold, ...two].map((x) => ({ text: x.label, sub: x.detail.trim(), correct: x === hold })), rng),
+      rule: 'The score rests on the checklist and the numbers: lines that pass lift it, ones that fail or aren’t proven yet hold it back. Tap the ring on any report to see both lists.',
+      detail: `“${hold.label}”: ${hold.status.toLowerCase()} — ${hold.detail.trim()}`,
+      recap: `What holds ${r.ticker} back: “${hold.label}” (${hold.status.toLowerCase()})`,
+      see: { reportId: r.id, ticker: r.ticker, tab: hold.tab, focus: [hold.focus] },
+      term: 'fit-score',
+      answerLine: `it’s “${hold.label}” — ${hold.status.toLowerCase()}`,
+    });
+  }
+  return out;
 }
 
 /** Checklist lines a single number decides — the same "Strong" line as the number's own rule. */
@@ -303,6 +365,7 @@ export function skillName(skill: string): string {
   if (skill === 'risk') return 'spotting the risks';
   if (skill === 'compound') return 'how growth compounds';
   if (skill === 'engine2') return 'the price investors pay';
+  if (skill === 'fit') return 'reading the 100× fit';
   const m = (METRIC_META as Record<string, { label: string } | undefined>)[skill];
   return m ? m.label.replace(/ \/ yr$/, '').toLowerCase() : skill;
 }
@@ -385,6 +448,7 @@ export function buildRound(reports: Report[], opts: RoundOptions = {}): Practice
     check: order(pool.flatMap(checkQuestions)),
     risk: order(pool.flatMap((r) => riskQuestions(r, rng))),
     engines: order(pool.flatMap(engineQuestions)),
+    fit: order(pool.flatMap((r) => fitQuestions(r, rng))),
   };
 
   const out: PracticeQuestion[] = [];
@@ -432,13 +496,28 @@ export function buildRound(reports: Report[], opts: RoundOptions = {}): Practice
     if (best) add(best.kind, best.k);
   }
 
-  // A mix: grade, pair, check, risk, engines — then whatever is left, numbers first.
-  const plan: PracticeKind[] = ['grade', 'pair', 'check', 'risk', 'engines'];
+  // A mix: grade, pair, check, risk, engines, fit — kinds you haven't met lately first (a round has 5 slots for 6
+  // kinds, so the one left out comes round next time) — then whatever is left, numbers first.
+  const plan = kindsByRecency(['grade', 'pair', 'check', 'risk', 'engines', 'fit'], recent);
   for (const kind of plan) if (out.length < size && !out.some((x) => x.kind === kind)) take(kind);
-  for (const kind of ['grade', 'pair', 'engines', 'check', 'risk'] as PracticeKind[]) while (out.length < size && take(kind)) { /* fill */ }
+  for (const kind of ['grade', 'pair', 'engines', 'check', 'risk', 'fit'] as PracticeKind[]) while (out.length < size && take(kind)) { /* fill */ }
   if (focus.length) return out;
   const head = out.slice(0, opening);
   return [...head, ...spreadKinds(out.slice(opening), head[head.length - 1]?.kind)];
+}
+
+/** A question's kind from its id ("grade:…", "compound:…" is an engines question). */
+function kindOfId(id: string): PracticeKind | undefined {
+  const head = id.slice(0, id.indexOf(':'));
+  if (head === 'compound' || head === 'engine2') return 'engines';
+  return (['grade', 'pair', 'risk', 'check', 'fit'] as const).find((k) => k === head);
+}
+
+/** Kinds not asked lately first (never asked → first), keeping the given order among equals. */
+export function kindsByRecency(kinds: PracticeKind[], recent: readonly string[]): PracticeKind[] {
+  const last = new Map<PracticeKind, number>();
+  recent.forEach((id, i) => { const k = kindOfId(id); if (k) last.set(k, i); });
+  return kinds.map((k, n) => ({ k, n, at: last.get(k) ?? -1 })).sort((a, b) => a.at - b.at || a.n - b.n).map((x) => x.k);
 }
 
 /** Keep two questions of the same kind apart where possible (the plan already alternates; fills may not). */
@@ -470,6 +549,7 @@ export function yourAnswerLine(q: PracticeQuestion, picked: number | null): stri
   if (!o || o.correct) return undefined;
   if (q.kind === 'risk') return 'You picked a reason it could win';
   if (q.kind === 'pair') return `You picked ${o.text}`;
+  if (q.kind === 'fit') return q.id.includes(':hold:') ? 'You picked a line that lifts it' : `You picked “${o.text}”`;
   return `You said ${o.text.replace(/^About /, 'about ')}`;
 }
 

@@ -187,7 +187,7 @@ function Round({ questions, onAgain, focus, lead }: { questions: PracticeQuestio
         <div aria-live="polite" className="stack" style={{ gap: 12 }}>
           {picked !== null && (
             <div className={`lesson-feedback ${right ? 'good' : 'bad'}`}>
-              <b>{right ? 'Right.' : `Not quite — ${rightAnswerLine(answer.text)}.`}</b>{' '}
+              <b>{right ? 'Right.' : `Not quite — ${q.answerLine ?? rightAnswerLine(answer.text)}.`}</b>{' '}
               {q.kind === 'grade' ? q.detail ?? '' : q.rule}
               {q.kind !== 'grade' && q.detail && <span className="practice-detail">{q.kind === 'check' ? `The research: ${q.detail}` : q.detail}</span>}
             </div>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Chapter, ChecklistItem, Section } from '@hb/shared';
-import { FIT_BANDS, fitAverage, fitBand, fitBandCounts, fitDiff, fitDrivers, fitLabel, fitMove, fitPct, fitRank } from './fitExplain.ts';
+import { FIT_BANDS, fitAverage, fitBand, changeSource, fitBandCounts, fitChanges, fitDiff, fitDrivers, fitLabel, fitMove, fitPct, fitRank } from './fitExplain.ts';
 
 const check = (key: string, status: ChecklistItem['status'], label = key): ChecklistItem => ({ key, label, status, note: `${key} note` });
 const section = (id: Section['id'], grade: Section['grade']): Section => ({ id, title: `${id}?`, verdict: `${id} verdict`, grade, metrics: [] });
@@ -164,5 +164,36 @@ describe('fitBandCounts', () => {
   it('counts companies per band, highest band first, at one decimal', () => {
     expect(fitBandCounts([8.4, 7.96, 7.1, 5.6, 4.2, 6.95]).map((x) => `${x.band.short}:${x.n}`))
       .toEqual(['Rare fit:2', 'Good fit:2', 'Partial fit:1', 'Weak fit:1']);
+  });
+});
+
+describe('fitChanges', () => {
+  const report = {
+    checklist: [check('runway', 'unclear', 'Long runway to grow'), check('valuation', 'unclear', 'Reasonable price'), check('moat', 'unclear', 'Hard to copy'), check('smallCap', 'pass'), check('coffeeCan', 'unclear', 'Hold 10 years')],
+    mustGoRight: ['Keep growing 25%+', '  ', 'Founders stay in charge'],
+    killSwitches: ['Founders sell large stakes', 'Growth drops below 15%'],
+  };
+  const c = fitChanges(report);
+
+  it('up: lines still to prove (not the price line, at most 2), then the research’s must-go-right list', () => {
+    expect(c.up.map((x) => x.key)).toEqual(['check-runway', 'check-moat', 'must-0', 'must-2']);
+    expect(c.up[0]).toMatchObject({ text: 'Claude finds proof for “Long runway to grow”', tab: 'story', focus: 'check-runway', from: 'Not proven yet: runway note' });
+    expect(c.up[2]).toMatchObject({ text: 'Keep growing 25%+', tab: 'risks', focus: 'must-0' });
+  });
+  it('down: the sell signals in the research’s own words, each pointing at its line', () => {
+    expect(c.down.map((x) => [x.text, x.focus])).toEqual([['Founders sell large stakes', 'kill-0'], ['Growth drops below 15%', 'kill-1']]);
+  });
+  it('says where each side comes from once, under its heading', () => {
+    expect(c.up[2]!.from).toBeUndefined();
+    expect(changeSource(c.up, 'up')).toBe('From the checklist and the research’s “What must go right”');
+    expect(changeSource(c.up.slice(2), 'up')).toBe('From the research’s “What must go right”');
+    expect(changeSource(c.up.slice(0, 2), 'up')).toBe('From the checklist');
+    expect(changeSource(c.down, 'down')).toBe('From the research’s sell signals');
+  });
+  it('invents nothing when the research has no lists', () => {
+    expect(fitChanges({ checklist: [check('smallCap', 'pass')], mustGoRight: [], killSwitches: [] })).toEqual({ up: [], down: [] });
+  });
+  it('never reads as advice or a forecast', () => {
+    for (const x of [...c.up, ...c.down]) expect(`${x.text} ${x.from ?? ''}`).not.toMatch(/\b(buy|will rise|price target|guarantee)\b/i);
   });
 });

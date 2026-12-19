@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
-import { FIT_BANDS, fitBand, fitDrivers, fitLabel, fitMove, fitPct, fitRank, type FitDriver } from '../../lib/fitExplain.ts';
+import { FIT_BANDS, changeSource, fitBand, fitChanges, fitDrivers, fitLabel, fitMove, fitPct, fitRank, type FitChange, type FitDriver } from '../../lib/fitExplain.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { ScoreRing } from '../../ui/ScoreRing.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -60,6 +60,39 @@ function DriverList({ title, items, reportId, tone, empty }: { title: string; it
   );
 }
 
+/** One side of "What would change it": the research's own lines, each opening its spot. */
+function ChangeList({ dir, title, items, reportId }: { dir: 'up' | 'down'; title: string; items: FitChange[]; reportId: string }) {
+  const [all, setAll] = useState(false);
+  const folds = items.length > PREVIEW + 1;
+  const shown = all || !folds ? items : items.slice(0, PREVIEW);
+  const id = `fit-${dir}`;
+  return (
+    <div className="stack" style={{ gap: 4 }}>
+      <h4 id={id} className={`fit-change-head ${dir}`}><Icon name={dir} size={14} strokeWidth={2.2} />{title}</h4>
+      <p className="faint" style={{ fontSize: 12 }}>{changeSource(items, dir)}</p>
+      <ul className="fit-list" role="list" aria-labelledby={id}>
+        {shown.map((c) => (
+          <li key={c.key}>
+            <a className="fit-row" href={href({ name: 'report', id: reportId, tab: c.tab, focus: [c.focus] })}>
+              <span className="fit-row-text">
+                <span className="fit-row-head">{c.text}</span>
+                {c.from && <span className="fit-row-detail">{c.from}</span>}
+                <span className="sr-only">. See it in the {c.tab === 'story' ? 'checklist' : 'risks'}.</span>
+              </span>
+              <Icon name="chevron" size={16} />
+            </a>
+          </li>
+        ))}
+      </ul>
+      {folds && (
+        <button className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={() => setAll((v) => !v)} aria-expanded={all}>
+          {all ? 'Show fewer' : `Show ${items.length - PREVIEW} more`}
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Where this score sits on 0–10: the bands, the other companies as faint dots, this one as a marker. */
 function FitScale({ score, others, ticker }: { score: number; others: number[]; ticker: string }) {
   const bands = [...FIT_BANDS].reverse();
@@ -84,6 +117,7 @@ export function FitSheet({ report, open, onClose }: { report: Report; open: bool
   const drivers = fitDrivers(report);
   const rank = all ? fitRank(report, all) : null;
   const move = fitMove(report);
+  const changes = fitChanges(report);
   const score = report.fitScore.toFixed(1);
 
   return (
@@ -127,6 +161,19 @@ export function FitSheet({ report, open, onClose }: { report: Report; open: bool
               <a className="btn ghost small" style={{ alignSelf: 'flex-start' }} href={href({ name: 'report', id: report.id, tab: 'dives' })}>
                 See the deep dives <Icon name="chevron" size={14} />
               </a>
+            </section>
+          )}
+
+          {(changes.up.length > 0 || changes.down.length > 0) && (
+            <section className="stack" style={{ gap: 10 }} aria-labelledby="fit-change">
+              <div className="stack" style={{ gap: 2 }}>
+                <h3 id="fit-change" className="title-m">What would change it</h3>
+                <p className="muted" style={{ fontSize: 14 }}>
+                  Claude looks again with every deep dive, and the score moves with what it finds. These come from the research itself — not a forecast.
+                </p>
+              </div>
+              {changes.up.length > 0 && <ChangeList dir="up" title="Could go up if…" items={changes.up} reportId={report.id} />}
+              {changes.down.length > 0 && <ChangeList dir="down" title="Could go down if…" items={changes.down} reportId={report.id} />}
             </section>
           )}
 

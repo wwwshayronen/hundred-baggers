@@ -1361,7 +1361,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
     await opts.nth(n === 0 ? (await opts.count()) - 1 : n % 2).click();
     await page.locator('.lesson-feedback').waitFor();
     if ((await page.locator('.lesson-option.good').count()) !== 1) errors.push(`practice: question ${n + 1} did not show exactly one right answer`);
-    const kind = /checklist/.test(eyebrow) ? 'check' : /Engine/.test(eyebrow) ? 'engines' : /which looks better/.test(prompt ?? '') ? 'pair' : /fail\?/.test(prompt ?? '') ? 'risk' : 'grade';
+    const kind = /100× fit/.test(eyebrow) ? 'fit' : /checklist/.test(eyebrow) ? 'check' : /Engine/.test(eyebrow) ? 'engines' : /which looks better/.test(prompt ?? '') ? 'pair' : /fail\?/.test(prompt ?? '') ? 'risk' : 'grade';
     kindsSeen.add(kind);
     if ((kind === 'grade' || kind === 'check') && !(await page.locator('.practice-bench .bench').count())) errors.push(`practice: ${kind} question did not show the "how it measures up" ruler`);
     if (n === 0) { await page.waitForTimeout(300); await page.screenshot({ path: `${out}/practice-answer.png` }); }
@@ -2439,6 +2439,84 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('fit: page scrolls sideways at 320px');
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 390, height: 844 });
+}
+
+// 100× fit M3: what would change it (the research's own lists, each opening its line) + practice on reading the score
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/report/d4`);
+  await page.getByRole('button', { name: /^100× fit: / }).click();
+  const sheet = page.getByRole('dialog', { name: 'TIDE’s 100× fit' });
+  await sheet.waitFor();
+  const sec = sheet.locator('section[aria-labelledby="fit-change"]');
+  if (!(await sec.count())) errors.push('fit M3: no "What would change it" section');
+  for (const h of ['Could go up if…', 'Could go down if…']) {
+    if (!(await sec.getByRole('heading', { name: h }).count())) errors.push(`fit M3: heading "${h}" missing`);
+  }
+  if (!(await sec.getByText('Claude finds proof for “Long runway to grow”').count())) errors.push('fit M3: an unproven checklist line is not offered as a way up');
+  if (await sec.getByText('Claude finds proof for “Reasonable price”').count()) errors.push('fit M3: the price line is offered as something proof could settle');
+  if (await sec.evaluate((el) => /\b(buy now|will rise|price target)\b/i.test(el.textContent ?? ''))) errors.push('fit M3: advice-like words in What would change it');
+  const ups = await sec.getByRole('list').first().getByRole('listitem').count();
+  if (ups !== 4) errors.push(`fit M3: expected 4 ways up for TIDE (1 unproven line + 3 must-go-right), saw ${ups}`);
+  for (const r of await sec.locator('.fit-row').all()) {
+    const b = await r.boundingBox();
+    if (!b || b.height < 44) { errors.push('fit M3: a row is shorter than 44px'); break; }
+  }
+  await sec.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/fit-change.png` });
+  // A "could go down" row opens the Risks tab with that sell signal pointed out
+  const down = sec.locator('ul[aria-labelledby="fit-down"] .fit-row').first();
+  const target = await down.getAttribute('href');
+  if (!/\/risks\/kill-0$/.test(target ?? '')) errors.push(`fit M3: a down row does not point at its sell signal (${target})`);
+  await down.click();
+  await page.locator('[data-spot="kill-0"].spotlight').waitFor({ timeout: 5000 }).catch(() => errors.push('fit M3: the sell signal is not pointed out on the Risks tab'));
+  await page.getByRole('dialog').first().waitFor({ state: 'detached', timeout: 3000 }).catch(() => errors.push('fit M3: sheet stayed open after following a row'));
+  // 320px: the new section doesn't spill out
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${url}/#/report/demo-nwnd/story/fit`);
+  const s2 = page.getByRole('dialog', { name: 'NWND’s 100× fit' });
+  await s2.waitFor();
+  if (await s2.evaluate((el) => el.scrollWidth > el.clientWidth + 1)) errors.push('fit M3: sheet scrolls sideways at 320px');
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  // Practice: after a round without it, the next round brings in "Reading the 100× fit"
+  const saved = await page.evaluate(() => localStorage.getItem('hb.practice'));
+  await page.evaluate(() => localStorage.setItem('hb.practice', JSON.stringify({ rounds: 1, recent: ['grade:d4:roic', 'pair:d4+demo-nwnd:roic', 'check:d4:moat', 'risk:d4:0', 'compound:d4'], skills: {} })));
+  await page.goto(`${url}/#/learn`);
+  await page.reload();
+  await page.goto(`${url}/#/practice`);
+  await page.locator('.practice-prompt').waitFor();
+  let found = false;
+  for (let n = 0; n < 5 && !found; n++) {
+    const eyebrow = (await page.locator('.lesson-eyebrow').first().textContent()) ?? '';
+    const opts = page.getByRole('group', { name: 'Answers' }).getByRole('button');
+    if (/Reading the 100× fit/.test(eyebrow)) {
+      found = true;
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: `${out}/fit-practice-question.png` });
+      // pick a wrong answer to see the "Not quite" line
+      const texts = await opts.allInnerTexts();
+      const wrong = texts.findIndex((t) => /price to rise|safe it is|Small company|Earns a lot|Hard to copy|Could you hold|Long runway/.test(t));
+      await opts.nth(Math.max(0, wrong)).click();
+      const fb = page.locator('.lesson-feedback');
+      await fb.waitFor();
+      const txt = (await fb.textContent()) ?? '';
+      if (/it’s How|it’s Small|it’s Earns/.test(txt)) errors.push('fit M3: the right answer reads badly inside "Not quite — …"');
+      if (!/not a forecast|hold it back/.test(txt)) errors.push('fit M3: the practice rule does not explain the score');
+      await page.waitForTimeout(250);
+      await page.screenshot({ path: `${out}/fit-practice-answer.png` });
+      break;
+    }
+    await opts.first().click();
+    await page.locator('.lesson-feedback').waitFor();
+    await page.getByRole('button', { name: n < 4 ? 'Next question' : 'See how you did' }).click();
+  }
+  if (!found) errors.push('fit M3: a round after one without it did not ask about the 100× fit');
+  await page.evaluate((v) => (v === null ? localStorage.removeItem('hb.practice') : localStorage.setItem('hb.practice', v)), saved);
+  await page.goto(`${url}/#/learn`);
+  await page.reload();
 }
 
 // 100× fit everywhere: Today's pick, Compare (why one fits better), My 10's average, History's bands
