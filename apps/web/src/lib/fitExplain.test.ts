@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Chapter, ChecklistItem, Section } from '@hb/shared';
-import { FIT_BANDS, fitAverage, fitBand, changeSource, fitBandCounts, fitChanges, fitDiff, fitDrivers, fitLabel, fitMove, fitPct, fitRank } from './fitExplain.ts';
+import { FIT_BANDS, fitAverage, fitBand, changeSource, fitBandCounts, fitChanges, fitDiff, fitDrivers, fitLabel, fitAsOf, fitMove, fitPct, fitRank } from './fitExplain.ts';
 
 const check = (key: string, status: ChecklistItem['status'], label = key): ChecklistItem => ({ key, label, status, note: `${key} note` });
 const section = (id: Section['id'], grade: Section['grade']): Section => ({ id, title: `${id}?`, verdict: `${id} verdict`, grade, metrics: [] });
@@ -85,6 +85,20 @@ describe('fitMove', () => {
   });
   it('is null without deep dives', () => {
     expect(fitMove({ fitScore: 6, chapters: [ch(1, '2026-12-02')] }, now)).toBeNull();
+  });
+});
+
+describe('fitAsOf', () => {
+  const now = new Date('2026-12-18T10:00:00');
+  it('dates the score from the first research when there are no dives', () => {
+    expect(fitAsOf({ createdAt: '2026-12-17', chapters: [ch(1, '2026-12-17')] }, now)).toEqual({ line: 'Score from Claude’s research on Dec 17, 2026 · yesterday', stale: false });
+  });
+  it('uses the latest deep dive when there is one', () => {
+    const a = fitAsOf({ createdAt: '2026-12-02', chapters: [ch(1, '2026-12-02'), ch(3, '2026-12-15'), ch(2, '2026-12-08')] }, now);
+    expect(a.line).toBe('Last updated by a deep dive on Dec 15, 2026 · 3 days ago');
+  });
+  it('flags a score nobody has looked at for months', () => {
+    expect(fitAsOf({ createdAt: '2026-06-01', chapters: [] }, now).stale).toBe(true);
   });
 });
 
@@ -177,7 +191,7 @@ describe('fitChanges', () => {
 
   it('up: lines still to prove (not the price line, at most 2), then the research’s must-go-right list', () => {
     expect(c.up.map((x) => x.key)).toEqual(['check-runway', 'check-moat', 'must-0', 'must-2']);
-    expect(c.up[0]).toMatchObject({ text: 'Claude finds proof for “Long runway to grow”', tab: 'story', focus: 'check-runway', from: 'Not proven yet: runway note' });
+    expect(c.up[0]).toMatchObject({ text: 'Claude finds proof for “Long runway to grow”', tab: 'story', focus: 'check-runway', from: 'Not proven yet. The checklist says: “runway note”' });
     expect(c.up[2]).toMatchObject({ text: 'Keep growing 25%+', tab: 'risks', focus: 'must-0' });
   });
   it('down: the sell signals in the research’s own words, each pointing at its line', () => {

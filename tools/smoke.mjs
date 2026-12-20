@@ -2412,7 +2412,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   const wide = await sheet.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
   if (wide) errors.push('fit: sheet scrolls sideways at 390px');
   await sheet.evaluate((el) => el.closest('.sheet, [role=dialog]')?.scrollBy?.(0, 600));
-  await page.locator('.fit-list').last().evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await sheet.locator('#fit-bad').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/fit-sheet-drivers.png` });
   // Escape gives focus back to the ring
@@ -2480,6 +2480,36 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (await s2.evaluate((el) => el.scrollWidth > el.clientWidth + 1)) errors.push('fit M3: sheet scrolls sideways at 320px');
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 390, height: 844 });
+
+  // M4 polish: the score says how fresh it is, its own band stands out, counts read as words, calm motion, 200% zoom
+  {
+    await page.goto(`${url}/#/report/d4`);
+    await page.getByRole('button', { name: /^100× fit: / }).click();
+    const sh = page.getByRole('dialog', { name: 'TIDE’s 100× fit' });
+    await sh.waitFor();
+    const asOf = (await sh.locator('.fit-asof').textContent().catch(() => '')) ?? '';
+    if (!/^Last updated by a deep dive on [A-Z][a-z]{2} \d{1,2}, \d{4} · /.test(asOf)) errors.push(`fit M4: no freshness line under the band (${asOf})`);
+    if ((await sh.locator('.fit-zone.current').count()) !== 1) errors.push('fit M4: the score’s own band is not marked on the scale');
+    if (!(await sh.getByRole('heading', { name: /^What lifts it\s*,\s*\d+ lines?$/ }).count())) errors.push('fit M4: the lifts count does not read as words');
+    if (await sh.evaluate((el) => /\bNot proven yet: /.test(el.textContent ?? ''))) errors.push('fit M4: old "Not proven yet:" wording is back');
+    await page.keyboard.press('Escape');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.getByRole('button', { name: /^100× fit: / }).click();
+    await sh.waitFor();
+    const anim = await sh.locator('.fit-me').evaluate((el) => getComputedStyle(el).animationName);
+    if (anim !== 'none') errors.push(`fit M4: the marker still moves with reduced motion (${anim})`);
+    await page.keyboard.press('Escape');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    // 200% zoom on a 390px phone ≈ a 195px-wide layout
+    await page.setViewportSize({ width: 195, height: 422 });
+    await page.getByRole('button', { name: /^100× fit: / }).click();
+    await sh.waitFor();
+    if (await sh.evaluate((el) => el.scrollWidth > el.clientWidth + 1)) errors.push('fit M4: sheet scrolls sideways at 200% zoom');
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${out}/fit-zoom.png` });
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
 
   // Practice: after a round without it, the next round brings in "Reading the 100× fit"
   const saved = await page.evaluate(() => localStorage.getItem('hb.practice'));

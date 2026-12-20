@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
-import { FIT_BANDS, changeSource, fitBand, fitChanges, fitDrivers, fitLabel, fitMove, fitPct, fitRank, type FitChange, type FitDriver } from '../../lib/fitExplain.ts';
+import { FIT_BANDS, changeSource, fitAsOf, fitBand, fitChanges, fitDrivers, fitLabel, fitMove, fitPct, fitRank, type FitChange, type FitDriver } from '../../lib/fitExplain.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { ScoreRing } from '../../ui/ScoreRing.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -33,11 +33,14 @@ function DriverList({ title, items, reportId, tone, empty }: { title: string; it
   const id = `fit-${tone}`;
   return (
     <section className="stack" style={{ gap: 6 }} aria-labelledby={id}>
-      <h3 id={id} className="title-m">{title}{items.length > 0 && <span className="faint fit-count"> · {items.length}</span>}</h3>
+      <h3 id={id} className="title-m">
+        {title}
+        {items.length > 0 && <><span className="faint fit-count" aria-hidden="true"> · {items.length}</span><span className="sr-only">, {items.length} {items.length === 1 ? 'line' : 'lines'}</span></>}
+      </h3>
       {items.length === 0 ? <p className="muted" style={{ fontSize: 14 }}>{empty}</p> : (
         <ul className="fit-list" role="list">
-          {shown.map((d) => (
-            <li key={d.key}>
+          {shown.map((d, i) => (
+            <li key={d.key} className={i >= PREVIEW && folds ? 'fit-revealed' : undefined}>
               <a className="fit-row" href={href({ name: 'report', id: reportId, tab: d.tab, focus: [d.focus] })}>
                 <span className={`fit-mark ${d.tone}`} aria-hidden="true"><Icon name={d.tone === 'good' ? 'check' : d.tone === 'bad' ? 'x' : 'question'} size={14} /></span>
                 <span className="fit-row-text">
@@ -71,8 +74,8 @@ function ChangeList({ dir, title, items, reportId }: { dir: 'up' | 'down'; title
       <h4 id={id} className={`fit-change-head ${dir}`}><Icon name={dir} size={14} strokeWidth={2.2} />{title}</h4>
       <p className="faint" style={{ fontSize: 12 }}>{changeSource(items, dir)}</p>
       <ul className="fit-list" role="list" aria-labelledby={id}>
-        {shown.map((c) => (
-          <li key={c.key}>
+        {shown.map((c, i) => (
+          <li key={c.key} className={i >= PREVIEW && folds ? 'fit-revealed' : undefined}>
             <a className="fit-row" href={href({ name: 'report', id: reportId, tab: c.tab, focus: [c.focus] })}>
               <span className="fit-row-text">
                 <span className="fit-row-head">{c.text}</span>
@@ -96,12 +99,13 @@ function ChangeList({ dir, title, items, reportId }: { dir: 'up' | 'down'; title
 /** Where this score sits on 0–10: the bands, the other companies as faint dots, this one as a marker. */
 function FitScale({ score, others, ticker }: { score: number; others: number[]; ticker: string }) {
   const bands = [...FIT_BANDS].reverse();
+  const mine = fitBand(score).min;
   return (
     <div className="fit-scale" aria-hidden="true">
       <div className="fit-track">
         {bands.map((b, i) => {
           const end = bands[i + 1]?.min ?? 10;
-          return <span key={b.min} className={`fit-zone ${b.tone}`} style={{ left: `${fitPct(b.min)}%`, width: `${fitPct(end) - fitPct(b.min)}%` }} />;
+          return <span key={b.min} className={`fit-zone ${b.tone}${b.min === mine ? ' current' : ''}`} style={{ left: `${fitPct(b.min)}%`, width: `${fitPct(end) - fitPct(b.min)}%` }} />;
         })}
         {others.map((s, i) => <span key={i} className="fit-dot" style={{ left: `${fitPct(s)}%` }} />)}
         <span className="fit-me" style={{ left: `${fitPct(score)}%` }}><span className="fit-me-label">{ticker}</span></span>
@@ -119,18 +123,23 @@ export function FitSheet({ report, open, onClose }: { report: Report; open: bool
   const move = fitMove(report);
   const changes = fitChanges(report);
   const score = report.fitScore.toFixed(1);
+  const asOf = fitAsOf(report);
 
   return (
     <Sheet open={open} onClose={onClose} title={`${report.ticker}’s 100× fit`}>
       {open && (
         <div className="stack" style={{ gap: 20 }}>
           <div className="stack" style={{ gap: 6 }}>
-            <div className="row" style={{ gap: 10, alignItems: 'baseline' }}>
+            <div className="fit-head">
               <span className="num" style={{ fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em' }}>{score}</span>
-              <span className="faint">out of 10</span>
-              <span className={`chip ${band.tone}`} style={{ marginLeft: 'auto' }}>{band.label}</span>
+              <span className="faint nowrap">out of 10</span>
+              <span className={`chip ${band.tone} nowrap`} style={{ marginLeft: 'auto' }}>{band.label}</span>
             </div>
             <p className="body">{band.line}</p>
+            <p className={`fit-asof${asOf.stale ? ' stale' : ''}`}>
+              <Icon name="calendar" size={12} />
+              <span>{asOf.line}{asOf.stale && '. Claude hasn’t looked in a while, so the score may be out of date.'}</span>
+            </p>
           </div>
 
           <div className="card tight fit-what">

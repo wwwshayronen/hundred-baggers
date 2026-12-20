@@ -1,5 +1,6 @@
 import type { CheckStatus, Grade, Report, SectionId } from '@hb/shared';
 import { scoreJourney } from './deepDives.ts';
+import { STALE_AFTER_DAYS, ageLabel, daysBetween, longDate } from './freshness.ts';
 
 /**
  * "What does 7.8 mean?" — the 100× fit score in plain words: which band it's in, what in the research lifts it
@@ -164,6 +165,23 @@ export function fitMove(report: Pick<Report, 'fitScore' | 'chapters'>, now = new
     ? `Started at ${start.toFixed(1)}${when}. ${after} it’s the same.`
     : `Started at ${start.toFixed(1)}${when}. ${after} it’s ${current.toFixed(1)}.`;
   return { start, now: current, dives, line };
+}
+
+export interface FitAsOf {
+  /** "Score from Claude's research on Dec 19, 2026 · yesterday" or "Last updated by a deep dive on … · 3 days ago". */
+  line: string;
+  /** Nobody has looked in a while: the score may be out of date. */
+  stale: boolean;
+}
+
+/** How fresh the score is: the newest look at the company (first research or latest deep dive). */
+export function fitAsOf(report: Pick<Report, 'createdAt' | 'chapters'>, now = new Date()): FitAsOf {
+  const dives = report.chapters.filter((c) => c.day > 1 && c.date).map((c) => c.date).sort();
+  const lastDive = dives[dives.length - 1];
+  const at = lastDive ?? report.createdAt;
+  const days = daysBetween(at, now);
+  const lead = lastDive ? 'Last updated by a deep dive on' : 'Score from Claude’s research on';
+  return { line: `${lead} ${longDate(at)} · ${ageLabel(days)}`, stale: days > STALE_AFTER_DAYS };
 }
 
 /** One sentence for the ring's button name: "100× fit: 7.8 out of 10, a good fit. What does it mean?" */
@@ -332,7 +350,7 @@ export function fitChanges(report: Pick<Report, 'checklist' | 'mustGoRight' | 'k
   const unproven = report.checklist.filter((c) => c.status === 'unclear' && c.key !== 'valuation').slice(0, UNPROVEN_MAX).map((c): FitChange => ({
     key: `check-${c.key}`,
     text: `Claude finds proof for “${c.label}”`,
-    from: c.note.trim() ? `Not proven yet: ${c.note.trim()}` : 'Not proven yet in the checklist',
+    from: c.note.trim() ? `Not proven yet. The checklist says: “${c.note.trim()}”` : 'Not proven yet in the checklist',
     tab: 'story', focus: `check-${c.key}`,
   }));
   const must = lines(report.mustGoRight).map(({ t, i }): FitChange => ({
