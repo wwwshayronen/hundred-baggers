@@ -3,6 +3,7 @@ import { ChartCard } from '../../charts/ChartCard.tsx';
 import { LineChart } from '../../charts/LineChart.tsx';
 import { StatusIcon } from '../../ui/GradeChip.tsx';
 import { TwoEngines } from './TwoEngines.tsx';
+import { LikeThis } from './LikeThis.tsx';
 import { WordedParagraphs, Worded, WordsHint, useMarked } from '../../ui/PlainWords.tsx';
 
 /** Research paragraphs; inside a report, money words in them can be tapped for a plain meaning. */
@@ -33,6 +34,8 @@ export function StoryTab({ report }: { report: Report }) {
           </div>
         ))}
       </section>
+
+      <LikeThis report={report} />
 
       <TwoEngines report={report} />
 

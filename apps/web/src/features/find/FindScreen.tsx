@@ -6,10 +6,12 @@ import { href, navigate } from '../../app/router.ts';
 import { fitBand } from '../../lib/history.ts';
 import {
   TRAITS, TRAIT_GROUPS, TRAIT_PRESETS, findByTraits, resultHeadline, rowSentence, traitCounts,
-  type TraitHas, type TraitId, type TraitRow,
+  PICKS_KEY, type TraitId, type TraitRow,
 } from '../../lib/findTraits.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
+import { storage } from '../../lib/storage.ts';
+import { TraitMarks } from './TraitMarks.tsx';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'history' }));
 const factsOf = (r: ReportSummary) => r.facts;
@@ -46,6 +48,7 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
   const setTraits = (next: TraitId[]) => {
     const ordered = TRAITS.filter((t) => next.includes(t.id)).map((t) => t.id);
     setPicked(ordered);
+    storage.set(PICKS_KEY, ordered); // the report says how each company matches what you last looked for
     history.replaceState(history.state, '', href(ordered.length ? { name: 'find', traits: ordered } : { name: 'find' }));
   };
   const toggle = (id: TraitId) => setTraits(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
@@ -199,10 +202,6 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
   );
 }
 
-const MARK: Record<TraitHas, { icon: 'check' | 'x' | 'question'; tone: string }> = {
-  yes: { icon: 'check', tone: 'good' }, maybe: { icon: 'question', tone: 'ok' }, no: { icon: 'x', tone: 'bad' }, unknown: { icon: 'question', tone: 'faint' },
-};
-
 function FindRow({ row }: { row: TraitRow<ReportSummary> }) {
   const r = row.item;
   const band = fitBand(r.fitScore);
@@ -220,14 +219,7 @@ function FindRow({ row }: { row: TraitRow<ReportSummary> }) {
             </span>
           </span>
           <span className="history-name">{r.name}</span>
-          <span className="find-marks" aria-hidden="true">
-            {row.has.map((h) => (
-              <span key={h.trait.id} className={`find-mark tone-${MARK[h.has].tone}`}>
-                {MARK[h.has].icon === 'question' ? <span className="find-mark-q">?</span> : <Icon name={MARK[h.has].icon} size={12} />}
-                <span>{h.trait.label}{h.has !== 'yes' && <span className="find-mark-word"> · {h.trait.words[h.has]}</span>}</span>
-              </span>
-            ))}
-          </span>
+          <TraitMarks has={row.has} />
           <span className="sr-only" id={`find-why-${r.id}`}>{rowSentence(row)}</span>
         </span>
         <Icon name="chevron" size={16} />

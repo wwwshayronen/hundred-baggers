@@ -183,3 +183,62 @@ export function rowSentence(row: TraitRow<unknown>): string {
   const join = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
   return [yes.length ? `Has ${join(yes)}.` : '', ...no.map((x) => `${x}.`)].filter(Boolean).join(' ');
 }
+
+/** Every trait a company has, in the catalogue's order. */
+export function traitsHad(f: TraitFacts | undefined): Trait[] {
+  return TRAITS.filter((t) => t.read(f ?? {}) === 'yes');
+}
+
+/** How a company matches the traits you look for: "Has 2 of the 3 things you look for". */
+export interface TraitMatch { has: { trait: Trait; has: TraitHas }[]; hits: number; total: number; line: string }
+export function matchPicks(f: TraitFacts | undefined, picked: readonly TraitId[]): TraitMatch | null {
+  const traits = cleanTraits(picked).map((id) => BY_ID.get(id)!);
+  if (!traits.length) return null;
+  const has = traits.map((trait) => ({ trait, has: trait.read(f ?? {}) }));
+  const hits = has.filter((h) => h.has === 'yes').length;
+  const total = traits.length;
+  const line = total === 1
+    ? (hits ? 'Has the one thing you look for' : 'Doesn’t have the one thing you look for — yet')
+    : hits === total ? `Has ${total === 2 ? 'both' : `all ${total}`} things you look for`
+    : hits === 0 ? `Has none of the ${total} things you look for — yet`
+    : `Has ${hits} of the ${total} things you look for`;
+  return { has, hits, total, line };
+}
+
+export interface LikeRow<R> { item: R; shared: Trait[] }
+
+/**
+ * "Companies like this": the other researched companies that share the most of this one's traits
+ * (at least two), most shared first, then best fit. "Easy to buy" alone doesn't make two businesses alike,
+ * so it counts only alongside two real business traits.
+ */
+export function companiesLike<R extends Scored & { id: string }>(selfId: string, self: TraitFacts | undefined, items: readonly R[], facts: (r: R) => TraitFacts | undefined, max = 3): LikeRow<R>[] {
+  const mine = traitsHad(self);
+  if (mine.length < 2) return [];
+  return items
+    .filter((it) => it.id !== selfId)
+    .map((item) => { const f = facts(item); return { item, shared: f ? mine.filter((t) => t.read(f) === 'yes') : [] }; })
+    .filter((r) => r.shared.filter((t) => t.id !== 'easyBuy').length >= 2)
+    .sort((a, b) => b.shared.length - a.shared.length || b.item.fitScore - a.item.fitScore || b.item.createdAt.localeCompare(a.item.createdAt))
+    .slice(0, max);
+}
+
+/** Which traits "Find more like this" searches by: this company's rarest (up to 3), so the list stays short. */
+export function likeSearch(self: TraitFacts | undefined, counts: Record<TraitId, number>): TraitId[] {
+  const mine = traitsHad(self).filter((t) => t.id !== 'easyBuy');
+  const rare = [...mine].sort((a, b) => counts[a.id] - counts[b.id] || TRAITS.indexOf(a) - TRAITS.indexOf(b)).slice(0, 3);
+  return cleanTraits(rare.map((t) => t.id));
+}
+
+/** "Long runway to grow, Hard to copy and 2 more". */
+export function sharedLine(shared: readonly Trait[], show = 2): string {
+  const names = shared.map((t) => t.label);
+  if (names.length <= show + 1) return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  return `${names.slice(0, show).join(', ')} and ${names.length - show} more`;
+}
+
+/** The course's three traits — where "Use what you learned" lands. */
+export const COURSE_TRAITS: TraitId[] = TRAIT_PRESETS.find((p) => p.id === 'course')!.traits;
+
+/** The last traits you searched by (this device; M3 keeps them on your account). */
+export const PICKS_KEY = 'hb.find.picks';

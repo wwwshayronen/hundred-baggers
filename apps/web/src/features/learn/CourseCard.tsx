@@ -1,4 +1,5 @@
 import { href } from '../../app/router.ts';
+import { COURSE_TRAITS } from '../../lib/findTraits.ts';
 import { LESSONS, summarize, useCourseProgress } from '../../lib/course.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { CourseRecapToggle } from './CourseRecap.tsx';
@@ -47,6 +48,16 @@ export function CourseCard() {
         })}
       </ol>
       {finished && <CourseRecapToggle />}
+      {finished && (
+        <a className="lesson-try" href={href({ name: 'find', traits: COURSE_TRAITS })}>
+          <span className="lesson-try-icon" aria-hidden="true"><Icon name="search" size={18} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <b>Use what you learned</b>
+            <span className="muted">Find the companies with the course’s three traits.</span>
+          </span>
+          <Icon name="chevron" size={16} />
+        </a>
+      )}
     </section>
   );
 }

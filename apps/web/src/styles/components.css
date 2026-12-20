@@ -1510,3 +1510,27 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .find-defs dd { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--text); opacity: 0.9; }
 .find-defs dd .faint { display: block; font-size: 12px; margin-top: 4px; }
 .history-find { margin-top: -4px; }
+
+/* Report: what you look for + companies like this */
+.like { display: flex; flex-direction: column; gap: 14px; }
+.like-match { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.like-match .find-marks { margin-top: 2px; }
+.like-match-line { font-size: 17px; font-weight: 600; line-height: 1.35; margin: 0; }
+.like-link { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.like-pick { margin: 0; }
+.like-sub { font-size: 13px; margin-top: 2px; }
+.like-empty { font-size: 14px; line-height: 1.5; margin: 0; }
+.like-list { list-style: none; margin: 0 -4px; padding: 0; }
+.like-list li + li { border-top: 1px solid var(--line); }
+.like-row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 4px; color: var(--text); border-radius: 10px; }
+.like-row .avatar { flex: none; }
+.like-row > svg { flex: none; color: var(--faint); }
+.like-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.like-row-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.like-row-name { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.like-row-shared { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.like-row-shared b { color: var(--good); font-weight: 600; }
+.like-fit { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; font-size: 11px; }
+.like-fit b { font-size: 16px; }
+.like-note { font-size: 12px; line-height: 1.45; margin: 0; }
+@media (hover: hover) { .like-row:hover { background: var(--surface-2); } }

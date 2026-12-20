@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { api, useResource } from '../../api/index.ts';
+import { COURSE_TRAITS } from '../../lib/findTraits.ts';
 import { href, navigate, type Route } from '../../app/router.ts';
 import { findLesson, finishLesson, LESSONS, lessonSteps, lessonToTakeAfter, summarize, useCourseProgress, type Lesson, type LessonFigure, type LessonPage, type TryPlace } from '../../lib/course.ts';
 import { findTerm } from '../../lib/learn.ts';
@@ -134,6 +135,16 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
               </span>
               <Icon name="chevron" size={16} />
             </a>
+            {courseDone && (
+              <a className="lesson-try" href={href({ name: 'find', traits: COURSE_TRAITS })}>
+                <span className="lesson-try-icon" aria-hidden="true"><Icon name="search" size={18} /></span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <b>Use what you learned</b>
+                  <span className="muted">See which researched companies earn a lot, have room to grow and are run by owners.</span>
+                </span>
+                <Icon name="chevron" size={16} />
+              </a>
+            )}
             {courseDone && (
               <section className="lesson-recap" aria-labelledby="lesson-recap-title">
                 <h2 id="lesson-recap-title" className="title-m">The whole course in {LESSONS.length} lines</h2>

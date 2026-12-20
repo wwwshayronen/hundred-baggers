@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Report } from '@hb/shared';
 import {
-  TRAITS, TRAIT_PRESETS, cleanTraits, findByTraits, missLine, resultHeadline, rowSentence, traitCounts, traitFacts, type TraitFacts,
+  COURSE_TRAITS, TRAITS, TRAIT_PRESETS, cleanTraits, companiesLike, likeSearch, matchPicks, sharedLine, traitsHad, findByTraits, missLine, resultHeadline, rowSentence, traitCounts, traitFacts, type TraitFacts,
 } from './findTraits.ts';
 
 type Item = { id: string; fitScore: number; createdAt: string; facts?: TraitFacts };
@@ -100,5 +100,42 @@ describe('findTraits', () => {
       sections: [{ id: 'safety', title: '', verdict: '', grade: 'ok', metrics: [] }],
     } as Pick<Report, 'exchange' | 'checklist' | 'sections'>);
     expect(f).toEqual({ exchange: 'NASDAQ', checks: { runway: 'pass' }, grades: { safety: 'ok' } });
+  });
+});
+
+describe('the match on a report', () => {
+  const a = items[0]!.facts; // pppupu · ggg · NASDAQ
+  it('lists what a company has, in catalogue order', () => {
+    expect(traitsHad(a).map((t) => t.id)).toEqual(['growing', 'profitable', 'highRoic', 'safe', 'runway', 'moat', 'owners', 'easyBuy']);
+    expect(traitsHad(undefined)).toEqual([]);
+  });
+  it('says how it matches what you look for', () => {
+    expect(matchPicks(a, [])).toBeNull();
+    expect(matchPicks(a, ['highRoic', 'runway', 'owners'])!.line).toBe('Has all 3 things you look for');
+    const m = matchPicks(a, ['price', 'runway', 'bogus'])!;
+    expect([m.hits, m.total, m.line]).toEqual([1, 2, 'Has 1 of the 2 things you look for']);
+    expect(m.has.map((h) => h.trait.id)).toEqual(['runway', 'price']);
+    expect(matchPicks(a, ['coffeeCan'])!.line).toBe('Doesn’t have the one thing you look for — yet');
+    expect(matchPicks(items[3]!.facts, ['runway', 'moat'])!.line).toBe('Has none of the 2 things you look for — yet');
+  });
+  it('finds companies like this: most shared first, never itself, never alike by listing alone', () => {
+    const like = companiesLike('a', a, items, facts);
+    expect(like.map((r) => r.item.id)).toEqual(['b', 'c']);
+    expect(like[0]!.shared.map((t) => t.id)).toEqual(['profitable', 'highRoic', 'safe', 'runway', 'owners']); // 5 shared, same as c — the better fit leads
+    expect(companiesLike('d', items[3]!.facts, items, facts)).toEqual([]); // only growing + easy to buy
+    expect(companiesLike('a', a, items, facts, 1)).toHaveLength(1);
+  });
+  it('searches for more like it by its rarest traits', () => {
+    const counts = traitCounts(items, facts);
+    expect(likeSearch(a, counts)).toEqual(['safe', 'runway', 'moat']); // each found in 2 of 4; ties in catalogue order
+    expect(likeSearch(a, counts)).toHaveLength(3);
+    expect(likeSearch(a, counts)).not.toContain('easyBuy');
+  });
+  it('shortens long trait lists and points the course at its three traits', () => {
+    const t = TRAITS.slice(0, 4);
+    expect(sharedLine(t.slice(0, 1))).toBe('Growing strongly');
+    expect(sharedLine(t.slice(0, 3))).toBe('Growing strongly, Makes real money and Earns a lot on its money');
+    expect(sharedLine(t)).toBe('Growing strongly, Makes real money and 2 more');
+    expect(COURSE_TRAITS).toEqual(['highRoic', 'runway', 'owners']);
   });
 });

@@ -712,6 +712,8 @@ await page.screenshot({ path: `${out}/course.png` });
   await page.getByRole('heading', { name: 'The whole course in 6 lines' }).waitFor();
   if ((await page.locator('.lesson-recap li').count()) !== 6) errors.push('course: recap does not list 6 ideas');
   if (!(await page.getByRole('link', { name: 'Back to the course' }).count())) errors.push('course: no way back after the last lesson');
+  // Find M2: finishing the course points at Find with the course's three traits
+  if ((await page.getByRole('link', { name: /^Use what you learned/ }).getAttribute('href').catch(() => '')) !== '#/find/highRoic,runway,owners') errors.push('find M2: course complete does not lead to Find with its three traits');
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${out}/course-complete.png` });
   await page.getByRole('heading', { name: 'The whole course in 6 lines' }).scrollIntoViewIfNeeded();
@@ -719,6 +721,7 @@ await page.screenshot({ path: `${out}/course.png` });
   await page.screenshot({ path: `${out}/course-complete-recap.png` });
   await page.goto(`${url}/#/learn`);
   await page.getByText('Course complete').first().waitFor();
+  if (!(await page.locator('.course').getByRole('link', { name: /^Use what you learned/ }).count())) errors.push('find M2: the finished course card has no way into Find');
   await page.getByRole('button', { name: 'All 6 ideas on one page' }).click();
   await page.locator('.course .course-recap li').nth(5).waitFor();
   await page.getByRole('button', { name: 'Hide the cheat sheet' }).scrollIntoViewIfNeeded();
@@ -2724,6 +2727,71 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   const tall = await page.locator('.find-mark').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height > 44).length);
   if (tall) errors.push(`find: ${tall} trait marks are squeezed onto 3+ lines at 320px`);
   await page.screenshot({ path: `${out}/find-320.png`, fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
+// Find M2: on the report — how it matches what you look for, and companies like this
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/today`);
+  await page.evaluate(() => localStorage.removeItem('hb.find.picks'));
+  await page.goto(`${url}/#/report/d4`);
+  const card = page.locator('section.like');
+  await card.waitFor({ timeout: 5000 }).catch(() => errors.push('find M2: no "Companies like this" on the report'));
+  const pick = card.getByRole('link', { name: /^Pick what matters to you/ });
+  if (!(await pick.count())) errors.push('find M2: with nothing picked, the report does not invite you to pick');
+  else if (!/TIDE has 4 of the 10 traits/.test(await pick.innerText())) errors.push(`find M2: pick invite reads "${await pick.innerText()}"`);
+  await card.locator('.like-row').first().waitFor({ timeout: 4000 }).catch(() => {});
+  const tideLike = await card.locator('.like-row .avatar').allInnerTexts();
+  if (tideLike.join() !== 'NWND,QUIL') errors.push(`find M2: TIDE's companies like this are ${tideLike.join()} (want NWND,QUIL)`);
+  // Picks made on Find show up on every report
+  await page.goto(`${url}/#/find`);
+  await page.getByRole('button', { name: /^What the course says matters most/ }).click();
+  await page.waitForTimeout(400);
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await card.waitFor({ timeout: 5000 });
+  const line = await card.locator('.like-match-line').innerText().catch(() => '');
+  if (line !== 'Has all 3 things you look for') errors.push(`find M2: NWND's match reads "${line}"`);
+  if ((await card.locator('.like-match .find-mark').count()) !== 3) errors.push('find M2: the match does not mark each trait you look for');
+  await card.locator('.like-row').first().waitFor({ timeout: 4000 }).catch(() => {});
+  const nwndLike = await card.locator('.like-row .avatar').allInnerTexts();
+  if (nwndLike.join() !== 'QUIL,KORA,TIDE') errors.push(`find M2: NWND's companies like this are ${nwndLike.join()} (want QUIL,KORA,TIDE: most shared first)`);
+  const first = card.locator('.like-row').first();
+  const label = await first.getAttribute('aria-label');
+  if (!/^QUIL, Quill Payments\. Shares 5 traits: .+ and .+\. 100× fit 5\.6, /.test(label ?? '')) errors.push(`find M2: a like row reads "${label}"`);
+  for (const r of await card.locator('.like-row').all()) { const b = await r.boundingBox(); if (!b || b.height < 44) { errors.push('find M2: a like row is shorter than 44px'); break; } }
+  if (!/and \d more$/.test(await first.locator('.like-row-shared').innerText())) errors.push('find M2: a long shared list is not shortened');
+  const more = card.getByRole('link', { name: 'Find more like this' });
+  if ((await more.getAttribute('href')) !== '#/find/profitable,safe,coffeeCan') errors.push(`find M2: Find more like this goes to ${await more.getAttribute('href')}`);
+  if (!/not a reason to buy/.test(await card.locator('.like-note').innerText())) errors.push('find M2: no never-advice note');
+  await page.waitForTimeout(600); // the report settles (it may re-render once the list arrives)
+  await card.evaluate((el) => el.scrollIntoView({ block: 'start' })).catch(() => {});
+  await page.waitForTimeout(400);
+  await card.screenshot({ path: `${out}/find-report-like.png` });
+  // A partial match says how many, and the change link keeps your picks
+  await page.goto(`${url}/#/report/d4`); // demo: only NWND and TIDE have full research
+  await page.getByRole('heading', { level: 1, name: 'TIDE' }).waitFor({ timeout: 5000 });
+  await page.waitForTimeout(300);
+  const tide = await card.locator('.like-match-line').innerText({ timeout: 5000 }).catch(() => '');
+  if (tide !== 'Has 1 of the 3 things you look for') errors.push(`find M2: TIDE's match reads "${tide}"`);
+  if ((await card.getByRole('link', { name: /Change what you look for/ }).getAttribute('href')) !== '#/find/highRoic,runway,owners') errors.push('find M2: "Change what you look for" loses your picks');
+  if (!(await card.locator('.like-match .find-mark.tone-ok, .like-match .find-mark.tone-bad').count())) errors.push('find M2: a missing trait is not marked');
+  await page.waitForTimeout(600); // the report settles (it may re-render once the list arrives)
+  await card.evaluate((el) => el.scrollIntoView({ block: 'start' })).catch(() => {});
+  await page.waitForTimeout(400);
+  await card.screenshot({ path: `${out}/find-report-partial.png` });
+  // A like row opens that report; Find more like this opens Find with those picks pressed
+  await card.locator('.like-row').first().click();
+  await page.waitForURL(/#\/report\/demo-nwnd/, { timeout: 4000 }).catch(() => errors.push(`find M2: a like row does not open its report (${page.url()})`));
+  await card.getByRole('link', { name: 'Find more like this' }).click();
+  await page.locator('.find-chip').first().waitFor({ timeout: 4000 }).catch(() => errors.push('find M2: Find more like this does not open Find'));
+  if ((await page.locator('.find-chip[aria-pressed="true"]').count()) !== 3) errors.push('find M2: Find more like this did not press its 3 traits');
+  // 320px: the card fits
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await card.waitFor({ timeout: 5000 });
+  await page.waitForTimeout(400);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('find M2: the report scrolls sideways at 320px');
   await page.setViewportSize({ width: 390, height: 844 });
 }
 
