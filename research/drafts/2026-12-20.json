@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-20",
+  "picks": [
+    {
+      "groups": ["default"],
+      "pick": {
+        "ticker": "TAM",
+        "name": "Tatton Asset Management plc",
+        "exchange": "LSE AIM",
+        "sector": "Investment management",
+        "why": "A founder-run UK firm that keeps about £55 of every £100 of sales as operating profit, needs almost no money to grow, and has no debt. Money it looks after grew 15.5% in six months to about £28bn, and first-half profit rose 33%, yet the shares trade near 638p, about 14× spare cash and 18× profit, below the 695p they hit in June. The founder owns about 14.7%.",
+        "whatTheyDo": "Small independent financial advisers across the UK hand Tatton their clients' savings to look after in ready-made mixes of cheap funds. Tatton keeps a small yearly fee, about £2.26 for every £1,000 it looks after.",
+        "oneLiner": "A founder-run, debt-free UK money manager that thousands of small advisers trust with their clients' savings, very profitable and still growing fast, but far too big a market leader already to grow 100-fold.",
+        "story": "Tatton looks after savings for clients of about 1,295 small independent financial adviser firms in the UK. The adviser keeps the client relationship; Tatton runs the money in a handful of ready-made portfolios made of low-cost funds, and charges a small yearly fee. A smaller side business, Paradigm, helps mortgage and advice firms with compliance and lender deals, and brings in about 10% of sales.\n\nWhy customers pay: running dozens of portfolios is a lot of work and rules for a two-person advice firm. Tatton does it cheaply and reliably, and once an adviser has moved hundreds of clients across, moving them again is a hassle. Average money per adviser firm has risen from £7.0M in 2019 to £17.5M in 2026, so firms that join tend to send more over time.\n\nWhy it could get much bigger: the business barely needs money to grow. With about 120 staff it earned £28.5M of adjusted operating profit in the year to March 2026, a return on capital employed of 53%. Every new pound of savings it looks after adds fees with very little extra cost, so margins rose from 51% to 54.5% in the last half-year. Management expects to beat its £30bn target before 2029 and is adding white-label portfolios for bigger advice networks.\n\nWhy the market may be missing it: it is a small AIM share in an unloved corner of UK finance. The shares fell after a slower half for new money (£167M a month instead of the £200–250M hoped for), because a few large advice firms that buy up small ones are moving clients to their own in-house portfolios.\n\nThe biggest worry: those buyers of advice firms could keep pulling money away (management puts about £1bn, roughly 3.8% of assets, at risk), fees per pound are slowly falling as clients shift to cheaper portfolios, and a bad stock market shrinks fees straight away. And honestly, at about $500M it already leads a niche of the UK market; a 100× return would need it to become a $50 billion company, which looks out of reach.",
+        "fitScore": 5.6,
+        "checklist": [
+          { "key": "smallCap", "label": "Small company (under $1B)", "status": "pass", "note": "About £389M (~$496M) at 638p a share." },
+          { "key": "highRoic", "label": "Earns a lot on its money", "status": "pass", "note": "Return on capital employed was 53.4% in the year to March 2026 (48.0% the year before)." },
+          { "key": "runway", "label": "Long runway to grow", "status": "unclear", "note": "Still growing 15–25% a year, but it is UK-only and already one of the two biggest players in its niche." },
+          { "key": "ownerOperator", "label": "Founders/insiders own a lot", "status": "pass", "note": "Founder-CEO Paul Hogarth owns about 14.7%; insiders together about 18%." },
+          { "key": "valuation", "label": "Reasonable price", "status": "pass", "note": "About 14× trailing spare cash and 18× profit, with £35M of cash and no debt." },
+          { "key": "moat", "label": "Hard to copy", "status": "unclear", "note": "Adviser habits and low prices help, but rivals like Quilter compete hard and fees per pound keep slipping." },
+          { "key": "coffeeCan", "label": "Could you hold it 10+ years?", "status": "pass", "note": "Simple, debt-free, cash-rich and founder-run, though it moves with the stock market." }
+        ],
+        "sections": [
+          { "id": "growth", "verdict": "Sales up 20% last year and 25% in the latest half, but new money slowed to £167M a month.", "grade": "good" },
+          { "id": "profitability", "verdict": "Keeps more than half of every pound of sales as operating profit and needs almost no money to grow.", "grade": "good" },
+          { "id": "safety", "verdict": "About £35M of cash and no debt; the main risk is a falling stock market cutting fees.", "grade": "good" },
+          { "id": "price", "verdict": "About 14× spare cash and 18× profit: fair for this quality, not a steal.", "grade": "ok" },
+          { "id": "owners", "verdict": "The founder still runs it and owns about 14.7%, though he has sold some shares over the years.", "grade": "good" }
+        ],
+        "metrics": [
+          { "key": "revenueGrowth", "value": 20.3, "explain": "Sales grew 20% to £54.4M in the year to March 2026, and 25% to £32.1M in the half-year to September. Bars are yearly sales converted at today's ~$1.275 per £.", "series": [
+            { "label": "FY2022", "value": 37434000 }, { "label": "FY2023", "value": 41425000 }, { "label": "FY2024", "value": 45416000 }, { "label": "FY2025", "value": 57579000 }, { "label": "FY2026", "value": 69296000 } ] },
+          { "key": "freeCashFlow", "value": 34718000, "explain": "About £27.2M ($34.7M) of spare cash in the 12 months to September 2026: roughly £45 of every £100 of sales. Converted at ~$1.275 per £.", "series": [
+            { "label": "FY2022", "value": 17302000 }, { "label": "FY2023", "value": 16754000 }, { "label": "FY2024", "value": 16677000 }, { "label": "FY2025", "value": 23817000 }, { "label": "FY2026", "value": 29708000 } ] },
+          { "key": "roic", "value": 53.4, "explain": "The company reports a 53.4% return on capital employed: every £100 tied up in the business earned about £53 of profit last year. This is the company's own ROCE figure; we couldn't open an independent ROIC.", "series": [
+            { "label": "FY2025", "value": 48.0 }, { "label": "FY2026", "value": 53.4 } ] },
+          { "key": "grossMargin", "value": null, "explain": "A money manager has no cost of goods, so gross margin isn't meaningful here (data sites show 100%). Better guide: adjusted operating margin was 52.3% last year and 54.5% in the latest half." },
+          { "key": "netCash", "value": 43975000, "explain": "About £34.5M ($44M) of cash more than debt at March 2026 (cash £35.1M at September, no bank debt). Converted at ~$1.275 per £.", "series": [
+            { "label": "FY2022", "value": 27183000 }, { "label": "FY2023", "value": 33545000 }, { "label": "FY2024", "value": 30970000 }, { "label": "FY2025", "value": 41310000 }, { "label": "FY2026", "value": 43975000 } ] },
+          { "key": "shareCount", "value": 0.4, "explain": "Average shares rose only 0.4% last year (61.06M to 61.28M, basic), so owners are barely diluted by staff share awards. We couldn't open the diluted count.", "series": [
+            { "label": "FY2025", "value": 61.06 }, { "label": "FY2026", "value": 61.28 } ] },
+          { "key": "insiderOwnership", "value": 18.2, "explain": "Directors and staff own about 18%, mostly founder-CEO Paul Hogarth with about 14.7% (8.95M shares). Investment chief Lothar Mentel owns about 2.3%." },
+          { "key": "marketCap", "value": 496200000, "explain": "The whole company is worth about $496M (about £389M) at 638p a share on 18 December 2026." },
+          { "key": "priceToFcf", "value": 14.2, "explain": "You pay about £14 for every £1 of yearly spare cash, based on the last 12 months." },
+          { "key": "peRatio", "value": 17.8, "explain": "The price is about 18 times the last 12 months' profit; adjusted for one-off and share-award costs it is lower." }
+        ],
+        "twinEngines": { "earningsGrowthPct": 15, "multipleNow": 18, "multipleFair": 20, "explain": "If profit grows about 15% a year for 15 years (about 8×) and the price rises from about 18× to 20× profit, the shares could do roughly 9× plus a 4% dividend. A 100-bagger would need profit to grow over 25% a year for 20 years in a UK-only niche it already leads, which we don't think is realistic." },
+        "bull": [
+          "Very high returns: about 53% on capital, more than half of sales kept as operating profit, and almost no money needed to grow.",
+          "Every pound of new savings adds fees at little extra cost, so margins have risen from 51% to 54.5% in a year.",
+          "Founder-run with about 14.7% ownership, £35M cash, no debt and a dividend paying out about 70% of profit."
+        ],
+        "bear": [
+          "Big firms that buy small advice practices are moving clients to their own portfolios; management puts about £1bn (3.8% of assets) at risk.",
+          "Fees per pound are slowly falling (22.6bp now, guided to about 21bp in 2028) as clients pick cheaper portfolios.",
+          "Revenue rises and falls with stock markets; a crash would cut fees straight away, and it is UK-only."
+        ],
+        "mustGoRight": [
+          "New money keeps arriving at £150M+ a month despite advice-firm consolidation.",
+          "The founder and investment team stay and fund performance stays ahead of rivals."
+        ],
+        "killSwitches": [
+          "Net flows turn negative for two halves in a row.",
+          "Fee per pound drops well below 20bp, or margins fall below 45%.",
+          "The founder sells most of his stake or leaves without a clear successor."
+        ],
+        "sources": [
+          { "title": "Tatton Asset Management — audited final results FY2026 (RNS, 16 June 2026)", "url": "https://www.lse.co.uk/rns/audited-final-results-wx40e8qldu5dmrh.html" },
+          { "title": "Tatton — trading update and notice of results (14 Oct 2026)", "url": "https://www.investormeetcompany.com/companies/tatton-asset-management-plc/rns/4918878/view" },
+          { "title": "Tatton H1 FY27 slides: 87% to £30bn target, margins hit 54.5% (Investing.com)", "url": "https://uk.investing.com/news/stock-market-news/tatton-h1-fy27-slides-87-to-30bn-target-margins-hit-545-93CH-4988259" },
+          { "title": "Tatton H1 2027 earnings call transcript (StockAnalysis)", "url": "https://stockanalysis.com/quote/aim/TAM/transcripts/696737-h1-2027/" },
+          { "title": "Tatton financial history (StockAnalysis)", "url": "https://stockanalysis.com/quote/aim/TAM/financials/" },
+          { "title": "Tatton ownership (Simply Wall St)", "url": "https://simplywall.st/stocks/gb/diversified-financials/aim-tam/tatton-asset-management-shares/ownership" },
+          { "title": "Tatton AM assets jump 15.5% to £28bn (Portfolio Adviser)", "url": "https://portfolio-adviser.com/tatton-am-assets-jump-15-5-to-28bn/" },
+          { "title": "Tatton FY26 profit rises ahead of market (RTTNews)", "url": "https://www.rttnews.com/3660602/tatton-fy26-profit-rises-ahead-of-market-lifts-dividend-sees-positive-fy27-shares-climb.aspx?type=ern" }
+        ]
+      }
+    }
+  ],
+  "deepDives": []
+}
