@@ -1,0 +1,324 @@
+{
+  "date": "2026-12-19",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "ticker": "JDG",
+        "name": "Judges Scientific plc",
+        "exchange": "LSE AIM",
+        "sector": "Scientific instruments",
+        "why": "For 20 years this UK group has bought small, profitable makers of lab instruments and used their cash to buy more; its long-run record is sales up about 19% a year and the dividend up about 21% a year. Cuts to US university research money, a China slowdown and a delayed ocean-drilling job knocked first-half 2026 profit down 66%, and the shares are near a five-year low at about 3,270p, roughly 14× spare cash. The founder still owns about 9.3%, a touch under our 10% bar, and has moved from boss to chair.",
+        "whatTheyDo": "Owns 25 small workshops that build specialist lab machines, like ovens that test how materials burn or tools that analyse rock samples from the seabed. Universities and company research labs around the world buy them.",
+        "oneLiner": "A UK collector of small, hard-to-copy lab-instrument makers with a 20-year record, now at half last year's price after US research cuts crushed its profits.",
+        "story": "Judges Scientific is a small family of 25 businesses that each make one kind of scientific instrument for a narrow niche: fire-testing rigs, materials-testing machines, vacuum equipment, sample-coring tools for geologists. In 2025 they sold £145.8M of instruments, about £26M of it to North America and £15M to China, and more than half of customers are universities.\n\nWhy customers pay: each niche is tiny, so few rivals bother to compete, and a lab that has built its experiments around a trusted machine tends to buy the same brand again. That shows in the numbers: about £68 of every £100 of sales is left after materials, and in 2025 the group turned about £16–17 of every £100 of sales into spare cash.\n\nWhy it could get much bigger: the plan is a loop. Buy a small instrument maker for about 4–6× its profit with bank debt, let it keep running itself, use its cash to pay down the debt, then buy the next one. Since 2005 the group has done 25 deals, and its chair says sales grew about 19% a year and profit 23% a year over 19 years. There are thousands of small family-owned instrument makers in Europe and the US whose owners want to retire.\n\nWhy the market may be missing it: 2026 looks terrible. First-half sales fell 21% to £55.7M and adjusted operating profit fell 66% to £4.8M, because US research funding froze, Chinese orders fell 47%, and its biggest purchase, Geotek, had no ocean-drilling expedition. But orders were only about 1% behind last year by September, the order book was 17.3 weeks, and the company says it is trading in line with 2026 forecasts. At about £216M ($277M) the shares are 43% below a year ago.\n\nThe biggest worry: the loop only works if the returns on each purchase stay high. Geotek, bought in 2022 and still its biggest deal, has disappointed, a respected UK writer estimates after-tax return on all the money invested fell from 17% in 2022 to 9% in 2025, net debt is about £45M (2.1× a year's profit), and the founder who did every deal for 20 years has handed over to a new chief executive who owns very few shares.",
+        "fitScore": 5.0,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About £216M (about $277M) at 3,270p on December 18, 2026, with about 6.66M shares."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "unclear",
+            "note": "The company reports 17.8% for 2025 on its own measure, but an independent after-tax estimate is about 9%, and 2026 will be lower."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "pass",
+            "note": "25 deals so far and a 'healthy pipeline' of small family-owned instrument makers to buy, though bigger deals are riskier."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "unclear",
+            "note": "Founder David Cicurel owns about 9.3% but became non-executive chair in February 2026; the new CEO owns only about 1,300 shares."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 14× last year's spare cash and about 16× expected profit, with a dividend near 3.3%."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "pass",
+            "note": "Each business leads a tiny niche with few rivals, and about 68% of sales is left after materials."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "The 20-year record says yes, but it depends on the new team buying well without the founder."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "verdict": "Long-run growth was strong, but first-half 2026 sales fell 21% and profit fell 66%.",
+            "grade": "bad"
+          },
+          {
+            "id": "profitability",
+            "verdict": "High margins on each instrument, but returns on all the money spent buying companies have slipped.",
+            "grade": "ok"
+          },
+          {
+            "id": "safety",
+            "verdict": "About £45M of net debt, 2.1× a year's profit, inside its bank limit of 3×, with loans extended.",
+            "grade": "ok"
+          },
+          {
+            "id": "price",
+            "verdict": "About 14× spare cash, near the lowest in five years, if profits recover.",
+            "grade": "good"
+          },
+          {
+            "id": "owners",
+            "verdict": "The founder owns about 9.3% but has stepped back; the new managers own very little.",
+            "grade": "ok"
+          }
+        ],
+        "metrics": [
+          {
+            "key": "revenueGrowth",
+            "value": -21.0,
+            "explain": "Sales in the first half of 2026 were £55.7M, down 21% (13% without last year's one-off drilling job). Bars are yearly sales converted at about $1.278 per £.",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 116668620
+              },
+              {
+                "label": "FY2022",
+                "value": 144669600
+              },
+              {
+                "label": "FY2023",
+                "value": 173935800
+              },
+              {
+                "label": "FY2024",
+                "value": 170740800
+              },
+              {
+                "label": "FY2025",
+                "value": 186332400
+              }
+            ]
+          },
+          {
+            "key": "freeCashFlow",
+            "value": 20703600,
+            "explain": "About £16.2M ($20.7M) of spare cash in the 12 months to June 2026, down from £24.2M in 2025 as profit fell. Converted at about $1.278 per £.",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 18850500
+              },
+              {
+                "label": "FY2022",
+                "value": 19809000
+              },
+              {
+                "label": "FY2023",
+                "value": 27860400
+              },
+              {
+                "label": "FY2024",
+                "value": 30033000
+              },
+              {
+                "label": "FY2025",
+                "value": 30927600
+              }
+            ]
+          },
+          {
+            "key": "roic",
+            "value": 17.8,
+            "explain": "The company reports a 17.8% return on all money invested for 2025 (16.5% in 2024). An independent after-tax estimate is only about 9%, and 2026 will be lower, so treat this as a high-water mark.",
+            "series": [
+              {
+                "label": "FY2024",
+                "value": 16.5
+              },
+              {
+                "label": "FY2025",
+                "value": 17.8
+              }
+            ]
+          },
+          {
+            "key": "grossMargin",
+            "value": 68.77,
+            "explain": "About £69 of every £100 of sales is left after materials and parts, a sign customers pay for know-how, not metal.",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 62.89
+              },
+              {
+                "label": "FY2022",
+                "value": 67.4
+              },
+              {
+                "label": "FY2023",
+                "value": 68.77
+              },
+              {
+                "label": "FY2024",
+                "value": 67.89
+              },
+              {
+                "label": "FY2025",
+                "value": 68.31
+              }
+            ]
+          },
+          {
+            "key": "netCash",
+            "value": -61599600,
+            "explain": "About £48.2M ($61.6M) more debt than cash at June 2026, including leases; the company's own measure without leases is £45.3M. It borrows to buy companies, then repays.",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": -3437820
+              },
+              {
+                "label": "FY2022",
+                "value": -46902600
+              },
+              {
+                "label": "FY2023",
+                "value": -64539000
+              },
+              {
+                "label": "FY2024",
+                "value": -69778800
+              },
+              {
+                "label": "FY2025",
+                "value": -58532400
+              }
+            ]
+          },
+          {
+            "key": "shareCount",
+            "value": 0.1,
+            "explain": "Shares barely change: about 6.65M in issue at end-2025 and 6.66M now. Deals are paid for with debt, not new shares. Bars are average diluted shares in millions.",
+            "series": [
+              {
+                "label": "FY2024",
+                "value": 6.75
+              },
+              {
+                "label": "FY2025",
+                "value": 6.75
+              }
+            ]
+          },
+          {
+            "key": "insiderOwnership",
+            "value": 9.3,
+            "explain": "Founder and chair David Cicurel holds about 618,900 shares (9.3%). Other directors own small amounts; recent director buys in November–December 2026 were only a few dozen shares."
+          },
+          {
+            "key": "marketCap",
+            "value": 276600000,
+            "explain": "About £216M ($277M) at 3,270p on December 18, 2026, down about 43% in a year."
+          },
+          {
+            "key": "priceToFcf",
+            "value": 14.3,
+            "explain": "You pay about £14 for each £1 of yearly spare cash (12 months to June 2026), cheap for this company, which traded near 24× at the end of 2024."
+          },
+          {
+            "key": "peRatio",
+            "value": 15.6,
+            "explain": "About 16× the profit analysts expect over the next 12 months (Stockopedia). On official 2025 profit, after writing down past purchases, it would be about 40×, and the last 12 months show a small loss."
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 12,
+          "multipleNow": 15,
+          "multipleFair": 20,
+          "explain": "If profit recovers to 2025 levels and then grows about 12% a year for 20 years (about 10×) and the price rises from about 15× to 20× profit, the shares might do about 13× plus dividends, not 100×. A 100-bagger would need the old pace of 20%+ a year for two decades, which means buying ever-bigger companies just as well as the founder did."
+        },
+        "bull": [
+          "A 20-year record: sales up about 19% a year and profit about 23% a year since 2005, with the dividend raised at least 10% every year (36p interim in 2026, up 10%).",
+          "Orders were recovering: only about 1% behind last year by September 2026 after being well down early in the year, and the order book is 17.3 weeks.",
+          "About 14× spare cash and 43% below a year ago, while the company says 2026 is in line with forecasts."
+        ],
+        "bear": [
+          "Profits are falling hard: first-half 2026 adjusted operating profit fell 66% to £4.8M and the official result was a £1.3M loss.",
+          "Its biggest deal, Geotek, has disappointed: no drilling expedition is expected before 2028, and goodwill at two other businesses was written down in 2025.",
+          "More than half of customers are universities, so US research-budget cuts (more are planned for 2027) and China hit it directly; the founder-dealmaker has stepped back and the finance chief is leaving."
+        ],
+        "mustGoRight": [
+          "University and industry research budgets must stabilise so orders and profit recover in 2027.",
+          "The new CEO, Tim Prestidge, must keep buying small instrument makers cheaply (4–6× profit) and pay down debt as the founder did."
+        ],
+        "killSwitches": [
+          "Another profit warning, or 2026 earnings well below the 200–250p a share the company guided in March.",
+          "Net debt rising towards the bank's 3× limit, or an expensive large acquisition paid with new shares.",
+          "The dividend promise (up at least 10% a year) being broken."
+        ],
+        "sources": [
+          {
+            "title": "Judges Scientific Annual Report and Accounts 2025",
+            "url": "https://www.judges.uk.com/__assets__/WebPages/00075/Judges-Scientific-plc---Statutory-Accounts-2025-Glossy.pdf"
+          },
+          {
+            "title": "Judges Scientific interim results presentation, six months to 30 June 2026",
+            "url": "https://www.judges.uk.com/__assets__/WebPages/00215/JDG-HY26-Year-Results-Presentation---final.pdf"
+          },
+          {
+            "title": "Judges Scientific unaudited preliminary results 2025 (RNS, 31 Mar 2026)",
+            "url": "https://www.stockopedia.com/share-prices/judges-scientific-LON:JDG/news/urn:newsml:reuters.com:20260331:nRSe7124Ya/"
+          },
+          {
+            "title": "Judges Scientific share price, market cap and director dealings (LSE.co.uk)",
+            "url": "https://www.lse.co.uk/SharePrice.html?shareprice=JDG&share=Judges-Scientific"
+          },
+          {
+            "title": "Judges Scientific statistics and valuation (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/aim/JDG/statistics/"
+          },
+          {
+            "title": "Judges Scientific annual financials (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/aim/JDG/financials/"
+          },
+          {
+            "title": "Judges Scientific share price and ratios (Stockopedia)",
+            "url": "https://www.stockopedia.com/share-prices/judges-scientific-LON:JDG/"
+          },
+          {
+            "title": "Judges Scientific market cap in USD (MarketCapOf)",
+            "url": "https://marketcapof.com/stocks/jdg.l/"
+          },
+          {
+            "title": "Shares for the future: 2026 a low point for very profitable firm? (ii, 19 Jun 2026)",
+            "url": "https://www.ii.co.uk/analysis-commentary/shares-future-2026-low-point-very-profitable-firm-ii539416"
+          },
+          {
+            "title": "Shares for the future: the cost of overpaying for big acquisition (ii, 16 Oct 2026)",
+            "url": "https://www.ii.co.uk/analysis-commentary/shares-future-cost-overpaying-big-acquisition-ii540598"
+          },
+          {
+            "title": "Judges Scientific calls its first half very poor (Kalkine)",
+            "url": "https://kalkinemedia.com/uk/stocks/technology/judges-scientific-lsejdg-calls-its-first-half-very-poor-this-week-can-second-half-orders-rescue-the-year"
+          }
+        ]
+      }
+    }
+  ],
+  "deepDives": []
+}
