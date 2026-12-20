@@ -4,6 +4,7 @@ import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
 import type { WordsProgress } from '../lib/wordsLog.ts';
+import type { LookFor } from '../lib/lookFor.ts';
 import { cleanLookBack, mergeLookBack, type LookBackLog } from '../lib/lookBack.ts';
 import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import type { Api, PortfolioItem } from './types.ts';
@@ -22,6 +23,7 @@ const state = {
   tips: demoTips(),
   lookBack: { reviews: {} } as LookBackLog,
   morning: DEFAULT_MORNING_CHOICE as MorningChoice,
+  lookFor: null as LookFor | null,
 };
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
@@ -156,6 +158,8 @@ export const demoApi: Api = {
   // Looked-up words aren't synced in the demo either (they stay on the device).
   wordsProgress: () => wait(state.words),
   saveWordsProgress: async (p) => { state.words = p; await wait(null); },
+  lookFor: () => wait(state.lookFor),
+  saveLookFor: async (v) => { state.lookFor = v; await wait(null); },
   tips: () => wait(state.tips.map((t) => ({ ...t }))),
   async askTip({ query, source, hooks }) {
     const key = tipKey(query);

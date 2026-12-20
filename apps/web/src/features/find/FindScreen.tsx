@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReportStatus } from '@hb/shared';
-import { api, useResource } from '../../api/index.ts';
+import { api, useDemo, useResource } from '../../api/index.ts';
 import type { ReportSummary } from '../../api/types.ts';
 import { href, navigate } from '../../app/router.ts';
 import { fitBand } from '../../lib/history.ts';
 import {
-  TRAITS, TRAIT_GROUPS, TRAIT_PRESETS, findByTraits, resultHeadline, rowSentence, traitCounts,
-  PICKS_KEY, type TraitId, type TraitRow,
+  TRAITS, TRAIT_GROUPS, TRAIT_PRESETS, findByTraits, resultHeadline, rowSentence, traitById, traitCounts,
+  type TraitId, type TraitRow,
 } from '../../lib/findTraits.ts';
+import { lookForLine, sameTraits, saveLookFor, useLookFor } from '../../lib/lookFor.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
-import { storage } from '../../lib/storage.ts';
 import { TraitMarks } from './TraitMarks.tsx';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'history' }));
@@ -23,6 +23,8 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
   const { data, error, reload } = useResource('reports', api.reports);
   const [picked, setPicked] = useState<TraitId[]>(initial ?? []);
   const [help, setHelp] = useState(false);
+  const mine = useLookFor().traits;
+  const [justSaved, setJustSaved] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const resultsRef = useRef<HTMLElement>(null);
 
@@ -48,7 +50,7 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
   const setTraits = (next: TraitId[]) => {
     const ordered = TRAITS.filter((t) => next.includes(t.id)).map((t) => t.id);
     setPicked(ordered);
-    storage.set(PICKS_KEY, ordered); // the report says how each company matches what you last looked for
+    setJustSaved(false);
     history.replaceState(history.state, '', href(ordered.length ? { name: 'find', traits: ordered } : { name: 'find' }));
   };
   const toggle = (id: TraitId) => setTraits(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
@@ -102,6 +104,13 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
         )}
 
         {data && withFacts.length > 0 && <>
+          {picked.length === 0 && mine.length > 0 && (
+            <section aria-labelledby="find-mine">
+              <h2 id="find-mine" className="eyebrow find-group-title">Yours</h2>
+              <MineButton traits={mine} count={findByTraits(withFacts, mine, factsOf).all.length} onPick={() => usePreset(mine)} />
+            </section>
+          )}
+
           {picked.length === 0 && (
             <section aria-labelledby="find-start">
               <h2 id="find-start" className="eyebrow find-group-title">Not sure where to start?</h2>
@@ -154,6 +163,9 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
                 <h2 id="find-results-title" className="title-l" tabIndex={-1}>{resultHeadline(result, picked.length)}</h2>
                 <button className="btn small ghost" onClick={() => setTraits([])}>Clear</button>
               </div>
+              <SaveBar picked={picked} mine={mine} justSaved={justSaved}
+                onSave={() => { saveLookFor(picked); setJustSaved(true); }}
+                onRemove={() => { saveLookFor([]); setJustSaved(false); }} />
               {result.all.length > 0 && <ul className="list find-list">{result.all.map((row) => <FindRow key={row.item.id} row={row} />)}</ul>}
               {result.all.length === 0 && picked.length === 1 && (
                 <p className="muted">Try another trait — or check back: Claude researches a new company every morning.</p>
@@ -199,6 +211,55 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
         </dl>
       </Sheet>
     </main>
+  );
+}
+
+const labels = (ids: readonly TraitId[]) => ids.map((id) => traitById(id)?.label ?? id);
+
+/** "Yours" — what you look for, one tap back to its results. */
+function MineButton({ traits, count, onPick }: { traits: TraitId[]; count: number; onPick: () => void }) {
+  return (
+    <button className="find-preset find-mine" onClick={onPick}>
+      <span className="find-mine-icon" aria-hidden="true"><Icon name="check" size={16} /></span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <b>What you look for</b>
+        <span className="faint">{lookForLine(labels(traits))}</span>
+      </span>
+      <span className="find-preset-count num" aria-label={`${count} ${count === 1 ? 'company' : 'companies'}`}>{count}</span>
+      <Icon name="chevron" size={16} />
+    </button>
+  );
+}
+
+/**
+ * Make these picks your yardstick: every report and Today's pick then say how the company matches.
+ * Saved on purpose — trying a starting point or "Find more like this" never changes it.
+ */
+function SaveBar({ picked, mine, justSaved, onSave, onRemove }: {
+  picked: TraitId[]; mine: TraitId[]; justSaved: boolean; onSave: () => void; onRemove: () => void;
+}) {
+  const demo = useDemo();
+  const isMine = mine.length > 0 && sameTraits(picked, mine);
+  const where = demo ? '' : ', on all your devices';
+  return (
+    <div className={`find-save${isMine ? ' is-mine' : ''}`}>
+      {isMine ? <>
+        <span className="find-save-icon" aria-hidden="true"><Icon name="check" size={16} /></span>
+        <p className="find-save-text" id="find-save-text">
+          <b>{justSaved ? 'Saved as what you look for' : 'This is what you look for'}</b>
+          <span className="muted">Every report and Today’s pick show how it matches{where}.</span>
+        </p>
+        <button className="btn small ghost find-save-btn" onClick={onRemove} aria-describedby="find-save-text">Stop using</button>
+      </> : <>
+        <p className="find-save-text" id="find-save-text">
+          <b>{mine.length ? 'Make these what you look for?' : 'Look for these on every report?'}</b>
+          <span className="muted">{mine.length
+            ? `Instead of ${lookForLine(labels(mine))}.`
+            : 'Each report and Today’s pick will show how the company matches.'}</span>
+        </p>
+        <button className="btn small primary find-save-btn" onClick={onSave} aria-describedby="find-save-text">Save</button>
+      </>}
+    </div>
   );
 }
 

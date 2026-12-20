@@ -4,10 +4,10 @@ import { api, useResource } from '../../api/index.ts';
 import type { ReportSummary } from '../../api/types.ts';
 import { href } from '../../app/router.ts';
 import {
-  PICKS_KEY, cleanTraits, companiesLike, likeSearch, matchPicks, sharedLine, traitCounts, traitFacts, traitsHad,
+  companiesLike, likeSearch, matchPicks, sharedLine, traitCounts, traitFacts, traitsHad,
 } from '../../lib/findTraits.ts';
 import { fitBand } from '../../lib/history.ts';
-import { storage } from '../../lib/storage.ts';
+import { useLookFor } from '../../lib/lookFor.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { TraitMarks } from '../find/TraitMarks.tsx';
 
@@ -15,13 +15,13 @@ const factsOf = (r: ReportSummary) => r.facts;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /**
- * Under the checklist: how this company matches the traits you last searched by, and the other researched
+ * Under the checklist: how this company matches what you look for (saved on Find), and the other researched
  * companies that share most of its traits — read from the same research, never a recommendation.
  */
 export function LikeThis({ report }: { report: Report }) {
   const { data } = useResource('reports', api.reports);
   const self = useMemo(() => traitFacts(report), [report]);
-  const picks = useMemo(() => cleanTraits(storage.get<string[]>(PICKS_KEY, [])), []);
+  const picks = useLookFor().traits;
   const match = matchPicks(self, picks);
   const had = traitsHad(self);
 

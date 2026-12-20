@@ -1503,6 +1503,18 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .find-mark > svg { flex: none; margin-top: 2px; }
 .find-mark-q { flex: none; width: 12px; text-align: center; font-weight: 800; }
 .find-mark-word { font-weight: 400; opacity: 0.85; white-space: nowrap; }
+.find-mine { background: var(--accent-soft); }
+@media (hover: hover) { .find-preset.find-mine:hover { background: var(--accent-soft); filter: brightness(1.15); } }
+.find-mine-icon { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); }
+.find-save { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface); }
+.find-save.is-mine { background: var(--accent-soft); }
+.find-save-icon { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); }
+.find-save-text { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1.4; }
+.find-save-text b { display: block; font-size: 15px; font-weight: 600; color: var(--text); }
+.find-save .btn.find-save-btn { flex: none; min-height: 44px; padding: 0 16px; }
+.find-save.is-mine .btn.find-save-btn { color: var(--muted); border-color: transparent; }
+.pick-match { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.pick-match-line { margin: 4px 0 0; font-size: 15px; font-weight: 600; line-height: 1.35; }
 .find-defs { margin: 0; display: flex; flex-direction: column; }
 .find-defs > div { padding: 12px 0; }
 .find-defs > div + div { border-top: 1px solid var(--line); }

@@ -239,6 +239,3 @@ export function sharedLine(shared: readonly Trait[], show = 2): string {
 
 /** The course's three traits — where "Use what you learned" lands. */
 export const COURSE_TRAITS: TraitId[] = TRAIT_PRESETS.find((p) => p.id === 'course')!.traits;
-
-/** The last traits you searched by (this device; M3 keeps them on your account). */
-export const PICKS_KEY = 'hb.find.picks';

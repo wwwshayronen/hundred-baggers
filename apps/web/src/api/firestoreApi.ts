@@ -33,6 +33,8 @@ import type { Api, PortfolioItem } from './types.ts';
  *                                    the app adds `seenAt` the first time the answer is opened
  *   users/{uid}/learn/lookback       { log: LookBackLog, updatedAt } — "Look back on your calls": the latest look-back
  *                                    at each stock (verdict, optional lesson, which call it was about)
+ *   users/{uid}/find/lookFor         { traits: TraitId[], savedAt } — "What you look for" on Find; reports and Today's
+ *                                    pick say how each company matches (newest savedAt wins across devices)
  */
 
 type UserStatus = Exclude<ReportStatus, 'new'>;
@@ -292,6 +294,17 @@ export const firestoreApi: Api = {
   async saveWordsProgress(progress) {
     const { db, uid } = await ctx();
     await setDoc(doc(db, `users/${uid}/learn/words`), { progress: JSON.parse(JSON.stringify(progress)), updatedAt: serverTimestamp() });
+  },
+
+  async lookFor() {
+    const { db, uid } = await ctx();
+    const snap = await getDoc(doc(db, `users/${uid}/find/lookFor`));
+    return snap.exists() ? { traits: snap.get('traits') as unknown, savedAt: snap.get('savedAt') as unknown } : null;
+  },
+
+  async saveLookFor(v) {
+    const { db, uid } = await ctx();
+    await setDoc(doc(db, `users/${uid}/find/lookFor`), { traits: [...v.traits], savedAt: v.savedAt, updatedAt: serverTimestamp() });
   },
 
   async tips() {

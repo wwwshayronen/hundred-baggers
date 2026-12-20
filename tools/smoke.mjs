@@ -2734,7 +2734,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
 {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${url}/#/today`);
-  await page.evaluate(() => localStorage.removeItem('hb.find.picks'));
+  await page.evaluate(() => localStorage.removeItem('hb.find.lookFor'));
   await page.goto(`${url}/#/report/d4`);
   const card = page.locator('section.like');
   await card.waitFor({ timeout: 5000 }).catch(() => errors.push('find M2: no "Companies like this" on the report'));
@@ -2744,10 +2744,11 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await card.locator('.like-row').first().waitFor({ timeout: 4000 }).catch(() => {});
   const tideLike = await card.locator('.like-row .avatar').allInnerTexts();
   if (tideLike.join() !== 'NWND,QUIL') errors.push(`find M2: TIDE's companies like this are ${tideLike.join()} (want NWND,QUIL)`);
-  // Picks made on Find show up on every report
+  // Picks saved on Find show up on every report
   await page.goto(`${url}/#/find`);
   await page.getByRole('button', { name: /^What the course says matters most/ }).click();
-  await page.waitForTimeout(400);
+  await page.locator('.find-save').getByRole('button', { name: 'Save' }).click();
+  await page.waitForTimeout(300);
   await page.goto(`${url}/#/report/demo-nwnd`);
   await card.waitFor({ timeout: 5000 });
   const line = await card.locator('.like-match-line').innerText().catch(() => '');
@@ -2793,6 +2794,71 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.waitForTimeout(400);
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('find M2: the report scrolls sideways at 320px');
   await page.setViewportSize({ width: 390, height: 844 });
+}
+
+// Find M3: "What you look for" is saved on purpose, offered on Find, and shown on Today's pick
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/today`);
+  await page.evaluate(() => localStorage.removeItem('hb.find.lookFor'));
+  await page.reload(); // a hash change keeps the page (and its in-memory copy); start clean
+  await page.locator('.pick-wrap').waitFor({ timeout: 5000 });
+  if (await page.locator('.pick-match').count()) errors.push('find M3: Today shows a match before you chose anything');
+  // Exploring never changes it: a starting point offers to save, and nothing is saved until you do
+  await page.goto(`${url}/#/find`);
+  if (await page.locator('#find-mine').count()) errors.push('find M3: "Yours" shows before anything is saved');
+  await page.getByRole('button', { name: /^What the course says matters most/ }).click();
+  const bar = page.locator('.find-save');
+  await bar.waitFor({ timeout: 4000 }).catch(() => errors.push('find M3: no save bar with picks'));
+  if (!/Look for these on every report\?/.test(await bar.innerText())) errors.push(`find M3: first save bar reads "${await bar.innerText()}"`);
+  if (JSON.parse(await page.evaluate(() => localStorage.getItem('hb.find.lookFor') ?? 'null'))?.traits?.length) errors.push('find M3: picking a starting point saved it without asking');
+  const save = bar.getByRole('button', { name: 'Save' });
+  { const b = await save.boundingBox(); if (!b || b.height < 44) errors.push('find M3: Save is shorter than 44px'); }
+  await bar.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/find-save-offer.png` });
+  await save.click();
+  if (!/Saved as what you look for/.test(await bar.innerText())) errors.push(`find M3: after saving the bar reads "${await bar.innerText()}"`);
+  if (!(await bar.getByRole('button', { name: 'Stop using' }).count())) errors.push('find M3: no way to stop using what you look for');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/find-saved.png` });
+  // Another starting point asks before replacing it, and says what it would replace
+  await page.getByRole('button', { name: 'Clear' }).click();
+  const mineBtn = page.getByRole('button', { name: /^What you look for/ });
+  await mineBtn.waitFor({ timeout: 3000 }).catch(() => errors.push('find M3: "Yours" missing once saved'));
+  if (!/Earns a lot on its money, Long runway to grow and Founders own a lot/.test(await mineBtn.innerText().catch(() => ''))) errors.push(`find M3: "Yours" reads "${await mineBtn.innerText().catch(() => '')}"`);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/find-yours.png` });
+  await page.getByRole('button', { name: /^Simple to buy/ }).click();
+  if (!/Make these what you look for\?[\s\S]*Instead of Earns a lot on its money/.test(await bar.innerText())) errors.push(`find M3: replacing reads "${await bar.innerText()}"`);
+  // Today's pick says how it matches what you saved (not what you were just exploring)
+  await page.goto(`${url}/#/today`);
+  const pm = page.locator('.pick-match');
+  await pm.waitFor({ timeout: 5000 }).catch(() => errors.push('find M3: Today does not say how the pick matches'));
+  const pmLine = await pm.locator('.pick-match-line').innerText().catch(() => '');
+  if (!/^Has (all 3|\d of the 3) things you look for/.test(pmLine)) errors.push(`find M3: Today's match reads "${pmLine}"`);
+  if ((await pm.locator('.find-mark').count()) !== 3) errors.push('find M3: Today does not mark each trait you look for');
+  if (!/^Has /.test(await pm.locator('.sr-only').innerText().catch(() => ''))) errors.push('find M3: Today\'s match has no sentence for screen readers');
+  await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+  await pm.evaluate((el) => el.closest('.pick-wrap')?.scrollIntoView({ block: 'end' }));
+  await page.waitForTimeout(400);
+  await page.locator('.pick-wrap').screenshot({ path: `${out}/find-today.png` });
+  // It survives a reload, and "Stop using" takes it off Today
+  await page.reload();
+  await pm.waitFor({ timeout: 5000 }).catch(() => errors.push('find M3: what you look for is lost on reload'));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.waitForTimeout(300);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('find M3: Today scrolls sideways at 320px');
+  await page.goto(`${url}/#/find/highRoic,runway,owners`);
+  await bar.waitFor({ timeout: 4000 });
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('find M3: Find with the save bar scrolls sideways at 320px');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await bar.getByRole('button', { name: 'Stop using' }).click();
+  await page.goto(`${url}/#/today`);
+  await page.locator('.pick-wrap').waitFor({ timeout: 5000 });
+  await page.waitForTimeout(300);
+  if (await page.locator('.pick-match').count()) errors.push('find M3: Today still shows a match after "Stop using"');
 }
 
 await browser.close();

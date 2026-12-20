@@ -4,6 +4,7 @@ import type { PracticeProgress } from '../lib/practice.ts';
 import type { WordsProgress } from '../lib/wordsLog.ts';
 import type { LookBackLog } from '../lib/lookBack.ts';
 import type { TraitFacts } from '../lib/findTraits.ts';
+import type { LookFor } from '../lib/lookFor.ts';
 import type { DigQuestion, Holding, MorningChoice, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck, TipRequest, TipSourceId } from '@hb/shared';
 
 export interface ReportSummary {
@@ -96,4 +97,8 @@ export interface Api {
   lookBack(): Promise<unknown>;
   /** Save look-backs; merged with the account's copy (each stock keeps its newest review). */
   saveLookBack(log: LookBackLog): Promise<void>;
+  /** "What you look for" on Find, as saved in the account (raw: read it with `cleanLookFor`), or null. */
+  lookFor(): Promise<unknown>;
+  /** Replace the account's "What you look for" (the newer copy, already chosen). */
+  saveLookFor(v: LookFor): Promise<void>;
 }

@@ -1,9 +1,13 @@
+import { useMemo } from 'react';
 import type { MetricKey, Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { formatValue } from '../../lib/format.ts';
 import { biggestRisk, priceCaption, quickRead, quickReadHeadline } from '../../lib/todayGlance.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { matchPicks, rowSentence, traitFacts } from '../../lib/findTraits.ts';
+import { useLookFor } from '../../lib/lookFor.ts';
+import { TraitMarks } from '../find/TraitMarks.tsx';
 import { FitButton } from '../report/FitSheet.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
@@ -83,6 +87,21 @@ function QuickRead({ report }: { report: Report }) {
   );
 }
 
+/** How today's pick matches what you look for (saved on Find). Nothing until you've chosen. */
+function PickMatch({ report }: { report: Report }) {
+  const mine = useLookFor().traits;
+  const match = useMemo(() => matchPicks(traitFacts(report), mine), [report, mine]);
+  if (!match) return null;
+  return (
+    <div className="pick-match">
+      <div className="eyebrow">What you look for</div>
+      <p className="pick-match-line">{match.line}</p>
+      <TraitMarks has={match.has} />
+      <span className="sr-only">{rowSentence({ item: null, ...match })}</span>
+    </div>
+  );
+}
+
 export function TodayScreen() {
   const { data, loading } = useResource('today', api.today);
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -148,6 +167,7 @@ export function TodayScreen() {
               })}
             </div>
             <QuickRead report={report} />
+            <PickMatch report={report} />
             <div className="spread" style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
               <span className="muted" style={{ fontSize: 13 }}>Passes {passes} of {report.checklist.length} 100-bagger checks</span>
               <span className="row" style={{ gap: 4, color: 'var(--accent)', fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap' }}>Full research <Icon name="chevron" size={16} /></span>
