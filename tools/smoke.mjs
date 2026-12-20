@@ -2448,6 +2448,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.getByRole('button', { name: /^100× fit: / }).click();
   const sheet = page.getByRole('dialog', { name: 'TIDE’s 100× fit' });
   await sheet.waitFor();
+  await page.waitForTimeout(400); // let the sheet finish rising before rows are measured
   const sec = sheet.locator('section[aria-labelledby="fit-change"]');
   if (!(await sec.count())) errors.push('fit M3: no "What would change it" section');
   for (const h of ['Could go up if…', 'Could go down if…']) {
@@ -2631,6 +2632,98 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
     await page.waitForTimeout(700);
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push(`fit+: ${h} scrolls sideways at 320px`);
   }
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
+// Find by what matters to you M1: pick traits, see which researched companies have them
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/history`);
+  const entry = page.getByRole('link', { name: /^Find by what matters to you/ });
+  await entry.waitFor({ timeout: 5000 }).catch(() => errors.push('find: no entry on History'));
+  await entry.click();
+  await page.getByRole('heading', { level: 1, name: 'Find by what matters to you' }).waitFor({ timeout: 5000 }).catch(() => errors.push('find: screen did not open'));
+  if (await page.locator('nav.tabbar').count()) errors.push('find: the tab bar shows on a full-screen page');
+  await page.getByRole('button', { name: /^What the course says matters most/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('find: no starting points'));
+  await page.waitForTimeout(600); // let the page transition finish
+  await page.screenshot({ path: `${out}/find-start.png`, fullPage: true });
+  // Every trait chip is a 44px toggle that says how many companies have it
+  const chips = page.locator('.find-chip');
+  if ((await chips.count()) !== 10) errors.push(`find: expected 10 trait chips, saw ${await chips.count()}`);
+  for (const c of await chips.all()) {
+    const b = await c.boundingBox();
+    if (!b || b.height < 44) { errors.push('find: a trait chip is shorter than 44px'); break; }
+    if ((await c.getAttribute('aria-pressed')) !== 'false') { errors.push('find: a chip starts pressed'); break; }
+    if (!/, \d+ compan(y|ies)/.test(await c.innerText())) { errors.push('find: a chip does not say how many companies have it'); break; }
+  }
+  // A starting point picks its traits, lists matches best fit first, and keeps them in the address
+  await page.getByRole('button', { name: /^What the course says matters most/ }).click();
+  await page.waitForTimeout(1000); // the results scroll into view first
+  if (!/#\/find\/highRoic,runway,owners$/.test(page.url())) errors.push(`find: address is ${page.url()}`);
+  const pressed = await page.locator('.find-chip[aria-pressed="true"]').count();
+  if (pressed !== 3) errors.push(`find: the starting point pressed ${pressed} chips, not 3`);
+  const head = await page.locator('#find-results-title').innerText();
+  if (head !== '2 of 7 companies have all 3') errors.push(`find: headline reads "${head}"`);
+  const lists = page.locator('.find-list');
+  const all = await lists.first().locator('.avatar').allInnerTexts();
+  if (all.join() !== 'NWND,QUIL') errors.push(`find: matches are ${all.join()} (want NWND,QUIL, best fit first)`);
+  if (!(await page.getByRole('heading', { name: 'Close — missing one' }).count())) errors.push('find: no near misses');
+  const close = lists.nth(1);
+  if (!(await close.getByText('· Not proven yet').count())) errors.push('find: a near miss does not say what it misses');
+  const rowName = await page.locator('.find-row').first().evaluate((el) => document.getElementById(el.getAttribute('aria-describedby') ?? '')?.textContent ?? '');
+  if (!/^Has .+ and .+\.$/.test(rowName)) errors.push(`find: a row reads "${rowName}" to a screen reader`);
+  // Results in view → no sticky button; scrolled up to the chips → "See the 2 companies" takes you back down
+  if (await page.locator('.find-foot').count()) errors.push('find: the sticky button shows while the results are in view');
+  await page.evaluate(() => scrollTo(0, 0));
+  const see = page.locator('.find-foot .btn');
+  await see.waitFor({ timeout: 3000 }).catch(() => errors.push('find: no sticky button when the results are out of sight'));
+  if ((await see.innerText().catch(() => '')) !== 'See the 2 companies') errors.push('find: the sticky button does not say how many');
+  await see.click().catch(() => {});
+  await page.waitForTimeout(900);
+  if (!(await page.locator('#find-results-title').evaluate((el) => el === document.activeElement))) errors.push('find: See the companies does not move focus to the results');
+  const foot = await page.locator('.find .sell-note').innerText();
+  if (!/not a reason to buy/.test(foot)) errors.push('find: no never-advice footnote');
+  if (await page.locator('main').evaluate((el) => /\b(buy now|will rise|price target|guaranteed)\b/i.test(el.textContent ?? ''))) errors.push('find: advice-like words');
+  await page.screenshot({ path: `${out}/find-results.png`, fullPage: true });
+  // A toggle updates the list without a jump to the top; a row opens its report, and Back returns to the same picks
+  const founders = page.locator('.find-chip', { hasText: 'Founders own a lot' });
+  await founders.scrollIntoViewIfNeeded();
+  const y0 = await page.evaluate(() => scrollY);
+  await founders.click();
+  await page.waitForTimeout(300);
+  if (Math.abs((await page.evaluate(() => scrollY)) - y0) > 4) errors.push('find: toggling a trait jumped the page');
+  if (!/#\/find\/highRoic,runway$/.test(page.url())) errors.push(`find: after a toggle the address is ${page.url()}`);
+  await page.locator('.find-row').first().click();
+  await page.waitForURL(/#\/report\//, { timeout: 4000 }).catch(() => errors.push('find: a row does not open its report'));
+  await page.goBack();
+  await page.locator('.find-chip').first().waitFor();
+  if ((await page.locator('.find-chip[aria-pressed="true"]').count()) !== 2) errors.push('find: Back from a report lost your picks');
+  // What these mean: a real dialog with every trait
+  await page.getByRole('button', { name: 'What these mean' }).click();
+  const help = page.getByRole('dialog', { name: 'What these mean' });
+  await help.waitFor({ timeout: 3000 }).catch(() => errors.push('find: "What these mean" does not open'));
+  if ((await help.locator('dt').count()) !== 10) errors.push('find: the explainer does not cover every trait');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/find-help.png` });
+  await page.keyboard.press('Escape');
+  // Nothing matches: say so plainly, show the closest
+  await page.goto(`${url}/#/find/moat,coffeeCan,easyBuy`);
+  await page.locator('.find-chip[aria-pressed="true"]', { hasText: 'Hard to copy' }).waitFor({ timeout: 4000 }).catch(() => errors.push('find: opening #/find/<traits> did not press them'));
+  const none = await page.locator('#find-results-title').innerText();
+  if (none !== 'No company has all 3 yet') errors.push(`find: no-match headline reads "${none}" at ${page.url()}`);
+  if (!(await page.getByRole('heading', { name: 'Closest — each misses one' }).count())) errors.push('find: no-match does not show the closest');
+  // Clear returns to the starting points; Escape closes the screen
+  await page.getByRole('button', { name: 'Clear' }).click();
+  if (!(await page.getByRole('heading', { name: 'Not sure where to start?' }).count())) errors.push('find: Clear does not bring back the starting points');
+  // 320px: nothing spills sideways
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${url}/#/find/highRoic,runway,owners,easyBuy`);
+  await page.locator('.find-chip').first().waitFor();
+  await page.waitForTimeout(400);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('find: scrolls sideways at 320px');
+  const tall = await page.locator('.find-mark').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height > 44).length);
+  if (tall) errors.push(`find: ${tall} trait marks are squeezed onto 3+ lines at 320px`);
+  await page.screenshot({ path: `${out}/find-320.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
 }
 

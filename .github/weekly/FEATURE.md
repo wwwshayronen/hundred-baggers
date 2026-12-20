@@ -1,5 +1,77 @@
 # Week of 2026-12-04 — feature plan
 
+## Feature 13 (in progress): "Find by what matters to you" — pick the traits, see which companies have them
+
+### Problem & job to be done
+*"The course taught me what 100-baggers had in common — room to grow, high returns, founders who own a lot. Now
+which of the companies Claude researched actually have those? And which can I even buy from my app?"*
+History lets you search by name and filter by what *you* decided; nothing lets you look at the research by what *it*
+found. A beginner who just learned the checklist has no way to use it across companies — they open reports one by one.
+
+### Evidence from the current app
+- 21 companies researched so far (one a day, growing); History lists them newest-first with only name search and
+  your-call filters. Every report already carries 7 checklist lines and 5 graded questions — never queryable.
+- The traits are genuinely different across companies: *Long runway to grow* is proven for 8 of 21, *Hard to copy* for
+  5, *Could hold it 10+ years* for 4 — so picking traits really narrows things down. (*Small company* passes for 19 of
+  21 and is left out: it wouldn't narrow anything.)
+- 8 of 21 trade outside the main US exchanges (London AIM, Toronto, Xetra, OTC) — "can I buy it?" is a real filter
+  the app already knows how to answer (`howToBuy.listingFor`).
+- The course and practice teach the traits; this is where they get *used* — learning → deciding.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **Find by what matters to you — trait finder over all researched companies** | 7 | 1.5 | 0.7 | 3 | **2.5** |
+| Listen to today's pick (read the research aloud with the browser's voice) | 8 | 1 | 0.5 | 2 | 2.0 |
+| Share a pick with someone you trust (balanced card: reasons *and* risks) — *Copy overview* already covers part | 5 | 1 | 0.6 | 2 | 1.5 |
+| Reading comfort (text size, contrast) — 200% zoom already works | 10 | 0.5 | 0.6 | 2 | 1.5 |
+| "What to watch next" — results dates per stock (needs new research fields + pipeline) | 6 | 1.5 | 0.5 | 4 | 1.1 |
+
+### The experience
+1. History → **Find by what matters to you** (*Growing, hard to copy, easy to buy — pick yours*) → full screen `#/find`.
+2. Nothing picked: **Not sure where to start?** — 4 starting points with how many companies each finds (*What the
+   course says matters most* · *Steady through bad times* · *Good business, sensible price* · *Simple to buy*).
+3. **Pick your own**: 10 trait chips in 4 groups (*The business today* · *Its future* · *Owners and price* · *Buying
+   it*), each a 44px toggle showing how many companies have it; *What these mean* opens a sheet with why each matters
+   and where in the report it's read from.
+4. Results under the chips (live, no jump): **2 of 21 companies have all 3**, best fit first; each row shows the picked
+   traits as marks (✓ has it · ? *Not proven yet* / *Only okay* · ✕ *No* / *Harder to buy*), its fit and your call;
+   **Close — missing one** below. Nothing matches → *No company has all 3 yet* + the closest. Rows open the report;
+   Back returns to the same picks (they live in the address: `#/find/highRoic,runway,owners`).
+5. States: loading skeleton; error with *Try again*; reports without traits (older data) are left out, and if none
+   have them, a plain "nothing to search yet". Footnote: traits come from the research, not live data — worth a closer
+   look, not a reason to buy.
+6. (M2) Traits on the report: *Has 3 of the 3 things you look for* + **Companies like this** (most shared traits);
+   course-complete and checklist entries (*Use what you learned*). (M3) *What you look for* remembered on the account
+   (`users/{uid}/find`), Today's pick says how it matches. (M4) polish.
+
+### Success signal
+≥ 1 in 5 weekly active users open Find in the first two weeks; ≥ 40% of Find visits open a report from it; more calls
+made on older picks (the *Undecided* count on History falls).
+
+### Milestones (one run each)
+- [x] M1 — Shared `lib/findTraits.ts` (10 traits from checklist / grades / listing, presets, find + near misses,
+  counts, headline, row sentence) + 10 tests; trait facts on every report summary (Firestore reads them from the
+  report it already loads; demo rows get their own); `#/find` screen with starting points, chips, results, near misses,
+  *What these mean*, loading / error / empty; a sticky *See the 2 companies* while the results are out of sight; History
+  entry; smoke (entry, 10 chips ≥44px with counts, preset →
+  address + 3 pressed + headline + NWND,QUIL best-fit-first, near miss says what it misses, row reads as one sentence,
+  no jump on toggle, report and Back keep picks, explainer dialog, no-match headline + closest, Clear, 320px).
+- [ ] M2 — On the report: how it matches what you look for + *Companies like this*; entries from the course and the
+  checklist.
+- [ ] M3 — *What you look for* saved to the account; Today's pick says how it matches.
+- [ ] M4 — Polish: copy (never advice), a11y, motion, 200% zoom, final shots.
+
+### Non-goals
+Live prices or price filters (the app has no live prices); re-grading or scoring in the app (traits are read as the
+research wrote them); any change to the research pipeline, GUIDE or firestore.rules (M3 writes inside `users/{uid}/**`).
+
+### References
+Mobbin still needs a paid plan (refused again this run). From known patterns, adapted not copied: Airbnb's filter
+chips with a live result count; Morningstar / Yahoo Finance screeners (criteria → matches), simplified to yes/no traits
+for beginners; Seeking Alpha's factor grades shown inline on each row; Duolingo-style ready-made starting points so a
+blank screen never asks the beginner to know what to pick.
+
 ## Feature 12 (done): "What does 7.8 mean?" — the 100× fit score, explained
 
 ### Problem & job to be done
@@ -833,3 +905,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-18 — Feature 12 M2: the fit explained wherever the score shows. Today's pick ring is its own button laid over the card (the card stays one link — no button inside it) and opens the same sheet; Compare gets **Why one fits better** (*TIDE scores 0.8 higher. 3 lines read better for NWND and 1 for TIDE — Claude weighs some lines more than others.*: only the checklist lines and section grades that differ, widest gaps first, a section dropped when its checklist twin says the same, plus each company's own sheet); My 10's *Avg 100× fit* is a button → **Your 10's 100× fit** (band of the average, *3 of your 6 are a good fit or better*, each stock lowest first → its report with the fit sheet already open via `?focus=fit`); History's band words now match the sheet (*Rare / Good / Partial / Weak fit*, judged at one decimal so 6.96 shown as 7.0 is a good fit) and **What's the 100× fit?** lists the four bands with how many of the researched companies sit in each; Investing words' entry uses the four bands and points at the sheet, and the sheet links back. Shared `fitDiff` / `fitAverage` / `fitBandCounts` + 10 tests; smoke covers all four screens (no button in the pick link, 44px, focus return, rows lowest first, band counts add up, 320px). No rules change. Mobbin still needs a paid plan. Next: M3 — what would change it (must-go-right / rethink-if as up / down) and a practice question on reading the score.
 - 2026-12-19 — Feature 12 M3: **What would change it** in the fit sheet — *Could go up if…* (checklist lines not proven yet, as *Claude finds proof for “Long runway to grow”* with the research's note; not the price line, which turns on the price, not on proof; then the research's *What must go right*) and *Could go down if…* (the research's sell signals), the source said once under each heading, every row opening its exact line (checklist, or the Risks tab's must-go-right / sell-signal line, now spotlightable as `must-N` / `kill-N`); copy: *moves with what it finds … not a forecast*. Practice gains a sixth kind, **Reading the 100× fit**: *what does 8.2 tell you?* (a profile match — not where the price goes, not how safe it is) and *which of these holds it back?* (a fail, else a line not proven yet, among two passes, each with the research's note); rounds now bring back the kind you haven't met lately, so the 5-slot round rotates through all 6. Shared `fitChanges` / `changeSource` / `fitQuestions` / `kindsByRecency` + 9 tests; smoke covers the section, no price-proof row, 44px rows, a down row → Risks spotlight, 320px, and a round that asks about the fit. No rules change. Mobbin not used (paid plan refused in earlier runs). Next: M4 polish (copy, a11y, motion, 200% zoom, final shots).
 - 2026-12-20 — Feature 12 M4 (feature complete): the sheet now says how fresh the score is (*Last updated by a deep dive on Dec 19, 2026 · yesterday*, or *Score from Claude’s research on …*; after 90 days without a look it warns the score may be out of date) — shared `fitAsOf` + 3 tests; the scale lights up the score’s own band and dims the others; the unproven-line note reads *Not proven yet. The checklist says: “Already in most large ports.”* (was “Not proven yet: Already in most large ports.”, which read as a contradiction); the lift / hold counts read as “4 lines” to screen readers (not “dot 4”); the marker settles onto its spot (240ms) and revealed rows fade in (180ms), both off with reduced motion; at 200% zoom the score row wraps as whole phrases (was one word per line). Fixed the drivers screenshot, which showed “What would change it” instead of the holds. Smoke: freshness line, current band, count name, no motion with reduced motion, no sideways scroll at 195px. Mobbin still needs a paid plan. Next: pick the next feature (or Friday review).
+- 2026-12-20 — Feature 13 "Find by what matters to you" M1: shared `lib/findTraits.ts` + 10 tests; History → *Find by what matters to you* (`#/find`): 4 starting points with counts, 10 trait chips in 4 groups (each says how many companies have it), live results best fit first with ✓ / ? / ✕ marks per trait, *Close — missing one*, plain no-match, *What these mean* sheet, a sticky *See the 2 companies* (moves focus to the results) only while they're out of sight; picks kept in the address so Back from a report keeps them; trait facts now ride on every report summary (no extra reads); smoke also waits for the fit sheet to settle before measuring rows (fixed a flaky check). Next: M2 — the match on the report + *Companies like this*.

@@ -8,6 +8,7 @@ import { getFb } from '../firebase/client.ts';
 import type { CourseProgress } from '../lib/course.ts';
 import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import { cleanLookBack, mergeLookBack } from '../lib/lookBack.ts';
+import { traitFacts } from '../lib/findTraits.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /*
@@ -121,7 +122,7 @@ export const firestoreApi: Api = {
     ]);
     return snap.docs.map((d) => {
       const r = d.data() as Report;
-      return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id)?.status ?? 'new', decisionNote: mine.get(r.id)?.note, decidedAt: mine.get(r.id)?.at, sold: mine.get(r.id)?.sold, days: r.chapters.length };
+      return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id)?.status ?? 'new', decisionNote: mine.get(r.id)?.note, decidedAt: mine.get(r.id)?.at, sold: mine.get(r.id)?.sold, days: r.chapters.length, facts: traitFacts(r) };
     });
   },
 

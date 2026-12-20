@@ -24,6 +24,7 @@ import { TodayScreen } from '../features/today/TodayScreen.tsx';
 import { TipScreen } from '../features/tip/TipScreen.tsx';
 import { TipsScreen } from '../features/tip/TipsScreen.tsx';
 import { LookBackScreen } from '../features/lookback/LookBackScreen.tsx';
+import { FindScreen } from '../features/find/FindScreen.tsx';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import { ToastProvider } from '../ui/Toast.tsx';
 import { InstallBanner } from '../ui/InstallBanner.tsx';
@@ -40,7 +41,7 @@ const TABS: { route: Route; label: string; icon: IconName }[] = [
 ];
 
 /** Screens that take the whole page for one job (no tab bar). */
-const FULL_SCREEN = new Set<Route['name']>(['lesson', 'practice', 'sell', 'plan', 'tip', 'tips', 'lookback', 'words']);
+const FULL_SCREEN = new Set<Route['name']>(['lesson', 'practice', 'sell', 'plan', 'tip', 'tips', 'lookback', 'words', 'find']);
 
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
@@ -59,6 +60,7 @@ function Screen({ route }: { route: Route }) {
     case 'tips': return <TipsScreen tipKey={route.key} key={route.key ?? ''} />;
     case 'lookback': return <LookBackScreen />;
     case 'words': return <WordsPracticeScreen />;
+    case 'find': return <FindScreen traits={route.traits} key={route.traits?.join() ?? ''} />;
     case 'learn': return <LearnScreen term={route.term} key={route.term ?? ''} />;
   }
 }

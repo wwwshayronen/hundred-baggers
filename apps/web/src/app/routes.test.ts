@@ -24,6 +24,8 @@ describe('routes', () => {
       { name: 'plan' },
       { name: 'plan', step: 'ready' },
       { name: 'words' },
+      { name: 'find' },
+      { name: 'find', traits: ['highRoic', 'runway'] },
     ];
     for (const r of routes) expect(parse(href(r))).toEqual(r.name === 'compare' ? r : JSON.parse(JSON.stringify(r)));
   });
@@ -38,6 +40,11 @@ describe('routes', () => {
     expect(parse('#/sell/0')).toEqual({ name: 'portfolio' });
     expect(parse('#/sell/abc')).toEqual({ name: 'portfolio' });
     expect(parse('#/sell')).toEqual({ name: 'portfolio' });
+  });
+
+  it('keeps only known traits on Find, in the catalogue order', () => {
+    expect(parse('#/find/runway,nope,highRoic,runway')).toEqual({ name: 'find', traits: ['highRoic', 'runway'] });
+    expect(parse('#/find/nope')).toEqual({ name: 'find' });
   });
 
   it('survives broken encoding', () => {

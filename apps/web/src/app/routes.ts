@@ -1,4 +1,6 @@
 /** Routes of the hash router (#/today, #/report/:id …). Pure: no window access, so it can be tested. */
+import { cleanTraits, type TraitId } from '../lib/findTraits.ts';
+
 export type ReportTab = 'story' | 'numbers' | 'risks' | 'dives';
 export const REPORT_TABS: readonly ReportTab[] = ['story', 'numbers', 'risks', 'dives'];
 
@@ -27,7 +29,9 @@ export type Route =
   /** "Look back on your calls": your month-old buys, waits, passes and sells, looked at again. */
   | { name: 'lookback' }
   /** "Do you remember?": a short round on the money words you looked up in the research. */
-  | { name: 'words' };
+  | { name: 'words' }
+  /** "Find by what matters to you": the companies with the traits you picked (#/find/runway,highRoic). */
+  | { name: 'find'; traits?: TraitId[] };
 
 const dec = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
 const list = (s: string | undefined) => {
@@ -59,6 +63,7 @@ export function parse(hash: string): Route {
     case 'tip': return id ? { name: 'tip', q: dec(id) } : { name: 'tip' };
     case 'tips': return id ? { name: 'tips', key: dec(id) } : { name: 'tips' };
     case 'portfolio': { const slot = Number(id); return Number.isInteger(slot) && slot > 0 ? { name: 'portfolio', slot } : { name: 'portfolio' }; }
+    case 'find': { const traits = cleanTraits(list(id) ?? []); return traits.length ? { name: 'find', traits } : { name: 'find' }; }
     case 'lookback':
     case 'words':
     case 'history':
@@ -84,6 +89,7 @@ export function href(r: Route): string {
   if (r.name === 'practice' && r.lead) return `#/practice/${encodeURIComponent(r.lead)}`;
   if (r.name === 'tip' && r.q) return `#/tip/${encodeURIComponent(r.q)}`;
   if (r.name === 'portfolio' && r.slot) return `#/portfolio/${r.slot}`;
+  if (r.name === 'find' && r.traits?.length) return `#/find/${r.traits.join(',')}`;
   if (r.name === 'tips' && r.key) return `#/tips/${encodeURIComponent(r.key)}`;
   return `#/${r.name}`;
 }

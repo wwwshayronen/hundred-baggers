@@ -85,6 +85,13 @@ export function HistoryScreen() {
         <span style={{ position: 'absolute', left: 14, top: 14, color: 'var(--faint)' }}><Icon name="search" size={18} /></span>
         <input id="search" type="search" className="input" style={{ paddingLeft: 42 }} placeholder="Search name, ticker or what they do" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
+      {data.length > 2 && (
+        <a className="sell-link history-find" href={href({ name: 'find' })}>
+          <span className="tip-entry-icon" aria-hidden="true"><Icon name="sparkle" size={18} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}><b>Find by what matters to you</b><span className="faint">Growing, hard to copy, easy to buy — pick yours</span></span>
+          <Icon name="chevron" size={16} />
+        </a>
+      )}
       <div className="row" style={{ flexWrap: 'wrap', gap: 8 }} role="group" aria-label="Show">
         {HISTORY_FILTERS.map((f) => (
           <button key={f.value} className="chip select" aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>

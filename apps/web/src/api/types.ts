@@ -3,6 +3,7 @@ import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
 import type { WordsProgress } from '../lib/wordsLog.ts';
 import type { LookBackLog } from '../lib/lookBack.ts';
+import type { TraitFacts } from '../lib/findTraits.ts';
 import type { DigQuestion, Holding, MorningChoice, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck, TipRequest, TipSourceId } from '@hb/shared';
 
 export interface ReportSummary {
@@ -20,6 +21,8 @@ export interface ReportSummary {
   decidedAt?: string;
   /** Set when you sold it out of your 10. */
   sold?: SoldRecord;
+  /** What "Find by what matters to you" reads: checklist statuses, section grades, where it trades. */
+  facts?: TraitFacts;
 }
 
 /** A holding plus what its research says (score, one-liner, sector — read from the report, not stored). */
