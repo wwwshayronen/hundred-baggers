@@ -78,7 +78,7 @@ export const TRAITS: Trait[] = [
   { id: 'price', group: 'owners', label: 'Reasonable price', read: fromCheck('valuation'), words: CHECK_WORDS,
     why: 'Paying too much can wipe out years of the company’s growth.', from: 'Proven on the checklist line “Reasonable price”' },
   { id: 'easyBuy', group: 'buying', label: 'Easy to buy', words: { maybe: 'Check your broker', no: 'Harder to buy', unknown: 'Check your broker' },
-    why: 'Listed on a main US exchange, so almost any broker app sells it, in dollars.', from: 'Where it trades, from the research',
+    why: 'Listed on a main US exchange, so almost any broker app sells it, in dollars. It says nothing about how good the company is — only how simple buying is.', from: 'Where it trades, from the research',
     read: (f) => {
       if (!f.exchange) return 'unknown';
       const k = listingFor(f.exchange).kind;
@@ -161,6 +161,19 @@ export function traitCounts<R>(items: readonly R[], facts: (r: R) => TraitFacts 
 }
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** A starting point's count, said plainly: "3" / "None yet", with a full sentence for screen readers. */
+export function presetCount(n: number): { text: string; label: string } {
+  if (n <= 0) return { text: 'None yet', label: 'No company has all of these yet — shows the closest' };
+  return { text: String(n), label: `${plural(n, 'company', 'companies')} ${n === 1 ? 'has' : 'have'} all of these` };
+}
+
+/** How to read the marks on a row — the legend in "What these mean". */
+export const MARK_LEGEND: { has: TraitHas; word: string; line: string }[] = [
+  { has: 'yes', word: 'Has it', line: 'The research proves it — a checklist line passed or a question graded Strong.' },
+  { has: 'maybe', word: 'Not proven yet · Only okay', line: 'The research isn’t sure yet, or the answer was middling.' },
+  { has: 'no', word: 'No · Weak', line: 'The research found it doesn’t, or found it weak.' },
+];
 
 /** The headline over the results: "3 of 21 companies have all 3". */
 export function resultHeadline(r: TraitResult<unknown>, picked: number): string {

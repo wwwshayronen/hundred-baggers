@@ -5,13 +5,13 @@ import type { ReportSummary } from '../../api/types.ts';
 import { href, navigate } from '../../app/router.ts';
 import { fitBand } from '../../lib/history.ts';
 import {
-  TRAITS, TRAIT_GROUPS, TRAIT_PRESETS, findByTraits, resultHeadline, rowSentence, traitById, traitCounts,
+  MARK_LEGEND, TRAITS, TRAIT_GROUPS, TRAIT_PRESETS, findByTraits, presetCount, resultHeadline, rowSentence, traitById, traitCounts,
   type TraitId, type TraitRow,
 } from '../../lib/findTraits.ts';
 import { lookForLine, sameTraits, saveLookFor, useLookFor } from '../../lib/lookFor.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
-import { TraitMarks } from './TraitMarks.tsx';
+import { TraitMark, TraitMarks } from './TraitMarks.tsx';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'history' }));
 const factsOf = (r: ReportSummary) => r.facts;
@@ -116,14 +116,14 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
               <h2 id="find-start" className="eyebrow find-group-title">Not sure where to start?</h2>
               <div className="find-presets">
                 {TRAIT_PRESETS.map((p) => {
-                  const n = findByTraits(withFacts, p.traits, factsOf).all.length;
+                  const c = presetCount(findByTraits(withFacts, p.traits, factsOf).all.length);
                   return (
                     <button key={p.id} className="find-preset" onClick={() => usePreset(p.traits)}>
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <b>{p.title}</b>
                         <span className="faint">{p.line}</span>
                       </span>
-                      <span className="find-preset-count num" aria-label={`${n} ${n === 1 ? 'company' : 'companies'}`}>{n}</span>
+                      <span className={`find-preset-count num${c.text === 'None yet' ? ' is-none' : ''}`}><span className="sr-only">, {c.label}</span><span aria-hidden="true">{c.text}</span></span>
                       <Icon name="chevron" size={16} />
                     </button>
                   );
@@ -155,7 +155,8 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
             ))}
           </section>
 
-          <section ref={resultsRef} className="find-results" aria-labelledby="find-results-title" aria-live="polite">
+          <p className="sr-only" role="status">{picked.length ? resultHeadline(result, picked.length) : ''}</p>
+          <section ref={resultsRef} className="find-results" aria-labelledby="find-results-title">
             {picked.length === 0 ? (
               <p className="muted find-hint" id="find-results-title">The number on each trait is how many of the {withFacts.length} companies have it. Rare ones narrow things down fast.</p>
             ) : <>
@@ -201,6 +202,17 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
 
       <Sheet open={help} onClose={() => setHelp(false)} title="What these mean">
         <p className="muted" style={{ marginBottom: 12 }}>Each trait is read from the same report you can open — the 100-bagger checklist or the five questions.</p>
+        <h3 className="eyebrow find-group-title">Reading the marks</h3>
+        <ul className="find-legend">
+          {MARK_LEGEND.map((m) => (
+            <li key={m.has}>
+              <span aria-hidden="true"><TraitMark has={m.has} label={m.word} /></span>
+              <span className="sr-only">{m.word}: </span>
+              <span>{m.line}</span>
+            </li>
+          ))}
+        </ul>
+        <h3 className="eyebrow find-group-title" style={{ marginTop: 18 }}>The traits</h3>
         <dl className="find-defs">
           {TRAITS.map((t) => (
             <div key={t.id}>
@@ -225,7 +237,7 @@ function MineButton({ traits, count, onPick }: { traits: TraitId[]; count: numbe
         <b>What you look for</b>
         <span className="faint">{lookForLine(labels(traits))}</span>
       </span>
-      <span className="find-preset-count num" aria-label={`${count} ${count === 1 ? 'company' : 'companies'}`}>{count}</span>
+      <span className={`find-preset-count num${count ? '' : ' is-none'}`}><span className="sr-only">, {presetCount(count).label}</span><span aria-hidden="true">{presetCount(count).text}</span></span>
       <Icon name="chevron" size={16} />
     </button>
   );
@@ -245,11 +257,13 @@ function SaveBar({ picked, mine, justSaved, onSave, onRemove }: {
     <div className={`find-save${isMine ? ' is-mine' : ''}`}>
       {isMine ? <>
         <span className="find-save-icon" aria-hidden="true"><Icon name="check" size={16} /></span>
-        <p className="find-save-text" id="find-save-text">
-          <b>{justSaved ? 'Saved as what you look for' : 'This is what you look for'}</b>
-          <span className="muted">Every report and Today’s pick show how it matches{where}.</span>
-        </p>
-        <button className="btn small ghost find-save-btn" onClick={onRemove} aria-describedby="find-save-text">Stop using</button>
+        <div className="find-save-text">
+          <p id="find-save-text" style={{ margin: 0 }}>
+            <b>{justSaved ? 'Saved as what you look for' : 'This is what you look for'}</b>
+            <span className="muted">Every report and Today’s pick show how it matches{where}.</span>
+          </p>
+          <button className="find-save-undo" onClick={onRemove} aria-describedby="find-save-text">Stop using</button>
+        </div>
       </> : <>
         <p className="find-save-text" id="find-save-text">
           <b>{mine.length ? 'Make these what you look for?' : 'Look for these on every report?'}</b>

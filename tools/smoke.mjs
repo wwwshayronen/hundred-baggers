@@ -2727,7 +2727,36 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   const tall = await page.locator('.find-mark').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height > 44).length);
   if (tall) errors.push(`find: ${tall} trait marks are squeezed onto 3+ lines at 320px`);
   await page.screenshot({ path: `${out}/find-320.png`, fullPage: true });
+  // M4 polish: 200% zoom on a 390px phone ≈ a 195px-wide layout — nothing spills sideways
+  await page.setViewportSize({ width: 195, height: 422 });
+  await page.waitForTimeout(300);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('find M4: scrolls sideways at 200% zoom');
   await page.setViewportSize({ width: 390, height: 844 });
+  // Only the headline is announced on a change (not the whole list)
+  if (await page.locator('.find-results[aria-live]').count()) errors.push('find M4: the whole results list is a live region');
+  const status = await page.locator('.find [role="status"]').innerText().catch(() => '');
+  if (status !== (await page.locator('#find-results-title').innerText())) errors.push(`find M4: the status says "${status}", not the headline`);
+  // Reduced motion: rows appear without the fade
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  if ((await page.locator('.find-list li').first().evaluate((el) => getComputedStyle(el).animationName)) !== 'none') errors.push('find M4: rows still animate with reduced motion');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  { const d = await page.locator('.find-list li').first().evaluate((el) => parseFloat(getComputedStyle(el).animationDuration) * 1000); if (d > 250) errors.push(`find M4: the row fade takes ${d}ms`); }
+  // A starting point with no match says so in words, with a sentence for screen readers
+  await page.getByRole('button', { name: 'Clear' }).click();
+  const priceStart = page.getByRole('button', { name: /^Good business, sensible price/ });
+  if ((await priceStart.locator('.find-preset-count [aria-hidden="true"]').innerText().catch(() => '')) !== 'None yet') errors.push('find M4: a starting point with no match shows a bare 0');
+  if (!/No company has all of these yet/.test(await priceStart.innerText())) errors.push('find M4: the empty starting point has no sentence for screen readers');
+  if (!/3 companies have all of these/.test(await page.getByRole('button', { name: /^Simple to buy/ }).innerText())) errors.push('find M4: a starting point count is not a sentence');
+  // The explainer shows how to read the marks
+  await page.getByRole('button', { name: /What these mean/ }).click();
+  const legend = page.locator('.find-legend li');
+  await legend.first().waitFor({ timeout: 3000 }).catch(() => errors.push('find M4: no legend for the marks'));
+  if ((await legend.count()) !== 3) errors.push(`find M4: the legend has ${await legend.count()} rows, not 3`);
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: `${out}/find-legend.png` });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
+  if (!/#\/find/.test(page.url())) errors.push('find M4: Escape in the explainer also left Find');
 }
 
 // Find M2: on the report — how it matches what you look for, and companies like this
@@ -2822,6 +2851,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (!(await bar.getByRole('button', { name: 'Stop using' }).count())) errors.push('find M3: no way to stop using what you look for');
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/find-saved.png` });
+  { const b = await bar.getByRole('button', { name: 'Stop using' }).boundingBox(); if (!b || b.height < 44) errors.push('find M4: Stop using is shorter than 44px'); }
   // Another starting point asks before replacing it, and says what it would replace
   await page.getByRole('button', { name: 'Clear' }).click();
   const mineBtn = page.getByRole('button', { name: /^What you look for/ });

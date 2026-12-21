@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Report } from '@hb/shared';
 import {
+  presetCount, MARK_LEGEND,
   COURSE_TRAITS, TRAITS, TRAIT_PRESETS, cleanTraits, companiesLike, likeSearch, matchPicks, sharedLine, traitsHad, findByTraits, missLine, resultHeadline, rowSentence, traitCounts, traitFacts, type TraitFacts,
 } from './findTraits.ts';
 
@@ -137,5 +138,18 @@ describe('the match on a report', () => {
     expect(sharedLine(t.slice(0, 3))).toBe('Growing strongly, Makes real money and Earns a lot on its money');
     expect(sharedLine(t)).toBe('Growing strongly, Makes real money and 2 more');
     expect(COURSE_TRAITS).toEqual(['highRoic', 'runway', 'owners']);
+  });
+});
+
+describe('Find polish', () => {
+  it('says a starting point with no matches as words, and every count as a sentence', () => {
+    expect(presetCount(0)).toEqual({ text: 'None yet', label: 'No company has all of these yet — shows the closest' });
+    expect(presetCount(1).label).toBe('1 company has all of these');
+    expect(presetCount(3)).toEqual({ text: '3', label: '3 companies have all of these' });
+  });
+  it('explains every kind of mark, and never in advice words', () => {
+    expect(MARK_LEGEND.map((m) => m.has)).toEqual(['yes', 'maybe', 'no']);
+    const all = [...MARK_LEGEND.map((m) => m.line), ...TRAITS.map((t) => t.why)].join(' ');
+    expect(all).not.toMatch(/\b(buy now|should buy|will rise|price target|guaranteed|sure thing)\b/i);
   });
 });
