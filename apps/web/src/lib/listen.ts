@@ -1,0 +1,234 @@
+import type { Grade, Report } from '@hb/shared';
+import { fitBand } from './fitExplain.ts';
+
+/**
+ * "Listen to the research": a report turned into parts of short, speakable sentences for the browser's own voice.
+ * The research is written for the eye (£344M, 12×, 8–10%); `speakable` turns that into words a phone voice reads
+ * naturally ("344 million pounds", "12 times", "8 to 10 percent"). Pure, so it's tested without a voice.
+ */
+
+export type ListenPartId = 'intro' | 'story' | 'fit' | 'bull' | 'bear' | 'dive' | 'end';
+
+export interface ListenPart {
+  id: ListenPartId;
+  /** Short title for the player: "The story". */
+  title: string;
+  /** What the listener hears, one sentence per item (one utterance each, so long text never cuts out). */
+  sentences: string[];
+}
+
+export interface ListenScript {
+  parts: ListenPart[];
+  words: number;
+  /** Rounded up, at least 1 — at normal speed. */
+  minutes: number;
+}
+
+/** Roughly how fast phone voices read at rate 1. */
+export const WORDS_PER_MINUTE = 160;
+export const LISTEN_RATES = [0.85, 1, 1.25] as const;
+export type ListenRate = (typeof LISTEN_RATES)[number];
+
+const CURRENCY: Record<string, string> = { '£': 'pounds', $: 'dollars', '€': 'euros' };
+const SCALE: Record<string, string> = {
+  k: 'thousand', K: 'thousand', m: 'million', M: 'million', mn: 'million', million: 'million',
+  b: 'billion', B: 'billion', bn: 'billion', billion: 'billion', tn: 'trillion', T: 'trillion', trillion: 'trillion',
+};
+const WORDS: [RegExp, string][] = [
+  [/\bROIC\b/g, 'return on capital'],
+  [/\bROE\b/g, 'return on equity'],
+  [/\bEPS\b/g, 'earnings per share'],
+  [/\bP\/E\b/g, 'price to earnings'],
+  [/\bEV\/EBITDA\b/g, 'value to cash profit'],
+  [/\bEBITDA\b/g, 'cash profit'],
+  [/\bYoY\b/gi, 'from a year earlier'],
+  [/\bCAGR\b/g, 'yearly growth'],
+  [/\be\.g\.,?/gi, 'for example'],
+  [/\bi\.e\.,?/gi, 'that is'],
+  [/\bvs\.?(?=\s)/gi, 'versus'],
+  [/\bapprox\.?(?=\s)/gi, 'about'],
+  [/\betc\./gi, 'and so on.'],
+  [/\bU\.S\./g, 'US'],
+  [/\bU\.K\./g, 'UK'],
+  [/\b(Inc|Ltd|Corp|Co)\.(?=\s+[a-z])/g, '$1'],
+  [/\bH1\b/g, 'the first half'],
+  [/\bH2\b/g, 'the second half'],
+  [/\bQ1\b/g, 'the first quarter'],
+  [/\bQ2\b/g, 'the second quarter'],
+  [/\bQ3\b/g, 'the third quarter'],
+  [/\bQ4\b/g, 'the fourth quarter'],
+  [/\bFY\s?'?(\d{2,4})\b/g, 'financial year $1'],
+];
+
+/** Research prose → words a phone voice reads naturally. */
+export function speakable(text: string): string {
+  let s = text
+    // Markdown-light leftovers: links keep their words, emphasis and headings lose their marks.
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, 'a link')
+    .replace(/[*_`]+/g, '')
+    .replace(/^#+\s*/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  for (const [re, to] of WORDS) s = s.replace(re, to);
+  s = s
+    // ~£356M → about £356M
+    .replace(/~\s?/g, 'about ')
+    .replace(/≈\s?/g, 'about ')
+    // 8–10% → 8 to 10%, £20–30M → £20 to £30M (the scale is read once, at the end)
+    .replace(/(\d)\s?[–—-]\s?([£$€]?\d)/g, '$1 to $2')
+    // (+16%) → (up 16%), (−6%) → (down 6%)
+    .replace(/(^|[\s(])\+(?=[£$€]?\d)/g, '$1up ')
+    .replace(/(^|[\s(])[−-](?=[£$€]?\d)/g, '$1down ')
+    // £344M → 344 million pounds; $1.5bn → 1.5 billion dollars; £25.4 → 25.4 pounds
+    .replace(/([£$€])\s?(\d[\d,]*(?:\.\d+)?)(?:\s?(bn|mn|tn|million|billion|trillion|[kKmMbBT])\b)?/g,
+      (_m, cur: string, num: string, scale?: string) => `${num}${scale ? ` ${SCALE[scale]}` : ''} ${CURRENCY[cur]}`)
+    // to 30 million pounds after "20 to": "20 to 30 million pounds" already reads fine; a lone "£20 to" keeps "20 pounds to"
+    // 1.2M orders → 1.2 million orders
+    .replace(/(\d)\s?(bn|mn|tn)\b/g, (_m, d: string, sc: string) => `${d} ${SCALE[sc]}`)
+    .replace(/(\d)(M|B|K)\b/g, (_m, d: string, sc: string) => `${d} ${SCALE[sc]}`)
+    // 6p → 6 pence
+    .replace(/(\d)p\b/g, '$1 pence')
+    // 12× / 12x → 12 times
+    .replace(/(\d)\s?[×x](?![\w])/g, '$1 times')
+    .replace(/%/g, ' percent')
+    .replace(/\s?&\s?/g, ' and ')
+    .replace(/\s?→\s?/g, ' to ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .trim();
+  return s;
+}
+
+const MAX_SENTENCE = 240;
+
+/** Split into sentences short enough for one utterance (some phone voices stop after ~15 seconds). */
+export function sentences(text: string): string[] {
+  const out: string[] = [];
+  for (const para of text.split(/\n\s*\n/)) {
+    const spoken = speakable(para);
+    if (!spoken) continue;
+    for (const s of spoken.split(/(?<=[.!?…])["”’)]?\s+(?=["“(]?[A-Z0-9])/)) {
+      const t = s.trim();
+      if (!t) continue;
+      if (t.length <= MAX_SENTENCE) { out.push(t); continue; }
+      // Too long: break at ; then , keeping pieces as long as allowed.
+      let cur = '';
+      for (const piece of t.split(/(?<=[;,])\s+/)) {
+        if (cur && (cur.length + piece.length + 1) > MAX_SENTENCE) { out.push(cur); cur = piece; }
+        else cur = cur ? `${cur} ${piece}` : piece;
+      }
+      if (cur) out.push(cur);
+    }
+  }
+  return out;
+}
+
+const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth'];
+const ensureStop = (s: string) => (/[.!?…]["”’)]?$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
+const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0]!.toLowerCase() + s.slice(1) : s);
+
+function listed(items: readonly string[]): string[] {
+  const clean = items.map((i) => i.trim()).filter(Boolean);
+  return clean.flatMap((item, i) => {
+    const lead = clean.length === 1 ? '' : `${ORDINALS[i] ?? 'Also'}, `;
+    return sentences(ensureStop(`${lead}${lead ? lowerFirst(item) : item}`));
+  });
+}
+
+const GRADE_WORD: Record<Grade, string> = { good: 'Strong', ok: 'Okay', bad: 'Weak' };
+
+/** "December 18" — dates are read without the year unless it's not this year. */
+export function spokenDate(iso: string, now = new Date()): string {
+  const d = new Date(iso.length <= 10 ? `${iso}T12:00:00Z` : iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const opts: Intl.DateTimeFormatOptions = { month: 'long', day: 'numeric', timeZone: 'UTC' };
+  if (d.getUTCFullYear() !== now.getUTCFullYear()) opts.year = 'numeric';
+  return d.toLocaleDateString('en-US', opts);
+}
+
+/** A number of things, said: "one reason", "three reasons". */
+export function countWords(n: number, one: string, many = `${one}s`): string {
+  const w = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
+  return `${w} ${n === 1 ? one : many}`;
+}
+
+type ScriptInput = Pick<Report, 'name' | 'exchange' | 'sector' | 'whatTheyDo' | 'oneLiner' | 'story' | 'fitScore' | 'sections' | 'bull' | 'bear' | 'mustGoRight' | 'killSwitches' | 'chapters'>;
+
+export function listenScript(report: ScriptInput, now = new Date()): ListenScript {
+  const parts: ListenPart[] = [];
+  const push = (id: ListenPartId, title: string, s: string[]) => { if (s.length) parts.push({ id, title, sentences: s }); };
+
+  push('intro', 'In short', [
+    ...sentences(ensureStop(`${report.name}. Listed on ${report.exchange}, in ${lowerFirst(report.sector)}`)),
+    ...(report.whatTheyDo ? sentences(`What they do: ${ensureStop(report.whatTheyDo)}`) : []),
+    ...sentences(`In one line: ${ensureStop(report.oneLiner)}`),
+  ]);
+
+  push('story', 'The story', sentences(report.story));
+
+  const band = fitBand(report.fitScore);
+  push('fit', 'The 100× fit', [
+    `Claude gives it ${report.fitScore.toFixed(1)} out of 10 for how well it fits the 100-bagger profile: ${band.label.toLowerCase()}.`,
+    ...sentences(band.line),
+    ...(report.sections.length ? [`Here’s how it did on the ${countWords(report.sections.length, 'big question')}.`] : []),
+    ...report.sections.flatMap((s) => sentences(`${ensureStop(s.title)} ${GRADE_WORD[s.grade]}. ${ensureStop(s.verdict)}`)),
+  ]);
+
+  if (report.bull.length) push('bull', 'Why it could work', [
+    `${capitalize(countWords(report.bull.length, 'reason'))} it could work.`,
+    ...listed(report.bull),
+  ]);
+
+  const bear: string[] = [];
+  if (report.bear.length) bear.push(`${capitalize(countWords(report.bear.length, 'thing'))} that could go wrong.`, ...listed(report.bear));
+  if (report.mustGoRight.length) bear.push('For this to work, these must go right.', ...listed(report.mustGoRight));
+  if (report.killSwitches.length) bear.push('And Claude would rethink it if any of these happen.', ...listed(report.killSwitches));
+  push('bear', 'What could go wrong', bear);
+
+  const dive = [...report.chapters].filter((c) => c.day > 1).sort((a, b) => b.day - a.day)[0];
+  if (dive) {
+    const when = spokenDate(dive.date, now);
+    push('dive', 'Latest deep dive', [
+      ...sentences(ensureStop(`The latest deep dive${when ? `, from ${when}` : ''}: ${dive.title}`)),
+      ...(dive.answer ? sentences(dive.answer) : []),
+      ...(dive.findings.length ? ['What it found.', ...listed(dive.findings)] : []),
+    ]);
+  }
+
+  push('end', 'The end', [
+    `That’s the research on ${report.name}.`,
+    'It’s written by Claude to help you think, not financial advice. Small companies can lose most of their value.',
+  ]);
+
+  const words = parts.reduce((n, p) => n + p.sentences.reduce((m, s) => m + s.split(/\s+/).length, 0), 0);
+  return { parts, words, minutes: Math.max(1, Math.ceil(words / WORDS_PER_MINUTE)) };
+}
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** What the start button says under its title: "About 6 min · the story, the fit, the risks". */
+export function listenBlurb(script: ListenScript): string {
+  const has = (id: ListenPartId) => script.parts.some((p) => p.id === id);
+  const bits = ['the story', 'the fit', has('bear') ? 'the risks' : null, has('dive') ? 'the latest dive' : null].filter(Boolean);
+  return `About ${script.minutes} min · ${bits.join(', ')}`;
+}
+
+/** Where you are, for the player and screen readers: "Part 2 of 6 · The story". */
+export function partLabel(script: ListenScript, part: number): string {
+  const p = script.parts[part];
+  return p ? `${part + 1} of ${script.parts.length} · ${p.title}` : '';
+}
+
+/** Minutes left from (part, sentence), at a speed — "About 4 min left". */
+export function minutesLeft(script: ListenScript, part: number, sentence: number, rate = 1): number {
+  let words = 0;
+  script.parts.forEach((p, i) => {
+    if (i < part) return;
+    p.sentences.forEach((s, j) => { if (i > part || j >= sentence) words += s.split(/\s+/).length; });
+  });
+  return Math.max(words ? 1 : 0, Math.ceil(words / (WORDS_PER_MINUTE * rate)));
+}
+
+export const nextRate = (r: number): ListenRate => LISTEN_RATES[(LISTEN_RATES.indexOf(r as ListenRate) + 1) % LISTEN_RATES.length]!;
+export const rateLabel = (r: number) => `${r}×`;

@@ -28,6 +28,11 @@ const PATHS = {
   calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',
   up: 'M12 19V5M6 11l6-6 6 6',
   down: 'M12 5v14M6 13l6 6 6-6',
+  headphones: 'M4 16v-4a8 8 0 0 1 16 0v4M4 15h3.5v5H5a1 1 0 0 1-1-1zM20 15h-3.5v5H19a1 1 0 0 0 1-1z',
+  play: 'M8 5.5v13a.5.5 0 0 0 .77.42l10.2-6.5a.5.5 0 0 0 0-.84L8.77 5.08A.5.5 0 0 0 8 5.5z',
+  pause: 'M8 5v14M16 5v14',
+  prev: 'M6 5v14M19 6l-9 6 9 6z',
+  next: 'M18 5v14M5 6l9 6-9 6z',
 } as const;
 
 export type IconName = keyof typeof PATHS;

@@ -721,7 +721,7 @@ await page.screenshot({ path: `${out}/course.png` });
   await page.screenshot({ path: `${out}/course-complete-recap.png` });
   await page.goto(`${url}/#/learn`);
   await page.getByText('Course complete').first().waitFor();
-  if (!(await page.locator('.course').getByRole('link', { name: /^Use what you learned/ }).count())) errors.push('find M2: the finished course card has no way into Find');
+  if (!(await page.locator('.course').getByRole('link', { name: /^Use what you learned/ }).waitFor({ timeout: 5000 }).then(() => true, () => false))) errors.push('find M2: the finished course card has no way into Find');
   await page.getByRole('button', { name: 'All 6 ideas on one page' }).click();
   await page.locator('.course .course-recap li').nth(5).waitFor();
   await page.getByRole('button', { name: 'Hide the cheat sheet' }).scrollIntoViewIfNeeded();
@@ -2889,6 +2889,112 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.locator('.pick-wrap').waitFor({ timeout: 5000 });
   await page.waitForTimeout(300);
   if (await page.locator('.pick-match').count()) errors.push('find M3: Today still shows a match after "Stop using"');
+}
+
+// Listen M1: a stand-in voice (headless Chromium has none) that "reads" each sentence in a few hundred ms
+{
+  await page.addInitScript(() => {
+    window.__spoken = [];
+    const synth = {
+      _cur: null, _t: null,
+      speak(u) {
+        this._cur = u; window.__spoken.push({ text: u.text, rate: u.rate });
+        if (window.__mute) return;
+        setTimeout(() => {
+          if (this._cur !== u) return;
+          u.onstart?.({});
+          this._t = setTimeout(() => { if (this._cur !== u) return; this._cur = null; u.onend?.({}); }, window.__sentenceMs ?? 500);
+        }, 10);
+      },
+      cancel() { const u = this._cur; this._cur = null; clearTimeout(this._t); if (u) u.onerror?.({ error: 'interrupted' }); },
+      pause() {}, resume() {}, getVoices() { return []; }, addEventListener() {}, removeEventListener() {},
+    };
+    Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await page.reload(); // a new document, so the stand-in voice is in place
+  const start = page.getByRole('button', { name: /^Listen to the research/ });
+  await start.waitFor({ timeout: 5000 }).catch(() => errors.push('listen M1: no Listen button on the report'));
+  if (!/About \d+ min · the story, the fit/.test(await start.innerText().catch(() => ''))) errors.push(`listen M1: start button reads "${await start.innerText().catch(() => '')}"`);
+  if (((await start.boundingBox())?.height ?? 0) < 44) errors.push('listen M1: start button under 44px');
+  await start.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+  await start.screenshot({ path: `${out}/listen-start.png` });
+  await start.click();
+  const player = page.getByRole('region', { name: /^Listening to / });
+  await player.waitFor({ timeout: 3000 }).catch(() => errors.push('listen M1: the player does not open'));
+  if (!/^1 of \d+ · In short/.test(await player.locator('.listen-where').innerText().catch(() => ''))) errors.push(`listen M1: player starts at "${await player.locator('.listen-where').innerText().catch(() => '')}"`);
+  await page.waitForFunction(() => window.__spoken.length >= 3, null, { timeout: 5000 }).catch(() => errors.push('listen M1: does not move on to the next sentence'));
+  const spoken = await page.evaluate(() => window.__spoken.map((s) => s.text));
+  const cap = await player.locator('.listen-caption').innerText();
+  if (!spoken.includes(cap)) errors.push(`listen M1: caption "${cap}" is not what's being read`);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: `${out}/listen-player.png` });
+  // Next part → The story
+  await player.getByRole('button', { name: 'Next part' }).click();
+  await page.waitForTimeout(100);
+  if (!/^2 of \d+ · The story/.test(await player.locator('.listen-where').innerText())) errors.push('listen M1: Next part does not go to The story');
+  // Pause keeps quiet; speed applies on resume
+  await player.getByRole('button', { name: 'Pause' }).click();
+  const n = await page.evaluate(() => window.__spoken.length);
+  await page.waitForTimeout(700);
+  if ((await page.evaluate(() => window.__spoken.length)) !== n) errors.push('listen M1: keeps reading after Pause');
+  if (!(await page.getByRole('button', { name: 'Resume listening' }).count())) errors.push('listen M1: start button does not offer Resume while paused');
+  await player.getByRole('button', { name: /^Speed 1×/ }).click();
+  if (!(await player.getByRole('button', { name: /^Speed 1\.25×/ }).count())) errors.push('listen M1: speed does not change to 1.25×');
+  await player.getByRole('button', { name: 'Resume' }).click();
+  await page.waitForTimeout(100);
+  const last = await page.evaluate(() => window.__spoken.at(-1));
+  if (last?.rate !== 1.25) errors.push(`listen M1: resumed at rate ${last?.rate}`);
+  for (const b of await player.getByRole('button').all()) {
+    const box = await b.boundingBox();
+    if (box && (box.height < 44 || box.width < 44)) errors.push(`listen M1: "${await b.getAttribute('aria-label')}" is under 44px`);
+  }
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('listen M1: report scrolls sideways with the player open');
+  // Skip to the end → Finished, Play again; nothing read aloud has £/$/%/× left in it
+  await page.evaluate(() => { window.__sentenceMs = 5; });
+  for (let i = 0; i < 10 && !(await player.getByRole('button', { name: 'Play again' }).count()); i++) {
+    await player.getByRole('button', { name: 'Next part' }).click().catch(() => {});
+    await page.waitForTimeout(150);
+  }
+  if ((await player.locator('.listen-where').innerText()) !== 'Finished') errors.push('listen M1: does not say Finished at the end');
+  await page.evaluate(() => { window.__sentenceMs = 500; });
+  await player.getByRole('button', { name: 'Play again' }).click();
+  await page.waitForFunction(() => window.__spoken.length > 0, null, { timeout: 2000 });
+  await page.evaluate(() => { window.__sentenceMs = 1; });
+  await page.waitForFunction(() => document.querySelector('.listen-where')?.textContent === 'Finished', null, { timeout: 15000 })
+    .catch(() => errors.push('listen M1: does not read through to the end'));
+  const all = await page.evaluate(() => window.__spoken.map((s) => s.text));
+  const raw = all.filter((t) => /[£$€%×~]|\d[MBx]\b/.test(t));
+  if (raw.length) errors.push(`listen M1: reads symbols aloud: "${raw[0]}"`);
+  if (!all.some((t) => /not financial advice/.test(t))) errors.push('listen M1: never says it is not advice');
+  await page.screenshot({ path: `${out}/listen-done.png` });
+  // Stop closes the player
+  await player.getByRole('button', { name: 'Stop listening' }).click();
+  if (await page.locator('.listen-player').count()) errors.push('listen M1: Stop does not close the player');
+  // A voice that never starts → says so, with Try again
+  await page.evaluate(() => { window.__mute = true; window.__sentenceMs = 500; });
+  await start.click();
+  await player.getByText('Couldn’t start').waitFor({ timeout: 8000 }).catch(() => errors.push('listen M1: a silent voice is not reported'));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/listen-error.png` });
+  await page.evaluate(() => { window.__mute = false; });
+  await player.getByRole('button', { name: 'Try again' }).click();
+  await page.waitForTimeout(150);
+  if (!(await player.getByRole('button', { name: 'Pause' }).count())) errors.push('listen M1: Try again does not start reading');
+  // 320px with the player open
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.waitForTimeout(300);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('listen M1: scrolls sideways at 320px');
+  await page.screenshot({ path: `${out}/listen-320.png` });
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Leaving the report stops the voice
+  await page.goto(`${url}/#/today`);
+  await page.waitForTimeout(300);
+  if (await page.evaluate(() => window.speechSynthesis._cur !== null)) errors.push('listen M1: keeps reading after leaving the report');
+  if (await page.locator('.listen-player').count()) errors.push('listen M1: player stays after leaving the report');
 }
 
 await browser.close();

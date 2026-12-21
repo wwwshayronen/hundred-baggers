@@ -1,5 +1,73 @@
 # Week of 2026-12-04 — feature plan
 
+## Feature 14 (in progress): "Listen to the research" — hear a pick read aloud, in plain words
+
+### Problem & job to be done
+*"The pick lands at 9:00 while I'm on the bus or making coffee. I'd like to take in the story and the risks without
+reading six tabs on a small screen — and I want the numbers to sound like words, not '£344M'."*
+Every report is 1,000+ words split across Story / Numbers / Risks / Deep dives. Nothing lets a beginner take it in
+hands-free, and people who find reading on a phone tiring (dyslexia, low vision, a second language) get nothing.
+
+### Evidence from the current app
+- Reports are long-form by design (story 3–5 paragraphs, 5 section verdicts, 3 reasons, 3 risks, must-go-right and
+  rethink-if lists): ~6–8 minutes of reading. The 9:00 push lands in a commute window.
+- Prose is written for the eye: `£344M`, `12×`, `8–10%`, `~$356M`, `FY2026`, `6p`. Read raw by a phone voice these
+  come out as "pound three four four M" — a normaliser is needed, and it is testable.
+- The browser already has a voice (`speechSynthesis`, every modern iOS/Android/desktop browser) — no new service,
+  no cost, nothing leaves the phone, works offline once the report is cached.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **Listen to the research — read-aloud player with plain-spoken numbers, parts, captions** | 8 | 1 | 0.7 | 3 | **1.9** |
+| Share a pick with someone you trust (balanced card: reasons *and* risks) — *Copy overview* covers part | 5 | 1 | 0.6 | 2 | 1.5 |
+| Reading comfort (text size, contrast) — 200% zoom already works | 10 | 0.5 | 0.6 | 2 | 1.5 |
+| "What to watch next" — results dates per stock (needs new research fields + pipeline) | 6 | 1.5 | 0.5 | 4 | 1.1 |
+
+### The experience
+1. On a report, under the one-liner: **Listen to the research** · *About 6 min · the story, the fit, the risks*
+   (a 48px button; hidden when the browser has no voice).
+2. Tapping it starts reading and opens a player docked above the tab bar: part title (*2 of 6 · The story*), a
+   segmented progress bar (one segment per part), the sentence being read as a caption, ◀◀ previous part · ▶/❚❚ ·
+   next part ▶▶, speed (0.85× / 1× / 1.25×), ✕ to stop. All 44px+, all real buttons with names.
+3. Parts: *In short* (name, what they do, the one-liner) · *The story* · *The 100× fit* (score in words + band + the
+   five section verdicts) · *Why it could work* · *What could go wrong* (risks, must go right, when to rethink) ·
+   *Latest deep dive* (when there is one) · a closing *research, not advice* line.
+4. Numbers spoken as words: £344M → "344 million pounds", 12× → "12 times", 8–10% → "8 to 10 percent",
+   ~ → "about", FY2026 → "financial year 2026", ROIC → "return on capital".
+5. States: no voice in the browser → no button (nothing broken); voice fails to start within a few seconds → the
+   player says *Your phone didn't start reading* with *Try again*; leaving the report stops the voice; finished →
+   *Finished · Play again*.
+6. (M2) Today's pick gets *Listen* too; *Listen to this dive* on each deep dive; remember where you stopped per
+   report (*Carry on from The risks*). (M3) Tapping a caption part jumps there in the report; the Media Session
+   lock-screen title where supported; voice choice. (M4) polish.
+
+### Success signal
+≥ 15% of report views start Listen in the first two weeks; ≥ 50% of starts reach *What could go wrong* (people hear
+the risks, not just the pitch).
+
+### Milestones (one run each)
+- [x] M1 — Shared `lib/listen.ts` (parts from a report, speech-friendly numbers and words, sentence split, minutes)
+  + tests; `useListen` (one sentence per utterance so long text never cuts out, pause = cancel + resume from the
+  sentence, start watchdog, stop on leave); *Listen to the research* + docked player on the report; smoke with a
+  stand-in voice (button, parts, caption, pause/resume, next part, speed, stop, error state, 320px).
+- [ ] M2 — Today's pick and each deep dive; remember where you stopped (this device).
+- [ ] M3 — Jump from the player to the part in the report; lock-screen title (Media Session); voice choice.
+- [ ] M4 — Polish: copy, a11y, motion, 200% zoom, final shots.
+
+### Non-goals
+Recorded or server-side audio (no TTS service, no cost, nothing leaves the phone); reading the Numbers tab's tables
+cell by cell; any change to the research pipeline, GUIDE or firestore.rules.
+
+### References
+Mobbin needs a paid plan (refused again this run). From known patterns, adapted not copied: Apple News+ / The
+Economist "listen to this article" (a single entry with the length, then a docked mini player); Pocket and Medium
+text-to-speech (speed chip, skip by section, sentence highlight); Spotify's mini player docked above the tab bar;
+Audible chapters as the segmented progress.
+
+### Log
+- 2026-12-21 — M1: listen script + normaliser + 13 tests, useListen, report button + docked player, smoke. Next: M2.
+
 ## Feature 13 (done): "Find by what matters to you" — pick the traits, see which companies have them
 
 ### Problem & job to be done

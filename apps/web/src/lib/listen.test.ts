@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest';
+import type { Chapter, Section } from '@hb/shared';
+import { countWords, listenBlurb, listenScript, minutesLeft, nextRate, partLabel, sentences, speakable, spokenDate } from './listen.ts';
+
+const section = (title: string, grade: Section['grade'], verdict: string): Section => ({ id: 'growth', title, verdict, grade, metrics: [] });
+const ch = (day: number, date: string, extra: Partial<Chapter> = {}): Chapter => ({ day, date, title: `Day ${day}`, body: '', findings: [], scoreChange: 0, ...extra });
+
+const report = {
+  name: 'Victorian Plumbing Group',
+  exchange: 'LSE AIM',
+  sector: 'Online retail',
+  whatTheyDo: 'Sells baths, showers and tiles online',
+  oneLiner: 'A founder-owned, debt-free UK online bathroom shop.',
+  story: 'It sold £344M of goods, up 11%.\n\nIt earns ~20% on its money and trades at 12× spare cash.',
+  fitScore: 5.1,
+  sections: [section('Is it growing?', 'ok', 'Record sales, up 11%.'), section('Can it survive bad times?', 'good', '£25.4M of net cash.')],
+  bull: ['Leader with 73% awareness.', 'Debt-free'],
+  bear: ['Big, put-off-able purchases.'],
+  mustGoRight: ['Margins rise from 6% toward 8–10%.'],
+  killSwitches: ['Order growth turns negative.'],
+  chapters: [ch(1, '2026-12-21')],
+};
+
+describe('speakable', () => {
+  it('says money as words, with the scale before the currency', () => {
+    expect(speakable('It sold £344M of goods')).toBe('It sold 344 million pounds of goods');
+    expect(speakable('a £1.5bn market')).toBe('a 1.5 billion pounds market');
+    expect(speakable('about $356M at 84p a share')).toBe('about 356 million dollars at 84 pence a share');
+    expect(speakable('€12 billion')).toBe('12 billion euros');
+    expect(speakable('£25.4 of cash')).toBe('25.4 pounds of cash');
+  });
+  it('says percentages, multiples, ranges, about and up/down', () => {
+    expect(speakable('toward 8–10%')).toBe('toward 8 to 10 percent');
+    expect(speakable('trades at 12× spare cash, or 18x profit')).toBe('trades at 12 times spare cash, or 18 times profit');
+    expect(speakable('~$356M')).toBe('about 356 million dollars');
+    expect(speakable('orders (+16%) but the average order (-6%)')).toBe('orders (up 16 percent) but the average order (down 6 percent)');
+    expect(speakable('1.2M orders')).toBe('1.2 million orders');
+  });
+  it('spells out finance shorthand and drops formatting marks', () => {
+    expect(speakable('ROIC of 21% in FY2026 vs. 15% in H1')).toBe('return on capital of 21 percent in financial year 2026 versus 15 percent in the first half');
+    expect(speakable('**Strong** [IR page](https://x.com) & more')).toBe('Strong IR page and more');
+    expect(speakable('Tiles, e.g. porcelain')).toBe('Tiles, for example porcelain');
+  });
+  it('leaves words with an x or an M alone', () => {
+    expect(speakable('Max sells boxes to MFI')).toBe('Max sells boxes to MFI');
+    expect(speakable('£20 more')).toBe('20 pounds more');
+  });
+});
+
+describe('sentences', () => {
+  it('splits paragraphs and sentences without breaking decimals', () => {
+    expect(sentences('It grew 1.5 times. Then it slowed!\n\nNew para here.')).toEqual(['It grew 1.5 times.', 'Then it slowed!', 'New para here.']);
+  });
+  it('breaks very long sentences at commas so no utterance runs too long', () => {
+    const long = Array.from({ length: 30 }, (_, i) => `item number ${i}`).join(', ') + '.';
+    const out = sentences(long);
+    expect(out.length).toBeGreaterThan(1);
+    for (const s of out) expect(s.length).toBeLessThanOrEqual(240);
+    expect(out.join(' ')).toBe(speakable(long));
+  });
+});
+
+describe('listenScript', () => {
+  it('reads the report in the order a beginner needs it, ending on not-advice', () => {
+    const s = listenScript(report, new Date('2026-12-21'));
+    expect(s.parts.map((p) => p.id)).toEqual(['intro', 'story', 'fit', 'bull', 'bear', 'end']);
+    expect(s.parts[0]!.sentences[0]).toBe('Victorian Plumbing Group.');
+    expect(s.parts[1]!.sentences).toEqual(['It sold 344 million pounds of goods, up 11 percent.', 'It earns about 20 percent on its money and trades at 12 times spare cash.']);
+    expect(s.parts[2]!.sentences[0]).toBe('Claude gives it 5.1 out of 10 for how well it fits the 100-bagger profile: a partial fit.');
+    expect(s.parts[2]!.sentences).toContain('Here’s how it did on the two big questions.');
+    expect(s.parts[2]!.sentences).toContain('Can it survive bad times?');
+    expect(s.parts[2]!.sentences).toContain('Strong.');
+    expect(s.parts[3]!.sentences).toEqual(['Two reasons it could work.', 'First, leader with 73 percent awareness.', 'Second, debt-free.']);
+    expect(s.parts[4]!.sentences).toEqual([
+      'One thing that could go wrong.', 'Big, put-off-able purchases.',
+      'For this to work, these must go right.', 'Margins rise from 6 percent toward 8 to 10 percent.',
+      'And Claude would rethink it if any of these happen.', 'Order growth turns negative.',
+    ]);
+    expect(s.parts.at(-1)!.sentences.join(' ')).toMatch(/not financial advice/);
+    expect(s.minutes).toBe(Math.ceil(s.words / 160));
+  });
+  it('adds the latest deep dive with its answer and findings', () => {
+    const s = listenScript({ ...report, chapters: [ch(1, '2026-12-01'), ch(2, '2026-12-10', { title: 'Old' }), ch(3, '2026-12-18', { title: 'Is the moat real?', answer: 'Probably yes.', findings: ['No rival covers 15 ports.'] })] }, new Date('2026-12-21'));
+    const dive = s.parts.find((p) => p.id === 'dive')!;
+    expect(dive.sentences).toEqual(['The latest deep dive, from December 18: Is the moat real?', 'Probably yes.', 'What it found.', 'No rival covers 15 ports.']);
+  });
+  it('skips empty parts instead of announcing nothing', () => {
+    const s = listenScript({ ...report, bull: [], bear: [], mustGoRight: [], killSwitches: [], whatTheyDo: undefined });
+    expect(s.parts.map((p) => p.id)).toEqual(['intro', 'story', 'fit', 'end']);
+    expect(s.parts[0]!.sentences.join(' ')).not.toMatch(/What they do/);
+  });
+  it('never says buy or sell', () => {
+    const text = listenScript(report).parts.flatMap((p) => p.sentences).join(' ');
+    expect(text).not.toMatch(/\b(buy it|sell it|you should|guarantee)\b/i);
+  });
+});
+
+describe('player helpers', () => {
+  const s = listenScript(report, new Date('2026-12-21'));
+  it('labels the part and the blurb', () => {
+    expect(partLabel(s, 1)).toBe('2 of 6 · The story');
+    expect(partLabel(s, 9)).toBe('');
+    expect(listenBlurb(s)).toBe(`About ${s.minutes} min · the story, the fit, the risks`);
+  });
+  it('counts minutes left, faster at a higher speed, zero at the end', () => {
+    const long = listenScript({ ...report, story: Array.from({ length: 80 }, () => 'This is a sentence with eight words in it.').join(' ') });
+    expect(minutesLeft(long, 0, 0)).toBe(long.minutes);
+    expect(minutesLeft(long, 0, 0, 1.25)).toBeLessThan(long.minutes);
+    expect(minutesLeft(long, long.parts.length, 0)).toBe(0);
+  });
+  it('cycles speed and says counts and dates', () => {
+    expect(nextRate(0.85)).toBe(1);
+    expect(nextRate(1)).toBe(1.25);
+    expect(nextRate(1.25)).toBe(0.85);
+    expect(countWords(3, 'reason')).toBe('three reasons');
+    expect(countWords(1, 'thing')).toBe('one thing');
+    expect(spokenDate('2025-03-04', new Date('2026-12-21'))).toBe('March 4, 2025');
+  });
+});

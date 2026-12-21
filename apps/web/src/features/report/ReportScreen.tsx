@@ -17,6 +17,7 @@ import { RisksTab } from './RisksTab.tsx';
 import { StoryTab } from './StoryTab.tsx';
 import { FitButton } from './FitSheet.tsx';
 import { YourFile } from './YourFile.tsx';
+import { Listen } from '../listen/Listen.tsx';
 
 type Tab = ReportTab;
 
@@ -61,6 +62,7 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
       </section>
       <WhatTheyDo text={report.whatTheyDo} />
       <p style={{ fontSize: 17, fontWeight: 500 }}>{report.oneLiner}</p>
+      <Listen report={report} />
       <ResearchTrust report={report} />
 
       <Segmented label="Report sections" value={tab} onChange={setTab} options={[
