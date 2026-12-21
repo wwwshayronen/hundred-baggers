@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Chapter, Section } from '@hb/shared';
-import { countWords, listenBlurb, listenScript, minutesLeft, nextRate, partLabel, sentences, speakable, spokenDate } from './listen.ts';
+import { countWords, diveBlurb, diveScript, listenBlurb, listenScript, minutesLeft, nextRate, parseSpots, partLabel, resumeAt, resumeLine, sentences, SPOT_MAX_AGE_MS, speakable, spokenDate, withSpot } from './listen.ts';
 
 const section = (title: string, grade: Section['grade'], verdict: string): Section => ({ id: 'growth', title, verdict, grade, metrics: [] });
 const ch = (day: number, date: string, extra: Partial<Chapter> = {}): Chapter => ({ day, date, title: `Day ${day}`, body: '', findings: [], scoreChange: 0, ...extra });
@@ -115,5 +115,67 @@ describe('player helpers', () => {
     expect(countWords(3, 'reason')).toBe('three reasons');
     expect(countWords(1, 'thing')).toBe('one thing');
     expect(spokenDate('2025-03-04', new Date('2026-12-21'))).toBe('March 4, 2025');
+  });
+});
+
+describe('diveScript', () => {
+  const dive = ch(3, '2026-12-19', {
+    title: 'Can margins really reach 8%?',
+    answer: 'Probably, but not this year.',
+    body: 'Claude read the last two results.\n\nCosts fell by £4M.',
+    findings: ['Freight costs are down 20%', 'Marketing is flat'],
+    scoreChange: 0.6,
+  });
+  const now = new Date('2026-12-21T09:00:00Z');
+  it('reads the question, the answer, what was looked at, the findings and how it moved the score', () => {
+    const s = diveScript({ name: 'Victorian Plumbing Group', ticker: 'VIC' }, dive, now);
+    expect(s.parts.map((p) => p.id)).toEqual(['question', 'looked', 'found', 'end']);
+    expect(s.parts[0]!.sentences).toEqual([
+      'A deep dive on Victorian Plumbing Group, day 3, from December 19.',
+      'Can margins really reach 8 percent?',
+      'The short answer: Probably, but not this year.',
+    ]);
+    expect(s.parts[1]!.sentences).toContain('Costs fell by 4 million pounds.');
+    expect(s.parts[2]!.sentences).toEqual(['First, freight costs are down 20 percent.', 'Second, marketing is flat.']);
+    expect(s.parts[3]!.sentences[0]).toBe('This dive moved the 100× fit score up by 0.6.');
+    expect(s.parts[3]!.sentences.join(' ')).toMatch(/not financial advice/);
+    expect(diveBlurb(s, dive)).toBe('About 1 min · answer and findings');
+  });
+  it('skips what a dive does not have and says when the score did not move', () => {
+    const s = diveScript({ name: 'X', ticker: 'X' }, ch(2, '2026-12-20', { body: 'Short.', scoreChange: 0 }), now);
+    expect(s.parts.map((p) => p.id)).toEqual(['question', 'looked', 'end']);
+    expect(s.parts[2]!.sentences[0]).toBe('This dive left the 100× fit score where it was.');
+    expect(diveBlurb(s, { answer: undefined })).toBe('About 1 min · what Claude looked at');
+  });
+});
+
+describe('where you stopped', () => {
+  const s = listenScript(report, new Date('2026-12-21T09:00:00Z'));
+  const now = Date.UTC(2026, 11, 21);
+  const idx = (id: string) => s.parts.findIndex((p) => p.id === id);
+  it('carries on from the saved part and sentence, by part id', () => {
+    expect(resumeAt(s, { part: 'bear', sentence: 2, at: now - 1000 }, now)).toEqual({ part: idx('bear'), sentence: 2 });
+    expect(resumeLine(s, { part: idx('bear'), sentence: 0 })).toMatch(/^From What could go wrong · about \d+ min left$/);
+  });
+  it('has nothing to carry on when barely started, at the end, unknown, or a month old', () => {
+    expect(resumeAt(s, undefined, now)).toBeNull();
+    expect(resumeAt(s, { part: 'intro', sentence: 1, at: now }, now)).toBeNull();
+    expect(resumeAt(s, { part: 'end', sentence: 0, at: now }, now)).toBeNull();
+    expect(resumeAt(s, { part: 'dive', sentence: 0, at: now }, now)).toBeNull(); // this report has no deep dive
+    expect(resumeAt(s, { part: 'bear', sentence: 0, at: now - SPOT_MAX_AGE_MS - 1 }, now)).toBeNull();
+  });
+  it('moves past a part that has since got shorter', () => {
+    expect(resumeAt(s, { part: 'bull', sentence: 99, at: now }, now)).toEqual({ part: idx('bear'), sentence: 0 });
+  });
+  it('saves, forgets and keeps only the newest spots; drops anything malformed from storage', () => {
+    let spots = withSpot({}, 'a', { part: 'story', sentence: 1, at: 1 });
+    spots = withSpot(spots, 'b', { part: 'bear', sentence: 0, at: 2 });
+    expect(Object.keys(withSpot(spots, 'a', null))).toEqual(['b']);
+    for (let i = 0; i < 45; i++) spots = withSpot(spots, `k${i}`, { part: 'story', sentence: 0, at: 10 + i });
+    expect(Object.keys(spots)).toHaveLength(40);
+    expect(spots.a).toBeUndefined();
+    expect(parseSpots(JSON.stringify({ ok: { part: 'story', sentence: 2, at: 5 }, bad: { part: 1 }, nil: null }))).toEqual({ ok: { part: 'story', sentence: 2, at: 5 } });
+    expect(parseSpots('not json')).toEqual({});
+    expect(parseSpots(null)).toEqual({});
   });
 });

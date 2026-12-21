@@ -1,4 +1,4 @@
-import type { Grade, Report } from '@hb/shared';
+import type { Chapter, Grade, Report } from '@hb/shared';
 import { fitBand } from './fitExplain.ts';
 
 /**
@@ -7,7 +7,7 @@ import { fitBand } from './fitExplain.ts';
  * naturally ("344 million pounds", "12 times", "8 to 10 percent"). Pure, so it's tested without a voice.
  */
 
-export type ListenPartId = 'intro' | 'story' | 'fit' | 'bull' | 'bear' | 'dive' | 'end';
+export type ListenPartId = 'intro' | 'story' | 'fit' | 'bull' | 'bear' | 'dive' | 'question' | 'looked' | 'found' | 'end';
 
 export interface ListenPart {
   id: ListenPartId;
@@ -201,11 +201,107 @@ export function listenScript(report: ScriptInput, now = new Date()): ListenScrip
     'It’s written by Claude to help you think, not financial advice. Small companies can lose most of their value.',
   ]);
 
-  const words = parts.reduce((n, p) => n + p.sentences.reduce((m, s) => m + s.split(/\s+/).length, 0), 0);
-  return { parts, words, minutes: Math.max(1, Math.ceil(words / WORDS_PER_MINUTE)) };
+  return tally(parts);
 }
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+const tally = (parts: ListenPart[]): ListenScript => {
+  const words = parts.reduce((n, p) => n + p.sentences.reduce((m, s) => m + s.split(/\s+/).length, 0), 0);
+  return { parts, words, minutes: Math.max(1, Math.ceil(words / WORDS_PER_MINUTE)) };
+};
+
+/** "up by 0.6" / "down by 0.4" / null when it didn't move. */
+function movedWords(change: number): string | null {
+  if (Math.abs(change) < 0.05) return null;
+  return `${change > 0 ? 'up' : 'down'} by ${Math.abs(change).toFixed(1)}`;
+}
+
+/**
+ * One deep dive on its own — for "Listen to this dive" on the Deep dives tab and on Today. The question, the short
+ * answer, what Claude looked at, what it found, how it moved the score, and the never-advice line.
+ */
+export function diveScript(report: Pick<Report, 'name' | 'ticker'>, dive: Chapter, now = new Date()): ListenScript {
+  const parts: ListenPart[] = [];
+  const push = (id: ListenPartId, title: string, s: string[]) => { if (s.length) parts.push({ id, title, sentences: s }); };
+  const when = spokenDate(dive.date, now);
+  push('question', 'The question', [
+    `A deep dive on ${report.name}, day ${dive.day}${when ? `, from ${when}` : ''}.`,
+    ...sentences(ensureStop(dive.title)),
+    ...(dive.answer ? sentences(`The short answer: ${ensureStop(dive.answer)}`) : []),
+  ]);
+  push('looked', 'What Claude looked at', sentences(dive.body));
+  push('found', 'What Claude found', dive.findings.length ? listed(dive.findings) : []);
+  const moved = movedWords(dive.scoreChange);
+  push('end', 'The end', [
+    moved ? `This dive moved the 100× fit score ${moved}.` : 'This dive left the 100× fit score where it was.',
+    'It’s written by Claude to help you think, not financial advice.',
+  ]);
+  return tally(parts);
+}
+
+/** Under "Listen to this dive": "About 2 min · answer and findings" — one line on a phone. */
+export function diveBlurb(script: ListenScript, dive: Pick<Chapter, 'answer'>): string {
+  const has = (id: ListenPartId) => script.parts.some((p) => p.id === id);
+  const what = dive.answer && has('found') ? 'answer and findings' : dive.answer ? 'the short answer' : has('found') ? 'what Claude found' : 'what Claude looked at';
+  return `About ${script.minutes} min · ${what}`;
+}
+
+/* ── Where you stopped (this device) ─────────────────────────────────────────────────────────────────── */
+
+/** Saved by part id (not index), so a script that gains a part (a new deep dive) still finds the place. */
+export interface ListenSpot { part: ListenPartId; sentence: number; at: number }
+export type ListenSpots = Record<string, ListenSpot>;
+
+/** Spots older than this are forgotten: after a month, starting over is kinder than "carry on". */
+export const SPOT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+const MAX_SPOTS = 40;
+
+/** Where to carry on from, or null when there's nothing worth carrying on (barely started, at the end, stale). */
+export function resumeAt(script: ListenScript, spot: ListenSpot | undefined, now = Date.now()): { part: number; sentence: number } | null {
+  if (!spot || now - spot.at > SPOT_MAX_AGE_MS || spot.part === 'end') return null;
+  let part = script.parts.findIndex((p) => p.id === spot.part);
+  if (part < 0) return null;
+  let sentence = Math.max(0, spot.sentence);
+  if (sentence >= script.parts[part]!.sentences.length) { part++; sentence = 0; }
+  if (part >= script.parts.length || script.parts[part]!.id === 'end') return null;
+  if (part === 0 && sentence <= 1) return null;
+  return { part, sentence };
+}
+
+/** "From What could go wrong · about 3 min left" — under "Carry on listening". */
+export function resumeLine(script: ListenScript, at: { part: number; sentence: number }, rate = 1): string {
+  const title = script.parts[at.part]?.title ?? '';
+  const left = minutesLeft(script, at.part, at.sentence, rate);
+  return `From ${title} · about ${left} min left`;
+}
+
+/** Saves (or with null, forgets) one spot; keeps only the newest few dozen. */
+export function withSpot(spots: ListenSpots, key: string, spot: ListenSpot | null): ListenSpots {
+  const next = { ...spots };
+  delete next[key];
+  if (spot) next[key] = spot;
+  const keys = Object.keys(next);
+  if (keys.length > MAX_SPOTS) {
+    keys.sort((a, b) => next[a]!.at - next[b]!.at).slice(0, keys.length - MAX_SPOTS).forEach((k) => delete next[k]);
+  }
+  return next;
+}
+
+/** Reads saved spots from untrusted storage text: anything malformed is dropped. */
+export function parseSpots(raw: string | null): ListenSpots {
+  if (!raw) return {};
+  try {
+    const v: unknown = JSON.parse(raw);
+    if (!v || typeof v !== 'object') return {};
+    const out: ListenSpots = {};
+    for (const [k, s] of Object.entries(v as Record<string, unknown>)) {
+      const o = s as Partial<ListenSpot> | null;
+      if (o && typeof o.part === 'string' && Number.isInteger(o.sentence) && typeof o.at === 'number') out[k] = { part: o.part as ListenPartId, sentence: o.sentence!, at: o.at };
+    }
+    return out;
+  } catch { return {}; }
+}
 
 /** What the start button says under its title: "About 6 min · the story, the fit, the risks". */
 export function listenBlurb(script: ListenScript): string {

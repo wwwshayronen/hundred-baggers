@@ -7,6 +7,7 @@ import { answeredQuestion, pendingQuestion, questionText } from '../../lib/digQu
 import { Icon } from '../../ui/Icon.tsx';
 import { PlainWordsProvider } from '../../ui/PlainWords.tsx';
 import { DiveAnswer } from '../report/DiveAnswer.tsx';
+import { ListenDive } from '../listen/Listen.tsx';
 import { Paragraphs } from '../report/StoryTab.tsx';
 
 /**
@@ -36,6 +37,7 @@ export function DeepDiveCard({ report: d }: { report: Report }) {
       <h2 className="title-m" style={{ marginBottom: 8 }}>{fresh ? last.title : `Claude is digging deeper into ${d.name}`}</h2>
       {fresh
         ? <>
+            <ListenDive report={d} dive={last} />
             <DiveAnswer chapter={last} asked={yours} goals={d.mustGoRight} />
             <Paragraphs text={last.body.split(/\n\s*\n/).slice(0, last.answer ? 1 : 2).join('\n\n')} />
           </>

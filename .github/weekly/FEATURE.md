@@ -51,7 +51,7 @@ the risks, not just the pitch).
   + tests; `useListen` (one sentence per utterance so long text never cuts out, pause = cancel + resume from the
   sentence, start watchdog, stop on leave); *Listen to the research* + docked player on the report; smoke with a
   stand-in voice (button, parts, caption, pause/resume, next part, speed, stop, error state, 320px).
-- [ ] M2 — Today's pick and each deep dive; remember where you stopped (this device).
+- [x] M2 — Today's pick and each deep dive; remember where you stopped (this device).
 - [ ] M3 — Jump from the player to the part in the report; lock-screen title (Media Session); voice choice.
 - [ ] M4 — Polish: copy, a11y, motion, 200% zoom, final shots.
 
@@ -67,6 +67,7 @@ Audible chapters as the segmented progress.
 
 ### Log
 - 2026-12-21 — M1: listen script + normaliser + 13 tests, useListen, report button + docked player, smoke. Next: M2.
+- 2026-12-21 — M2: *Listen to the research* under Today's pick (outside the pick link); **Listen to this dive** on every deep dive (Deep dives tab and Today's dive cards) — its own short script: the question, the short answer, what Claude looked at, what it found, how it moved the fit, never-advice line (*About 2 min · answer and findings*, one line on a phone); **Carry on listening** — the sentence being read is kept on this device by part id (so a report that gains a dive still finds the place), *From The 100× fit · about 2 min left* + *Start over*; Today's pick and its report share one place; finishing forgets it, a month-old place or one barely started isn't offered; one voice at a time (starting another player stops the first, its place kept); room under the screen kept while any player is open. Shared `diveScript` / `diveBlurb` / `resumeAt` / `resumeLine` / `withSpot` / `parseSpots` + 6 tests; smoke: Today button not inside the link, carry on after stop / reload / on the report, Start over, no carry-on after one sentence, dive player + first sentence, takeover leaves one player, 320px. No rules change (this-device only). Mobbin not used (paid plan refused in earlier runs). Next: M3 — jump to the part in the report, lock-screen title, voice choice.
 
 ## Feature 13 (done): "Find by what matters to you" — pick the traits, see which companies have them
 

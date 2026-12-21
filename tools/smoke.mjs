@@ -2997,6 +2997,83 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (await page.locator('.listen-player').count()) errors.push('listen M1: player stays after leaving the report');
 }
 
+// Listen M2: Today's pick, each deep dive, one voice at a time, and carry on from where you stopped (this device)
+{
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => { localStorage.removeItem('hb.listen.spots'); window.__sentenceMs = 500; window.__mute = false; });
+  await page.goto(`${url}/#/today`);
+  await page.reload();
+  const todayStart = page.getByRole('button', { name: /^Listen to the research/ });
+  await todayStart.waitFor({ timeout: 5000 }).catch(() => errors.push('listen M2: no Listen button on Today’s pick'));
+  const inLink = await page.evaluate(() => !!document.querySelector('.pick-wrap a .listen-start'));
+  if (inLink) errors.push('listen M2: Today’s Listen button sits inside the pick link');
+  await todayStart.click();
+  const player = page.getByRole('region', { name: /^Listening to NWND$/ });
+  await player.waitFor({ timeout: 3000 }).catch(() => errors.push('listen M2: Today’s Listen does not open the player'));
+  await player.getByRole('button', { name: 'Next part' }).click();
+  await player.getByRole('button', { name: 'Next part' }).click();
+  await page.waitForTimeout(150);
+  const at = await player.locator('.listen-where').innerText();
+  await player.getByRole('button', { name: 'Stop listening' }).click();
+  const carry = page.getByRole('button', { name: /^Carry on listening from / });
+  await carry.waitFor({ timeout: 2000 }).catch(() => errors.push('listen M2: Stop on Today does not offer Carry on listening'));
+  const title = at.replace(/^\d+ of \d+ · /, '');
+  if (!(await carry.innerText().catch(() => '')).includes(`From ${title}`)) errors.push(`listen M2: Carry on does not say "From ${title}"`);
+  const over = page.getByRole('button', { name: 'Start over' });
+  if (((await over.boundingBox())?.height ?? 0) < 44) errors.push('listen M2: Start over under 44px');
+  await carry.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: `${out}/listen-today.png` });
+  // Kept on this device: after a reload, and on the report itself (one place for the pick and its report)
+  await page.reload();
+  await carry.waitFor({ timeout: 5000 }).catch(() => errors.push('listen M2: the place is lost on reload'));
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  const reportCarry = page.getByRole('button', { name: /^Carry on listening from / });
+  await reportCarry.waitFor({ timeout: 5000 }).catch(() => errors.push('listen M2: the report does not share the place from Today'));
+  await reportCarry.click();
+  await player.waitFor({ timeout: 3000 });
+  if ((await player.locator('.listen-where').innerText()) !== at) errors.push(`listen M2: carried on at "${await player.locator('.listen-where').innerText()}", not "${at}"`);
+  await player.getByRole('button', { name: 'Stop listening' }).click();
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await page.waitForTimeout(100);
+  if (!/^1 of \d+ · In short/.test(await player.locator('.listen-where').innerText().catch(() => ''))) errors.push('listen M2: Start over does not start at In short');
+  await player.getByRole('button', { name: 'Stop listening' }).click();
+  if (await page.getByRole('button', { name: /^Carry on listening/ }).count()) errors.push('listen M2: offers Carry on after only a sentence');
+  // Each deep dive: its own short listen; starting another player stops the first (one voice at a time)
+  await page.goto(`${url}/#/report/d4/dives`);
+  const dive = page.getByRole('button', { name: /^Listen to this dive/ }).first();
+  await dive.waitFor({ timeout: 5000 }).catch(() => errors.push('listen M2: no Listen to this dive on the Deep dives tab'));
+  if (!/^Listen to this dive\s+About \d+ min · (answer and findings|the short answer|what Claude (found|looked at))$/.test(await dive.innerText().catch(() => ''))) errors.push(`listen M2: dive button reads "${await dive.innerText().catch(() => '')}"`);
+  if (((await dive.boundingBox())?.height ?? 0) < 44) errors.push('listen M2: dive button under 44px');
+  const n0 = await page.evaluate(() => window.__spoken.length);
+  await dive.click();
+  const divePlayer = page.getByRole('region', { name: /^Listening to TIDE’s deep dive, day \d+$/ });
+  await divePlayer.waitFor({ timeout: 3000 }).catch(() => errors.push('listen M2: the dive player does not open'));
+  const first = await page.evaluate((n) => window.__spoken[n]?.text ?? '', n0);
+  if (!/^A deep dive on .+, day \d+/.test(first)) errors.push(`listen M2: the dive starts with "${first}"`);
+  if (!/^1 of \d+ · The question/.test(await divePlayer.locator('.listen-where').innerText().catch(() => ''))) errors.push('listen M2: the dive player does not start at The question');
+  await page.locator('.listen-start.on').evaluate((el) => { el.closest('li')?.scrollIntoView({ block: 'start' }); scrollBy(0, -12); });
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: `${out}/listen-dive.png` });
+  await page.getByRole('button', { name: /^Listen to the research/ }).click();
+  await page.waitForTimeout(150);
+  if ((await page.locator('.listen-player').count()) !== 1) errors.push(`listen M2: ${await page.locator('.listen-player').count()} players open at once`);
+  if (!(await page.getByRole('region', { name: /^Listening to TIDE$/ }).count())) errors.push('listen M2: the report player did not take over from the dive');
+  await page.getByRole('region', { name: /^Listening to TIDE$/ }).getByRole('button', { name: 'Stop listening' }).click();
+  await page.waitForTimeout(100);
+  if (await page.locator('main.screen.listening').count()) errors.push('listen M2: room for the player is kept after every player closed');
+  // 320px: Carry on + Start over on Today fit
+  await page.goto(`${url}/#/today`);
+  await page.evaluate(() => localStorage.setItem('hb.listen.spots', JSON.stringify({ 'demo-nwnd': { part: 'bear', sentence: 1, at: Date.now() } })));
+  await page.reload();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await carry.waitFor({ timeout: 5000 }).catch(() => errors.push('listen M2: a saved place in storage is not offered'));
+  await page.waitForTimeout(250);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('listen M2: Today scrolls sideways at 320px');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => localStorage.removeItem('hb.listen.spots'));
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

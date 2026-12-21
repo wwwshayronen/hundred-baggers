@@ -12,6 +12,7 @@ import { FitButton } from '../report/FitSheet.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { CopyOverviewButton } from '../report/ReportScreen.tsx';
+import { Listen } from '../listen/Listen.tsx';
 import { NotifyPrompt } from './NotifyPrompt.tsx';
 import { DeepDiveCard } from './DeepDiveCard.tsx';
 import { ForYou } from './ForYou.tsx';
@@ -175,6 +176,8 @@ export function TodayScreen() {
           </a>
           <FitButton report={report} className="pick-fit rise" />
           </div>
+
+          <Listen report={report} />
 
 
           <section className="card rise">
