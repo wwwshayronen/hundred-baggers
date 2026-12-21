@@ -18,7 +18,7 @@ export function StoryTab({ report }: { report: Report }) {
 
   return (
     <>
-      <section className="card rise">
+      <section className="card rise" data-spot="story">
         <div className="eyebrow" style={{ marginBottom: 8 }}>The story</div>
         <WordsHint texts={[report.story]} />
         <Paragraphs text={report.story} />

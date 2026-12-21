@@ -16,7 +16,7 @@ export function FitButton({ report, startOpen = false, className = '' }: { repor
   const [open, setOpen] = useState(startOpen);
   return (
     <>
-      <button className={`fit-btn ${className}`.trim()} onClick={() => setOpen(true)} aria-label={fitLabel(report.fitScore)} aria-haspopup="dialog">
+      <button className={`fit-btn ${className}`.trim()} data-spot="fit-score" onClick={() => setOpen(true)} aria-label={fitLabel(report.fitScore)} aria-haspopup="dialog">
         <ScoreRing score={report.fitScore} />
         <span className="fit-btn-hint" aria-hidden="true"><Icon name="info" size={12} />What it means</span>
       </button>

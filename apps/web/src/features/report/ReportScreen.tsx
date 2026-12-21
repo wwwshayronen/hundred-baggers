@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import { href, navigate, type ReportTab } from '../../app/router.ts';
@@ -7,7 +7,8 @@ import { Icon } from '../../ui/Icon.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { useToast } from '../../ui/Toast.tsx';
-import { useSpotlight } from '../../ui/spotlight.ts';
+import { spotlight, useSpotlight } from '../../ui/spotlight.ts';
+import type { ListenPlace } from '../../lib/listen.ts';
 import { PlainWordsProvider } from '../../ui/PlainWords.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { DeepDivesTab } from './DeepDivesTab.tsx';
@@ -40,6 +41,13 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
   const { data: report, error } = useResource(`report:${id}`, () => api.report(id));
   const [tab, setTab] = useState<Tab>(initialTab ?? 'story');
   useSpotlight(focus, !!report);
+  // "Show me" in the player: switch to the line's tab and point it out — the voice keeps reading.
+  const [shown, setShown] = useState<{ place: ListenPlace; n: number } | null>(null);
+  const show = useCallback((place: ListenPlace) => {
+    if (place.tab) setTab(place.tab);
+    setShown((s) => ({ place, n: (s?.n ?? 0) + 1 }));
+  }, []);
+  useEffect(() => (shown ? spotlight([shown.place.spot], { focus: false, delay: 60 }) : undefined), [shown]);
 
   if (error) return <main className="screen"><p className="muted">{error.message}</p></main>;
   if (!report) return <main className="screen"><div className="skeleton" style={{ height: 120 }} /><div className="skeleton" style={{ height: 320 }} /></main>;
@@ -53,16 +61,16 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
       </header>
 
       <section className="row" style={{ gap: 16 }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ flex: 1, minWidth: 0 }} data-spot="name">
           <div className="eyebrow">{report.exchange} · {report.sector}</div>
           <h1 className="title-xl">{report.ticker}</h1>
           <p className="muted">{report.name}</p>
         </div>
         <FitButton report={report} startOpen={!!focus?.includes('fit')} />
       </section>
-      <WhatTheyDo text={report.whatTheyDo} />
-      <p style={{ fontSize: 17, fontWeight: 500 }}>{report.oneLiner}</p>
-      <Listen report={report} />
+      <WhatTheyDo text={report.whatTheyDo} spot="what-they-do" />
+      <p style={{ fontSize: 17, fontWeight: 500 }} data-spot="one-liner">{report.oneLiner}</p>
+      <Listen report={report} onShow={show} />
       <ResearchTrust report={report} />
 
       <Segmented label="Report sections" value={tab} onChange={setTab} options={[

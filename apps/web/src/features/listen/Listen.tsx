@@ -1,9 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Chapter, Report } from '@hb/shared';
-import { diveBlurb, diveScript, listenBlurb, listenScript, minutesLeft, nextRate, partLabel, rateLabel, resumeLine, type ListenScript } from '../../lib/listen.ts';
+import { diveBlurb, diveScript, listenBlurb, listenScript, minutesLeft, nextRate, partLabel, placeAt, rateLabel, resumeLine, type ListenPlace, type ListenScript } from '../../lib/listen.ts';
 import { Icon } from '../../ui/Icon.tsx';
-import { canListen, useListen, usePlayerRoom } from './useListen.ts';
+import { Sheet } from '../../ui/Sheet.tsx';
+import { onRadioKeys, tabStop } from '../../ui/radio.ts';
+import { canListen, chooseVoice, useListen, usePlayerRoom, useVoices } from './useListen.ts';
 
 interface PlayerProps {
   script: ListenScript;
@@ -16,6 +18,33 @@ interface PlayerProps {
   what: string;
   doneLine: string;
   compact?: boolean;
+  /** On the report: "Show me" points out the line being read (switching tab), while the voice carries on. */
+  onShow?: (place: ListenPlace) => void;
+}
+
+/** Choose a voice: the English voices this phone has. Picking one while reading restarts the sentence in it. */
+function VoiceSheet({ open, onClose, playing }: { open: boolean; onClose: () => void; playing: boolean }) {
+  const { voices, chosen } = useVoices();
+  const options = [{ uri: '', name: 'Your phone’s usual voice', accent: 'The one your phone uses for reading aloud' }, ...voices];
+  const current = chosen ?? '';
+  return (
+    <Sheet open={open} onClose={onClose} title="Choose a voice">
+      <p className="muted" style={{ fontSize: 14, marginTop: -4 }}>
+        {playing ? 'Tap one to hear it — the sentence starts again in that voice.' : 'Tap one, then press play to hear it.'}
+      </p>
+      <div className="lesson-options voice-options" role="radiogroup" aria-label="Voices" onKeyDown={onRadioKeys}>
+        {options.map((v, i) => (
+          <button key={v.uri || 'default'} type="button" role="radio" aria-checked={current === v.uri} tabIndex={tabStop(current || 'default', v.uri || 'default', i === 0)}
+            className={`lesson-option sell-option${current === v.uri ? ' on' : ''}`} onClick={() => chooseVoice(v.uri || null)}>
+            <span className="sell-radio" aria-hidden="true" />
+            <span style={{ flex: 1, minWidth: 0 }}><b>{v.name}</b><span className="faint">{v.accent}</span></span>
+          </button>
+        ))}
+      </div>
+      <p className="faint" style={{ fontSize: 12, marginTop: 10 }}>Voices come with your phone, so the list differs between devices. Nothing you listen to leaves this phone.</p>
+      <button type="button" className="btn block" style={{ marginTop: 12 }} onClick={onClose}>Done</button>
+    </Sheet>
+  );
 }
 
 /**
@@ -23,8 +52,11 @@ interface PlayerProps {
  * previous/next part, speed and stop. From idle with a saved place it offers "Carry on listening" (and "Start
  * over"). No voice in the browser → nothing at all.
  */
-function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact }: PlayerProps) {
-  const { state, resume, play, startOver, pause, prev, next, setRate, stop } = useListen(script, spotKey);
+function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact, onShow }: PlayerProps) {
+  const { state, resume, play, startOver, pause, prev, next, setRate, stop } = useListen(script, spotKey, { title: what });
+  const { voices } = useVoices();
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [shown, setShown] = useState('');
   const active = state.status !== 'idle';
   usePlayerRoom(active);
   if (!canListen()) return null;
@@ -40,6 +72,8 @@ function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact }
   const mainLabel = playing ? 'Pause' : state.status === 'done' ? 'Play again' : state.status === 'error' ? 'Try again' : 'Resume';
   const startTitle = carryOn ? 'Carry on listening' : !active ? title
     : playing ? 'Listening now' : state.status === 'error' ? 'Couldn’t start reading' : state.status === 'done' ? 'Listened to the end' : 'Paused';
+  const place = onShow && (playing || state.status === 'paused') ? placeAt(script, state.part, state.sentence) : null;
+  const show = () => { if (!place || !onShow) return; onShow(place); setShown(`Showing ${part?.title ?? 'it'} in the report.`); };
   const startSub = carryOn ? resumeLine(script, resume!) : !active ? blurb
     : state.status === 'error' ? 'Tap to try again' : state.status === 'done' ? 'Tap to play it again' : where;
 
@@ -70,6 +104,11 @@ function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact }
               <div className={`listen-where${state.status === 'error' ? ' error' : ''}`}>{where}</div>
               {left > 0 && <div className="faint listen-left">About {left} min left</div>}
             </div>
+            {place && (
+              <button type="button" className="listen-show" onClick={show} aria-label={`Show me: point out ${part?.title ?? 'this'} in the report`}>
+                <Icon name="locate" size={15} /> Show me
+              </button>
+            )}
             <button type="button" className="icon-btn bare listen-close" onClick={stop} aria-label="Stop listening"><Icon name="close" size={18} /></button>
           </div>
           <div className="listen-bar" aria-hidden="true">
@@ -80,6 +119,7 @@ function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact }
           </div>
           <p className={`listen-caption${state.status === 'error' ? ' error' : ''}`}>{caption}</p>
           <span className="sr-only" aria-live="polite">{state.status === 'error' ? caption : state.status === 'done' ? 'Finished.' : part ? `Now: ${part.title}` : ''}</span>
+          <span className="sr-only" aria-live="polite">{shown}</span>
           <div className="listen-controls">
             <button type="button" className="listen-rate" onClick={() => setRate(nextRate(state.rate))} aria-label={`Speed ${rateLabel(state.rate)}. Change speed`}>
               {rateLabel(state.rate)}
@@ -89,17 +129,20 @@ function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact }
               <Icon name={playing ? 'pause' : 'play'} size={22} strokeWidth={2.2} />
             </button>
             <button type="button" className="icon-btn" onClick={next} aria-label="Next part" disabled={state.status === 'done'}><Icon name="next" size={18} /></button>
-            <span className="listen-rate-twin" aria-hidden="true" />
+            {voices.length > 1
+              ? <button type="button" className="listen-rate listen-voice" onClick={() => setVoiceOpen(true)} aria-haspopup="dialog" aria-label="Choose a voice">Voice</button>
+              : <span className="listen-rate-twin" aria-hidden="true" />}
           </div>
         </section>,
         document.body,
       )}
+      {active && <VoiceSheet open={voiceOpen} onClose={() => setVoiceOpen(false)} playing={playing} />}
     </div>
   );
 }
 
 /** "Listen to the research": the whole report — on the report and on Today's pick (one shared place). */
-export function Listen({ report }: { report: Report }) {
+export function Listen({ report, onShow }: { report: Report; onShow?: (place: ListenPlace) => void }) {
   const script = useMemo(() => listenScript(report), [report]);
   return (
     <ListenPlayer
@@ -109,6 +152,7 @@ export function Listen({ report }: { report: Report }) {
       blurb={listenBlurb(script)}
       what={report.ticker}
       doneLine={`That’s all of the research on ${report.ticker}.`}
+      onShow={onShow}
     />
   );
 }

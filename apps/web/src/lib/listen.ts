@@ -1,4 +1,5 @@
 import type { Chapter, Grade, Report } from '@hb/shared';
+import type { ReportTab } from '../app/routes.ts';
 import { fitBand } from './fitExplain.ts';
 
 /**
@@ -15,7 +16,16 @@ export interface ListenPart {
   title: string;
   /** What the listener hears, one sentence per item (one utterance each, so long text never cuts out). */
   sentences: string[];
+  /** Where each sentence sits in the report (same length as `sentences`), for "Show me" in the player. */
+  places?: (ListenPlace | null)[];
 }
+
+/** A spot in the report: the tab it's on (none = above the tabs) and its `data-spot` id. */
+export interface ListenPlace { tab?: ReportTab; spot: string }
+
+/** A sentence with where it sits in the report. */
+type Placed = [string, ListenPlace | null];
+const at = (place: ListenPlace | null, list: string[]): Placed[] => list.map((t) => [t, place]);
 
 export interface ListenScript {
   parts: ListenPart[];
@@ -129,10 +139,15 @@ const ensureStop = (s: string) => (/[.!?…]["”’)]?$/.test(s.trim()) ? s.tri
 const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0]!.toLowerCase() + s.slice(1) : s);
 
 function listed(items: readonly string[]): string[] {
-  const clean = items.map((i) => i.trim()).filter(Boolean);
-  return clean.flatMap((item, i) => {
-    const lead = clean.length === 1 ? '' : `${ORDINALS[i] ?? 'Also'}, `;
-    return sentences(ensureStop(`${lead}${lead ? lowerFirst(item) : item}`));
+  return listedAt(items, null).map(([t]) => t);
+}
+
+/** "First, … Second, …" — each item's sentences placed on its line in the report (`<prefix>-<index>`). */
+function listedAt(items: readonly string[], prefix: { tab: ReportTab; spot: string } | null): Placed[] {
+  const lines = items.map((item, i) => ({ item: item.trim(), i })).filter((l) => l.item);
+  return lines.flatMap(({ item, i }, n) => {
+    const lead = lines.length === 1 ? '' : `${ORDINALS[n] ?? 'Also'}, `;
+    return at(prefix && { tab: prefix.tab, spot: `${prefix.spot}-${i}` }, sentences(ensureStop(`${lead}${lead ? lowerFirst(item) : item}`)));
   });
 }
 
@@ -157,51 +172,59 @@ type ScriptInput = Pick<Report, 'name' | 'exchange' | 'sector' | 'whatTheyDo' | 
 
 export function listenScript(report: ScriptInput, now = new Date()): ListenScript {
   const parts: ListenPart[] = [];
-  const push = (id: ListenPartId, title: string, s: string[]) => { if (s.length) parts.push({ id, title, sentences: s }); };
+  const push = (id: ListenPartId, title: string, s: Placed[]) => {
+    if (s.length) parts.push({ id, title, sentences: s.map(([t]) => t), places: s.map(([, p]) => p) });
+  };
 
   push('intro', 'In short', [
-    ...sentences(ensureStop(`${report.name}. Listed on ${report.exchange}, in ${lowerFirst(report.sector)}`)),
-    ...(report.whatTheyDo ? sentences(`What they do: ${ensureStop(report.whatTheyDo)}`) : []),
-    ...sentences(`In one line: ${ensureStop(report.oneLiner)}`),
+    ...at({ spot: 'name' }, sentences(ensureStop(`${report.name}. Listed on ${report.exchange}, in ${lowerFirst(report.sector)}`))),
+    ...(report.whatTheyDo ? at({ spot: 'what-they-do' }, sentences(`What they do: ${ensureStop(report.whatTheyDo)}`)) : []),
+    ...at({ spot: 'one-liner' }, sentences(`In one line: ${ensureStop(report.oneLiner)}`)),
   ]);
 
-  push('story', 'The story', sentences(report.story));
+  push('story', 'The story', at({ tab: 'story', spot: 'story' }, sentences(report.story)));
 
   const band = fitBand(report.fitScore);
+  const score: ListenPlace = { spot: 'fit-score' };
   push('fit', 'The 100× fit', [
-    `Claude gives it ${report.fitScore.toFixed(1)} out of 10 for how well it fits the 100-bagger profile: ${band.label.toLowerCase()}.`,
-    ...sentences(band.line),
-    ...(report.sections.length ? [`Here’s how it did on the ${countWords(report.sections.length, 'big question')}.`] : []),
-    ...report.sections.flatMap((s) => sentences(`${ensureStop(s.title)} ${GRADE_WORD[s.grade]}. ${ensureStop(s.verdict)}`)),
+    [`Claude gives it ${report.fitScore.toFixed(1)} out of 10 for how well it fits the 100-bagger profile: ${band.label.toLowerCase()}.`, score],
+    ...at(score, sentences(band.line)),
+    ...(report.sections.length ? at({ tab: 'numbers', spot: `section-${report.sections[0]!.id}` }, [`Here’s how it did on the ${countWords(report.sections.length, 'big question')}.`]) : []),
+    ...report.sections.flatMap((s) => at({ tab: 'numbers', spot: `section-${s.id}` }, sentences(`${ensureStop(s.title)} ${GRADE_WORD[s.grade]}. ${ensureStop(s.verdict)}`))),
   ]);
 
   if (report.bull.length) push('bull', 'Why it could work', [
-    `${capitalize(countWords(report.bull.length, 'reason'))} it could work.`,
-    ...listed(report.bull),
+    [`${capitalize(countWords(report.bull.length, 'reason'))} it could work.`, { tab: 'risks', spot: 'bull' }],
+    ...listedAt(report.bull, { tab: 'risks', spot: 'bull' }),
   ]);
 
-  const bear: string[] = [];
-  if (report.bear.length) bear.push(`${capitalize(countWords(report.bear.length, 'thing'))} that could go wrong.`, ...listed(report.bear));
-  if (report.mustGoRight.length) bear.push('For this to work, these must go right.', ...listed(report.mustGoRight));
-  if (report.killSwitches.length) bear.push('And Claude would rethink it if any of these happen.', ...listed(report.killSwitches));
+  const bear: Placed[] = [];
+  if (report.bear.length) bear.push([`${capitalize(countWords(report.bear.length, 'thing'))} that could go wrong.`, { tab: 'risks', spot: 'bear' }], ...listedAt(report.bear, { tab: 'risks', spot: 'bear' }));
+  if (report.mustGoRight.length) bear.push(['For this to work, these must go right.', { tab: 'risks', spot: 'must' }], ...listedAt(report.mustGoRight, { tab: 'risks', spot: 'must' }));
+  if (report.killSwitches.length) bear.push(['And Claude would rethink it if any of these happen.', { tab: 'risks', spot: 'kill' }], ...listedAt(report.killSwitches, { tab: 'risks', spot: 'kill' }));
   push('bear', 'What could go wrong', bear);
 
   const dive = [...report.chapters].filter((c) => c.day > 1).sort((a, b) => b.day - a.day)[0];
   if (dive) {
     const when = spokenDate(dive.date, now);
-    push('dive', 'Latest deep dive', [
+    push('dive', 'Latest deep dive', at({ tab: 'dives', spot: `day-${dive.day}` }, [
       ...sentences(ensureStop(`The latest deep dive${when ? `, from ${when}` : ''}: ${dive.title}`)),
       ...(dive.answer ? sentences(dive.answer) : []),
       ...(dive.findings.length ? ['What it found.', ...listed(dive.findings)] : []),
-    ]);
+    ]));
   }
 
-  push('end', 'The end', [
+  push('end', 'The end', at(null, [
     `That’s the research on ${report.name}.`,
     'It’s written by Claude to help you think, not financial advice. Small companies can lose most of their value.',
-  ]);
+  ]));
 
   return tally(parts);
+}
+
+/** Where the sentence being read sits in the report, or null (the closing line, a deep dive heard on its own). */
+export function placeAt(script: ListenScript, part: number, sentence: number): ListenPlace | null {
+  return script.parts[part]?.places?.[sentence] ?? null;
 }
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -328,3 +351,53 @@ export function minutesLeft(script: ListenScript, part: number, sentence: number
 
 export const nextRate = (r: number): ListenRate => LISTEN_RATES[(LISTEN_RATES.indexOf(r as ListenRate) + 1) % LISTEN_RATES.length]!;
 export const rateLabel = (r: number) => `${r}×`;
+
+/* ── Voices ──────────────────────────────────────────────────────────────────────────────────────────── */
+
+/** The parts of a browser voice we use (SpeechSynthesisVoice, but testable without one). */
+export interface VoiceLike { name: string; lang: string; voiceURI: string; default?: boolean; localService?: boolean }
+export interface VoiceChoice { uri: string; name: string; accent: string }
+
+const ACCENTS: Record<string, string> = {
+  US: 'American', GB: 'British', UK: 'British', AU: 'Australian', IE: 'Irish', IN: 'Indian', ZA: 'South African',
+  NZ: 'New Zealand', CA: 'Canadian', SG: 'Singapore', SC: 'Scottish', NG: 'Nigerian', KE: 'Kenyan', PH: 'Philippine',
+  HK: 'Hong Kong',
+};
+/* Joke and sound-effect voices some computers ship with — never a good way to hear research. */
+const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|pipe organ)$/i;
+
+/** "en-GB" → "British English"; plain "en" → "English". */
+export function accentOf(lang: string): string {
+  const region = lang.split(/[-_]/)[1]?.toUpperCase();
+  const a = region ? ACCENTS[region] : undefined;
+  return a ? `${a} English` : 'English';
+}
+
+/** "Microsoft Aria Online (Natural) - English (United States)" → "Aria"; "Google UK English Female" → "UK English Female". */
+export function voiceName(name: string): string {
+  const n = name.replace(/^(Microsoft|Google|Apple)\s+/i, '').replace(/\s+(Online|Desktop)\b.*$/i, '').replace(/\s*[-–]\s*English.*$/i, '').replace(/\s*\(.*\)\s*$/, '').trim();
+  return n || name.trim();
+}
+
+/**
+ * The English voices worth offering, best first: your own accent (from the phone's language), then American and
+ * British, then the rest; voices on the phone before online ones; no joke voices, no repeats, at most `max`.
+ */
+export function englishVoices(voices: readonly VoiceLike[], userLang = 'en-US', max = 12): VoiceChoice[] {
+  const mine = accentOf(userLang);
+  const rank = (accent: string) => (accent === mine ? 0 : accent === 'American English' ? 1 : accent === 'British English' ? 2 : 3);
+  const seen = new Set<string>();
+  return voices
+    .filter((v) => /^en([-_]|$)/i.test(v.lang) && !NOVELTY.test(v.name.trim()))
+    .map((v) => ({ v, name: voiceName(v.name), accent: accentOf(v.lang) }))
+    .filter(({ name, accent }) => { const k = `${name}|${accent}`; if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => rank(a.accent) - rank(b.accent) || Number(b.v.localService ?? false) - Number(a.v.localService ?? false)
+      || a.accent.localeCompare(b.accent) || a.name.localeCompare(b.name))
+    .slice(0, max)
+    .map(({ v, name, accent }) => ({ uri: v.voiceURI, name, accent }));
+}
+
+/** The saved voice when this phone still has it — otherwise none (the phone's own default reads). */
+export function pickVoice<V extends VoiceLike>(voices: readonly V[], uri: string | null | undefined): V | null {
+  return (uri && voices.find((v) => v.voiceURI === uri)) || null;
+}

@@ -2898,7 +2898,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
     const synth = {
       _cur: null, _t: null,
       speak(u) {
-        this._cur = u; window.__spoken.push({ text: u.text, rate: u.rate });
+        this._cur = u; window.__spoken.push({ text: u.text, rate: u.rate, lang: u.lang });
         if (window.__mute) return;
         setTimeout(() => {
           if (this._cur !== u) return;
@@ -2907,7 +2907,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
         }, 10);
       },
       cancel() { const u = this._cur; this._cur = null; clearTimeout(this._t); if (u) u.onerror?.({ error: 'interrupted' }); },
-      pause() {}, resume() {}, getVoices() { return []; }, addEventListener() {}, removeEventListener() {},
+      pause() {}, resume() {}, getVoices() { return window.__voices ?? []; }, addEventListener() {}, removeEventListener() {},
     };
     Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
   });
@@ -3072,6 +3072,92 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('listen M2: Today scrolls sideways at 320px');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => localStorage.removeItem('hb.listen.spots'));
+
+  // M3: "Show me" points out the line being read in the report (switching tab) while the voice carries on;
+  // choose a voice; the lock screen names what's being read (Media Session).
+  await page.goto(`${url}/#/history`);
+  await page.evaluate(() => {
+    localStorage.removeItem('hb.listen.voice');
+    window.__sentenceMs = 700; window.__mute = false;
+    window.__voices = [
+      { name: 'Samantha', lang: 'en-US', voiceURI: 'samantha', localService: true },
+      { name: 'Daniel', lang: 'en-GB', voiceURI: 'daniel', localService: true },
+      { name: 'Zarvox', lang: 'en-US', voiceURI: 'zarvox', localService: true },
+      { name: 'Thomas', lang: 'fr-FR', voiceURI: 'thomas', localService: true },
+    ];
+  });
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await page.getByRole('button', { name: /^Listen to the research/ }).click();
+  const p3 = page.getByRole('region', { name: /^Listening to / });
+  await p3.waitFor({ timeout: 3000 }).catch(() => errors.push('listen M3: the player does not open'));
+  const showMe = p3.getByRole('button', { name: /^Show me/ });
+  if (!(await showMe.count())) errors.push('listen M3: no Show me while reading the report');
+  for (let i = 0; i < 6 && !/What could go wrong/.test(await p3.locator('.listen-where').innerText()); i++) {
+    await p3.getByRole('button', { name: 'Next part' }).click();
+    await page.waitForTimeout(80);
+  }
+  const atRisks = await page.evaluate(() => window.__spoken.length);
+  await page.waitForFunction((n) => window.__spoken.length > n, atRisks, { timeout: 3000 })
+    .catch(() => errors.push('listen M3: does not move past the first sentence of the risks'));
+  if (((await showMe.boundingBox())?.height ?? 0) < 44) errors.push('listen M3: Show me under 44px');
+  const before = await page.evaluate(() => window.__spoken.length);
+  await showMe.click();
+  await page.waitForTimeout(700);
+  if ((await page.getByRole('tab', { name: 'Risks' }).getAttribute('aria-selected')) !== 'true') errors.push('listen M3: Show me does not switch to the Risks tab');
+  const lit = await page.evaluate(() => {
+    const el = document.querySelector('.spotlight');
+    const pl = document.querySelector('.listen-player')?.getBoundingClientRect();
+    if (!el || !pl) return null;
+    const r = el.getBoundingClientRect();
+    return { spot: el.getAttribute('data-spot'), visible: r.top >= 0 && r.top < pl.top - 20 };
+  });
+  if (!lit || !/^(bear|must|kill)(-\d+)?$/.test(lit.spot ?? '')) errors.push(`listen M3: Show me points at "${lit?.spot}" while reading the risks`);
+  else if (!lit.visible) errors.push('listen M3: the pointed-out line is hidden under the player');
+  await page.screenshot({ path: `${out}/listen-show.png` });
+  await page.waitForFunction((n) => window.__spoken.length > n, before, { timeout: 3000 }).catch(() => errors.push('listen M3: the voice stops after Show me'));
+  if (!(await p3.getByRole('button', { name: 'Pause' }).count())) errors.push('listen M3: no longer playing after Show me');
+  // Lock screen: what's being read
+  const meta = await page.evaluate(() => ('mediaSession' in navigator ? { title: navigator.mediaSession.metadata?.title ?? '', state: navigator.mediaSession.playbackState } : null));
+  if (meta && !/^[A-Z]+ · What could go wrong$/.test(meta.title)) errors.push(`listen M3: lock-screen title is "${meta.title}"`);
+  if (meta && meta.state !== 'playing') errors.push(`listen M3: lock-screen state is "${meta.state}"`);
+  // Choose a voice
+  const voiceBtn = p3.getByRole('button', { name: 'Choose a voice' });
+  if (!(await voiceBtn.count())) errors.push('listen M3: no voice choice with two English voices');
+  else {
+    if (((await voiceBtn.boundingBox())?.height ?? 0) < 44) errors.push('listen M3: Voice under 44px');
+    await voiceBtn.click();
+    const dlg = page.getByRole('dialog', { name: 'Choose a voice' });
+    await dlg.waitFor({ timeout: 2000 }).catch(() => errors.push('listen M3: the voice sheet does not open'));
+    const names = await dlg.getByRole('radio').allInnerTexts();
+    if (names.length !== 3 || !/usual voice/.test(names[0] ?? '') || names.some((n) => /Zarvox|Thomas/.test(n))) errors.push(`listen M3: voices offered: ${names.join(' | ')}`);
+    if ((await dlg.getByRole('radio', { checked: true }).innerText().catch(() => '')).indexOf('usual') < 0) errors.push('listen M3: the phone’s usual voice is not chosen at first');
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: `${out}/listen-voices.png` });
+    const n0 = await page.evaluate(() => window.__spoken.length);
+    await dlg.getByRole('radio', { name: /Daniel/ }).click();
+    await page.waitForFunction((n) => window.__spoken.length > n, n0, { timeout: 2000 }).catch(() => {});
+    const last = await page.evaluate(() => window.__spoken[window.__spoken.length - 1]);
+    if (last?.lang !== 'en-GB') errors.push(`listen M3: picking Daniel reads in "${last?.lang}"`);
+    if ((await page.evaluate(() => localStorage.getItem('hb.listen.voice'))) !== 'daniel') errors.push('listen M3: the chosen voice is not kept');
+    await dlg.getByRole('button', { name: 'Done' }).click();
+    if (!(await voiceBtn.evaluate((el) => el === document.activeElement))) errors.push('listen M3: focus does not return to Voice');
+  }
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.waitForTimeout(200);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('listen M3: scrolls sideways at 320px with Show me');
+  const top = await page.evaluate(() => { const w = document.querySelector('.listen-where')?.getBoundingClientRect(); const s = document.querySelector('.listen-show')?.getBoundingClientRect(); return w && s ? w.right <= s.left + 1 : true; });
+  if (!top) errors.push('listen M3: the part title runs into Show me at 320px');
+  await page.screenshot({ path: `${out}/listen-show-320.png` });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await p3.getByRole('button', { name: 'Stop listening' }).click();
+  if (await page.evaluate(() => 'mediaSession' in navigator && navigator.mediaSession.metadata !== null)) errors.push('listen M3: lock-screen title stays after Stop');
+  // Today's pick: nothing to point at from there
+  await page.goto(`${url}/#/today`);
+  await page.getByRole('button', { name: /^(Listen to the research|Carry on listening)/ }).first().click();
+  await page.waitForTimeout(200);
+  if (await page.getByRole('button', { name: /^Show me/ }).count()) errors.push('listen M3: Show me on Today, where there is no report to point at');
+  await page.getByRole('button', { name: 'Stop listening' }).click().catch(() => {});
+  await page.evaluate(() => { window.__voices = []; localStorage.removeItem('hb.listen.voice'); localStorage.removeItem('hb.listen.spots'); });
 }
 
 await browser.close();

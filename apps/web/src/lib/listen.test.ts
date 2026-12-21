@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Chapter, Section } from '@hb/shared';
-import { countWords, diveBlurb, diveScript, listenBlurb, listenScript, minutesLeft, nextRate, parseSpots, partLabel, resumeAt, resumeLine, sentences, SPOT_MAX_AGE_MS, speakable, spokenDate, withSpot } from './listen.ts';
+import { accentOf, countWords, diveBlurb, englishVoices, pickVoice, placeAt, voiceName, diveScript, listenBlurb, listenScript, minutesLeft, nextRate, parseSpots, partLabel, resumeAt, resumeLine, sentences, SPOT_MAX_AGE_MS, speakable, spokenDate, withSpot } from './listen.ts';
 
 const section = (title: string, grade: Section['grade'], verdict: string): Section => ({ id: 'growth', title, verdict, grade, metrics: [] });
 const ch = (day: number, date: string, extra: Partial<Chapter> = {}): Chapter => ({ day, date, title: `Day ${day}`, body: '', findings: [], scoreChange: 0, ...extra });
@@ -177,5 +177,81 @@ describe('where you stopped', () => {
     expect(parseSpots(JSON.stringify({ ok: { part: 'story', sentence: 2, at: 5 }, bad: { part: 1 }, nil: null }))).toEqual({ ok: { part: 'story', sentence: 2, at: 5 } });
     expect(parseSpots('not json')).toEqual({});
     expect(parseSpots(null)).toEqual({});
+  });
+});
+
+describe('where each sentence sits in the report', () => {
+  const script = listenScript({ ...report, bull: ['  ', 'Leader with 73% awareness.', 'Debt-free'] }, new Date('2026-12-21T12:00:00Z'));
+  const part = (id: string) => script.parts.findIndex((p) => p.id === id);
+  it('places every sentence (same length as the sentences)', () => {
+    for (const p of script.parts) expect(p.places?.length).toBe(p.sentences.length);
+  });
+  it('points at the name, what they do, the one-liner, the story card and the score', () => {
+    expect(placeAt(script, part('intro'), 0)).toEqual({ spot: 'name' });
+    const intro = script.parts[part('intro')]!.sentences;
+    expect(placeAt(script, part('intro'), intro.findIndex((t) => t.startsWith('What they do')))).toEqual({ spot: 'what-they-do' });
+    expect(placeAt(script, part('intro'), intro.findIndex((t) => t.startsWith('In one line')))).toEqual({ spot: 'one-liner' });
+    expect(placeAt(script, part('story'), 1)).toEqual({ tab: 'story', spot: 'story' });
+    expect(placeAt(script, part('fit'), 0)).toEqual({ spot: 'fit-score' });
+  });
+  it('sends each graded question to its section on Numbers', () => {
+    const fit = script.parts[part('fit')]!;
+    const i = fit.sentences.findIndex((t) => t.startsWith('Can it survive'));
+    expect(placeAt(script, part('fit'), i)).toEqual({ tab: 'numbers', spot: 'section-growth' });
+  });
+  it('sends list items to their own line on Risks, by their index in the research (blank lines skipped)', () => {
+    const bull = script.parts[part('bull')]!;
+    expect(bull.sentences[1]).toMatch(/^First, leader/);
+    expect(placeAt(script, part('bull'), 0)).toEqual({ tab: 'risks', spot: 'bull' });
+    expect(placeAt(script, part('bull'), 1)).toEqual({ tab: 'risks', spot: 'bull-1' });
+    expect(placeAt(script, part('bull'), 2)).toEqual({ tab: 'risks', spot: 'bull-2' });
+    const bear = script.parts[part('bear')]!;
+    expect(bear.places).toContainEqual({ tab: 'risks', spot: 'must-0' });
+    expect(bear.places).toContainEqual({ tab: 'risks', spot: 'kill-0' });
+  });
+  it('the latest deep dive opens its card; the closing line has no place', () => {
+    const withDive = listenScript({ ...report, chapters: [ch(1, '2026-12-01'), ch(3, '2026-12-19', { answer: 'Yes.' })] });
+    const d = withDive.parts.findIndex((p) => p.id === 'dive');
+    expect(placeAt(withDive, d, 0)).toEqual({ tab: 'dives', spot: 'day-3' });
+    expect(placeAt(withDive, withDive.parts.length - 1, 0)).toBeNull();
+    expect(placeAt(withDive, 99, 0)).toBeNull();
+  });
+  it('a dive heard on its own has no places (nothing to show from Today)', () => {
+    const dive = diveScript(report, ch(2, '2026-12-20', { findings: ['A'] }));
+    expect(placeAt(dive, 0, 0)).toBeNull();
+  });
+});
+
+describe('voices', () => {
+  const v = (name: string, lang: string, extra: object = {}) => ({ name, lang, voiceURI: `${name}|${lang}`, ...extra });
+  it('names accents in plain words', () => {
+    expect(accentOf('en-GB')).toBe('British English');
+    expect(accentOf('en_AU')).toBe('Australian English');
+    expect(accentOf('en')).toBe('English');
+    expect(accentOf('en-XX')).toBe('English');
+  });
+  it('trims brand and language from voice names', () => {
+    expect(voiceName('Microsoft Aria Online (Natural) - English (United States)')).toBe('Aria');
+    expect(voiceName('Google UK English Female')).toBe('UK English Female');
+    expect(voiceName('Samantha')).toBe('Samantha');
+    expect(voiceName('Daniel (Enhanced)')).toBe('Daniel');
+  });
+  it('offers English voices only, your accent first, phone voices before online ones, no joke voices or repeats', () => {
+    const list = englishVoices([
+      v('Thomas', 'fr-FR'), v('Zarvox', 'en-US'), v('Samantha', 'en-US', { localService: true }),
+      v('Google US English', 'en-US', { localService: false }), v('Daniel', 'en-GB', { localService: true }),
+      v('Daniel', 'en-GB'), v('Karen', 'en-AU'), v('Moira', 'en-IE'),
+    ], 'en-GB');
+    expect(list.map((x) => `${x.name} · ${x.accent}`)).toEqual([
+      'Daniel · British English', 'Samantha · American English', 'US English · American English',
+      'Karen · Australian English', 'Moira · Irish English',
+    ]);
+    expect(englishVoices([v('A', 'en-US'), v('B', 'en-US'), v('C', 'en-US')], 'en-US', 2)).toHaveLength(2);
+  });
+  it('uses the saved voice only while the phone still has it', () => {
+    const voices = [v('Samantha', 'en-US'), v('Daniel', 'en-GB')];
+    expect(pickVoice(voices, 'Daniel|en-GB')?.name).toBe('Daniel');
+    expect(pickVoice(voices, 'Gone|en-US')).toBeNull();
+    expect(pickVoice(voices, null)).toBeNull();
   });
 });

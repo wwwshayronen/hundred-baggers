@@ -750,6 +750,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 /* Pointing something out after a "Try it" link (ui/spotlight.ts) */
 :where([data-spot]) { transition: box-shadow 250ms var(--ease); }
 .spotlight { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px var(--accent-soft); border-color: transparent; }
+.check.spotlight { border-radius: 12px; }
 /* Narrow screens and 200% zoom: keep a figure's sum on one line where it fits */
 @media (max-width: 360px) {
   .lesson-figure { padding: 16px 10px; }
@@ -1622,8 +1623,18 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .listen-rate, .listen-rate-twin { width: 48px; min-height: 44px; flex: none; }
 .listen-rate { margin-right: auto; border: 1px solid var(--line); background: transparent; border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .listen-rate-twin { margin-left: auto; }
+.listen-voice { margin-right: 0; margin-left: auto; }
+.listen-show {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px -2px -8px 0; padding: 0 10px;
+  border: 0; border-radius: 12px; background: transparent; color: var(--accent); font-size: 13px; font-weight: 600;
+  transition: background 160ms var(--ease);
+}
+.listen-show:active { background: var(--accent-soft); }
+@media (hover: hover) { .listen-show:hover { background: var(--accent-soft); } }
+.voice-options { margin-top: 12px; }
+.voice-options .sell-option b { font-size: 15px; }
 @media (prefers-reduced-motion: reduce) {
   .listen-player { animation: none; }
   .listen-eq i { animation: none; transform: scaleY(0.7); }
-  .listen-bar > span > span, .listen-start { transition: none; }
+  .listen-bar > span > span, .listen-start, .listen-show { transition: none; }
 }
