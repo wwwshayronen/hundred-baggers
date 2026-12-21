@@ -1,0 +1,344 @@
+{
+  "date": "2026-12-21",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "ticker": "VIC",
+        "name": "Victorian Plumbing Group plc",
+        "exchange": "LSE AIM",
+        "sector": "Online home-improvement retail",
+        "why": "The UK's biggest online bathroom shop just posted record sales of £344M (+11%) with orders up 16%, more net cash (£25.4M) and a 10% higher dividend, yet the shares sit near 84p, about 12× spare cash and under 18× profit. The founder still owns about 48% and his brother about 11%. The catch: profit barely grew this year, and the founder handed the CEO job to his long-time deputy in April.",
+        "whatTheyDo": "Sells baths, showers, toilets, tiles and bathroom furniture online, mostly under its own brands, to people redoing their bathroom and to plumbers and builders. It buys from factories, keeps the stock in big warehouses near Liverpool and delivers to your door.",
+        "oneLiner": "A founder-owned, debt-free UK online bathroom shop that keeps winning customers in a weak market and trades cheaply, but spends heavily on ads and is already the leader in a fairly small market.",
+        "story": "Mark Radcliffe started Victorian Plumbing in 2000 from his parents' shed in Merseyside. Today it is the UK's best-known place to buy a bathroom online: it sold £344M of goods in the year to September 2026, handled about 1.2 million orders, and 83% of what it sells carries its own brands, so it keeps about half of every pound of sales after paying for the products.\n\nCustomers come because it is cheap, has a huge range, and delivers fast. It has 448,000 Trustpilot reviews rated 4.5, and 73% of UK adults have heard of it. Plumbers and builders are a growing slice (23% of sales), and a new tiles-and-flooring range jumped 76% to £31M in a year.\n\nWhy it could get bigger: it is pushing into tiles (another £1.5bn UK market), building a trade business, opening an Irish website, and relaunching the old MFI brand for home furniture and homewares (a £22.5bn market). It earns roughly 20% a year on the money tied up in the business, has no bank debt, and turns most profit into cash.\n\nWhy the market may be missing it: the company is worth about two-thirds less than at its 2021 stock-market debut (£850M then, about £278M now), because profit growth has been slow. The second half of 2026 was better (pre-tax profit +27%), and management says it is comfortable with forecasts of about £25.5M pre-tax profit next year. Insiders own about 60%, so only a small part of the shares trades.\n\nThe biggest worry: this is a big-ticket purchase people delay when money is tight, and the business spends about £27 of every £100 of sales on marketing. Profit margins are thin (about 6% before tax), visits from free Google search roughly halved in a year, and the MFI experiment lost £4.1M. It already has a large share of a £1.5bn bathroom market, so a 100-fold rise would need the new ventures to become much bigger businesses.",
+        "fitScore": 5.1,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About £278M (~$356M) at roughly 84p a share."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "About 21% return on invested capital last year (StockAnalysis); one other site shows about 10% once leases are counted, so treat it as good, not great."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "Already the leader in a £1.5bn UK bathroom market; growth must come from tiles, trade, Ireland and the unproven MFI brand."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Founder Mark Radcliffe owns about 48% and his brother about 11%, though the founder stepped back from CEO to a non-executive role in April 2026."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 12× yearly spare cash and under 18× profit, with £25.4M of net cash."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Strong brand, own products and huge review count help, but it must spend about 27% of sales on marketing to keep customers coming."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "Debt-free and family-owned, but sales depend on the UK housing and home-spending cycle."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "verdict": "Record sales, up 11%, and orders up 16%, but adjusted pre-tax profit rose only 1%.",
+            "grade": "ok"
+          },
+          {
+            "id": "profitability",
+            "verdict": "Keeps about half of each sale after product costs, but heavy marketing leaves only about 6p of profit per £1.",
+            "grade": "ok"
+          },
+          {
+            "id": "safety",
+            "verdict": "£25.4M of net cash, no bank debt, and an unused £20M credit line.",
+            "grade": "good"
+          },
+          {
+            "id": "price",
+            "verdict": "About 12× spare cash and under 18× profit: cheap for a market leader with net cash.",
+            "grade": "good"
+          },
+          {
+            "id": "owners",
+            "verdict": "The founder's family owns about 60%; he is no longer CEO but sits on the board.",
+            "grade": "good"
+          }
+        ],
+        "metrics": [
+          {
+            "key": "revenueGrowth",
+            "value": 11.1,
+            "explain": "Sales grew 11% to £344.3M in the year to September 2026; about 5% came from the core bathroom business, the rest from tiles, trade and a haulage firm it bought. Bars are yearly sales converted at ~$1.278 per £.",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 343526400
+              },
+              {
+                "label": "FY2022",
+                "value": 344293200
+              },
+              {
+                "label": "FY2023",
+                "value": 364357800
+              },
+              {
+                "label": "FY2024",
+                "value": 377904600
+              },
+              {
+                "label": "FY2025",
+                "value": 396180000
+              },
+              {
+                "label": "FY2026",
+                "value": 440015400
+              }
+            ]
+          },
+          {
+            "key": "freeCashFlow",
+            "value": 30544200,
+            "explain": "About £23.9M ($30.5M) of spare cash last year, about £7 of every £100 of sales. FY2026 is the company's own figure; earlier years are from StockAnalysis, which counts slightly differently (FY2024 was negative because of a warehouse move). Converted at ~$1.278 per £.",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 29394000
+              },
+              {
+                "label": "FY2022",
+                "value": 21214800
+              },
+              {
+                "label": "FY2023",
+                "value": 20064600
+              },
+              {
+                "label": "FY2024",
+                "value": -4600800
+              },
+              {
+                "label": "FY2025",
+                "value": 26326800
+              },
+              {
+                "label": "FY2026",
+                "value": 30544200
+              }
+            ]
+          },
+          {
+            "key": "roic",
+            "value": 21.3,
+            "explain": "Every £100 tied up in the business earned about £21 last year (StockAnalysis, FY2025). Another data site shows about 10% because it counts warehouse leases as capital, so the true figure depends on how you treat leases. FY2026 not yet available.",
+            "series": [
+              {
+                "label": "FY2024",
+                "value": 25.1
+              },
+              {
+                "label": "FY2025",
+                "value": 21.3
+              }
+            ]
+          },
+          {
+            "key": "grossMargin",
+            "value": 49.9,
+            "explain": "After paying for the baths and taps it sells, it keeps about £50 of every £100, helped by 83% of sales being its own brands.",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 48.6
+              },
+              {
+                "label": "FY2022",
+                "value": 44.9
+              },
+              {
+                "label": "FY2023",
+                "value": 47.2
+              },
+              {
+                "label": "FY2024",
+                "value": 50.0
+              },
+              {
+                "label": "FY2025",
+                "value": 49.4
+              },
+              {
+                "label": "FY2026",
+                "value": 49.9
+              }
+            ]
+          },
+          {
+            "key": "netCash",
+            "value": 32461200,
+            "explain": "£25.4M ($32.5M) more cash than bank debt at September 2026, up from £17.7M. This leaves out about £56M of warehouse lease obligations. Earlier years not found. Converted at ~$1.278 per £.",
+            "series": [
+              {
+                "label": "FY2025",
+                "value": 22620600
+              },
+              {
+                "label": "FY2026",
+                "value": 32461200
+              }
+            ]
+          },
+          {
+            "key": "shareCount",
+            "value": 0.3,
+            "explain": "Diluted shares rose just 0.3% last year (331.1M to 332.0M). The company now plans to buy about £15M of shares over five years to cover staff awards, so owners shouldn't be diluted.",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 316
+              },
+              {
+                "label": "FY2022",
+                "value": 316
+              },
+              {
+                "label": "FY2023",
+                "value": 317
+              },
+              {
+                "label": "FY2024",
+                "value": 327
+              },
+              {
+                "label": "FY2025",
+                "value": 331.1
+              },
+              {
+                "label": "FY2026",
+                "value": 332.0
+              }
+            ]
+          },
+          {
+            "key": "insiderOwnership",
+            "value": 59.6,
+            "explain": "Insiders own about 60%: founder Mark Radcliffe about 47.6% and his brother Neil about 10.9%. Only about 40% of the shares trade freely."
+          },
+          {
+            "key": "marketCap",
+            "value": 355667400,
+            "explain": "The whole company is worth about $356M (about £278M) at roughly 84p a share in mid-December 2026."
+          },
+          {
+            "key": "priceToFcf",
+            "value": 11.6,
+            "explain": "You pay about £12 for every £1 of yearly spare cash, based on the year to September 2026."
+          },
+          {
+            "key": "peRatio",
+            "value": 17.6,
+            "explain": "The price is about 18 times last year's profit (£15.8M); on the company's adjusted profit it is about 17 times, and about 15 times next year's forecast."
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 10,
+          "multipleNow": 17.6,
+          "multipleFair": 18,
+          "explain": "If profit grows about 10% a year for 15 years (about 4×) and the price stays near 18× profit, the shares could do roughly 4× plus a ~3% dividend. Getting to 100× would need profit to grow over 25% a year for 20 years, which only works if tiles, trade, Ireland and MFI become far bigger than bathrooms are today. We don't think that's the likely path."
+        },
+        "bull": [
+          "UK leader in online bathrooms with 73% brand awareness and 448,000 reviews; it keeps winning orders (+16%) while the wider market shrinks.",
+          "Debt-free with £25.4M net cash, turns most profit into cash, and trades at about 12× spare cash.",
+          "The founder's family owns about 60%, and new lines (tiles +76%, trade +6%, Ireland) widen what it can sell."
+        ],
+        "bear": [
+          "Big, put-off-able purchases: a weak UK housing and spending market hits sales directly, and the average order fell 6%.",
+          "Marketing eats about 27% of sales and free Google traffic roughly halved in a year, so winning customers could get more expensive.",
+          "Profit barely grew in FY2026, the MFI homewares brand lost £4.1M, and the founder is no longer running the business day to day."
+        ],
+        "mustGoRight": [
+          "Pre-tax profit margins rise from about 6% toward 8–10% as marketing costs grow slower than sales.",
+          "Tiles, trade and MFI turn into profitable growth engines, not cash drains."
+        ],
+        "killSwitches": [
+          "Order growth turns negative for two halves in a row.",
+          "Marketing climbs above 30% of sales or MFI losses keep growing beyond 2027.",
+          "The Radcliffe family sells a large part of its stake."
+        ],
+        "sources": [
+          {
+            "title": "Victorian Plumbing FY2026 final results (8 Dec 2026)",
+            "url": "https://victorianplumbingplc.com/wp-content/uploads/2026/12/Victorian-Plumbing-FY26-Preliminary-Announcement-526445645.pdf"
+          },
+          {
+            "title": "Earnings call transcript: Victorian Plumbing posts record FY2026 revenue (Investing.com)",
+            "url": "https://za.investing.com/news/stock-market-news/earnings-call-transcript-victorian-plumbing-posts-record-fy2026-revenue-shares-slip-93CH-4616417"
+          },
+          {
+            "title": "Victorian Plumbing FY2026 slides: record revenue, margins hit 50% (Investing.com)",
+            "url": "https://www.investing.com/news/company-news/victorian-plumbing-fy2026-slides-record-revenue-margins-hit-50-93CH-5078602"
+          },
+          {
+            "title": "Victorian Plumbing hails record revenues, launches buyback (Sharecast/HL, 8 Dec 2026)",
+            "url": "https://www.hl.co.uk/shares/stock-market-news/company--news/victorian-plumbing-hails-record-revenues,-launches-buyback"
+          },
+          {
+            "title": "Victorian Plumbing founder and CEO to step down (Sharecast/HL, 25 Feb 2026)",
+            "url": "https://www.hl.co.uk/shares/stock-market-news/company--news/victorian-plumbing-founder-and-ceo-to-step-down"
+          },
+          {
+            "title": "Victorian Plumbing ownership (Simply Wall St)",
+            "url": "https://simplywall.st/stocks/gb/retail/aim-vic/victorian-plumbing-group-shares/ownership"
+          },
+          {
+            "title": "Victorian Plumbing income statement (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/aim/VIC/financials/income-statement/"
+          },
+          {
+            "title": "Victorian Plumbing ratios (StockAnalysis mirror)",
+            "url": "https://stock-analysis-sveltekit.pages.dev/quote/aim/VIC/financials/ratios/"
+          },
+          {
+            "title": "GlobalData on Victorian Plumbing FY2026 (Retail Times, 13 Oct 2026)",
+            "url": "https://retailtimes.co.uk/victorian-plumbing-taps-into-new-revenue-streams-to-maintain-momentum-says-globaldata/"
+          },
+          {
+            "title": "Victorian Plumbing's organic search halved (Salience, 2026)",
+            "url": "https://salience.co.uk/insight/victorian-plumbing-is-the-most-searched-most-reviewed-name-in-bathrooms-its-organic-search-still-halved/"
+          },
+          {
+            "title": "FY27 LTIP awards to CEO and CFO (TipRanks, 18 Dec 2026)",
+            "url": "https://www.tipranks.com/news/company-announcements/victorian-plumbing-awards-fy27-ltip-options-over-622665-shares-to-ceo-and-682440-to-cfo"
+          },
+          {
+            "title": "Victorian Plumbing (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Victorian_Plumbing"
+          }
+        ]
+      }
+    }
+  ],
+  "deepDives": []
+}
