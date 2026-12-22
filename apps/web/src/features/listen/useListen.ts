@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { englishVoices, parseSpots, pickVoice, resumeAt, withSpot, type ListenScript, type ListenSpot, type VoiceChoice } from '../../lib/listen.ts';
+import { englishVoices, estimateChar, parseSpots, pickVoice, resumeAt, withSpot, type ListenScript, type ListenSpot, type VoiceChoice } from '../../lib/listen.ts';
 
 export type ListenStatus = 'idle' | 'playing' | 'paused' | 'done' | 'error';
 
@@ -98,6 +98,9 @@ export function useListen(script: ListenScript, spotKey?: string, meta?: { title
   const pos = useRef({ part: 0, sentence: 0, rate: 1 });
   const token = useRef(0);
   const watchdog = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /* Where the voice is in the sentence (a character index), for the read-along caption. */
+  const [char, setChar] = useState(0);
+  const ticker = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const scriptRef = useRef(script);
   scriptRef.current = script;
   const me = useRef({});
@@ -105,6 +108,7 @@ export function useListen(script: ListenScript, spotKey?: string, meta?: { title
   const silence = useCallback(() => {
     token.current++;
     clearTimeout(watchdog.current);
+    clearInterval(ticker.current);
     if (canListen()) window.speechSynthesis.cancel();
   }, []);
 
@@ -139,8 +143,29 @@ export function useListen(script: ListenScript, spotKey?: string, meta?: { title
     u.lang = voice?.lang ?? 'en';
     if (voice) try { u.voice = voice; } catch { /* the phone's own default reads instead */ }
     let started = false;
-    u.onstart = () => { started = true; if (t === token.current) clearTimeout(watchdog.current); };
-    u.onend = () => { if (t === token.current) speakAt(part, sentence + 1); };
+    // The caption follows the voice: word by word where the phone says where it is, otherwise by time.
+    let heard = false;
+    setChar(0);
+    u.onboundary = (e) => {
+      if (t !== token.current || e.name === 'sentence') return;
+      heard = true;
+      clearInterval(ticker.current);
+      setChar(e.charIndex);
+    };
+    u.onstart = () => {
+      started = true;
+      if (t !== token.current) return;
+      clearTimeout(watchdog.current);
+      const t0 = Date.now();
+      const text = u.text;
+      const rate = u.rate;
+      clearInterval(ticker.current);
+      ticker.current = setInterval(() => {
+        if (t !== token.current || heard) { clearInterval(ticker.current); return; }
+        setChar(estimateChar(text, Date.now() - t0, rate));
+      }, 200);
+    };
+    u.onend = () => { if (t === token.current) { clearInterval(ticker.current); speakAt(part, sentence + 1); } };
     u.onerror = (e) => {
       if (t !== token.current || e.error === 'interrupted' || e.error === 'canceled') return;
       clearTimeout(watchdog.current);
@@ -245,5 +270,5 @@ export function useListen(script: ListenScript, spotKey?: string, meta?: { title
 
   controls.current = { play, pause, prev, next, stop };
 
-  return { state, resume, play, startOver, pause, prev, next, setRate, stop };
+  return { state, char, resume, play, startOver, pause, prev, next, setRate, stop };
 }

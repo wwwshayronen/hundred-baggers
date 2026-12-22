@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Chapter, Section } from '@hb/shared';
-import { accentOf, countWords, diveBlurb, englishVoices, pickVoice, placeAt, voiceName, diveScript, listenBlurb, listenScript, minutesLeft, nextRate, parseSpots, partLabel, resumeAt, resumeLine, sentences, SPOT_MAX_AGE_MS, speakable, spokenDate, withSpot } from './listen.ts';
+import { accentOf, captionWords, estimateChar, lowerFirst, namesIn, wordAt, countWords, diveBlurb, englishVoices, pickVoice, placeAt, voiceName, diveScript, listenBlurb, listenScript, minutesLeft, nextRate, parseSpots, partLabel, resumeAt, resumeLine, sentences, SPOT_MAX_AGE_MS, speakable, spokenDate, withSpot } from './listen.ts';
 
 const section = (title: string, grade: Section['grade'], verdict: string): Section => ({ id: 'growth', title, verdict, grade, metrics: [] });
 const ch = (day: number, date: string, extra: Partial<Chapter> = {}): Chapter => ({ day, date, title: `Day ${day}`, body: '', findings: [], scoreChange: 0, ...extra });
@@ -44,6 +44,60 @@ describe('speakable', () => {
   it('leaves words with an x or an M alone', () => {
     expect(speakable('Max sells boxes to MFI')).toBe('Max sells boxes to MFI');
     expect(speakable('£20 more')).toBe('20 pounds more');
+  });
+  it('says the money word once for a range of amounts', () => {
+    expect(speakable('forecasts of £22–24M.')).toBe('forecasts of 22 to 24 million pounds.');
+    expect(speakable('guides to $114-117 million for 2026')).toBe('guides to 114 to 117 million dollars for 2026');
+    expect(speakable('about £16–£17 of every £100 of sales')).toBe('about 16 to 17 pounds of every 100 pounds of sales');
+    expect(speakable('from $5.8M to $17.6M')).toBe('from 5.8 million dollars to 17.6 million dollars');
+  });
+  it('reads "+" after a number and slashes as words', () => {
+    expect(speakable('a network of 130+ dealers')).toBe('a network of 130 or more dealers');
+    expect(speakable('the filter wants 10%+).')).toBe('the filter wants 10 percent or more).');
+    expect(speakable('at £150M+ a month')).toBe('at 150 million pounds or more a month');
+    expect(speakable('OTCQX/OTCQB companies')).toBe('OTCQX and OTCQB companies');
+    expect(speakable('industrial products / acquirer')).toBe('industrial products, acquirer');
+    expect(speakable('$5/share and/or more')).toBe('5 dollars per share or more');
+    expect(speakable('a P/E of 12')).toBe('a price to earnings of 12');
+  });
+});
+
+describe('lowerFirst', () => {
+  const names = namesIn(['A new plant in Houston opens soon.', 'Shops such as Boots, Walmart and CVS stock it.']);
+  it('lowercases plain words after "First, " but keeps names the research writes with a capital', () => {
+    expect(lowerFirst('The BKR 9500 slips', names)).toBe('the BKR 9500 slips');
+    expect(lowerFirst('Backlog keeps falling', names)).toBe('backlog keeps falling');
+    expect(lowerFirst('Houston slips past mid-2027', names)).toBe('Houston slips past mid-2027');
+    expect(lowerFirst('Walmart cuts shelf space', names)).toBe('Walmart cuts shelf space');
+    expect(lowerFirst('CVS stops stocking it', names)).toBe('CVS stops stocking it');
+  });
+  it('does not take a sentence start for a name', () => {
+    expect(namesIn(['Sales rose. Margins fell, and Leeds grew.']).has('Margins')).toBe(false);
+    expect(namesIn(['Sales rose. Margins fell, and Leeds grew.']).has('Leeds')).toBe(true);
+  });
+});
+
+describe('read-along caption', () => {
+  const s = 'It sold 344 million pounds of goods.';
+  const words = captionWords(s);
+  it('splits into words that join back into the sentence', () => {
+    expect(words.map((w) => w.text).join('')).toBe(s);
+    expect(words[2]).toEqual({ text: '344 ', start: 8 });
+  });
+  it('finds the word being read from a character position', () => {
+    expect(wordAt(words, 0)).toBe(0);
+    expect(wordAt(words, 8)).toBe(2);
+    expect(wordAt(words, 10)).toBe(2);
+    expect(wordAt(words, 999)).toBe(words.length - 1);
+    expect(wordAt([], 5)).toBe(0);
+  });
+  it('estimates by time when the phone gives no word events, never past the last word', () => {
+    expect(estimateChar(s, 0)).toBe(0);
+    const mid = estimateChar(s, 1000);
+    expect(mid).toBeGreaterThan(0);
+    expect(mid).toBeLessThan(s.length);
+    expect(estimateChar(s, 1000, 1.25)).toBeGreaterThan(mid);
+    expect(estimateChar(s, 60_000)).toBe(s.indexOf('goods.'));
   });
 });
 
@@ -137,14 +191,14 @@ describe('diveScript', () => {
     ]);
     expect(s.parts[1]!.sentences).toContain('Costs fell by 4 million pounds.');
     expect(s.parts[2]!.sentences).toEqual(['First, freight costs are down 20 percent.', 'Second, marketing is flat.']);
-    expect(s.parts[3]!.sentences[0]).toBe('This dive moved the 100× fit score up by 0.6.');
+    expect(s.parts[3]!.sentences[0]).toBe('This dive moved the 100-bagger fit score up by 0.6.');
     expect(s.parts[3]!.sentences.join(' ')).toMatch(/not financial advice/);
     expect(diveBlurb(s, dive)).toBe('About 1 min · answer and findings');
   });
   it('skips what a dive does not have and says when the score did not move', () => {
     const s = diveScript({ name: 'X', ticker: 'X' }, ch(2, '2026-12-20', { body: 'Short.', scoreChange: 0 }), now);
     expect(s.parts.map((p) => p.id)).toEqual(['question', 'looked', 'end']);
-    expect(s.parts[2]!.sentences[0]).toBe('This dive left the 100× fit score where it was.');
+    expect(s.parts[2]!.sentences[0]).toBe('This dive left the 100-bagger fit score where it was.');
     expect(diveBlurb(s, { answer: undefined })).toBe('About 1 min · what Claude looked at');
   });
 });

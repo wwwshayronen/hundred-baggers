@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import type { Chapter, Report } from '@hb/shared';
-import { diveBlurb, diveScript, listenBlurb, listenScript, minutesLeft, nextRate, partLabel, placeAt, rateLabel, resumeLine, type ListenPlace, type ListenScript } from '../../lib/listen.ts';
+import { captionWords, diveBlurb, diveScript, wordAt, listenBlurb, listenScript, minutesLeft, nextRate, partLabel, placeAt, rateLabel, resumeLine, type ListenPlace, type ListenScript } from '../../lib/listen.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
@@ -48,18 +48,61 @@ function VoiceSheet({ open, onClose, playing }: { open: boolean; onClose: () => 
 }
 
 /**
+ * The sentence being read, as a read-along: words already said in full white, the one being said in green, the rest
+ * dimmer. Two to three lines tall; a longer sentence scrolls so the voice's line stays in view.
+ */
+function Caption({ text, char, follow, error }: { text: string; char: number; follow: boolean; error: boolean }) {
+  const words = useMemo(() => captionWords(text), [text]);
+  const now = follow ? wordAt(words, char) : -1;
+  const box = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const word = el.querySelector<HTMLElement>('.now');
+    const line = parseFloat(getComputedStyle(el).lineHeight) || 20;
+    // Keep the line before the voice's line in view, for context.
+    el.scrollTop = word ? Math.max(0, Math.min(el.scrollHeight - el.clientHeight, word.offsetTop - line)) : 0;
+  }, [now, text]);
+  if (!follow) return <p ref={box} className={`listen-caption${error ? ' error' : ''}`}>{text}</p>;
+  return (
+    <p ref={box} className="listen-caption follow">
+      {words.map((w, i) => <span key={i} className={i < now ? 'said' : i === now ? 'now' : undefined}>{w.text}</span>)}
+    </p>
+  );
+}
+
+/** Tells the page how tall the docked player is, so the screen keeps exactly that much room under its content. */
+function usePlayerHeight(el: RefObject<HTMLElement | null>, open: boolean) {
+  useLayoutEffect(() => {
+    const node = el.current;
+    if (!open || !node) return;
+    const root = document.documentElement.style;
+    const set = () => root.setProperty('--listen-h', `${Math.ceil(node.getBoundingClientRect().height)}px`);
+    set();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(set) : null;
+    ro?.observe(node);
+    return () => { ro?.disconnect(); root.removeProperty('--listen-h'); };
+  }, [el, open]);
+}
+
+/**
  * A start button and, once started, a player docked above the tab bar — where you are, the sentence being read,
  * previous/next part, speed and stop. From idle with a saved place it offers "Carry on listening" (and "Start
  * over"). No voice in the browser → nothing at all.
  */
 function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact, onShow }: PlayerProps) {
-  const { state, resume, play, startOver, pause, prev, next, setRate, stop } = useListen(script, spotKey, { title: what });
+  const { state, char, resume, play, startOver, pause, prev, next, setRate, stop } = useListen(script, spotKey, { title: what });
+  const startBtn = useRef<HTMLButtonElement>(null);
+  const playerEl = useRef<HTMLElement>(null);
   const { voices } = useVoices();
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [shown, setShown] = useState('');
   const active = state.status !== 'idle';
   usePlayerRoom(active);
+  usePlayerHeight(playerEl, active);
   if (!canListen()) return null;
+  /** ✕ closes the player; keyboard and screen-reader users land back on the button that started it. */
+  const close = () => { stop(); startBtn.current?.focus(); };
 
   const playing = state.status === 'playing';
   const carryOn = !active && !!resume;
@@ -80,6 +123,7 @@ function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact, 
   return (
     <div className={`listen-entry${compact ? ' compact' : ''}`}>
       <button
+        ref={startBtn}
         type="button"
         className={`listen-start${active ? ' on' : ''}`}
         onClick={playing ? pause : play}
@@ -98,7 +142,7 @@ function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact, 
       {carryOn && <button type="button" className="listen-over" onClick={startOver}><Icon name="prev" size={14} /> Start over</button>}
 
       {active && createPortal(
-        <section className="listen-player" aria-label={`Listening to ${what}`}>
+        <section ref={playerEl} className="listen-player" aria-label={`Listening to ${what}`}>
           <div className="listen-top">
             <div style={{ minWidth: 0, flex: 1 }}>
               <div className={`listen-where${state.status === 'error' ? ' error' : ''}`}>{where}</div>
@@ -106,10 +150,10 @@ function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact, 
             </div>
             {place && (
               <button type="button" className="listen-show" onClick={show} aria-label={`Show me: point out ${part?.title ?? 'this'} in the report`}>
-                <Icon name="locate" size={15} /> Show me
+                <Icon name="locate" size={15} /> <span className="listen-show-text">Show me</span>
               </button>
             )}
-            <button type="button" className="icon-btn bare listen-close" onClick={stop} aria-label="Stop listening"><Icon name="close" size={18} /></button>
+            <button type="button" className="icon-btn bare listen-close" onClick={close} aria-label="Stop listening"><Icon name="close" size={18} /></button>
           </div>
           <div className="listen-bar" aria-hidden="true">
             {script.parts.map((p, i) => {
@@ -117,18 +161,18 @@ function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact, 
               return <span key={p.id}><span style={{ width: `${fill}%` }} /></span>;
             })}
           </div>
-          <p className={`listen-caption${state.status === 'error' ? ' error' : ''}`}>{caption}</p>
+          <Caption text={caption} char={char} follow={playing || state.status === 'paused'} error={state.status === 'error'} />
           <span className="sr-only" aria-live="polite">{state.status === 'error' ? caption : state.status === 'done' ? 'Finished.' : part ? `Now: ${part.title}` : ''}</span>
           <span className="sr-only" aria-live="polite">{shown}</span>
           <div className="listen-controls">
             <button type="button" className="listen-rate" onClick={() => setRate(nextRate(state.rate))} aria-label={`Speed ${rateLabel(state.rate)}. Change speed`}>
               {rateLabel(state.rate)}
             </button>
-            <button type="button" className="icon-btn" onClick={prev} aria-label="Previous part" disabled={state.status !== 'done' && state.part === 0 && state.sentence <= 1}><Icon name="prev" size={18} /></button>
+            <button type="button" className="icon-btn listen-prev" onClick={prev} aria-label="Previous part" disabled={state.status !== 'done' && state.part === 0 && state.sentence <= 1}><Icon name="prev" size={18} /></button>
             <button type="button" className="listen-main" onClick={playing ? pause : play} aria-label={mainLabel}>
               <Icon name={playing ? 'pause' : 'play'} size={22} strokeWidth={2.2} />
             </button>
-            <button type="button" className="icon-btn" onClick={next} aria-label="Next part" disabled={state.status === 'done'}><Icon name="next" size={18} /></button>
+            <button type="button" className="icon-btn listen-next" onClick={next} aria-label="Next part" disabled={state.status === 'done'}><Icon name="next" size={18} /></button>
             {voices.length > 1
               ? <button type="button" className="listen-rate listen-voice" onClick={() => setVoiceOpen(true)} aria-haspopup="dialog" aria-label="Choose a voice">Voice</button>
               : <span className="listen-rate-twin" aria-hidden="true" />}

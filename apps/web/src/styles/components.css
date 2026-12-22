@@ -1591,7 +1591,8 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .listen-eq i:nth-child(2) { animation-delay: -300ms; }
 .listen-eq i:nth-child(3) { animation-delay: -600ms; }
 @keyframes listen-eq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
-.app .screen.listening { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 28px + 190px); }
+/* --listen-h: the docked player's real height (measured), so nothing hides under it at any zoom. */
+.app .screen.listening { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 28px + var(--listen-h, 190px)); }
 .listen-player {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 21;
   bottom: calc(10px + 62px + 8px + var(--safe-b)); width: min(492px, calc(100% - 28px));
@@ -1599,6 +1600,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
   background: rgba(20, 30, 27, 0.94); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
   border: 1px solid var(--line-strong); border-radius: 20px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   animation: listen-in 220ms var(--ease) both;
+  container: listen / inline-size;
 }
 @keyframes listen-in { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .listen-top { display: flex; align-items: flex-start; gap: 8px; }
@@ -1609,11 +1611,13 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .listen-bar { display: flex; gap: 3px; }
 .listen-bar > span { flex: 1; height: 3px; border-radius: 2px; background: var(--line-strong); overflow: hidden; }
 .listen-bar > span > span { display: block; height: 100%; background: var(--accent); transition: width 250ms var(--ease); }
-.listen-caption {
-  font-size: 14px; line-height: 1.4; color: #c9d6d0; min-height: calc(1.4em * 2);
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-}
-.listen-caption.error { color: var(--text); -webkit-line-clamp: unset; }
+/* Two to three lines: a longer sentence scrolls inside it so the voice's line stays in view (the player barely moves). */
+.listen-caption { position: relative; font-size: 14px; line-height: 1.4; color: #c9d6d0; min-height: calc(1.4em * 2); max-height: calc(1.4em * 3); overflow: hidden; }
+.listen-caption.error { color: var(--text); max-height: none; }
+.listen-caption.follow { color: var(--muted); }
+.listen-caption.follow span { transition: color 120ms var(--ease); }
+.listen-caption.follow .said { color: var(--text); }
+.listen-caption.follow .now { color: var(--accent); }
 .listen-controls { display: flex; align-items: center; justify-content: center; gap: clamp(4px, 2.2vw, 14px); }
 .listen-controls > * { flex: none; }
 .listen-controls .icon-btn { border: 0; background: transparent; color: var(--text); }
@@ -1633,7 +1637,25 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 @media (hover: hover) { .listen-show:hover { background: var(--accent-soft); } }
 .voice-options { margin-top: 12px; }
 .voice-options .sell-option b { font-size: 15px; }
+/* 200% zoom / the narrowest phones: Show me keeps only its icon, the part title gets the room, and speed and voice
+   move under the play controls instead of spilling out of the player. */
+@media (max-width: 300px) {
+  .listen-player { width: calc(100% - 16px); padding: 10px; }
+}
+@container listen (max-width: 260px) {
+  .listen-where { white-space: normal; }
+  .listen-show { min-width: 44px; justify-content: center; padding: 0; }
+  .listen-show-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .listen-controls { display: grid; grid-template-columns: 1fr 52px 1fr; grid-template-areas: "prev main next" "rate . voice"; gap: 4px 6px; }
+  .listen-controls > .listen-prev { grid-area: prev; justify-self: end; }
+  .listen-controls > .listen-main { grid-area: main; }
+  .listen-controls > .listen-next { grid-area: next; justify-self: start; }
+  .listen-controls > .listen-rate { grid-area: rate; justify-self: start; margin: 0; width: 56px; }
+  .listen-controls > .listen-voice { grid-area: voice; justify-self: end; }
+  .listen-controls > .listen-rate-twin { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
+  .listen-caption.follow span { transition: none; }
   .listen-player { animation: none; }
   .listen-eq i { animation: none; transform: scaleY(0.7); }
   .listen-bar > span > span, .listen-start, .listen-show { transition: none; }

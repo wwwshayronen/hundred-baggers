@@ -85,8 +85,13 @@ export function speakable(text: string): string {
     // ~£356M → about £356M
     .replace(/~\s?/g, 'about ')
     .replace(/≈\s?/g, 'about ')
-    // 8–10% → 8 to 10%, £20–30M → £20 to £30M (the scale is read once, at the end)
+    // £20–30M → 20 to 30 million pounds; £16–£17 → 16 to 17 pounds (the money word is said once, at the end)
+    .replace(/([£$€])\s?(\d[\d,]*(?:\.\d+)?)\s?[–—-]\s?[£$€]?\s?(\d[\d,]*(?:\.\d+)?)(?:\s?(bn|mn|tn|million|billion|trillion|[kKmMbBT])\b)?/g,
+      (_m, cur: string, a: string, b: string, scale?: string) => `${a} to ${b}${scale ? ` ${SCALE[scale]}` : ''} ${CURRENCY[cur]}`)
+    // 8–10% → 8 to 10%
     .replace(/(\d)\s?[–—-]\s?([£$€]?\d)/g, '$1 to $2')
+    // 130+ dealers → 130 or more dealers; 10%+ → 10% or more
+    .replace(/(\d(?:%|\s?(?:bn|mn|tn|[kKmMbBT]))?)\+(?=[\s,.;:)]|$)/g, '$1 or more')
     // (+16%) → (up 16%), (−6%) → (down 6%)
     .replace(/(^|[\s(])\+(?=[£$€]?\d)/g, '$1up ')
     .replace(/(^|[\s(])[−-](?=[£$€]?\d)/g, '$1down ')
@@ -104,6 +109,11 @@ export function speakable(text: string): string {
     .replace(/%/g, ' percent')
     .replace(/\s?&\s?/g, ' and ')
     .replace(/\s?→\s?/g, ' to ')
+    // 5 dollars/share → 5 dollars per share; and/or → or; Monogram/Zimmer → Monogram and Zimmer; products / acquirer → products, acquirer
+    .replace(/\band\/or\b/gi, 'or')
+    .replace(/(\d(?:\s(?:pounds|dollars|euros|pence|percent))?)\s?\/\s?([a-z])/g, '$1 per $2')
+    .replace(/(\w)\s+\/\s+(\w)/g, '$1, $2')
+    .replace(/([A-Za-z])\/([A-Za-z])/g, '$1 and $2')
     .replace(/\s+/g, ' ')
     .replace(/\s+([,.;:!?])/g, '$1')
     .trim();
@@ -136,18 +146,32 @@ export function sentences(text: string): string[] {
 
 const ORDINALS = ['First', 'Second', 'Third', 'Fourth', 'Fifth'];
 const ensureStop = (s: string) => (/[.!?…]["”’)]?$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
-const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s[0]!.toLowerCase() + s.slice(1) : s);
+/**
+ * "First, the plant…" reads better than "First, The plant…" — but "Houston" must keep its capital. A word is taken
+ * for a name when the research also writes it with a capital in the middle of a sentence.
+ */
+export const lowerFirst = (s: string, names: ReadonlySet<string> = new Set()) => {
+  const word = /^[A-Z][a-z]+/.exec(s)?.[0];
+  return word && !names.has(word) ? s[0]!.toLowerCase() + s.slice(1) : s;
+};
 
-function listed(items: readonly string[]): string[] {
-  return listedAt(items, null).map(([t]) => t);
+/** Capitalised words that appear mid-sentence anywhere in these texts: names of places, firms, products. */
+export function namesIn(texts: readonly string[]): Set<string> {
+  const out = new Set<string>();
+  for (const t of texts) for (const m of t.matchAll(/(?<=[a-z0-9,;:)]\s+)[A-Z][a-z]+/g)) out.add(m[0]);
+  return out;
+}
+
+function listed(items: readonly string[], names?: ReadonlySet<string>): string[] {
+  return listedAt(items, null, names).map(([t]) => t);
 }
 
 /** "First, … Second, …" — each item's sentences placed on its line in the report (`<prefix>-<index>`). */
-function listedAt(items: readonly string[], prefix: { tab: ReportTab; spot: string } | null): Placed[] {
+function listedAt(items: readonly string[], prefix: { tab: ReportTab; spot: string } | null, names?: ReadonlySet<string>): Placed[] {
   const lines = items.map((item, i) => ({ item: item.trim(), i })).filter((l) => l.item);
   return lines.flatMap(({ item, i }, n) => {
     const lead = lines.length === 1 ? '' : `${ORDINALS[n] ?? 'Also'}, `;
-    return at(prefix && { tab: prefix.tab, spot: `${prefix.spot}-${i}` }, sentences(ensureStop(`${lead}${lead ? lowerFirst(item) : item}`)));
+    return at(prefix && { tab: prefix.tab, spot: `${prefix.spot}-${i}` }, sentences(ensureStop(`${lead}${lead ? lowerFirst(item, names) : item}`)));
   });
 }
 
@@ -176,6 +200,8 @@ export function listenScript(report: ScriptInput, now = new Date()): ListenScrip
     if (s.length) parts.push({ id, title, sentences: s.map(([t]) => t), places: s.map(([, p]) => p) });
   };
 
+  const names = namesIn([report.whatTheyDo ?? '', report.oneLiner, report.story, ...report.bull, ...report.bear, ...report.mustGoRight,
+    ...report.killSwitches, ...report.sections.map((x) => x.verdict), ...report.chapters.flatMap((c) => [c.body, ...c.findings])]);
   push('intro', 'In short', [
     ...at({ spot: 'name' }, sentences(ensureStop(`${report.name}. Listed on ${report.exchange}, in ${lowerFirst(report.sector)}`))),
     ...(report.whatTheyDo ? at({ spot: 'what-they-do' }, sentences(`What they do: ${ensureStop(report.whatTheyDo)}`)) : []),
@@ -195,13 +221,13 @@ export function listenScript(report: ScriptInput, now = new Date()): ListenScrip
 
   if (report.bull.length) push('bull', 'Why it could work', [
     [`${capitalize(countWords(report.bull.length, 'reason'))} it could work.`, { tab: 'risks', spot: 'bull' }],
-    ...listedAt(report.bull, { tab: 'risks', spot: 'bull' }),
+    ...listedAt(report.bull, { tab: 'risks', spot: 'bull' }, names),
   ]);
 
   const bear: Placed[] = [];
-  if (report.bear.length) bear.push([`${capitalize(countWords(report.bear.length, 'thing'))} that could go wrong.`, { tab: 'risks', spot: 'bear' }], ...listedAt(report.bear, { tab: 'risks', spot: 'bear' }));
-  if (report.mustGoRight.length) bear.push(['For this to work, these must go right.', { tab: 'risks', spot: 'must' }], ...listedAt(report.mustGoRight, { tab: 'risks', spot: 'must' }));
-  if (report.killSwitches.length) bear.push(['And Claude would rethink it if any of these happen.', { tab: 'risks', spot: 'kill' }], ...listedAt(report.killSwitches, { tab: 'risks', spot: 'kill' }));
+  if (report.bear.length) bear.push([`${capitalize(countWords(report.bear.length, 'thing'))} that could go wrong.`, { tab: 'risks', spot: 'bear' }], ...listedAt(report.bear, { tab: 'risks', spot: 'bear' }, names));
+  if (report.mustGoRight.length) bear.push(['For this to work, these must go right.', { tab: 'risks', spot: 'must' }], ...listedAt(report.mustGoRight, { tab: 'risks', spot: 'must' }, names));
+  if (report.killSwitches.length) bear.push(['And Claude would rethink it if any of these happen.', { tab: 'risks', spot: 'kill' }], ...listedAt(report.killSwitches, { tab: 'risks', spot: 'kill' }, names));
   push('bear', 'What could go wrong', bear);
 
   const dive = [...report.chapters].filter((c) => c.day > 1).sort((a, b) => b.day - a.day)[0];
@@ -210,7 +236,7 @@ export function listenScript(report: ScriptInput, now = new Date()): ListenScrip
     push('dive', 'Latest deep dive', at({ tab: 'dives', spot: `day-${dive.day}` }, [
       ...sentences(ensureStop(`The latest deep dive${when ? `, from ${when}` : ''}: ${dive.title}`)),
       ...(dive.answer ? sentences(dive.answer) : []),
-      ...(dive.findings.length ? ['What it found.', ...listed(dive.findings)] : []),
+      ...(dive.findings.length ? ['What it found.', ...listed(dive.findings, names)] : []),
     ]));
   }
 
@@ -254,10 +280,10 @@ export function diveScript(report: Pick<Report, 'name' | 'ticker'>, dive: Chapte
     ...(dive.answer ? sentences(`The short answer: ${ensureStop(dive.answer)}`) : []),
   ]);
   push('looked', 'What Claude looked at', sentences(dive.body));
-  push('found', 'What Claude found', dive.findings.length ? listed(dive.findings) : []);
+  push('found', 'What Claude found', dive.findings.length ? listed(dive.findings, namesIn([dive.body, dive.answer ?? '', ...dive.findings])) : []);
   const moved = movedWords(dive.scoreChange);
   push('end', 'The end', [
-    moved ? `This dive moved the 100× fit score ${moved}.` : 'This dive left the 100× fit score where it was.',
+    moved ? `This dive moved the 100-bagger fit score ${moved}.` : 'This dive left the 100-bagger fit score where it was.',
     'It’s written by Claude to help you think, not financial advice.',
   ]);
   return tally(parts);
@@ -400,4 +426,30 @@ export function englishVoices(voices: readonly VoiceLike[], userLang = 'en-US', 
 /** The saved voice when this phone still has it — otherwise none (the phone's own default reads). */
 export function pickVoice<V extends VoiceLike>(voices: readonly V[], uri: string | null | undefined): V | null {
   return (uri && voices.find((v) => v.voiceURI === uri)) || null;
+}
+
+/** A sentence split for the read-along caption: words keep their trailing space, so joined they are the sentence. */
+export function captionWords(sentence: string): { text: string; start: number }[] {
+  const out: { text: string; start: number }[] = [];
+  const re = /\S+\s*/g;
+  for (let m = re.exec(sentence); m; m = re.exec(sentence)) out.push({ text: m[0], start: m.index });
+  return out;
+}
+
+/** Which word (index) the voice is on, given a character position — the word that starts at or before it. */
+export function wordAt(words: readonly { start: number }[], char: number): number {
+  let i = 0;
+  while (i + 1 < words.length && words[i + 1]!.start <= char) i++;
+  return i;
+}
+
+/**
+ * Where the voice probably is when the phone doesn't say (no word events): by time, at the speed it reads.
+ * Never runs past the last word, so a slow voice doesn't leave the caption ahead of it.
+ */
+export function estimateChar(sentence: string, elapsedMs: number, rate = 1): number {
+  const words = Math.max(1, sentence.split(/\s+/).filter(Boolean).length);
+  const msPerChar = (60_000 / (WORDS_PER_MINUTE * rate)) * words / Math.max(1, sentence.length);
+  const lastWord = sentence.length - (sentence.trimEnd().split(/\s+/).pop()?.length ?? 0);
+  return Math.max(0, Math.min(lastWord, Math.floor(elapsedMs / msPerChar)));
 }

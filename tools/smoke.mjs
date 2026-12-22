@@ -3160,6 +3160,81 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.evaluate(() => { window.__voices = []; localStorage.removeItem('hb.listen.voice'); localStorage.removeItem('hb.listen.spots'); });
 }
 
+
+// Listen M4 polish: the caption reads along, focus comes back after Stop, it fits at 200% zoom, nothing hides under it
+{
+  await page.evaluate(() => { localStorage.removeItem('hb.listen.spots'); window.__sentenceMs = 6000; window.__mute = false; window.__spoken = []; });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  const start4 = page.getByRole('button', { name: /^Listen to the research/ });
+  await start4.click();
+  const p4 = page.getByRole('region', { name: /^Listening to / });
+  await p4.waitFor({ timeout: 3000 }).catch(() => errors.push('listen M4: the player does not open'));
+  // Read-along: the word being said moves on with the voice (by time, as this stand-in voice gives no word events)
+  await p4.getByRole('button', { name: 'Next part' }).click(); // The story: long sentences
+  await page.waitForTimeout(200);
+  const w0 = await p4.locator('.listen-caption .said').count();
+  await page.waitForTimeout(2600);
+  const w1 = await p4.locator('.listen-caption .said').count();
+  if (!(w1 > w0)) errors.push(`listen M4: the caption does not follow the voice (${w0} → ${w1} words said)`);
+  const inView = await page.evaluate(() => {
+    const cap = document.querySelector('.listen-caption')?.getBoundingClientRect();
+    const now = document.querySelector('.listen-caption .now')?.getBoundingClientRect();
+    return cap && now ? now.top >= cap.top - 1 && now.bottom <= cap.bottom + 1 : false;
+  });
+  if (!inView) errors.push('listen M4: the word being read is scrolled out of the caption');
+  const capText = await p4.locator('.listen-caption').innerText();
+  const said = await page.evaluate(() => window.__spoken[window.__spoken.length - 1]?.text ?? '');
+  if (capText.replace(/\s+/g, ' ').trim() !== said.trim()) errors.push('listen M4: the read-along caption is not the sentence being read');
+  // The screen keeps exactly the player's room under its content
+  const room = await page.evaluate(() => {
+    const pl = document.querySelector('.listen-player')?.getBoundingClientRect().height ?? 0;
+    const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--listen-h')) || 0;
+    return { pl: Math.ceil(pl), v };
+  });
+  if (Math.abs(room.pl - room.v) > 2) errors.push(`listen M4: room under the screen (${room.v}px) is not the player's height (${room.pl}px)`);
+  await page.screenshot({ path: `${out}/listen-readalong.png` });
+  // Stop: focus goes back to the button that started it
+  await p4.getByRole('button', { name: 'Stop listening' }).click();
+  const back = await page.evaluate(() => document.activeElement?.classList.contains('listen-start') ?? false);
+  if (!back) errors.push('listen M4: focus is lost after Stop');
+  if (await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--listen-h').trim())) errors.push('listen M4: room is kept after the player closes');
+  // 200% zoom on a 390px phone ≈ 195px wide: every control inside the player, nothing under 44px, title readable
+  await page.evaluate(() => { window.__voices = [
+    { name: 'Samantha', lang: 'en-US', voiceURI: 'samantha', localService: true },
+    { name: 'Daniel', lang: 'en-GB', voiceURI: 'daniel', localService: true }]; });
+  await page.setViewportSize({ width: 195, height: 422 });
+  await page.goto(`${url}/#/today`); // leave the report so its player looks for voices again
+  await page.waitForTimeout(200);
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await page.getByRole('button', { name: /^(Listen to the research|Carry on listening)/ }).first().click();
+  await p4.waitFor({ timeout: 3000 });
+  await page.waitForTimeout(300);
+  const fit = await page.evaluate(() => {
+    const pl = document.querySelector('.listen-player').getBoundingClientRect();
+    const bad = [];
+    for (const b of document.querySelectorAll('.listen-player button')) {
+      const r = b.getBoundingClientRect();
+      if (r.left < pl.left - 1 || r.right > pl.right + 1) bad.push(`${b.getAttribute('aria-label') ?? b.textContent} spills out`);
+      if (r.width < 44 || r.height < 44) bad.push(`${b.getAttribute('aria-label') ?? b.textContent} is ${Math.round(r.width)}×${Math.round(r.height)}`);
+    }
+    const where = document.querySelector('.listen-where');
+    if (where && where.scrollWidth > where.clientWidth + 1) bad.push('the part title is cut off');
+    if (pl.right > innerWidth + 1) bad.push('the player is wider than the screen');
+    return bad;
+  });
+  for (const b of fit) errors.push(`listen M4 at 200% zoom: ${b}`);
+  if (!(await p4.getByRole('button', { name: /^Show me/ }).count())) errors.push('listen M4: Show me loses its name at 200% zoom');
+  if (!(await p4.getByRole('button', { name: 'Choose a voice' }).count())) errors.push('listen M4: no Voice at 200% zoom');
+  await page.screenshot({ path: `${out}/listen-zoom.png` });
+  await p4.getByRole('button', { name: 'Stop listening' }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Money ranges are said once, at the end ("22 to 24 million pounds", never "22 pounds to 24 million")
+  const slips = await page.evaluate(() => window.__spoken.map((s) => s.text).filter((t) => /\b(pounds|dollars|euros) to \d[\d.,]*(?! (pounds|dollars|euros|million|billion))/.test(t) || /\d\+/.test(t)));
+  if (slips.length) errors.push(`listen M4: says money ranges oddly: "${slips[0]}"`);
+  await page.evaluate(() => { window.__voices = []; localStorage.removeItem('hb.listen.spots'); window.__sentenceMs = 500; });
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);
