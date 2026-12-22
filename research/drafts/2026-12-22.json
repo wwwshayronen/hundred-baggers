@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-22",
+  "picks": [
+    {
+      "groups": ["default"],
+      "pick": {
+        "ticker": "TFW",
+        "name": "FW Thorpe plc",
+        "exchange": "LSE AIM",
+        "sector": "Commercial and emergency lighting",
+        "why": "It passes every filter with room to spare: about $364M in size, the founding family owns about half, it earns about 18% on its money, holds about £55M in cash and trades near 11× profit after a three-year slide. The catch is growth: sales have gone sideways since 2023 and the latest update says trading got harder, so this is a quality-at-a-low-price pick, not a likely rocket.",
+        "whatTheyDo": "Makes light fittings for warehouses, factories, hospitals, schools, roads and tunnels, plus the green emergency-exit lights every building must have. Builders, electricians, councils and building owners pay for them.",
+        "oneLiner": "A 90-year-old, family-controlled British lighting maker that is very profitable, cash-rich and cheap, but has stopped growing for now.",
+        "story": "Frederick William Thorpe started making lights in 1936, and his grandsons Andrew and Ian Thorpe still own about 23% and 22% of the company; a great-grandson, James, runs the main Thorlux business. Today the group is a family of ten or so lighting firms in the UK, the Netherlands, Spain and Germany. Thorlux makes ceiling and factory lights, Zemper (Spain) and Famostar (Netherlands) make emergency lights, TRT lights roads and tunnels, and Solite makes lights for ultra-clean rooms like labs and chip factories. Sales were £172.9M (about $221M) in the year to June 2026.\n\nCustomers pay for lights that last for decades, use little power and come with smart controls that dim or switch off empty spaces. A big warehouse or hospital cares more about the total cost over 20 years than the sticker price, and that is how Thorlux sells. It keeps about £49 of every £100 of sales after making the product, which is high for a factory business, and turns most of its profit into cash.\n\nWhy it could get bigger: Europe still has millions of old light fittings to replace, emergency lighting is required by law and has to be tested and replaced, and the company has £55M of cash and no real debt to buy more small lighting firms when it finds the right one. It has done this before: Zemper's profit rose over 40% last year, and TRT just won the largest order in the group's history.\n\nWhy the market may be missing it: the company's market value has halved, from about £575M at the end of 2021 to about £285M now (254p a share), so investors are paying only about 11× profit for a debt-free company with a family that thinks in decades. It is on AIM with few analysts and only about half the shares trading freely.\n\nThe biggest worry is that growth has simply stopped. Sales fell three years in a row (from £176.8M to £172.9M), the November 2026 update said many group companies, including Thorlux, find it 'challenging to achieve revenues at or above last year's levels', costs are rising, and two Dutch and German businesses it bought are struggling. Once most buildings have LED lights, the easy replacement boom may be over. To become 100 times bigger, this company would need to change far more than it ever has.",
+        "fitScore": 4.7,
+        "checklist": [
+          { "key": "smallCap", "label": "Small company (under $1B)", "status": "pass", "note": "About £285M (~$364M) at 254p a share on 21 December 2026." },
+          { "key": "highRoic", "label": "Earns a lot on its money", "status": "pass", "note": "About 18% return on invested capital (StockAnalysis, last 12 months); return on shareholders' money is lower, about 14%, because it sits on a lot of cash." },
+          { "key": "runway", "label": "Long runway to grow", "status": "fail", "note": "Sales have shrunk slightly for three years and management says markets in the UK and EU remain subdued." },
+          { "key": "ownerOperator", "label": "Founders/insiders own a lot", "status": "pass", "note": "Insiders own about 52%; the founder's grandsons Andrew and Ian Thorpe hold about 23% and 22%." },
+          { "key": "valuation", "label": "Reasonable price", "status": "pass", "note": "About 11× profit and 11× spare cash, with about a sixth of the company's value sitting in cash." },
+          { "key": "moat", "label": "Hard to copy", "status": "unclear", "note": "Strong brands, smart-control know-how and long customer ties, but lighting is a crowded market with many rivals." },
+          { "key": "coffeeCan", "label": "Could you hold it 10+ years?", "status": "pass", "note": "Net cash every year, a 90-year family history and steady dividends make it easy to hold, even if returns may be modest." }
+        ],
+        "sections": [
+          { "id": "growth", "verdict": "Sales slipped 1.3% to £172.9M and have gone sideways since 2023; profit per share still rose 9% thanks to buybacks and lower tax.", "grade": "bad" },
+          { "id": "profitability", "verdict": "Keeps about £49 of every £100 of sales after making the product and about £18 as operating profit.", "grade": "good" },
+          { "id": "safety", "verdict": "About £55M of cash and deposits against almost no borrowing.", "grade": "good" },
+          { "id": "price", "verdict": "About 11× profit and 11× spare cash: cheap for a company this profitable and this safe.", "grade": "good" },
+          { "id": "owners", "verdict": "The founding Thorpe family owns about half and still sits on the board and runs the main business.", "grade": "good" }
+        ],
+        "metrics": [
+          {
+            "key": "revenueGrowth",
+            "value": -1.3,
+            "explain": "Sales fell 1.3% to £172.9M in the year to June 2026, the third small drop in a row; the big jumps in 2022–23 came mostly from buying other lighting firms. Bars are yearly sales converted at about $1.278 per £.",
+            "series": [
+              { "label": "FY2022", "value": 183674160 },
+              { "label": "FY2023", "value": 225886500 },
+              { "label": "FY2024", "value": 224672400 },
+              { "label": "FY2025", "value": 223931160 },
+              { "label": "FY2026", "value": 221030100 }
+            ]
+          },
+          {
+            "key": "freeCashFlow",
+            "value": 32307840,
+            "explain": "About £25.3M ($32.3M) of spare cash last year, about £15 of every £100 of sales, after about £5.6M spent on factories and machines. Converted at about $1.278 per £.",
+            "series": [
+              { "label": "FY2022", "value": 18185940 },
+              { "label": "FY2023", "value": 30850920 },
+              { "label": "FY2024", "value": 46327500 },
+              { "label": "FY2025", "value": 35323920 },
+              { "label": "FY2026", "value": 32307840 }
+            ]
+          },
+          {
+            "key": "roic",
+            "value": 18.3,
+            "explain": "Every £100 tied up in the business earns about £18 a year (StockAnalysis, last 12 months). Year-by-year figures weren't available to us. A 2023 review by analyst Richard Beddard found it had never dropped below 16%."
+          },
+          {
+            "key": "grossMargin",
+            "value": 49.2,
+            "explain": "After paying for parts and making the lights, it keeps about £49 of every £100 of sales, up from about £44 in 2022–23 as costs and prices settled.",
+            "series": [
+              { "label": "FY2022", "value": 44.0 },
+              { "label": "FY2023", "value": 44.1 },
+              { "label": "FY2024", "value": 48.6 },
+              { "label": "FY2025", "value": 48.0 },
+              { "label": "FY2026", "value": 49.2 }
+            ]
+          },
+          {
+            "key": "netCash",
+            "value": 64206720,
+            "explain": "About £50.2M ($64.2M) more cash than debt and leases at June 2026 (StockAnalysis). The company itself reports £55.4M of cash and short-term deposits. Converted at about $1.278 per £.",
+            "series": [
+              { "label": "FY2022", "value": 33854220 },
+              { "label": "FY2023", "value": 24729300 },
+              { "label": "FY2024", "value": 53139240 },
+              { "label": "FY2025", "value": 70813980 },
+              { "label": "FY2026", "value": 64206720 }
+            ]
+          },
+          {
+            "key": "shareCount",
+            "value": -2.6,
+            "explain": "The share count fell about 2.6% last year (117.1M to 114.1M on average) because it spent £11.8M buying back its own shares, so each remaining share owns a bigger slice. Bars are shares in issue at each year end.",
+            "series": [
+              { "label": "FY2022", "value": 117.11 },
+              { "label": "FY2023", "value": 117.23 },
+              { "label": "FY2024", "value": 117.29 },
+              { "label": "FY2025", "value": 116.26 },
+              { "label": "FY2026", "value": 112.7 }
+            ]
+          },
+          {
+            "key": "insiderOwnership",
+            "value": 51.7,
+            "explain": "Insiders own about 52%: Andrew Thorpe about 23%, Ian Thorpe about 22% (both grandsons of the founder) and James Thorpe about 2%. No insider bought or sold in the last 12 months."
+          },
+          {
+            "key": "marketCap",
+            "value": 363800000,
+            "explain": "The whole company is worth about £285M (about $364M) at 254p a share on 21 December 2026, down from about £575M at the end of 2021."
+          },
+          {
+            "key": "priceToFcf",
+            "value": 11.3,
+            "explain": "You pay about £11 for every £1 of yearly spare cash. Take out the cash pile and it is closer to £9."
+          },
+          {
+            "key": "peRatio",
+            "value": 10.7,
+            "explain": "The price is about 11 times last year's profit of £27.1M (23.72p a share). At the June 2022 year end investors paid about 22 times."
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 6,
+          "multipleNow": 10.7,
+          "multipleFair": 15,
+          "explain": "If profit per share grows about 6% a year for 15 years (about 2.4×, helped by buybacks) and the price rises from about 11× to 15× profit, the shares could do roughly 3.3× plus a dividend near 3%. Getting to 100× would need profit growth above 25% a year for 20 years, which this company has never shown. Treat it as a steady compounder candidate, not a 100-bagger favourite."
+        },
+        "bull": [
+          "Very safe: about £55M of cash and deposits, almost no borrowing, and net cash at every year end.",
+          "Cheap for its quality: about 11× profit and 11× spare cash while earning about 18% on its money.",
+          "Family-run for 90 years; the Thorpes own about half and the company keeps buying back shares (£11.8M last year).",
+          "Pockets of growth: Zemper's profit rose over 40%, Solite passed £1M of profit for the first time, and TRT won the group's largest-ever order."
+        ],
+        "bear": [
+          "No growth: sales fell three years running, and in November 2026 management said many group companies struggle to match last year.",
+          "Wage, salary and now material costs are rising, and management says the scope for further efficiency gains is 'becoming more limited'.",
+          "Two bought businesses, Lightronics (Netherlands) and SchahlLED (Germany), are in decline and need turnarounds.",
+          "Once most buildings switch to LED, the replacement wave may fade, and lighting has many competitors."
+        ],
+        "mustGoRight": [
+          "Sales return to growth in the second half of FY2027, as management hopes.",
+          "Lightronics and SchahlLED turn around within a year or two.",
+          "The cash pile is used for good acquisitions or buybacks rather than sitting idle."
+        ],
+        "killSwitches": [
+          "Sales fall again in FY2027 and operating profit drops below about £30M.",
+          "Gross margin slips back toward 44% as costs rise faster than prices.",
+          "A large, expensive acquisition paid for with debt.",
+          "The Thorpe family starts selling large blocks of shares."
+        ],
+        "sources": [
+          { "title": "FW Thorpe final results for the year to 30 June 2026 (RNS, 1 Oct 2026)", "url": "https://pdf.dfcfw.com/pdf/H22_AN202610011830076453_1.pdf" },
+          { "title": "FW Thorpe AGM statement (RNS, 26 Nov 2026)", "url": "https://pdf.dfcfw.com/pdf/H22_AN202611260006939798_1.pdf" },
+          { "title": "FW Thorpe annual report 2026: governance and directors", "url": "https://fwthorpe.co.uk/pdf/fw-thorpe-our-governance.pdf" },
+          { "title": "FW Thorpe group overview", "url": "https://www.fwthorpe.co.uk/pdf/fw-thorpe-overview.pdf" },
+          { "title": "StockAnalysis: FW Thorpe financials", "url": "https://stockanalysis.com/quote/aim/TFW/financials/" },
+          { "title": "StockAnalysis: FW Thorpe statistics", "url": "https://stockanalysis.com/quote/aim/TFW/statistics/" },
+          { "title": "StockAnalysis: FW Thorpe balance sheet", "url": "https://stockanalysis.com/quote/aim/TFW/financials/balance-sheet/" },
+          { "title": "StockAnalysis: FW Thorpe market cap history", "url": "https://stockanalysis.com/quote/aim/TFW/market-cap/" },
+          { "title": "Simply Wall St: FW Thorpe ownership", "url": "https://simplywall.st/stocks/us/capital-goods/otc-thfw.f/fw-thorpe/ownership" },
+          { "title": "AJ Bell / Alliance News: FW Thorpe FY2025 results (Oct 2025)", "url": "https://www.ajbell.co.uk/news/articles/fw-thorpe-lifts-dividend-remains-acquisitive-amid-profit-rise" },
+          { "title": "Richard Beddard (ii): the share that induces a sense of calm (Nov 2023)", "url": "https://ii.co.uk/analysis-commentary/richard-beddard-share-induces-sense-calm-ii529986" }
+        ]
+      }
+    }
+  ],
+  "deepDives": []
+}
