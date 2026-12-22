@@ -3356,7 +3356,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (!(await note.getByRole('alert').count())) errors.push('talk note: saving without a feeling says nothing');
   await note.getByRole('button', { name: 'Parent', exact: true }).click();
   await note.getByRole('radio', { name: 'Had doubts' }).click();
-  await note.getByLabel(/What did they say/).fill('What happens if one of the big shipyards stops ordering?');
+  await note.getByLabel(/What did they say/).fill('What happens to them if trucking has a bad year?');
   await tp.screenshot({ path: `${out}/talk-note.png` });
   await tp.setViewportSize({ width: 320, height: 700 });
   if (await tp.evaluate(() => [...document.querySelectorAll('.sheet *')].some((el) => el.getBoundingClientRect().right > innerWidth + 1))) errors.push('talk note: sheet spills at 320px');
