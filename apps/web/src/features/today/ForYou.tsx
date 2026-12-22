@@ -8,6 +8,7 @@ import { NextLessonCard } from '../learn/NextLessonCard.tsx';
 import { TodayPracticeCard } from '../learn/TodayPracticeCard.tsx';
 import { LookBackTodayCard } from '../lookback/LookBackTodayCard.tsx';
 import { MakePlanCard, RecheckCard } from '../plan/PlanNudgeCard.tsx';
+import { TalkTodayCard } from './TalkTodayCard.tsx';
 import { TipAnswerToday } from './TipAnswerToday.tsx';
 import { useTodayFocus } from './useTodayFocus.ts';
 
@@ -15,6 +16,7 @@ import { useTodayFocus } from './useTodayFocus.ts';
 function LeadCard({ kind, report }: { kind: FocusKind; report?: Report }) {
   switch (kind) {
     case 'tip-answer': return <TipAnswerToday />;
+    case 'talk': return <TalkTodayCard pickId={report?.id} />;
     case 'look-back': return <LookBackTodayCard />;
     case 'plan-recheck': return <RecheckCard />;
     case 'plan-make': return <MakePlanCard />;

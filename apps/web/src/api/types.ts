@@ -4,6 +4,7 @@ import type { PracticeProgress } from '../lib/practice.ts';
 import type { WordsProgress } from '../lib/wordsLog.ts';
 import type { LookBackLog } from '../lib/lookBack.ts';
 import type { TraitFacts } from '../lib/findTraits.ts';
+import type { Talk } from '../lib/talks.ts';
 import type { LookFor } from '../lib/lookFor.ts';
 import type { DigQuestion, Holding, MorningChoice, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck, TipRequest, TipSourceId } from '@hb/shared';
 
@@ -101,4 +102,11 @@ export interface Api {
   lookFor(): Promise<unknown>;
   /** Replace the account's "What you look for" (the newer copy, already chosen). */
   saveLookFor(v: LookFor): Promise<void>;
+  /** "What they said": second opinions per report, as saved in the account (raw: read it with `cleanTalkBook`). */
+  talks(): Promise<unknown>;
+  /** You sent this stock to someone (`at`), so ask for their answer later; null stops asking. */
+  setTalkAsked(reportId: string, ticker: string, at: string | null): Promise<void>;
+  /** Save or change one answer (others are kept) and stop waiting for it. */
+  saveTalk(reportId: string, ticker: string, talk: Talk): Promise<void>;
+  removeTalk(reportId: string, talkId: string): Promise<void>;
 }

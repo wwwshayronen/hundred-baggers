@@ -19,6 +19,7 @@ import { StoryTab } from './StoryTab.tsx';
 import { FitButton } from './FitSheet.tsx';
 import { YourFile } from './YourFile.tsx';
 import { Listen } from '../listen/Listen.tsx';
+import { SecondOpinions } from '../share/SecondOpinions.tsx';
 import { TalkItOverButton } from '../share/TalkItOver.tsx';
 
 type Tab = ReportTab;
@@ -93,6 +94,7 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
 
       <section className="card" id="your-call" data-spot="call">
         <h3 className="title-m" style={{ marginBottom: 12 }}>Your call</h3>
+        <SecondOpinions report={report} />
         <DecisionBar report={report} />
         <a className="btn ghost block" style={{ marginTop: 10 }} href={href({ name: 'compare', a: report.id })}>
           <Icon name="swap" size={18} /> Compare with another stock

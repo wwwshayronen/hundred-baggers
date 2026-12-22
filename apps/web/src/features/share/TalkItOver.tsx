@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import type { Report } from '@hb/shared';
 import { buildTake, TAKE_NOTE_MAX, TAKE_QUESTIONS, type TakeQuestion } from '../../lib/talkItOver.ts';
 import { soldReasonText } from '../../lib/sellCheck.ts';
+import { TalkNoteForm } from './TalkNote.tsx';
+import { setAsked } from './useTalks.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { useToast } from '../../ui/Toast.tsx';
@@ -27,6 +29,9 @@ export function TalkItOverButton({ report }: { report: Report }) {
 
 export function TalkItOverSheet({ report, onClose }: { report: Report; onClose: () => void }) {
   const toast = useToast();
+  const [noting, setNoting] = useState(false);
+  // Best effort: a failed reminder must never get in the way of sending.
+  const sent = () => { setAsked(report, new Date().toISOString()).catch(() => undefined); };
   const [note, setNote] = useState(() => startingNote(report).slice(0, TAKE_NOTE_MAX));
   const [question, setQuestion] = useState<TakeQuestion | null>('worry');
   const take = useMemo(() => buildTake(report, { note, question }), [report, note, question]);
@@ -35,6 +40,7 @@ export function TalkItOverSheet({ report, onClose }: { report: Report; onClose: 
   const copy = async (quiet = false) => {
     try {
       await navigator.clipboard.writeText(take.text);
+      sent();
       if (!quiet) toast('Copied — paste it into a message');
       return true;
     } catch {
@@ -45,13 +51,22 @@ export function TalkItOverSheet({ report, onClose }: { report: Report; onClose: 
   const share = async () => {
     try {
       await navigator.share({ title: `${report.ticker}: a balanced take`, text: take.text });
-      toast('Shared');
+      sent();
+      toast('Shared — when they answer, note it under Your call');
       onClose();
     } catch (e) {
       // Closing the share sheet isn't an error; anything else falls back to copying.
       if ((e as DOMException)?.name !== 'AbortError' && (await copy(true))) toast('Couldn’t open sharing — copied it instead');
     }
   };
+
+  if (noting) {
+    return (
+      <Sheet open onClose={onClose} title={`What they said about ${report.ticker}`}>
+        <TalkNoteForm stock={report} onDone={onClose} />
+      </Sheet>
+    );
+  }
 
   return (
     <Sheet open onClose={onClose} title="Talk it over">
@@ -110,6 +125,7 @@ export function TalkItOverSheet({ report, onClose }: { report: Report; onClose: 
               </>
             : <button className="btn primary block" onClick={() => copy()}><Icon name="copy" size={18} /> Copy text</button>}
           <p className="faint" style={{ fontSize: 12, margin: 0, textAlign: 'center' }}>Only what’s shown above is shared. Your other calls and notes stay private.</p>
+          <button className="btn ghost block" onClick={() => setNoting(true)}>Already asked? Note what they said</button>
         </div>
       </div>
     </Sheet>

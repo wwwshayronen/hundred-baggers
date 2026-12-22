@@ -4,10 +4,11 @@ import { api, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { cleanLookBack } from '../../lib/lookBack.ts';
 import { buildStockFile, caseWord, changeText, momentSentence, fileLine, FILE_PREVIEW, momentDate, showAllLabel, type FileHolding, type Moment, type MomentKind, type StockFile, type ThenNow } from '../../lib/stockFile.ts';
+import { useTalks } from '../share/useTalks.ts';
 import { Icon, type IconName } from '../../ui/Icon.tsx';
 
 const ICON: Record<MomentKind, IconName> = {
-  researched: 'sparkle', dive: 'search', tip: 'question', call: 'check', asked: 'layers', story: 'book', kept: 'anchor', sold: 'exit', lookback: 'calendar', waiting: 'search',
+  researched: 'sparkle', dive: 'search', tip: 'question', call: 'check', asked: 'layers', story: 'book', kept: 'anchor', sold: 'exit', lookback: 'calendar', talk: 'share', waiting: 'search',
 };
 const CALL_ICON = { added: 'plus', watchlist: 'bell', passed: 'x' } as const satisfies Record<NonNullable<Moment['call']>, IconName>;
 const callIcon = (m: Moment): IconName => (m.call ? CALL_ICON[m.call] : ICON[m.kind]);
@@ -23,13 +24,14 @@ export function useStockFile(report: Report | null | undefined): StockFile | und
   const { data: holdings } = useResource('portfolio', api.portfolio);
   const { data: rawLook } = useResource('lookback', api.lookBack);
   const { data: tips } = useResource('tips', api.tips);
+  const talks = useTalks();
   return useMemo(() => {
     if (!report) return undefined;
     const h = holdings?.find((x) => x.reportId === report.id);
     const holding: FileHolding | null = h ?? (report.status === 'added' && report.decidedAt ? { addedAt: report.decidedAt } : null);
     const review = cleanLookBack(rawLook ?? null).reviews[report.id] ?? null;
-    return buildStockFile({ report, holding, review, tips: tips ?? [] });
-  }, [holdings, rawLook, tips, report]);
+    return buildStockFile({ report, holding, review, tips: tips ?? [], talks: talks?.[report.id]?.talks });
+  }, [holdings, rawLook, tips, talks, report]);
 }
 
 /** Fit score when you made your call next to the score now — the research, not the price. */

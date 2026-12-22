@@ -35,6 +35,8 @@ import type { Api, PortfolioItem } from './types.ts';
  *                                    at each stock (verdict, optional lesson, which call it was about)
  *   users/{uid}/find/lookFor         { traits: TraitId[], savedAt } — "What you look for" on Find; reports and Today's
  *                                    pick say how each company matches (newest savedAt wins across devices)
+ *   users/{uid}/talks/{reportId}     { ticker, askedAt?, talks: { [talkId]: Talk } } — "Talk it over": you sent it to someone
+ *                                    (askedAt, until you note an answer) and what they said
  */
 
 type UserStatus = Exclude<ReportStatus, 'new'>;
@@ -305,6 +307,28 @@ export const firestoreApi: Api = {
   async saveLookFor(v) {
     const { db, uid } = await ctx();
     await setDoc(doc(db, `users/${uid}/find/lookFor`), { traits: [...v.traits], savedAt: v.savedAt, updatedAt: serverTimestamp() });
+  },
+
+  async talks() {
+    const { db, uid } = await ctx();
+    const snap = await getDocs(collection(db, `users/${uid}/talks`));
+    return Object.fromEntries(snap.docs.map((d) => [d.id, d.data()]));
+  },
+
+  async setTalkAsked(reportId, ticker, at) {
+    const { db, uid } = await ctx();
+    await setDoc(doc(db, `users/${uid}/talks/${reportId}`), { ticker, askedAt: at ?? deleteField() }, { merge: true });
+  },
+
+  async saveTalk(reportId, ticker, talk) {
+    const { db, uid } = await ctx();
+    // merge: each answer is its own field, so one noted on another device is never overwritten.
+    await setDoc(doc(db, `users/${uid}/talks/${reportId}`), { ticker, askedAt: deleteField(), talks: { [talk.id]: { ...talk } } }, { merge: true });
+  },
+
+  async removeTalk(reportId, talkId) {
+    const { db, uid } = await ctx();
+    await setDoc(doc(db, `users/${uid}/talks/${reportId}`), { talks: { [talkId]: deleteField() } }, { merge: true });
   },
 
   async tips() {

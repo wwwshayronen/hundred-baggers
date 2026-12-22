@@ -3,6 +3,7 @@ import type { Report } from '@hb/shared';
 import { CALL_EFFECT, CALL_REASONS, MAX_NOTE, cleanNote, hasReason, toggleReason, type SoftCall } from '../../lib/decisionNote.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
+import { OpinionReminder } from '../share/SecondOpinions.tsx';
 import { FutureNotes } from '../lookback/FutureNotes.tsx';
 
 /**
@@ -28,6 +29,8 @@ export function CallSheet({ report, call, onClose, onConfirm }: {
     <Sheet open onClose={onClose} title={watch ? `Watch ${report.ticker}` : `Pass on ${report.ticker}`}>
       <div className="stack" style={{ gap: 16 }}>
         <p className="muted" style={{ fontSize: 14, margin: 0 }}>{CALL_EFFECT[call]}</p>
+
+        <OpinionReminder reportId={report.id} />
 
         <FutureNotes moment={watch ? 'wait' : 'pass'} about={report.id} ticker={report.ticker} />
 

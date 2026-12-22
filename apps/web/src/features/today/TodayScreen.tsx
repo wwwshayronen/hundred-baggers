@@ -12,6 +12,7 @@ import { FitButton } from '../report/FitSheet.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { CopyOverviewButton } from '../report/ReportScreen.tsx';
+import { SecondOpinions, TalkFirst } from '../share/SecondOpinions.tsx';
 import { Listen } from '../listen/Listen.tsx';
 import { NotifyPrompt } from './NotifyPrompt.tsx';
 import { DeepDiveCard } from './DeepDiveCard.tsx';
@@ -183,7 +184,9 @@ export function TodayScreen() {
           <section className="card rise">
             <h2 className="title-m" style={{ marginBottom: 4 }}>Your call</h2>
             <p className="muted" style={{ fontSize: 13, marginBottom: 12 }}>{data!.portfolioCount} of 10 slots filled</p>
+            <SecondOpinions report={report} />
             <DecisionBar report={report} />
+            <TalkFirst report={report} />
           </section>
         </>
       )}

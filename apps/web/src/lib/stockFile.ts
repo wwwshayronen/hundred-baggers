@@ -4,6 +4,7 @@ import { pendingQuestion, questionText } from './digQuestion.ts';
 import { agoText, verdictLabel, type LookReview } from './lookBack.ts';
 import { reasonWords, soldReasonText } from './sellCheck.ts';
 import { verdict as storyVerdict } from './storyCheck.ts';
+import { talkSentence, whoText, leanOf, type Talk } from './talks.ts';
 import { answeredOn, VERDICT_SHORT } from './yourTips.ts';
 
 /**
@@ -13,7 +14,7 @@ import { answeredOn, VERDICT_SHORT } from './yourTips.ts';
  * above all *what you thought then* next to *what the research says now*. Pure: no window, no storage.
  */
 
-export type MomentKind = 'researched' | 'dive' | 'tip' | 'call' | 'asked' | 'story' | 'kept' | 'sold' | 'lookback' | 'waiting';
+export type MomentKind = 'researched' | 'dive' | 'tip' | 'call' | 'asked' | 'story' | 'kept' | 'sold' | 'lookback' | 'talk' | 'waiting';
 export type MomentTone = 'good' | 'ok' | 'bad' | 'neutral';
 
 export interface Moment {
@@ -55,6 +56,8 @@ export interface FileInput {
   review?: Pick<LookReview, 'at' | 'verdict' | 'kind' | 'lesson'> | null;
   /** Your tips (the one about this stock is picked out). */
   tips?: readonly TipRequest[];
+  /** What people you trust said about it. */
+  talks?: readonly Talk[];
 }
 
 /** Your current call on the stock — what "then vs now" compares against. */
@@ -198,6 +201,12 @@ export function yourMoments(input: YourInput, now = new Date()): Moment[] {
       detail: `The reason then: ${reasonWords(k.reason)}`, tone: 'ok', mine: true });
   }
 
+  // What someone you trust said.
+  for (const t of input.talks ?? []) {
+    moments.push({ kind: 'talk', at: t.at, title: `You talked it over with ${whoText(t.who)}`, detail: talkSentence(t), tone: leanOf(t.lean).tone, mine: true,
+      ...(t.words ? { quote: { label: 'What they said', text: t.words } } : {}) });
+  }
+
   // Your look-back.
   if (review && isIso(review.at)) {
     const lesson = review.lesson?.trim();
@@ -258,7 +267,7 @@ export function buildStockFile(input: FileInput, now = new Date()): StockFile {
   moments.push(...yourMoments(input, now));
 
   // Newest first; on the same moment, yours after Claude's research (you read, then decided).
-  const order: Record<MomentKind, number> = { researched: 0, dive: 1, tip: 2, call: 3, asked: 3, story: 4, kept: 5, sold: 6, lookback: 7, waiting: 8 };
+  const order: Record<MomentKind, number> = { researched: 0, dive: 1, tip: 2, talk: 2, call: 3, asked: 3, story: 4, kept: 5, sold: 6, lookback: 7, waiting: 8 };
   moments.sort((a, b) => time(b.at) - time(a.at) || order[b.kind] - order[a.kind]);
 
   const call = currentCall(input);

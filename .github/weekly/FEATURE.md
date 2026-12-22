@@ -1,6 +1,6 @@
 # Week of 2026-12-04 — feature plan
 
-## Feature 15 (in progress): "Talk it over" — send both sides to someone you trust before you decide
+## Feature 15 (done): "Talk it over" — send both sides to someone you trust before you decide
 
 ### Problem & job to be done
 *"Before I put real money into a tiny company I'd like to run it past my partner / my dad / a friend who invests — but
@@ -44,11 +44,13 @@ fewer "sold within a month" for stocks that were talked over (long-term).
 ### Milestones
 - [x] M1 — shared `lib/talkItOver.ts` (balanced points, take text, questions) + 10 tests; sheet on every report with your
   line, question, exact preview, Share / Copy; smoke (balance, date, not-advice, line first, copy = preview, share, focus, 320px).
-- [ ] M2 — a picture to send: the take as an image card (canvas, like chart sharing) for chat apps; *Talk it over* from
-  Today's pick and the holding sheet; reduced-length version for small screens.
-- [ ] M3 — *What they said*: after sharing, a gentle prompt to note their answer (who + what), saved at
-  `users/{uid}/talks/{reportId}` (inside `users/{uid}/**`, no rules change), shown in *Your file* and on the Decide sheet.
-- [ ] M4 — polish: copy review, screen-reader pass, motion, empty/edge states (no bull/bear, very long lines), docs.
+- [x] M2 — *Talk it over with someone first* under Today's choices while undecided. The image card was dropped: the text
+  already works in every chat app, can be read by a screen reader and quoted back. The holding sheet links to the report
+  (via Your file) instead of opening a sheet inside a sheet.
+- [x] M3 — *What they said*: who, how they felt, their words. Saved at `users/{uid}/talks/{reportId}` (no rules change).
+  Shown in Your call, on the Add / Watchlist / Pass sheets (a doubt comes first when buying) and in Your file; Today asks
+  once from the next day, for two weeks; *No answer* ends it; edit and delete.
+- [x] M4 — polish: 320px, long words, focus when the sheet turns into the note, radio keys, required-field message.
 
 ### Non-goals
 No public links to reports or a sign-in-free web view (needs a decision from Shay about making research public); no

@@ -1680,3 +1680,31 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .talk-sides ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 .talk-small { font-size: 12px; }
 .talk-ask { font-weight: 600; }
+.talk-preview { overflow-wrap: anywhere; }
+
+/* What they said — second opinions next to your call */
+.talk-tap { min-height: 44px; }
+.talk-leans { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; }
+.talk-lean {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 60px; padding: 8px 6px; font-size: 13px; font-weight: 600;
+  color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-s); cursor: pointer;
+}
+.talk-lean.good .dot, .talk-op-head .dot.good { color: var(--good); }
+.talk-lean.ok .dot, .talk-op-head .dot.ok { color: var(--ok); }
+.talk-lean.bad .dot, .talk-op-head .dot.bad { color: var(--bad); }
+.talk-lean[aria-checked='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.talk-wait { display: grid; gap: 10px; padding: 12px 14px; margin-bottom: 12px; border-radius: var(--radius-s); background: var(--surface-2); font-size: 14px; }
+.talk-wait p { margin: 0; }
+.talk-ops { margin-bottom: 14px; }
+.talk-ops ul { list-style: none; margin: 0; padding: 0; }
+.talk-ops li { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 8px 0; }
+.talk-ops li + li { border-top: 1px solid var(--line); }
+.talk-ops li > .btn { border-color: transparent; background: none; color: var(--muted); margin-right: -8px; }
+.talk-ops li > div { display: grid; gap: 4px; min-width: 0; padding-top: 10px; }
+.talk-ops q, .talk-reminder q { quotes: '“' '”'; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.talk-ops q { color: var(--muted); }
+.talk-op-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; }
+.talk-op-head .faint { font-size: 12px; }
+.talk-reminder { display: grid; gap: 6px; }
+.talk-reminder p { margin: 0; font-size: 13px; }
+.talk-offer { margin-top: 10px; }

@@ -13,6 +13,7 @@ import { lookBackLine, lookedBackText, reviewFor, type LookReview } from '../../
 import { useLookBack } from '../lookback/useLookBack.ts';
 import { fileCount } from '../../lib/stockFile.ts';
 import { FitGuideSheet } from '../report/FitGuide.tsx';
+import { useTalks } from '../share/useTalks.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 
@@ -44,17 +45,18 @@ export function HistoryScreen() {
   const list = useMemo(() => visibleReports(data, filter, q, sort), [data, filter, q, sort]);
   const help = FILTER_HELP[filter];
   const { data: tips } = useResource('tips', api.tips);
+  const talks = useTalks();
   const { data: holdings } = useResource('portfolio', api.portfolio);
   // "7 moments in your file" on rows you've done something with (the same count the report's file shows).
   const files = useMemo(() => {
     const m = new Map<string, number>();
     for (const r of data) {
       const holding = holdings?.find((h) => h.reportId === r.id) ?? null;
-      const n = fileCount({ report: r, holding, review: lookState?.log.reviews[r.id] ?? null, tips: tips ?? [], days: r.days });
+      const n = fileCount({ report: r, holding, review: lookState?.log.reviews[r.id] ?? null, tips: tips ?? [], talks: talks?.[r.id]?.talks, days: r.days });
       if (n) m.set(r.id, n);
     }
     return m;
-  }, [data, holdings, lookState, tips]);
+  }, [data, holdings, lookState, tips, talks]);
   const askedTip = q.trim() && list.length === 0 && !loading ? findTip(q, tips ?? []) : undefined;
 
   return (

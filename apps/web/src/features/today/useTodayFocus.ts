@@ -2,11 +2,13 @@ import type { Report } from '@hb/shared';
 import { useMemo } from 'react';
 import { api, useDemo, useResource } from '../../api/index.ts';
 import { LESSONS, SNOOZE_DAYS, snoozeNudge, summarize, useCourseProgress, useNudgeSnoozed } from '../../lib/course.ts';
-import { CARD_REST_DAYS, offerLookBack, ROUND_SIZE } from '../../lib/lookBack.ts';
+import { agoText, CARD_REST_DAYS, offerLookBack, ROUND_SIZE } from '../../lib/lookBack.ts';
 import { RECHECK_DAYS, planNudge } from '../../lib/moneyPlan.ts';
 import { offerTodayPractice, questionsOn, skipTodayPractice, usePractice, useSkippedPractice } from '../../lib/practice.ts';
 import { todayFocus, type FocusItem, type TodayFocus } from '../../lib/todayFocus.ts';
 import { VERDICT_SHORT, tipName, todayTipAnswer } from '../../lib/yourTips.ts';
+import { talksWaiting } from '../../lib/talks.ts';
+import { useTalks } from '../share/useTalks.ts';
 import { snoozeLookBack, useLookBack, useLookBackSnooze } from '../lookback/useLookBack.ts';
 import { dismissPlanNudge, keepPlanAsIs, useMoneyPlan, usePlanNudgeDismissed } from '../plan/planStore.ts';
 
@@ -18,6 +20,7 @@ import { dismissPlanNudge, keepPlanAsIs, useMoneyPlan, usePlanNudgeDismissed } f
 export function useTodayFocus(report: Report | undefined, owned: number, listedAbove?: ReadonlySet<string>): TodayFocus {
   const demo = useDemo();
   const { data: tips } = useResource('tips', api.tips);
+  const talks = useTalks();
   const look = useLookBack();
   const lookSnoozedAt = useLookBackSnooze();
   const plan = useMoneyPlan();
@@ -37,6 +40,14 @@ export function useTodayFocus(report: Report | undefined, owned: number, listedA
         kind: 'tip-answer', icon: 'search', to: { name: 'tips', key: tip.tip.key }, sinceKey: `t-${tip.tip.key}`,
         title: `Claude answered your tip on ${tipName(tip.tip)}`,
         sub: `Your tip · ${VERDICT_SHORT[tip.tip.answer!.verdict]}${tip.more ? ` · ${tip.more} more` : ''}`,
+      });
+    }
+
+    const asked = talks ? talksWaiting(talks, new Date(), report?.id)[0] : undefined;
+    if (asked) {
+      ready.push({
+        kind: 'talk', icon: 'share', to: { name: 'report', id: asked.id, tab: 'story', focus: ['call'] },
+        title: `What did they say about ${asked.ticker}?`, sub: `You sent it ${agoText(asked.askedAt)} · note their answer`,
       });
     }
 
@@ -79,5 +90,5 @@ export function useTodayFocus(report: Report | undefined, owned: number, listedA
     }
 
     return todayFocus(ready, listedAbove);
-  }, [listedAbove, demo, tips, look, lookSnoozedAt, plan, planDismissed, owned, course.done, course.next, course.total, lessonSnoozed, report, questions, practice, practiceSkipped]);
+  }, [listedAbove, demo, tips, talks, look, lookSnoozedAt, plan, planDismissed, owned, course.done, course.next, course.total, lessonSnoozed, report, questions, practice, practiceSkipped]);
 }

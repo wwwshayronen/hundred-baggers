@@ -4,6 +4,7 @@ import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
 import type { WordsProgress } from '../lib/wordsLog.ts';
+import type { Talk } from '../lib/talks.ts';
 import type { LookFor } from '../lib/lookFor.ts';
 import { cleanLookBack, mergeLookBack, type LookBackLog } from '../lib/lookBack.ts';
 import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
@@ -24,6 +25,7 @@ const state = {
   lookBack: { reviews: {} } as LookBackLog,
   morning: DEFAULT_MORNING_CHOICE as MorningChoice,
   lookFor: null as LookFor | null,
+  talks: {} as Record<string, { ticker: string; askedAt?: string; talks: Record<string, Talk> }>,
 };
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
@@ -160,6 +162,19 @@ export const demoApi: Api = {
   saveWordsProgress: async (p) => { state.words = p; await wait(null); },
   lookFor: () => wait(state.lookFor),
   saveLookFor: async (v) => { state.lookFor = v; await wait(null); },
+  talks: () => wait(structuredClone(state.talks)),
+  async setTalkAsked(id, ticker, at) {
+    state.talks[id] = { talks: {}, ...state.talks[id], ticker, askedAt: at ?? undefined };
+    await wait(null, 60);
+  },
+  async saveTalk(id, ticker, talk) {
+    state.talks[id] = { ticker, talks: { ...state.talks[id]?.talks, [talk.id]: talk } };
+    await wait(null, 120);
+  },
+  async removeTalk(id, talkId) {
+    delete state.talks[id]?.talks[talkId];
+    await wait(null, 60);
+  },
   tips: () => wait(state.tips.map((t) => ({ ...t }))),
   async askTip({ query, source, hooks }) {
     const key = tipKey(query);

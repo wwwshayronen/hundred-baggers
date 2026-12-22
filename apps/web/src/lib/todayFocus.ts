@@ -11,10 +11,10 @@ import type { IconName } from '../ui/Icon.tsx';
  * When you finish or snooze the lead, the next one moves up on its own. Never advice: each row says what's there.
  */
 
-export type FocusKind = 'tip-answer' | 'look-back' | 'plan-recheck' | 'plan-make' | 'lesson' | 'practice';
+export type FocusKind = 'tip-answer' | 'talk' | 'look-back' | 'plan-recheck' | 'plan-make' | 'lesson' | 'practice';
 
 /** The order things lead in. An answer you asked for is waiting on you; learning can always wait a day. */
-export const FOCUS_ORDER: readonly FocusKind[] = ['tip-answer', 'look-back', 'plan-recheck', 'plan-make', 'lesson', 'practice'];
+export const FOCUS_ORDER: readonly FocusKind[] = ['tip-answer', 'talk', 'look-back', 'plan-recheck', 'plan-make', 'lesson', 'practice'];
 
 /** At most this many rows under the lead — more than that and the list is a pile again (Miller / Hick). */
 export const FOCUS_MAX_ROWS = 3;
@@ -75,6 +75,7 @@ export function alsoLabel(f: Pick<TodayFocus, 'rest' | 'hidden'>): string {
 /** Why the lead is first, in a few plain words — the order is never a black box. */
 export const LEAD_WHY: Record<FocusKind, string> = {
   'tip-answer': 'Claude answered a tip you asked about',
+  talk: 'an answer you asked someone for',
   'look-back': 'your own calls come before anything new',
   'plan-recheck': 'a check-in you asked for',
   'plan-make': 'your money limits come first',

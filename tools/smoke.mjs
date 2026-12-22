@@ -3293,6 +3293,113 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await ctx.close();
 }
 
+// Talk it over M2–M4: note what they said → it's there when you decide, in your file, and Today asks once
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['clipboard-read', 'clipboard-write'] });
+  const tp = await ctx.newPage();
+  tp.on('pageerror', (e) => errors.push(`talk note: ${e.message}`));
+  await tp.clock.install({ time: new Date() });
+  await tp.addInitScript(() => { localStorage.setItem('hb.demo', 'true'); localStorage.setItem('hb.introSeen', 'true'); localStorage.setItem('hb.installDismissedAt', String(Date.now())); });
+  const go = async (hash) => { await tp.evaluate((h) => { location.hash = h; }, hash); await settle(1600); };
+  // In steps: a save, then the reload it sets off, each start their own (faked) timers
+  const settle = async (ms = 900) => { for (let i = 0; i < 4; i++) { await tp.clock.runFor(ms / 4); await tp.waitForTimeout(60); } };
+  const need = async (loc, why) => { const n = await loc.count(); if (!n) errors.push(`talk note: ${why}`); return n > 0; };
+  await tp.goto(`${url}/#/today`);
+  await settle(1500);
+  const intro = tp.getByRole('button', { name: /^Skip/ });
+  if (await intro.count()) { await intro.first().click(); await settle(); }
+
+  // From Today: send first
+  const first = tp.getByRole('button', { name: 'Talk it over with someone first' });
+  if (await need(first, 'no way to talk it over from Today')) {
+    if (((await first.boundingBox())?.height ?? 0) < 44) errors.push('talk note: Today button under 44px');
+    await first.click();
+    await settle();
+    await tp.getByRole('dialog').getByRole('button', { name: /Copy text/ }).click();
+    await settle();
+    await tp.keyboard.press('Escape');
+    await settle();
+  }
+  const wait = tp.locator('.talk-wait');
+  if (!(await need(wait, 'sending does not leave a place for the answer'))) throw new Error(errors.join('\n'));
+  await wait.scrollIntoViewIfNeeded();
+  await tp.screenshot({ path: `${out}/talk-waiting.png` });
+
+  // Another stock, sent from its report. Two days later Today asks about it (not about today's pick: its card already does)
+  await go('#/report/d4');
+  await tp.getByRole('button', { name: 'Talk it over' }).click();
+  await settle();
+  await tp.getByRole('dialog').getByRole('button', { name: /Copy text/ }).click();
+  await settle();
+  await tp.keyboard.press('Escape');
+  await tp.clock.fastForward(2 * 864e5);
+  await go('#/history');
+  await go('#/today');
+  const todayText = await tp.locator('main').innerText();
+  if (/What did they say about NWND\?/.test(todayText)) errors.push('talk note: Today asks about its own pick twice');
+  if (!/What did they say about TIDE\?/.test(todayText)) errors.push('talk note: Today does not mention the answer you are waiting for');
+  // An answered tip leads first; once read, this moves up
+  const tipLead = tp.getByRole('link', { name: /Read the answer/ });
+  if (await tipLead.count()) { await tipLead.first().click(); await settle(1500); await go('#/today'); }
+  const card = tp.getByRole('heading', { name: 'What did they say about TIDE?' });
+  if (await need(card, 'Today does not ask two days later')) {
+    await card.scrollIntoViewIfNeeded();
+    await tp.screenshot({ path: `${out}/talk-today.png` });
+  }
+
+  // Note the answer from the report: how they felt is the only must
+  await go('#/report/demo-nwnd');
+  await tp.getByRole('button', { name: 'Note their answer' }).click();
+  await settle();
+  const note = tp.getByRole('dialog', { name: 'What they said about NWND' });
+  await note.getByRole('button', { name: 'Save what they said' }).click();
+  if (!(await note.getByRole('alert').count())) errors.push('talk note: saving without a feeling says nothing');
+  await note.getByRole('button', { name: 'Parent', exact: true }).click();
+  await note.getByRole('radio', { name: 'Had doubts' }).click();
+  await note.getByLabel(/What did they say/).fill('What happens if one of the big shipyards stops ordering?');
+  await tp.screenshot({ path: `${out}/talk-note.png` });
+  await tp.setViewportSize({ width: 320, height: 700 });
+  if (await tp.evaluate(() => [...document.querySelectorAll('.sheet *')].some((el) => el.getBoundingClientRect().right > innerWidth + 1))) errors.push('talk note: sheet spills at 320px');
+  await tp.setViewportSize({ width: 390, height: 844 });
+  await note.getByRole('button', { name: 'Save what they said' }).click();
+  await settle(1500);
+  const ops = tp.getByRole('region', { name: 'Second opinions' });
+  if (!/Your parent had doubts/.test(await ops.innerText().catch(() => ''))) errors.push('talk note: the answer is not next to your call');
+  if (await wait.count()) errors.push('talk note: still waiting after the answer');
+  await settle(3000);
+  await ops.evaluate((el) => el.closest('section.card').scrollIntoView({ block: 'center' }));
+  await tp.screenshot({ path: `${out}/talk-opinions.png` });
+  if (!/You talked it over with your parent/.test(await tp.locator('.file').innerText().catch(() => ''))) errors.push('talk note: not in your file');
+
+  // On the Add sheet, where it matters
+  await tp.getByRole('button', { name: 'Add to my 10' }).click();
+  await settle();
+  const rem = tp.locator('.talk-reminder');
+  if (await need(rem, 'the Add sheet does not show the doubt')) {
+    if (!/Can you answer that/.test(await rem.innerText())) errors.push('talk note: a doubt has no nudge when buying');
+    await rem.scrollIntoViewIfNeeded();
+    await tp.screenshot({ path: `${out}/talk-decide.png` });
+  }
+  await tp.keyboard.press('Escape');
+
+  // Edit, then delete
+  await ops.getByRole('button', { name: /^Edit/ }).click();
+  await settle();
+  if ((await note.getByRole('radio', { name: 'Had doubts' }).getAttribute('aria-checked')) !== 'true') errors.push('talk note: editing does not start from what you saved');
+  await note.getByRole('button', { name: 'Delete this note' }).click();
+  await settle(1500);
+  if (await ops.count()) errors.push('talk note: deleting leaves it on the report');
+
+  // Asked in person: no sending needed
+  await tp.getByRole('button', { name: 'Talk it over' }).click();
+  await settle();
+  await tp.getByRole('button', { name: 'Already asked? Note what they said' }).click();
+  await settle();
+  if (!(await tp.evaluate(() => document.activeElement?.closest('.sheet')))) errors.push('talk note: focus is lost when the sheet turns into the note');
+  await need(note, 'no way to note an answer without sending');
+  await ctx.close();
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);
