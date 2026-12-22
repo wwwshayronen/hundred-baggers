@@ -1660,3 +1660,23 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
   .listen-eq i { animation: none; transform: scaleY(0.7); }
   .listen-bar > span > span, .listen-start, .listen-show { transition: none; }
 }
+
+/* Talk it over — a balanced take to send to someone you trust */
+.talk-questions { display: flex; flex-wrap: wrap; gap: 8px; }
+.talk-questions .chip.select { min-height: 44px; font-size: 14px; }
+.talk-preview {
+  margin: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px;
+  background: var(--surface-2); border-radius: var(--radius); font-size: 14px; line-height: 1.45;
+}
+.talk-preview p { margin: 0; }
+.talk-note { font-style: italic; color: var(--text); }
+.talk-one { margin-top: 2px !important; }
+.talk-fit { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.talk-fit b { color: var(--text); font-size: 15px; }
+.talk-sides { display: grid; gap: 10px; }
+.talk-h { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.talk-h.good { color: var(--good); }
+.talk-h.bad { color: var(--bad); }
+.talk-sides ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.talk-small { font-size: 12px; }
+.talk-ask { font-weight: 600; }

@@ -1,5 +1,63 @@
 # Week of 2026-12-04 — feature plan
 
+## Feature 15 (in progress): "Talk it over" — send both sides to someone you trust before you decide
+
+### Problem & job to be done
+*"Before I put real money into a tiny company I'd like to run it past my partner / my dad / a friend who invests — but
+the report is six tabs long and if I just say 'look at this, it could 100×' I'm selling it, not asking."*
+The app's whole method leans on slowing down (pre-buy check, sell check, look back), yet the most natural check a beginner
+has — a second opinion from someone they trust — has no support. The only export is *Copy overview*, a long Markdown
+brief written for another AI agent.
+
+### Evidence from the current app
+- Report header had one action: *Copy overview* (for AI agents, ~150 lines of Markdown — not something you text a person).
+- Every report carries both sides (`bull`, `bear`, `killSwitches`, `mustGoRight`) and a dated fit score, so a balanced,
+  dated take can be built without new research fields or pipeline changes.
+- Beginners overweight the exciting part (the story, the 100× idea); a share that leads with hype makes that worse.
+
+### Candidates considered (RICE: reach × impact × confidence ÷ effort in runs)
+| Candidate | R | I | C | E | Score |
+|---|---|---|---|---|---|
+| **Talk it over — a balanced take to send to someone you trust, and what they said kept in your file** | 6 | 1.5 | 0.7 | 3 | **2.1** |
+| Reading comfort (text size, contrast) — 200% zoom already works | 10 | 0.5 | 0.6 | 2 | 1.5 |
+| "What to watch next" — results dates per stock (needs new research fields + pipeline) | 6 | 1.5 | 0.5 | 4 | 1.1 |
+| Price since the pick (needs a live price source on the server) | 8 | 1 | 0.4 | 4 | 0.8 |
+
+### The experience
+1. Report header: **Talk it over** (44px, share icon) next to a now icon-only *Copy overview for another AI agent*.
+2. Sheet *Talk it over*: one line of why (*Before you put money in, ask someone you trust…*); **Your line** (optional,
+   prefilled with your own watch/pass reason; a sell reason is never shared); **Ask them** — one of *What would worry you?*
+   (default) / *Does it add up?* / *Know the business?* (tap again to drop it).
+3. **What they'll get** — the exact preview: your line quoted, name + one-liner, 100× fit with band (*not a rating of the
+   company* in the text), **Why it could win** and **Why it could go wrong** with the same number of points (≤3; no risks
+   listed → sell signals stand in; no downside at all → no upside either), *Claude would rethink it if…*, your question,
+   *Researched by Claude on … · latest deep dive …* and the not-advice line.
+4. **Share** (native share sheet where the phone has one) or **Copy text** (fallback, and always offered); closing the share
+   sheet isn't an error; a failed share copies instead. *Only what's shown above is shared.*
+5. Later (M3): **What they said** — log the other person's answer into *Your file on NWND*, so the second opinion sits
+   with your call.
+
+### Success signal
+Share of decisions (add / watch / pass) made after a *Talk it over* on that stock; how often *What they said* is filled in;
+fewer "sold within a month" for stocks that were talked over (long-term).
+
+### Milestones
+- [x] M1 — shared `lib/talkItOver.ts` (balanced points, take text, questions) + 10 tests; sheet on every report with your
+  line, question, exact preview, Share / Copy; smoke (balance, date, not-advice, line first, copy = preview, share, focus, 320px).
+- [ ] M2 — a picture to send: the take as an image card (canvas, like chart sharing) for chat apps; *Talk it over* from
+  Today's pick and the holding sheet; reduced-length version for small screens.
+- [ ] M3 — *What they said*: after sharing, a gentle prompt to note their answer (who + what), saved at
+  `users/{uid}/talks/{reportId}` (inside `users/{uid}/**`, no rules change), shown in *Your file* and on the Decide sheet.
+- [ ] M4 — polish: copy review, screen-reader pass, motion, empty/edge states (no bull/bear, very long lines), docs.
+
+### Non-goals
+No public links to reports or a sign-in-free web view (needs a decision from Shay about making research public); no
+contacts or messaging inside the app; nothing that reads as a recommendation.
+
+### References
+Mobbin refused (paid plan). Pattern references from memory: Robinhood / Public "share stock" sheets (preview card, native
+share), Apple Notes share sheet (preview = exactly what's sent), Morningstar's bull/bear side-by-side.
+
 ## Feature 14 (done): "Listen to the research" — hear a pick read aloud, in plain words
 
 ### Problem & job to be done
@@ -987,3 +1045,4 @@ after each lesson). Adapted to the app's dark, calm style — no confetti, no ga
 - 2026-12-20 — Feature 13 M2: on every report, under the checklist — **What you look for** (*Has all 3 things you look for* / *Has 1 of the 3…* with ✓ / ? / ✕ per trait, from your last picks on Find; with none, *Pick what matters to you — TIDE has 4 of the 10 traits…*) and **Companies like this** (the researched companies sharing most of its traits: *QUIL · Shares 5 · Growing strongly, Makes real money and 3 more · 5.6 fit*; listing alone never makes two companies alike; one sentence per row for screen readers) with *Find more like this* (its 3 rarest traits) and a never-advice note. Finishing the course (and the finished course card) now offers *Use what you learned* → Find with the course's three traits. Shared helpers + 5 tests; smoke covers both match states, order, row label, 44px rows, links, 320px. TraitMarks shared between Find and the report. Mobbin still needs a paid plan. No rules change. Next: M3 — *What you look for* saved to the account; Today's pick says how it matches.
 - 2026-12-20 — Feature 13 M3: *What you look for* is now a deliberate choice, saved to the account. Find's results carry a save bar (*Look for these on every report?* → Save → *Saved as what you look for · Every report and Today’s pick show how it matches, on all your devices* · *Stop using*); a different set asks *Make these what you look for? Instead of Earns a lot on its money, …* — so trying a starting point or *Find more like this* no longer silently changes the yardstick (M2 used your last search). Find's start shows **Yours** (one tap back to its results, with its count). Today's pick card gains **What you look for — Has all 3 things you look for** with ✓ / ? / ✕ marks (and a sentence for screen readers); nothing shows until you've chosen. Synced like words/practice: device copy for instant reads, `users/{uid}/find/lookFor` in the account, newest `savedAt` wins (a clear counts), another account on the device starts from its own. Shared `lookFor.ts` / `lookForSync.ts` + 7 tests; smoke covers no-save-without-asking, save/replace/stop, Yours, Today's match, reload, 320px. No rules change. Mobbin still needs a paid plan. Next: M4 — polish (copy, a11y, motion, 200% zoom, final shots).
 - 2026-12-21 — Feature 13 M4 (feature complete): a starting point with no match says *None yet* (not a bare 0) and every count reads as a sentence (*3 companies have all of these*); only the results headline is announced when you tap a trait (the whole list was a live region and re-read on every tap); *What these mean* opens with **Reading the marks** (✓ / ? / ✕ with what each means); *Easy to buy* now says it's about how simple buying is, not how good the company is; the saved bar's *Stop using* sits under its text so the title stays on one line; *Clear* lines up with the headline; result rows fade in (180ms ease-out) and chips ease their colour, both off with reduced motion; rows wrap cleanly at 200% zoom. Shared `presetCount` / `MARK_LEGEND` + 2 tests (incl. a never-advice copy check); smoke: None yet, status = headline, no list-wide live region, reduced motion, 195px no sideways scroll, legend, Escape in the sheet stays on Find, Stop using ≥ 44px. Mobbin not used (paid plan refused in earlier runs). No rules change. Next: pick the next feature.
+- 2026-12-22 — Feature 15 "Talk it over" M1: shared `lib/talkItOver.ts` + 10 tests (never more reasons to win than risks, ≤3 each; risks fall back to sell signals then must-go-rights; no downside → no upside; markdown stripped; your line quoted first, capped at 280; dated, not-advice footer); report header gets **Talk it over** (Copy overview becomes an icon) → sheet with your line (prefilled from your watch/pass reason, never a sell reason), *Ask them* question chips, the exact preview, Share (native) / Copy text; smoke incl. clipboard = preview, share stub, focus return, 320px. No rules change. Next: M2 image card + entry points on Today and the holding sheet.

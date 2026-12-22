@@ -3235,6 +3235,64 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.evaluate(() => { window.__voices = []; localStorage.removeItem('hb.listen.spots'); window.__sentenceMs = 500; });
 }
 
+// Talk it over (Feature 15 M1): a balanced take to send to someone you trust
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+  await ctx.addInitScript((json) => { if (!sessionStorage.getItem('copied')) { for (const [k, v] of Object.entries(JSON.parse(json))) localStorage.setItem(k, v); sessionStorage.setItem('copied', '1'); } }, stored);
+  const tp = await ctx.newPage();
+  tp.on('pageerror', (e) => errors.push(`talk: ${e.message}`));
+  await tp.goto(`${url}/#/report/demo-nwnd`);
+  const open = tp.getByRole('button', { name: 'Talk it over' });
+  await open.waitFor({ timeout: 5000 }).catch(() => errors.push('talk M1: no Talk it over button on the report'));
+  if (((await open.boundingBox())?.height ?? 0) < 44) errors.push('talk M1: Talk it over button under 44px');
+  await tp.screenshot({ path: `${out}/talk-report-header.png`, clip: { x: 0, y: 0, width: 390, height: 240 } });
+  await open.click();
+  const sheet = tp.getByRole('dialog', { name: 'Talk it over' });
+  await sheet.waitFor({ timeout: 3000 }).catch(() => errors.push('talk M1: the sheet does not open'));
+  const preview = sheet.locator('.talk-preview');
+  const wins = await preview.locator('.talk-sides > div').first().locator('li').count();
+  const loses = await preview.locator('.talk-sides > div').nth(1).locator('li').count();
+  if (!wins || wins !== loses) errors.push(`talk M1: not balanced (${wins} reasons, ${loses} risks)`);
+  const pv = await preview.innerText();
+  if (!/not advice/.test(pv)) errors.push('talk M1: preview lacks the not-advice line');
+  if (!/Researched by Claude on/.test(pv)) errors.push('talk M1: preview lacks the research date');
+  if (!/What would worry you about this one\?/.test(pv)) errors.push('talk M1: default question missing');
+  await tp.waitForTimeout(300);
+  await tp.screenshot({ path: `${out}/talk-sheet.png` });
+  // Your line shows first, quoted; un-picking the question drops it
+  await sheet.getByLabel(/Your line/).fill('The founder owns a lot and there is no debt');
+  await sheet.getByRole('button', { name: 'What would worry you?' }).click();
+  const pv2 = await preview.innerText();
+  if (!/^What they’ll get\s*“The founder owns a lot and there is no debt”/i.test(pv2)) errors.push(`talk M1: your line is not first: "${pv2.slice(0, 80)}"`);
+  if (/worry you about this one/.test(pv2)) errors.push('talk M1: un-picking the question keeps it');
+  await sheet.getByRole('button', { name: 'Does it add up?' }).click();
+  await preview.scrollIntoViewIfNeeded();
+  await tp.waitForTimeout(150);
+  await preview.screenshot({ path: `${out}/talk-preview.png` });
+  // Copy text: what's on the clipboard matches the preview
+  await sheet.getByRole('button', { name: /Copy text/ }).click();
+  const clip = await tp.evaluate(() => navigator.clipboard.readText()).catch(() => '');
+  if (!clip.startsWith('“The founder owns a lot and there is no debt”')) errors.push(`talk M1: copied text starts "${clip.slice(0, 60)}"`);
+  if (!/Why it could go wrong:/.test(clip) || !/too good to be true/.test(clip) || !/not advice/.test(clip)) errors.push('talk M1: copied text is missing a part');
+  // Share (where the phone offers it): the native sheet gets the same text
+  await tp.evaluate(() => { navigator.share = async (d) => { window.__shared = d; }; });
+  await tp.keyboard.press('Escape');
+  await open.click();
+  await sheet.getByRole('button', { name: /^Share$/ }).click().catch(() => errors.push('talk M1: no Share button when the phone can share'));
+  const shared = await tp.evaluate(() => window.__shared ?? null);
+  if (!shared?.text?.includes('Why it could win:')) errors.push('talk M1: Share does not send the take');
+  if (await sheet.count() && await sheet.isVisible()) errors.push('talk M1: sheet stays open after sharing');
+  if (!(await tp.evaluate(() => document.activeElement?.textContent?.includes('Talk it over')))) errors.push('talk M1: focus does not return to Talk it over');
+  // 320px: nothing spills sideways
+  await tp.setViewportSize({ width: 320, height: 700 });
+  await open.click();
+  await sheet.waitFor();
+  const spill = await tp.evaluate(() => [...document.querySelectorAll('.sheet *')].some((el) => el.getBoundingClientRect().right > innerWidth + 1));
+  if (spill) errors.push('talk M1: sheet spills at 320px');
+  await ctx.close();
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

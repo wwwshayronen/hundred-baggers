@@ -19,6 +19,7 @@ import { StoryTab } from './StoryTab.tsx';
 import { FitButton } from './FitSheet.tsx';
 import { YourFile } from './YourFile.tsx';
 import { Listen } from '../listen/Listen.tsx';
+import { TalkItOverButton } from '../share/TalkItOver.tsx';
 
 type Tab = ReportTab;
 
@@ -57,7 +58,10 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
     <main className="screen">
       <header className="spread">
         <button className="icon-btn" onClick={() => history.length > 1 ? history.back() : navigate({ name: 'today' })} aria-label="Back"><Icon name="back" /></button>
-        <CopyOverviewButton report={report} label />
+        <div className="row" style={{ gap: 8 }}>
+          <TalkItOverButton report={report} />
+          <CopyOverviewButton report={report} />
+        </div>
       </header>
 
       <section className="row" style={{ gap: 16 }}>
