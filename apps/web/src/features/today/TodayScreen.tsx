@@ -5,6 +5,7 @@ import { href } from '../../app/router.ts';
 import { formatValue } from '../../lib/format.ts';
 import { biggestRisk, priceCaption, quickRead, quickReadHeadline } from '../../lib/todayGlance.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { LoadError } from '../../ui/LoadError.tsx';
 import { matchPicks, rowSentence, traitFacts } from '../../lib/findTraits.ts';
 import { useLookFor } from '../../lib/lookFor.ts';
 import { TraitMarks } from '../find/TraitMarks.tsx';
@@ -105,12 +106,23 @@ function PickMatch({ report }: { report: Report }) {
 }
 
 export function TodayScreen() {
-  const { data, loading } = useResource('today', api.today);
+  const { data, loading, error, reload } = useResource('today', api.today);
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
   // Kept here so For you can leave out what "Since your last visit" already lists.
   const since = useSinceVisit(data?.report?.id);
 
   if (loading) return <main className="screen"><div className="skeleton" style={{ height: 60 }} /><div className="skeleton" style={{ height: 420 }} /></main>;
+
+  // Couldn't load is not "no research yet": say so, and don't offer anything built on missing data.
+  if (!data) return (
+    <main className="screen">
+      <header>
+        <div className="eyebrow">{date}</div>
+        <h1 className="title-xl">Today’s pick</h1>
+      </header>
+      <LoadError what="today’s research" error={error!} onRetry={reload} safe="Your picks and choices are safe" />
+    </main>
+  );
 
   const report = data?.report;
   const dives = data?.deepDives ?? [];

@@ -9,6 +9,7 @@ import type { CourseProgress } from '../lib/course.ts';
 import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import { cleanLookBack, mergeLookBack } from '../lib/lookBack.ts';
 import { traitFacts } from '../lib/findTraits.ts';
+import { knownList, NotFoundError, OFFLINE_SAVE, OfflineError } from '../lib/loadError.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /*
@@ -75,6 +76,9 @@ async function getReport(db: Firestore, id: string): Promise<Report | null> {
   return snap.exists() ? (snap.data() as Report) : null;
 }
 
+/** For lists that stay useful without one report's details (offline, a report you never opened isn't on the phone). */
+const reportIfReachable = (db: Firestore, id: string) => getReport(db, id).catch(() => null);
+
 /**
  * Your call on a stock. A "sold" record survives later soft calls (watchlist ↔ pass) and goes away if you buy it again.
  * A deep-dive question lives only while you're researching it.
@@ -104,13 +108,13 @@ export const firestoreApi: Api = {
     // Brand-new users have no personal feed until the next morning: show the latest shared pick.
     if (dailySnap.empty) {
       const global = await getDocs(query(collection(db, 'daily'), orderBy('date', 'desc'), limit(1)));
-      const picks = (global.docs[0]?.get('picks') as { reportId: string; groups: string[] }[] | undefined) ?? [];
+      const picks = (knownList(global)[0]?.get('picks') as { reportId: string; groups: string[] }[] | undefined) ?? [];
       pickId = (picks.find((p) => p.groups.includes('default')) ?? picks[0])?.reportId;
     }
     const pick = pickId ? await getReport(db, pickId) : null;
     // Every stock you're still researching (newest chapters arrive via your daily feed).
     const researching = [...mine].filter(([, m]) => m.status === 'researching').map(([id]) => id);
-    const dives = (await Promise.all(researching.map((id) => getReport(db, id)))).filter((r): r is Report => !!r);
+    const dives = (await Promise.all(researching.map((id) => reportIfReachable(db, id)))).filter((r): r is Report => !!r);
     return {
       report: pick ? withStatus(pick, mine.get(pick.id)) : null,
       deepDives: dives.map((r) => withStatus(r, mine.get(r.id))),
@@ -124,7 +128,7 @@ export const firestoreApi: Api = {
       getDocs(query(collection(db, 'reports'), orderBy('createdAt', 'desc'), limit(100))),
       decisions(db, uid),
     ]);
-    return snap.docs.map((d) => {
+    return knownList(snap).map((d) => {
       const r = d.data() as Report;
       return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id)?.status ?? 'new', decisionNote: mine.get(r.id)?.note, decidedAt: mine.get(r.id)?.at, sold: mine.get(r.id)?.sold, days: r.chapters.length, facts: traitFacts(r) };
     });
@@ -133,14 +137,14 @@ export const firestoreApi: Api = {
   async report(id) {
     const { db, uid } = await ctx();
     const [r, d] = await Promise.all([getReport(db, id), getDoc(doc(db, `users/${uid}/decisions/${id}`))]);
-    if (!r) throw new Error('Report not found');
+    if (!r) throw new NotFoundError('We can’t find that research');
     return withStatus(r, readDecision(d));
   },
 
   async decide(id, d) {
     const { db, uid } = await ctx();
     const report = await getReport(db, id);
-    if (!report) throw new Error('Report not found');
+    if (!report) throw new NotFoundError('We can’t find that research');
 
     if (d.action === 'keep-researching') {
       await setDecision(db, uid, id, 'researching', undefined, undefined, isDigQuestion(d.question) ? d.question : undefined);
@@ -153,7 +157,10 @@ export const firestoreApi: Api = {
       return;
     }
 
-    const holdings = (await getDocs(collection(db, `users/${uid}/holdings`))).docs.map((x) => x.data() as Holding);
+    const held = await getDocs(collection(db, `users/${uid}/holdings`));
+    // Choosing a slot from an old copy could overwrite a stock added on another device.
+    if (held.metadata.fromCache) throw new OfflineError(OFFLINE_SAVE);
+    const holdings = held.docs.map((x) => x.data() as Holding);
     if (holdings.some((h) => h.reportId === id)) throw new Error('Already in your 10');
     const batch = writeBatch(db);
     let slot: number;
@@ -177,8 +184,8 @@ export const firestoreApi: Api = {
 
   async portfolio() {
     const { db, uid } = await ctx();
-    const holdings = (await getDocs(collection(db, `users/${uid}/holdings`))).docs.map((x) => x.data() as Holding);
-    const reports = await Promise.all(holdings.map((h) => getReport(db, h.reportId)));
+    const holdings = knownList(await getDocs(collection(db, `users/${uid}/holdings`))).map((x) => x.data() as Holding);
+    const reports = await Promise.all(holdings.map((h) => reportIfReachable(db, h.reportId)));
     return holdings
       .map((h, i): PortfolioItem => ({ ...h, fitScore: reports[i]?.fitScore ?? null, oneLiner: reports[i]?.oneLiner ?? '', sector: reports[i]?.sector ?? '' }))
       .sort((a, b) => a.slot - b.slot);
@@ -334,7 +341,7 @@ export const firestoreApi: Api = {
   async tips() {
     const { db, uid } = await ctx();
     const snap = await getDocs(query(collection(db, `users/${uid}/tips`), orderBy('askedAt', 'desc'), limit(50)));
-    return snap.docs.map(readTip);
+    return knownList(snap).map(readTip);
   },
 
   async askTip({ query: text, source, hooks }) {

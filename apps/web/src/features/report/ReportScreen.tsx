@@ -4,6 +4,7 @@ import { api, useResource } from '../../api/index.ts';
 import { href, navigate, type ReportTab } from '../../app/router.ts';
 import { buildOverview } from '../../lib/overview.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { LoadError } from '../../ui/LoadError.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { useToast } from '../../ui/Toast.tsx';
@@ -39,8 +40,12 @@ export function CopyOverviewButton({ report, label = false }: { report: Report; 
     : <button className="icon-btn" onClick={copy} aria-label="Copy overview for another AI agent"><Icon name="copy" size={18} /></button>;
 }
 
+function BackButton() {
+  return <button className="icon-btn" onClick={() => history.length > 1 ? history.back() : navigate({ name: 'today' })} aria-label="Back"><Icon name="back" /></button>;
+}
+
 export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?: Tab; focus?: string[] }) {
-  const { data: report, error } = useResource(`report:${id}`, () => api.report(id));
+  const { data: report, error, reload } = useResource(`report:${id}`, () => api.report(id));
   const [tab, setTab] = useState<Tab>(initialTab ?? 'story');
   useSpotlight(focus, !!report);
   // "Show me" in the player: switch to the line's tab and point it out — the voice keeps reading.
@@ -51,14 +56,20 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
   }, []);
   useEffect(() => (shown ? spotlight([shown.place.spot], { focus: false, delay: 60 }) : undefined), [shown]);
 
-  if (error) return <main className="screen"><p className="muted">{error.message}</p></main>;
+  // Only when there's nothing to show: a failed refresh keeps the research you're reading on screen.
+  if (error && !report) return (
+    <main className="screen">
+      <header className="spread"><BackButton /></header>
+      <LoadError what="this research" error={error} onRetry={reload} />
+    </main>
+  );
   if (!report) return <main className="screen"><div className="skeleton" style={{ height: 120 }} /><div className="skeleton" style={{ height: 320 }} /></main>;
 
   return (
     <PlainWordsProvider reportId={report.id} ticker={report.ticker}>
     <main className="screen">
       <header className="spread">
-        <button className="icon-btn" onClick={() => history.length > 1 ? history.back() : navigate({ name: 'today' })} aria-label="Back"><Icon name="back" /></button>
+        <BackButton />
         <div className="row" style={{ gap: 8 }}>
           <TalkItOverButton report={report} />
           <CopyOverviewButton report={report} />

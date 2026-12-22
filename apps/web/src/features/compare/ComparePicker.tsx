@@ -1,5 +1,6 @@
 import { api, useResource } from '../../api/index.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { LoadError } from '../../ui/LoadError.tsx';
 
 interface Candidate { id: string; ticker: string; name: string; fitScore: number | null; group: 'mine' | 'researched' }
 
@@ -10,10 +11,14 @@ interface Candidate { id: string; ticker: string; name: string; fitScore: number
 export function ComparePicker({ exclude, current, onPick, outsideMy10 = false }: {
   exclude: string; current?: string; onPick: (id: string, ticker: string) => void; outsideMy10?: boolean;
 }) {
-  const { data: holdings, loading: l1 } = useResource('portfolio', api.portfolio);
-  const { data: reports, loading: l2 } = useResource('reports', api.reports);
+  const { data: holdings, loading: l1, error: e1, reload: r1 } = useResource('portfolio', api.portfolio);
+  const { data: reports, loading: l2, error: e2, reload: r2 } = useResource('reports', api.reports);
 
   if ((l1 && !holdings) || (l2 && !reports)) return <div className="skeleton" style={{ height: 220, margin: '12px 0' }} />;
+
+  if (!reports && e2) return <LoadError what="your companies" error={e2} onRetry={r2} />;
+  // Without your 10 we can't tell which of them you already own.
+  if (!holdings && e1) return <LoadError what="your 10" error={e1} onRetry={r1} />;
 
   const seen = new Set([exclude]);
   const list: Candidate[] = [];

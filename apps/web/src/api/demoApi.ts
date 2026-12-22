@@ -8,6 +8,7 @@ import type { Talk } from '../lib/talks.ts';
 import type { LookFor } from '../lib/lookFor.ts';
 import { cleanLookBack, mergeLookBack, type LookBackLog } from '../lib/lookBack.ts';
 import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
+import { NotFoundError } from '../lib/loadError.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /** In-memory backend so the app is explorable before a server is connected. */
@@ -83,7 +84,7 @@ export const demoApi: Api = {
   report: (id) =>
     id === state.report.id ? wait(state.report)
     : id === demoTide.id ? wait(demoTide)
-    : Promise.reject(new Error('Demo: only NWND and TIDE have full research')),
+    : Promise.reject(new NotFoundError('In the demo, only NWND and TIDE have full research')),
   async decide(id, d) {
     const r = state.report;
     if (id !== r.id) return;

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { ReportStatus } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
+import type { ReportSummary } from '../../api/types.ts';
 import { href } from '../../app/router.ts';
 import { relativeDay } from '../../lib/format.ts';
 import {
@@ -15,11 +16,14 @@ import { fileCount } from '../../lib/stockFile.ts';
 import { FitGuideSheet } from '../report/FitGuide.tsx';
 import { useTalks } from '../share/useTalks.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { LoadError } from '../../ui/LoadError.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 
 const STATUS_CHIP: Record<ReportStatus, [string, string]> = {
   new: ['Undecided', 'ok'], researching: ['Researching', 'ok'], added: ['Bought', 'good'], watchlist: ['Watchlist', ''], passed: ['Passed', ''],
 };
+
+const NO_REPORTS: ReportSummary[] = [];
 
 const researchedWhen = (iso: string) => {
   const d = relativeDay(iso);
@@ -27,7 +31,8 @@ const researchedWhen = (iso: string) => {
 };
 
 export function HistoryScreen() {
-  const { data = [], loading } = useResource('reports', api.reports);
+  const { data: loaded, loading, error, reload } = useResource('reports', api.reports);
+  const data = loaded ?? NO_REPORTS;
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [sort, setSort] = useState<HistorySort>('newest');
   const [q, setQ] = useState('');
@@ -59,11 +64,21 @@ export function HistoryScreen() {
   }, [data, holdings, lookState, tips, talks]);
   const askedTip = q.trim() && list.length === 0 && !loading ? findTip(q, tips ?? []) : undefined;
 
+  if (!loaded && error) return (
+    <main className="screen">
+      <header>
+        <div className="eyebrow">Every company researched for you</div>
+        <h1 className="title-xl">History</h1>
+      </header>
+      <LoadError what="your history" error={error} onRetry={reload} safe="All your research and choices are safe" />
+    </main>
+  );
+
   return (
     <main className="screen">
       <header className="screen-head">
         <div>
-          <div className="eyebrow">{data.length} companies researched</div>
+          <div className="eyebrow">{loaded ? `${data.length} ${data.length === 1 ? 'company' : 'companies'} researched` : 'Every company researched for you'}</div>
           <h1 className="title-xl">History</h1>
         </div>
         <button className="fit-info-btn" onClick={() => setGuide(true)} aria-haspopup="dialog">

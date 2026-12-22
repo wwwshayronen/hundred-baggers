@@ -4,6 +4,7 @@ const PATHS = {
   simulate: 'M4 19h16M6 16l4-5 3 3 5-7M15 7h3v3',
   history: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2',
   setup: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4',
+  cloudOff: 'M3 3l18 18M8.2 6.6A6 6 0 0 1 17.6 10 4 4 0 0 1 20 16.6M6.3 9.2A4.5 4.5 0 0 0 7 18h9.5',
   info: 'M12 8h.01M11 12h1v5h1M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',
   back: 'M15 18l-6-6 6-6',
   exit: 'M9 21H5V3h4M16 17l5-5-5-5M21 12H9',

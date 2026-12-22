@@ -4,6 +4,7 @@ import { api, invalidate, useResource } from '../../api/index.ts';
 import { FILTER_EXPLAINERS, hintFor, type FilterKey } from '../../lib/filterHelp.ts';
 import { money } from '../../lib/format.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { LoadError } from '../../ui/LoadError.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 
@@ -11,13 +12,14 @@ const CAPS = [300e6, 500e6, 1e9, 2e9, 5e9];
 
 /** Your own research filters — Claude picks tomorrow's stock for you with these. */
 export function ResearchFilters() {
-  const { data: saved } = useResource('settings', api.settings);
+  const { data: saved, error, reload } = useResource('settings', api.settings);
   const [s, setS] = useState<ResearchSettings | null>(null);
   const [busy, setBusy] = useState(false);
   const [info, setInfo] = useState<FilterKey | null>(null);
   const toast = useToast();
   useEffect(() => { if (saved) setS(saved); }, [saved]);
 
+  if (!s && error) return <LoadError what="your filters" error={error} onRetry={reload} safe="Your saved filters still apply" />;
   if (!s) return <div className="skeleton" style={{ height: 380 }} />;
   const dirty = JSON.stringify(s) !== JSON.stringify(saved);
 

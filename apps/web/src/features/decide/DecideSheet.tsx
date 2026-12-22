@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { PORTFOLIO_SIZE, type Report } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
+import type { PortfolioItem } from '../../api/types.ts';
 import { ThesisField } from './ThesisField.tsx';
 import { PreBuyCheck } from './PreBuyCheck.tsx';
 import { HowToBuy } from './HowToBuy.tsx';
@@ -10,13 +11,17 @@ import { OpinionReminder } from '../share/SecondOpinions.tsx';
 import type { PreBuyId } from '../../lib/preBuy.ts';
 import { navigate } from '../../app/router.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { LoadError } from '../../ui/LoadError.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 
+const NO_HOLDINGS: PortfolioItem[] = [];
+
 /** "Add to portfolio": empty slot, or swap out the weakest holding. */
 export function DecideSheet({ report, open, onClose }: { report: Report; open: boolean; onClose: () => void }) {
-  const { data: holdings = [] } = useResource('portfolio', api.portfolio);
+  const { data: loaded, error, reload } = useResource('portfolio', api.portfolio);
+  const holdings = loaded ?? NO_HOLDINGS;
   const full = holdings.length >= PORTFOLIO_SIZE;
   const [mode, setMode] = useState<'slot' | 'replace'>(full ? 'replace' : 'slot');
   const byWeakest = useMemo(() => [...holdings].sort((a, b) => (a.fitScore ?? 0) - (b.fitScore ?? 0)), [holdings]);
@@ -47,6 +52,15 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
       setBusy(false);
     }
   };
+
+  // Which slots are free isn't known yet, so don't offer any.
+  if (!loaded) return (
+    <Sheet open={open} onClose={onClose} title={`Add ${report.ticker}`}>
+      {error
+        ? <LoadError what="your 10" error={error} onRetry={reload} safe={`Nothing was changed. We need your 10 to find a free slot for ${report.ticker}`} />
+        : <div className="skeleton" style={{ height: 320 }} />}
+    </Sheet>
+  );
 
   return (
     <Sheet open={open} onClose={onClose} title={`Add ${report.ticker}`}>

@@ -16,14 +16,32 @@ export interface Fb {
 
 let ready: Promise<Fb | null> | null = null;
 
+/** The server didn't answer (no connection, or it's restarting) — not the same as "sign-in isn't set up". */
+export class UnreachableError extends Error {
+  constructor() { super('Can’t reach the app right now — check your connection and try again'); this.name = 'UnreachableError'; }
+}
+
+/** One quiet second try covers a server that's restarting for a new version. */
+async function fetchConfig(): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch('/api/public/config');
+      if (res.status < 500) return res;
+    } catch { /* no answer at all */ }
+    if (attempt) throw new UnreachableError();
+    await new Promise((r) => setTimeout(r, 1200));
+  }
+}
+
 /**
  * Firebase is configured at runtime from the server (no rebuild needed when keys change).
  * Resolves null when the server has no Firebase config yet → the app offers the demo.
+ * Rejects with UnreachableError when the server can't be reached; the next call tries again.
  */
 export function getFb(): Promise<Fb | null> {
   ready ??= (async () => {
+    const res = await fetchConfig();
     try {
-      const res = await fetch('/api/public/config');
       if (!res.ok || !res.headers.get('content-type')?.includes('json')) return null;
       const cfg = (await res.json()) as PublicConfig;
       if (!cfg.firebase) return null;
@@ -37,5 +55,6 @@ export function getFb(): Promise<Fb | null> {
       return null;
     }
   })();
+  ready.catch(() => { ready = null; });
   return ready;
 }

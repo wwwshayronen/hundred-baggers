@@ -7,6 +7,7 @@ import { getFb } from './client.ts';
 
 export type AuthState =
   | { status: 'loading' }
+  | { status: 'unreachable'; error: Error; retry: () => void } // couldn't ask the server at all
   | { status: 'unavailable' } // server has no Firebase config yet
   | { status: 'signed-out' }
   | { status: 'signed-in'; user: User };
@@ -16,15 +17,23 @@ const isStandalone = () =>
 
 export function useAuth(): AuthState {
   const [state, setState] = useState<AuthState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    let alive = true;
+    const retry = () => setAttempt((n) => n + 1);
     let unsub = () => {};
     void getFb().then((fb) => {
+      if (!alive) return;
       if (!fb) return setState({ status: 'unavailable' });
       void getRedirectResult(fb.auth).catch(() => undefined);
       unsub = onAuthStateChanged(fb.auth, (user) => setState(user ? { status: 'signed-in', user } : { status: 'signed-out' }));
+    }).catch((error: Error) => {
+      if (!alive) return;
+      setState({ status: 'unreachable', error, retry });
+      window.addEventListener('online', retry);
     });
-    return () => unsub();
-  }, []);
+    return () => { alive = false; unsub(); window.removeEventListener('online', retry); };
+  }, [attempt]);
   return state;
 }
 

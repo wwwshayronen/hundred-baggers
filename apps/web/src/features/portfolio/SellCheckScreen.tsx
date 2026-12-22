@@ -11,6 +11,7 @@ import {
 import { ComparePicker } from '../compare/ComparePicker.tsx';
 import { heldFor } from '../../lib/thesis.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { LoadError } from '../../ui/LoadError.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 import { useToast } from '../../ui/Toast.tsx';
 import { StoryCheckCard } from './StoryCheckCard.tsx';
@@ -31,7 +32,7 @@ const LEANING_CHIP: Record<Leaning, string> = { hold: 'good', 'sell-ok': '', dep
  * Full screen, like a lesson: one job at a time.
  */
 export function SellCheckScreen({ slot }: { slot: number }) {
-  const { data: items, error } = useResource('portfolio', api.portfolio);
+  const { data: items, error, reload } = useResource('portfolio', api.portfolio);
   const holding = items?.find((h) => h.slot === slot);
 
   if (!items && !error) {
@@ -43,14 +44,22 @@ export function SellCheckScreen({ slot }: { slot: number }) {
       </main>
     );
   }
+  if (!items && error) {
+    return (
+      <main className="screen">
+        <header className="spread"><CloseButton /></header>
+        <LoadError what="your 10" error={error} onRetry={reload} safe="Nothing was sold or changed" />
+      </main>
+    );
+  }
   if (!holding) {
     return (
       <main className="screen">
         <header className="spread"><CloseButton /></header>
         <section className="card stack" style={{ gap: 10 }}>
-          <h1 className="title-m">{error ? 'We couldn’t load your 10' : 'That slot is empty now'}</h1>
+          <h1 className="title-m">That slot is empty now</h1>
           <p className="muted" style={{ fontSize: 14 }}>
-            {error ? 'Check your connection and try again.' : 'The stock may already have been moved to your watchlist.'}
+            The stock may already have been moved to your watchlist.
           </p>
           <a className="btn" href={href({ name: 'portfolio' })}>Back to My 10</a>
         </section>

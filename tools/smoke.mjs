@@ -3400,6 +3400,106 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await ctx.close();
 }
 
+// Bad connection: a failed load says so and offers a retry — it never looks like an empty account
+{
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2 });
+  const lp = await ctx.newPage();
+  lp.on('pageerror', (e) => errors.push(`bad connection: ${e.message}`));
+  await lp.goto(url);
+  await lp.evaluate(() => {
+    localStorage.setItem('hb.demo', 'true');
+    localStorage.setItem('hb.introSeen', 'true');
+    localStorage.setItem('hb.installDismissedAt', String(Date.now()));
+  });
+  const fail = (keys) => lp.evaluate((k) => sessionStorage.setItem('hb.demo.fail', k), keys);
+  const open = async (hash) => { await lp.goto(`${url}/${hash}`); await lp.reload(); await lp.waitForTimeout(900); };
+  const card = lp.locator('.load-error');
+  await fail('today,reports,portfolio,report,settings');
+  for (const [name, hash, title, lie] of [
+    ['today', '#/today', 'Couldn’t load today’s research', /first research arrives|slots filled/],
+    ['my10', '#/portfolio', 'Couldn’t load your 10', /Empty slot|\/10/],
+    ['history', '#/history', 'Couldn’t load your history', /No research yet|0 companies/],
+    ['report', '#/report/demo-nwnd', 'Couldn’t load this research', /demo: made/],
+    ['compare', '#/compare/demo-nwnd/demo-tide', 'Couldn’t load this comparison', /demo: made/],
+    ['sell', '#/sell/1', 'Couldn’t load your 10', /empty now/],
+    ['setup', '#/setup', 'Couldn’t load your filters', /demo: made/],
+  ]) {
+    await open(hash);
+    const intro = lp.getByRole('dialog', { name: 'What’s a 100-bagger?' });
+    if (await intro.count()) { await lp.keyboard.press('Escape'); await lp.waitForTimeout(400); }
+    if (!(await card.getByRole('heading', { name: title }).count())) errors.push(`bad connection: ${name} doesn't say it couldn't load`);
+    if (lie.test(await lp.locator('main').innerText())) errors.push(`bad connection: ${name} still looks empty`);
+    await lp.screenshot({ path: `${out}/fail-${name}.png` });
+  }
+  // Try again: fails again → still there and tappable; works → the real screen
+  await open('#/portfolio');
+  const retry = card.getByRole('button', { name: 'Try again' });
+  await retry.click();
+  await lp.waitForTimeout(500);
+  if (!(await retry.count())) errors.push('bad connection: a second failure leaves no Try again');
+  await lp.setViewportSize({ width: 320, height: 640 });
+  if (await lp.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push('bad connection: spills at 320px');
+  await lp.setViewportSize({ width: 390, height: 844 });
+  await fail('');
+  await retry.click();
+  await lp.waitForTimeout(700);
+  if (await card.count() || !(await lp.getByText('6/10').count())) errors.push('bad connection: Try again does not bring My 10 back');
+
+  // The Add sheet never offers a slot it can't check
+  await fail('portfolio');
+  await open('#/report/demo-nwnd');
+  await lp.getByRole('button', { name: 'Add to my 10' }).click();
+  await lp.waitForTimeout(700);
+  const sheet = lp.locator('.sheet');
+  if (!/Couldn’t load your 10/.test(await sheet.innerText()) || /left\)/.test(await sheet.innerText())) errors.push('bad connection: Add offers slots without knowing your 10');
+  await lp.screenshot({ path: `${out}/fail-add.png` });
+
+  // Offline: said once at the top, a save is refused in plain words, and stuck screens load by themselves after
+  await fail('');
+  await open('#/report/demo-nwnd');
+  await ctx.setOffline(true);
+  await lp.waitForTimeout(200);
+  if (!/offline/.test(await lp.locator('.offline-pill').innerText().catch(() => ''))) errors.push('offline: nothing says so');
+  await lp.getByRole('button', { name: 'Watchlist', exact: true }).click();
+  await lp.waitForTimeout(500);
+  await sheet.getByRole('button', { name: 'Save to watchlist' }).click();
+  await lp.waitForTimeout(500);
+  if (!/isn’t saved/.test(await lp.locator('.toast').innerText().catch(() => ''))) errors.push('offline: a save that did not happen is not said');
+  if (!(await sheet.count())) errors.push('offline: the sheet closed as if it had saved');
+  await lp.screenshot({ path: `${out}/offline-save.png` });
+  await lp.keyboard.press('Escape');
+  await fail('reports');
+  await lp.evaluate(() => { location.hash = '#/history'; });
+  await lp.waitForTimeout(700);
+  await fail('');
+  await ctx.setOffline(false);
+  await lp.waitForTimeout(900);
+  if (await card.count() || (await lp.locator('.offline-pill').count())) errors.push('offline: History does not load by itself once back online');
+  await ctx.close();
+
+  // The server doesn't answer when the app opens: that's not "sign-in is being set up"
+  const down = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, serviceWorkers: 'block' });
+  const dp = await down.newPage();
+  dp.on('pageerror', (e) => errors.push(`server down: ${e.message}`));
+  await dp.route('**/api/public/config', (r) => r.fulfill({ status: 503, body: 'restarting' }));
+  await dp.goto(url);
+  // The preview is built demo-first, so leave the demo to reach the sign-in path.
+  await dp.evaluate(() => { localStorage.setItem('hb.introSeen', 'true'); location.hash = '#/setup'; });
+  await dp.waitForTimeout(700);
+  if (await dp.locator('.intro').count()) { await dp.keyboard.press('Escape'); await dp.waitForTimeout(400); }
+  await dp.getByRole('button', { name: 'Leave demo' }).click();
+  await dp.waitForTimeout(2500);
+  if (!(await dp.getByRole('heading', { name: 'Couldn’t load the app' }).count())) errors.push('server down: the app does not say it could not load');
+  if (/being set up/.test(await dp.locator('main').innerText())) errors.push('server down: claims sign-in is not set up');
+  await dp.screenshot({ path: `${out}/fail-server.png` });
+  await dp.unroute('**/api/public/config');
+  await dp.route('**/api/public/config', (r) => r.fulfill({ json: { firebase: null, vapidPublicKey: null } }));
+  await dp.getByRole('button', { name: 'Try again' }).click();
+  await dp.waitForTimeout(900);
+  if (!/being set up/.test(await dp.locator('main').innerText())) errors.push('server down: Try again does not recover');
+  await down.close();
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

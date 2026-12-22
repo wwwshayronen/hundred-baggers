@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { OFFLINE_SAVE, OfflineError } from '../lib/loadError.ts';
+import { isOnline } from '../lib/online.ts';
 import { storage } from '../lib/storage.ts';
 import { demoApi } from './demoApi.ts';
 import { firestoreApi } from './firestoreApi.ts';
@@ -19,9 +21,25 @@ export function setDemo(on: boolean) {
 
 export const useDemo = () => useSyncExternalStore(subscribe, () => demo);
 
+/**
+ * Things you save by tapping a button. Without a connection the database would keep the button spinning forever,
+ * so these say right away that nothing was saved. (Background syncs keep their own device copy and aren't listed.)
+ */
+const YOUR_SAVES = new Set<keyof Api>([
+  'decide', 'removeHolding', 'recordKept', 'updateHoldingNote', 'saveStoryCheck', 'saveSettings', 'saveMorningChoice',
+  'askTip', 'saveTalk', 'removeTalk', 'saveLookBack',
+]);
+
+/** Demo only, for tools/smoke.mjs: names listed in sessionStorage `hb.demo.fail` ("today,portfolio") can't load. */
+function demoFails(key: string): boolean {
+  try { return (sessionStorage.getItem('hb.demo.fail') ?? '').split(',').includes(key); } catch { return false; }
+}
+
 export const api: Api = new Proxy({} as Api, {
   get(_, key: keyof Api) {
-    return (...args: unknown[]) => ((demo ? demoApi : firestoreApi)[key] as (...a: unknown[]) => unknown)(...args);
+    return (...args: unknown[]) => YOUR_SAVES.has(key) && !isOnline() ? Promise.reject(new OfflineError(OFFLINE_SAVE))
+      : demo && demoFails(key) ? Promise.reject(new Error('demo: made to fail'))
+      : ((demo ? demoApi : firestoreApi)[key] as (...a: unknown[]) => unknown)(...args);
   },
 });
 
@@ -59,6 +77,16 @@ export function useResource<T>(key: string, load: () => Promise<T>) {
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, version]);
+
+  // Nothing to show yet: try again by itself when the connection is back, or when you come back to the app.
+  const stuck = !!error && data === undefined;
+  useEffect(() => {
+    if (!stuck) return;
+    const again = () => { if (document.visibilityState === 'visible') setVersion((v) => v + 1); };
+    window.addEventListener('online', again);
+    document.addEventListener('visibilitychange', again);
+    return () => { window.removeEventListener('online', again); document.removeEventListener('visibilitychange', again); };
+  }, [stuck]);
 
   const reload = useCallback(() => invalidate(key), [key]);
   return { data, error, loading: data === undefined && !error, reload };

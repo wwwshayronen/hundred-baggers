@@ -5,6 +5,7 @@ import { href } from '../../app/router.ts';
 import { keptList, keptSummary } from '../../lib/sellCheck.ts';
 import { heldFor } from '../../lib/thesis.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { LoadError } from '../../ui/LoadError.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { ThesisField } from '../decide/ThesisField.tsx';
@@ -26,7 +27,7 @@ export function HoldingSheet({ holding, onClose }: {
 }
 
 function HoldingBody({ holding: h, onClose }: { holding: PortfolioItem; onClose: () => void }) {
-  const { data: report } = useResource(`report:${h.reportId}`, () => api.report(h.reportId));
+  const { data: report, error, reload } = useResource(`report:${h.reportId}`, () => api.report(h.reportId));
   const [note, setNote] = useState(h.note);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -85,6 +86,8 @@ function HoldingBody({ holding: h, onClose }: { holding: PortfolioItem; onClose:
       {report && (report.mustGoRight.length > 0 || report.killSwitches.length > 0) && (
         <StoryCheckCard holding={h} report={report} />
       )}
+
+      {!report && error && error.name !== 'NotFoundError' && <LoadError what="the story check" error={error} onRetry={reload} />}
 
       <KeptMoments holding={h} />
 

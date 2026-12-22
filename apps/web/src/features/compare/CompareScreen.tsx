@@ -6,6 +6,7 @@ import { compareReports, type CompareCell, type Side } from '../../lib/compare.t
 import { GLOSSARY } from '../../lib/glossary.ts';
 import { gradeLabel } from '../../lib/format.ts';
 import { Icon } from '../../ui/Icon.tsx';
+import { LoadError } from '../../ui/LoadError.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { ComparePicker } from './ComparePicker.tsx';
 import { FitCompare } from './FitCompare.tsx';
@@ -25,7 +26,7 @@ export function CompareScreen({ a, b }: { a: string; b?: string }) {
     </header>
   );
 
-  if (ra.error) return <main className="screen">{head}<p className="muted">{ra.error.message}</p></main>;
+  if (ra.error && !ra.data) return <main className="screen">{head}<LoadError what="this comparison" error={ra.error} onRetry={ra.reload} /></main>;
   if (!ra.data) return <main className="screen">{head}<div className="skeleton" style={{ height: 120 }} /><div className="skeleton" style={{ height: 320 }} /></main>;
   const A = ra.data;
 
@@ -51,7 +52,7 @@ export function CompareScreen({ a, b }: { a: string; b?: string }) {
     </Sheet>
   );
 
-  if (rb.error) return <main className="screen">{head}<p className="muted">{rb.error.message}</p>{picker}</main>;
+  if (rb.error && !rb.data) return <main className="screen">{head}<LoadError what="this comparison" error={rb.error} onRetry={rb.reload} />{picker}</main>;
   if (!rb.data) return <main className="screen">{head}<div className="skeleton" style={{ height: 120 }} /><div className="skeleton" style={{ height: 320 }} />{picker}</main>;
   return <Comparison A={A} B={rb.data} head={head} picker={picker} />;
 }

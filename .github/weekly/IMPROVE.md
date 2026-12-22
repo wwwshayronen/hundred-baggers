@@ -2,12 +2,50 @@
 
 Focus since 2026-12-22: no new features; find what isn't good yet and make it good.
 
-## Checklist
+## Audit — 2026-12-22
+Every main feature walked at phone size in demo mode, plus the code behind it. 1 = poor, 5 = excellent.
+Scores are my reading of the screens and code; there is no usage data behind them.
+
+| Feature | Useful | Easy | Reliable | Deep | Evidence |
+|---|---|---|---|---|---|
+| Bad connection (every screen) | – | 1 | 1 | – | Failed loads were shown as an empty account: *Your first research arrives at 9:00*, *0/10* and ten empty slots, *No research yet*. **Fixed this run** (row shows how it was) |
+| Today | 4 | 3 | 2 | 4 | On a day with only a deep dive, `pickId` is null, so it says *Your first research arrives at 9:00*. If a day has no research, the last pick still sits under today's date. Demo page is 2,686px long (3+ phone screens) |
+| Add / swap | 4 | 3 | 2 | 4 | A swap overwrites the old holding: why you bought it, its story checks and *kept it* moments go, and no reason is asked. The sell check asks for all of that |
+| Simulate | 4 | 3 | 4 | 3 | The *worst case* still gains 1.7% a year, and the *mediocre* case (two 20× stocks out of ten) beats the index fund. That's too rosy for a beginner |
+| Keep researching | 4 | 4 | 4 | 4 | The sheet says tomorrow's dive comes *instead of a new pick*; it doesn't say that this goes on every day until you decide (`ingest.ts` skips your pick while any stock is being researched) |
+| History | 4 | 3 | 4 | 4 | Undecided picks are opened one by one; rows run 5–7 lines in a narrow column, so few fit on a screen |
+| My 10 | 4 | 4 | 4 | 3 | Good check-up, but four identical *Empty slot* rows push it and the watchlist far down |
+| Numbers tab | 5 | 3 | 4 | 5 | Very long (5,353px); no summary at the top saying which of the five questions is weak |
+| Compare | 4 | 4 | 4 | 4 | Clear headline; numbers where both are even take as much room as the ones that differ |
+| Setup filters | 4 | 4 | 4 | 4 | Good explanations; doesn't say how strict the whole set is together |
+| Story, Risks, Deep dives, 100× fit, Find, Tips, Learn, Look back, Money plan, Listen | 4–5 | 4 | 4 | 4–5 | Recently built and polished; nothing urgent found |
+
+## Checklist (highest priority first, one run each)
 - [x] **Talk it over — finish it** (left half-done in FEATURE.md, so it came before the audit).
   *Weak:* you could send a take, but the answer had nowhere to go, so it couldn't help you decide.
   *Now:* note what they said; it's there when you add, watch or pass. *Better when:* people who send a take also note an answer.
-- [ ] **Audit every feature** — walk the app as a beginner, score usefulness / ease / reliability / depth 1–5 with
-  evidence, and replace this line with a prioritised list, each item sized to one run.
+- [x] **Audit every feature** (above).
+- [x] **A bad connection never looks like an empty account.**
+  *Weak:* a failed load looked like you'd lost everything; offline, a save could spin forever, and Add could choose a slot from an old copy.
+  *Now:* each main screen says what couldn't load and that your things are safe, with *Try again*, and loads by itself once connected.
+  *Better when:* no failed load shows *0/10*, an empty slot or *first research* (checked in smoke on 7 screens).
+- [ ] **Today tells the truth about the day.** *Weak:* deep-dive-only days look like a brand-new account; an old pick sits under today's date.
+  *Should:* lead with the deep dive on those days, and date an older pick (*Yesterday's pick — no new research today*).
+  *Better when:* new user, dive day, no-research day and normal day each show the right heading (tests + demo states).
+- [ ] **A swap keeps your story.** *Weak:* swapping erases why you bought the old stock. *Should:* say what leaves, ask why in one tap,
+  and keep the reason, held-since date and notes in its file, like a sell. *Better when:* a swapped-out stock's file shows its whole history.
+- [ ] **An honest simulator.** *Weak:* the worst case makes money and mediocre beats the index. *Should:* a worst case that loses, a mediocre
+  case at or below the index, *you'd have been better off in an index fund* said when true; saved numbers left alone.
+  *Better when:* the defaults show a loss, a shrug and a win.
+- [ ] **History: clear the undecided pile.** *Weak:* each waiting pick is its own trip. *Should:* shorter rows, and undecided picks one after
+  another (fit, the biggest risk, watch / pass / open). *Better when:* three waiting picks take under a minute.
+- [ ] **Numbers: the answer first.** *Weak:* 5,353px before you know what's weak. *Should:* the five answers on top, each jumping to its section.
+  *Better when:* the weakest area shows without scrolling.
+- [ ] **My 10: less empty space.** *Weak:* empty slots bury the watchlist and check-up. *Should:* one row for all open slots.
+  *Better when:* the watchlist starts within two phone screens with six stocks.
+- [ ] **Keep researching: say how long it lasts.** *Weak:* it says *tomorrow*, but new picks stay paused until you decide. *Should:* say so in the
+  sheet and while it's on. *Better when:* both places say it. (Whether picks should continue meanwhile is Shay's call: it changes the pipeline.)
 
 ## Log
 - 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
+- 2026-12-22 — audit written; bad connections fixed on Today, My 10, History, reports, Compare, sell check, Add, Setup and app start — next: Today tells the truth about the day.

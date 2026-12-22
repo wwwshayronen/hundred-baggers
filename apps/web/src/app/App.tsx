@@ -26,7 +26,9 @@ import { TipScreen } from '../features/tip/TipScreen.tsx';
 import { TipsScreen } from '../features/tip/TipsScreen.tsx';
 import { LookBackScreen } from '../features/lookback/LookBackScreen.tsx';
 import { FindScreen } from '../features/find/FindScreen.tsx';
+import { useOnline } from '../lib/online.ts';
 import { Icon, type IconName } from '../ui/Icon.tsx';
+import { LoadError } from '../ui/LoadError.tsx';
 import { ToastProvider } from '../ui/Toast.tsx';
 import { InstallBanner } from '../ui/InstallBanner.tsx';
 import { IntroTour } from '../features/intro/IntroTour.tsx';
@@ -70,11 +72,12 @@ export function App() {
   const route = useRoute();
   const demo = useDemo();
   const auth = useAuth();
+  const online = useOnline();
   const introOpen = useIntroOpen();
   const uid = auth.status === 'signed-in' ? auth.user.uid : null;
   useEffect(() => {
     resetCache();
-    if (uid) void ensureUserDoc(uid);
+    if (uid) ensureUserDoc(uid).catch(() => undefined); // offline: the next start does it
   }, [uid]);
   // Course progress follows the account across devices (not in demo mode).
   useEffect(() => (uid && !demo ? startCourseSync(api, uid) : undefined), [uid, demo]);
@@ -85,10 +88,18 @@ export function App() {
   useEffect(() => (uid && !demo ? startLookForSync(api, uid) : undefined), [uid, demo]);
   return (
     <ToastProvider>
-      <div className={`app${demo ? ' is-demo' : ''}`}>
-        {demo && <a href={href({ name: 'setup' })} className="chip ok demo-pill">Demo data</a>}
+      <div className={`app${demo ? ' is-demo' : ''}${online ? '' : ' is-offline'}`}>
+        {demo && online && <a href={href({ name: 'setup' })} className="chip ok demo-pill">Demo data</a>}
+        <div role="status">
+          {!online && <span className="chip demo-pill offline-pill">{demo ? 'Demo data · you’re offline' : 'You’re offline · showing what’s saved here'}</span>}
+        </div>
         {!demo && auth.status === 'loading' ? (
           <main className="screen"><div className="skeleton" style={{ height: 60 }} /><div className="skeleton" style={{ height: 420 }} /></main>
+        ) : !demo && auth.status === 'unreachable' ? (
+          <main className="screen">
+            <h1 className="title-xl">100 Baggers Daily</h1>
+            <LoadError what="the app" error={auth.error} onRetry={auth.retry} safe="Your account is safe" />
+          </main>
         ) : !demo && auth.status !== 'signed-in' ? (
           <SignInScreen unavailable={auth.status === 'unavailable'} />
         ) : (

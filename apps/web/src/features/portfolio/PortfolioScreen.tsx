@@ -10,15 +10,19 @@ import { checkTiming } from '../../lib/storyCheck.ts';
 import { benchItems, emptySlotLabel } from '../../lib/watchBench.ts';
 import { AvgFitSheet } from '../report/FitGuide.tsx';
 import { Icon } from '../../ui/Icon.tsx';
+import { LoadError } from '../../ui/LoadError.tsx';
 import { HoldingSheet } from './HoldingSheet.tsx';
 import { PortfolioHealth } from './PortfolioHealth.tsx';
 import { WatchBench } from './WatchBench.tsx';
+
+const NO_ITEMS: PortfolioItem[] = [];
 
 const fitClass = (f: number | null) => (f === null ? '' : f >= 7 ? 'good' : f >= 5 ? 'ok' : 'bad');
 
 /** `slot` (from #/portfolio/<slot>) opens that holding's sheet once your 10 has loaded. */
 export function PortfolioScreen({ slot }: { slot?: number } = {}) {
-  const { data: items = [], loading } = useResource('portfolio', api.portfolio);
+  const { data: loaded, loading, error, reload } = useResource('portfolio', api.portfolio);
+  const items = loaded ?? NO_ITEMS;
   const { data: reports } = useResource('reports', api.reports);
   const benchCount = reports ? benchItems(reports).length : 0;
   const [open, setOpen] = useState<PortfolioItem | null>(null);
@@ -43,6 +47,16 @@ export function PortfolioScreen({ slot }: { slot?: number } = {}) {
   };
   const slots = Array.from({ length: PORTFOLIO_SIZE }, (_, i) => items.find((h) => h.slot === i + 1) ?? null);
 
+  if (!loaded && error) return (
+    <main className="screen">
+      <header>
+        <div className="eyebrow">Coffee-can portfolio</div>
+        <h1 className="title-xl">My 10</h1>
+      </header>
+      <LoadError what="your 10" error={error} onRetry={reload} safe="Your stocks and notes are safe" />
+    </main>
+  );
+
   return (
     <main className="screen">
       <header className="screen-head">
@@ -55,7 +69,7 @@ export function PortfolioScreen({ slot }: { slot?: number } = {}) {
 
       <section className="card hero">
         <div className="metric-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-          <div><div className="faint" style={{ fontSize: 12 }}>Slots filled</div><div className="num title-l">{items.length}/{PORTFOLIO_SIZE}</div></div>
+          <div><div className="faint" style={{ fontSize: 12 }}>Slots filled</div><div className="num title-l">{loaded ? `${items.length}/${PORTFOLIO_SIZE}` : '—'}</div></div>
           <div>
             <button className="fit-tile" onClick={() => setFitOpen(true)} aria-haspopup="dialog"
               aria-label={avg === null ? 'Average 100× fit: none yet. What does it mean?' : `Average 100× fit: ${avg.toFixed(1)} out of 10. What does it mean?`}>
