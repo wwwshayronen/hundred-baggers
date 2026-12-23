@@ -6,7 +6,8 @@ import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, morningChoiceOf, type Mornin
 import { currentUser } from '../firebase/auth.ts';
 import { getFb } from '../firebase/client.ts';
 import type { CourseProgress } from '../lib/course.ts';
-import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
+import { addKept, readSold, soldRecord, type SellReason } from '../lib/sellCheck.ts';
+import { SWAP_MOVED, swapNote } from '../lib/swap.ts';
 import { cleanLookBack, mergeLookBack } from '../lib/lookBack.ts';
 import { traitFacts } from '../lib/findTraits.ts';
 import { knownList, NotFoundError, OFFLINE_SAVE, OfflineError } from '../lib/loadError.ts';
@@ -21,7 +22,7 @@ import type { Api, PortfolioItem } from './types.ts';
  *   deepDiveRequests/{reportId}      { ticker, requestedBy: uid[] } — read by the daily research run
  *   users/{uid}/decisions/{reportId} { status, at, note?, sold?, question? } — note: your reason for watching / passing;
  *                                    question: while researching, what you asked Claude to dig into — an angle, or 'goal:<n>' for "is must-go-right item n still on track?" (read by the server);
- *                                    sold: { at, addedAt, reason } once you sold it out of your 10
+ *                                    sold: SoldRecord once you sold or swapped it out of your 10 (takes the holding's history along)
  *   users/{uid}/holdings/{slot}      Holding
  *   users/{uid}/pushSubs/{id}        PushSubscription
  *   users/{uid}/learn/course         { lessons: { [lessonId]: { doneAt, firstTry } }, updatedAt } — course progress
@@ -54,11 +55,9 @@ function readDecision(d: DocumentSnapshot): Mine | undefined {
   if (!d.exists()) return undefined;
   const at = d.get('at') as { toDate?: () => Date } | undefined;
   const note = d.get('note');
-  const sold = d.get('sold') as Partial<SoldRecord> | undefined;
-  const okSold = sold && typeof sold.at === 'string' && typeof sold.addedAt === 'string' && typeof sold.reason === 'string';
   return {
     status: d.get('status') as UserStatus, note: typeof note === 'string' && note ? note : undefined, at: at?.toDate?.().toISOString(),
-    sold: okSold ? { at: sold.at!, addedAt: sold.addedAt!, reason: sold.reason! } : undefined,
+    sold: readSold(d.get('sold')),
     question: isDigQuestion(d.get('question')) ? (d.get('question') as DigQuestion) : undefined,
   };
 }
@@ -83,13 +82,14 @@ const reportIfReachable = (db: Firestore, id: string) => getReport(db, id).catch
  * Your call on a stock. A "sold" record survives later soft calls (watchlist ↔ pass) and goes away if you buy it again.
  * A deep-dive question lives only while you're researching it.
  */
+const decisionData = (status: UserStatus, note?: string, sold?: SoldRecord, question?: DigQuestion) => ({
+  status, at: serverTimestamp(),
+  note: note?.trim() ? note.trim().slice(0, 300) : deleteField(),
+  question: status === 'researching' && question ? question : deleteField(),
+  ...(sold ? { sold } : status === 'added' ? { sold: deleteField() } : {}),
+});
 const setDecision = (db: Firestore, uid: string, id: string, status: UserStatus, note?: string, sold?: SoldRecord, question?: DigQuestion) =>
-  setDoc(doc(db, `users/${uid}/decisions/${id}`), {
-    status, at: serverTimestamp(),
-    note: note?.trim() ? note.trim().slice(0, 300) : deleteField(),
-    question: status === 'researching' && question ? question : deleteField(),
-    ...(sold ? { sold } : status === 'added' ? { sold: deleteField() } : {}),
-  }, { merge: true });
+  setDoc(doc(db, `users/${uid}/decisions/${id}`), decisionData(status, note, sold, question), { merge: true });
 
 /** Users stop counting as "wants more research" once they decide. */
 async function withdrawDeepDive(db: Firestore, uid: string, id: string) {
@@ -173,11 +173,16 @@ export const firestoreApi: Api = {
     if (holdings.some((h) => h.reportId === id)) throw new Error('Already in your 10');
     const batch = writeBatch(db);
     let slot: number;
-    if (d.replaceSlot) {
-      const old = holdings.find((h) => h.slot === d.replaceSlot);
-      if (!old) throw new Error('Nothing in that slot');
-      batch.set(doc(db, `users/${uid}/decisions/${old.reportId}`), { status: 'watchlist', at: serverTimestamp() });
-      slot = d.replaceSlot;
+    if (d.replace) {
+      const { slot: from, reportId, reason } = d.replace;
+      const old = holdings.find((h) => h.slot === from);
+      // The slot was changed on another device since you picked it: never swap out a stock you didn't choose.
+      if (old?.reportId !== reportId) throw new Error(SWAP_MOVED);
+      // The slot is overwritten below, so the old stock's story moves to its own record in the same step.
+      const why = swapNote(report.ticker, reason ?? null);
+      batch.set(doc(db, `users/${uid}/decisions/${old.reportId}`),
+        decisionData('watchlist', why, soldRecord(reason ?? 'better-idea', old, { why, swappedFor: report.ticker }) ?? undefined), { merge: true });
+      slot = from;
     } else {
       const used = new Set(holdings.map((h) => h.slot));
       const free = Array.from({ length: PORTFOLIO_SIZE }, (_, i) => i + 1).find((n) => !used.has(n));
@@ -204,9 +209,13 @@ export const firestoreApi: Api = {
     const { db, uid } = await ctx();
     const ref = doc(db, `users/${uid}/holdings/${slot}`);
     const h = (await getDoc(ref)).data() as Holding | undefined;
-    await deleteDoc(ref);
-    const sold = h && opts?.reason ? soldRecord(opts.reason as SellReason, h.addedAt) ?? undefined : undefined;
-    if (h) await setDecision(db, uid, h.reportId, 'watchlist', opts?.note, sold);
+    if (!h) return;
+    const sold = opts?.reason ? soldRecord(opts.reason as SellReason, h, { why: opts.note }) ?? undefined : undefined;
+    // Both or neither: an emptied slot whose history didn't save would lose it for good.
+    const batch = writeBatch(db);
+    batch.delete(ref);
+    batch.set(doc(db, `users/${uid}/decisions/${h.reportId}`), decisionData('watchlist', opts?.note, sold), { merge: true });
+    await batch.commit();
   },
 
   async recordKept(slot, reason, opts) {

@@ -1725,3 +1725,30 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .load-error .btn[aria-disabled='true'] { opacity: 0.6; }
 .load-error-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-3); color: var(--muted); }
 .offline-pill { white-space: nowrap; background: var(--surface-3); color: var(--text); border: 1px solid var(--line-strong); }
+
+/* Swapping a stock out of your 10 (Add sheet) */
+.swap { display: flex; flex-direction: column; gap: 10px; }
+.swap .spread h3 { outline: none; min-width: 0; }
+.swap .spread .btn { flex: none; min-height: 44px; }
+.swap-sub { margin: 0; font-size: 13px; line-height: 1.45; }
+.swap-card { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: var(--radius); background: var(--surface-2); }
+.swap-fit { margin: 0; font-size: 15px; line-height: 1.45; }
+.swap-fit.is-good { color: var(--good); }
+.swap-fit.is-ok { color: var(--ok); }
+.swap-fit.is-bad { color: var(--bad); }
+.swap-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--accent); }
+.swap-story { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.swap-story .decided-note { background: var(--surface-3); overflow-wrap: anywhere; }
+.swap-hint { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.swap-keeps { display: flex; gap: 8px; margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.swap-keeps > svg { flex: none; margin-top: 1px; }
+.swap-list { list-style: none; margin: 0; padding: 0; }
+.swap-list li + li { border-top: 1px solid var(--line); }
+.swap-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 4px; background: none; border: 0; color: var(--text); text-align: left; border-radius: 10px; }
+.swap-row[aria-current] b { color: var(--accent); }
+.swap-row .avatar { width: 40px; height: 40px; flex: none; }
+.swap-name { flex: 1; min-width: 0; }
+.swap-name b, .swap-name .faint { display: block; }
+.swap-name .faint { font-size: 13px; }
+.swap-row .chip { flex: none; }
+.swap-score { flex: none; min-width: 28px; text-align: right; font-weight: 600; }

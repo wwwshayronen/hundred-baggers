@@ -33,8 +33,10 @@ Scores are my reading of the screens and code; there is no usage data behind the
   *Now:* the heading names the day (*Today's deep dive*, *Yesterday's pick*, *Pick from Dec 4*), one line says why there's no new pick or when the
   next comes, a dive day has the dive and your call together, and an app left open overnight looks for new research by itself.
   *Better when:* new user, dive day, no-research day and normal day each show the right heading (11 tests + demo states in smoke).
-- [ ] **A swap keeps your story.** *Weak:* swapping erases why you bought the old stock. *Should:* say what leaves, ask why in one tap,
-  and keep the reason, held-since date and notes in its file, like a sell. *Better when:* a swapped-out stock's file shows its whole history.
+- [x] **A swap keeps your story.** *Weak:* swapping erased why you bought the old stock; the list even showed 8.2 → 7.4 in green.
+  *Now:* the sheet shows who leaves, whether the new one really scores higher, and why you bought the old one; one optional tap says why it goes.
+  Its reasons, check-ups and *kept it* moments stay in its file (for a normal sale too). *Better when:* a swapped-out stock's file shows its whole
+  history (tests + smoke).
 - [ ] **An honest simulator.** *Weak:* the worst case makes money and mediocre beats the index. *Should:* a worst case that loses, a mediocre
   case at or below the index, *you'd have been better off in an index fund* said when true; saved numbers left alone.
   *Better when:* the defaults show a loss, a shrug and a win.
@@ -46,8 +48,11 @@ Scores are my reading of the screens and code; there is no usage data behind the
   *Better when:* the watchlist starts within two phone screens with six stocks.
 - [ ] **Keep researching: say how long it lasts.** *Weak:* it says *tomorrow*, but new picks stay paused until you decide. *Should:* say so in the
   sheet and while it's on (Today says it on dive days since 23 Dec; the sheet and the other days don't yet). *Better when:* both places say it. (Whether picks should continue meanwhile is Shay's call: it changes the pipeline.)
+- [ ] **Buying back keeps the first time.** *Weak:* adding a stock you once sold deletes the record of that sale and everything in it. *Should:* the
+  file shows both times. *Better when:* buy → sell → buy again shows all three. (Found 23 Dec.)
 
 ## Log
 - 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
 - 2026-12-22 — audit written; bad connections fixed on Today, My 10, History, reports, Compare, sell check, Add, Setup and app start — next: Today tells the truth about the day.
 - 2026-12-23 — Today names the day it's showing: dive days, days without new research, new accounts — next: a swap keeps your story.
+- 2026-12-23 — a swap (and a sale) keeps the old stock's whole story, with an honest fit comparison and one-tap why — next: an honest simulator.

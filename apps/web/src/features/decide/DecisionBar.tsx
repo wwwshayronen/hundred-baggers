@@ -4,7 +4,7 @@ import { api, invalidate } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { answeredQuestion, answeredWhen, digToast, pendingQuestion, questionText } from '../../lib/digQuestion.ts';
 import { changeOptions, decidedLine, type SoftCall } from '../../lib/decisionNote.ts';
-import { soldLine, soldReasonText } from '../../lib/sellCheck.ts';
+import { callReason, soldLine } from '../../lib/sellCheck.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { CallSheet } from './CallSheet.tsx';
@@ -67,6 +67,7 @@ export function DecisionBar({ report, answerAbove = false }: {
     );
   }
 
+  const said = callReason(report);
   const options = changeOptions(report.status);
   if (options.length) {
     const watch = report.status === 'watchlist';
@@ -80,8 +81,8 @@ export function DecisionBar({ report, answerAbove = false }: {
             {sold && <span className="faint" style={{ display: 'block', fontSize: 13 }}>{watch ? 'Still on your watchlist' : decidedLine(report.status, report.decidedAt)}</span>}
           </span>
         </div>
-        {report.decisionNote
-          ? <blockquote className="decided-note"><span className="faint">{sold ? 'Why you sold' : 'Your reason'}</span>{sold ? soldReasonText(report.decisionNote) : report.decisionNote}</blockquote>
+        {said
+          ? <blockquote className="decided-note"><span className="faint">{said.label}</span>{said.text}</blockquote>
           : <p className="faint" style={{ fontSize: 13, margin: 0 }}>No reason written down.</p>}
         <LookedBackNote report={report} />
         <p className="muted" style={{ fontSize: 13, margin: '4px 0 0' }}>

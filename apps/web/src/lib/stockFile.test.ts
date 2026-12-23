@@ -84,6 +84,28 @@ describe('buildStockFile', () => {
     expect(f.call?.kind).toBe('sold');
   });
 
+  it('keeps the whole story of a stock you swapped out, even after you pass on it later', () => {
+    const sold = { at: ago(5), addedAt: ago(100), reason: 'better-idea', why: 'Sold — swapped for NWND: it looked stronger.', swappedFor: 'NWND', note: 'Ports keep paying for this.',
+      storyCheck: { at: ago(40), keep: ['good' as const], rethink: ['good' as const] }, kept: [{ at: ago(20), reason: 'price-drop' }] };
+    const f = buildStockFile({ report: report({ status: 'watchlist', decidedAt: ago(5), decisionNote: sold.why, sold }) }, now);
+    const mine = f.moments.filter((m) => m.mine);
+    expect(mine.map((m) => m.kind)).toEqual(['sold', 'kept', 'story', 'call']);
+    expect(mine[0]).toMatchObject({ title: 'You swapped it for NWND', quote: { label: 'Why you swapped', text: 'It looked stronger.' } });
+    expect(mine[3]!.quote).toEqual({ label: 'Why you bought it', text: 'Ports keep paying for this.' });
+
+    const passed = buildStockFile({ report: report({ status: 'passed', decidedAt: ago(1), decisionNote: 'Growth stalled', sold }) }, now).moments.filter((m) => m.mine);
+    expect(passed.map((m) => m.kind)).toEqual(['call', 'sold', 'kept', 'story', 'call']);
+    expect(passed[0]!.quote).toEqual({ label: 'Your reason', text: 'Growth stalled' });
+    expect(passed[1]!.quote!.text).toBe('It looked stronger.');
+    // Bought again: the holding tells the story now.
+    expect(buildStockFile({ report: report({ status: 'added', sold }), holding: { addedAt: ago(1), note: '' } }, now).moments.filter((m) => m.mine).map((m) => m.kind)).toEqual(['call']);
+  });
+
+  it('never shows a later reason as why you sold (older sales)', () => {
+    const f = buildStockFile({ report: report({ status: 'passed', decidedAt: ago(1), decisionNote: 'Growth stalled', sold: { at: ago(5), addedAt: ago(100), reason: 'unsure' } }) }, now);
+    expect(f.moments.find((m) => m.kind === 'sold')!.quote).toBeUndefined();
+  });
+
   it('notes a call with no reason, and a pass', () => {
     const f = buildStockFile({ report: report({ status: 'passed', decidedAt: ago(2) }) }, now);
     expect(f.moments[0]).toMatchObject({ kind: 'call', title: 'You passed on it', detail: 'No reason written down' });

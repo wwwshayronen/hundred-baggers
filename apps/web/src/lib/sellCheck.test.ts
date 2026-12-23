@@ -116,9 +116,9 @@ describe('remembering the call', () => {
   });
 
   it('records a sell with how long you held it — but not a mistake', () => {
-    expect(soldRecord('mistake', ago(10), now)).toBeNull();
-    const s = soldRecord('story-broke', ago(160), now)!;
-    expect(s).toEqual({ at: new Date(now).toISOString(), addedAt: ago(160), reason: 'story-broke' });
+    expect(soldRecord('mistake', { addedAt: ago(10), note: '' }, {}, now)).toBeNull();
+    const s = soldRecord('story-broke', { addedAt: ago(160), note: '' }, {}, now)!;
+    expect(s).toEqual({ at: new Date(now).toISOString(), addedAt: ago(160), reason: 'story-broke', note: '' });
     expect(soldShort(s)).toBe('Sold after 5 months');
     expect(soldLine(s, now)).toBe('You sold it today, after 5 months');
     expect(soldLine({ ...s, at: ago(30), addedAt: ago(30) }, now)).toMatch(/^You sold it on .+, the same day you bought it$/);

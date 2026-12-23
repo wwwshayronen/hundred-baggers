@@ -1,4 +1,4 @@
-import type { KeptMoment, SoldRecord, StoryCheck } from '@hb/shared';
+import type { Holding, KeptMoment, SoldRecord, StoryCheck } from '@hb/shared';
 import type { Route } from '../app/routes.ts';
 import { startingAnswers, verdict, type Verdict } from './storyCheck.ts';
 import { heldFor } from './thesis.ts';
@@ -379,9 +379,41 @@ export function lastKeptLine(list: KeptMoment[] | undefined, now = Date.now()): 
   return `You were here ${dayWord(last.at, now)} too (${reasonWords(last.reason)}) and kept it.`;
 }
 
-/** What gets stored when you sell — null for "added by mistake" (that isn't a sell). */
-export function soldRecord(reason: SellReason, addedAt: string, now = Date.now()): SoldRecord | null {
-  return reason === 'mistake' ? null : { at: new Date(now).toISOString(), addedAt, reason };
+/**
+ * What gets stored when a holding leaves your 10 (sold, or swapped for another stock) — null for "added by mistake"
+ * (that isn't a sell). It takes the holding's history along: the slot is about to be emptied or overwritten.
+ * Never holds an undefined field (Firestore refuses those).
+ */
+export function soldRecord(
+  reason: SellReason, h: Pick<Holding, 'addedAt' | 'note' | 'storyCheck' | 'kept'>,
+  opts: { why?: string; swappedFor?: string } = {}, now = Date.now(),
+): SoldRecord | null {
+  if (reason === 'mistake') return null;
+  const why = opts.why?.trim();
+  return {
+    at: new Date(now).toISOString(), addedAt: h.addedAt, reason, note: h.note?.trim() ?? '',
+    ...(why ? { why } : {}),
+    ...(h.storyCheck ? { storyCheck: h.storyCheck } : {}),
+    ...(h.kept?.length ? { kept: h.kept } : {}),
+    ...(opts.swappedFor ? { swappedFor: opts.swappedFor } : {}),
+  };
+}
+
+/** A stored sale, read defensively: without its dates and reason it's no sale; a broken extra is dropped, not fatal. */
+export function readSold(raw: unknown): SoldRecord | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const s = raw as Partial<Record<keyof SoldRecord, unknown>>;
+  if (typeof s.at !== 'string' || typeof s.addedAt !== 'string' || typeof s.reason !== 'string') return undefined;
+  const check = s.storyCheck as Partial<StoryCheck> | undefined;
+  const kept = Array.isArray(s.kept) ? (s.kept as (Partial<KeptMoment> | null)[]).filter((k): k is KeptMoment => typeof k?.at === 'string' && typeof k.reason === 'string') : [];
+  return {
+    at: s.at, addedAt: s.addedAt, reason: s.reason,
+    ...(typeof s.why === 'string' && s.why ? { why: s.why } : {}),
+    ...(typeof s.note === 'string' ? { note: s.note } : {}),
+    ...(check && typeof check.at === 'string' && Array.isArray(check.keep) && Array.isArray(check.rethink) ? { storyCheck: check as StoryCheck } : {}),
+    ...(kept.length ? { kept } : {}),
+    ...(typeof s.swappedFor === 'string' && s.swappedFor ? { swappedFor: s.swappedFor } : {}),
+  };
 }
 
 /** "Sold after 5 months" — short, for lists. */
@@ -394,11 +426,19 @@ export function soldShort(s: SoldRecord): string {
 export function soldLine(s: SoldRecord, now = Date.now()): string {
   const held = heldFor(s.addedAt, new Date(s.at).getTime());
   const after = held === 'today' ? 'the same day you bought it' : `after ${held}`;
-  return `You sold it ${dayWord(s.at, now)}, ${after}`;
+  return `${s.swappedFor ? `You swapped it for ${s.swappedFor}` : 'You sold it'} ${dayWord(s.at, now)}, ${after}`;
 }
 
 /** The stored "Sold — <reason>. <words>" note without its "Sold — " lead, for places that already say "sold". */
 export function soldReasonText(note: string): string {
   const rest = note.replace(/^Sold — /, '');
   return rest.charAt(0).toUpperCase() + rest.slice(1);
+}
+
+/** Your saved words with the right label: after a sale you may have passed or watched again for a new reason. */
+export function callReason(r: { decisionNote?: string; sold?: SoldRecord }): { label: 'Why you sold' | 'Your reason'; text: string } | null {
+  if (!r.decisionNote) return null;
+  return r.sold && r.decisionNote.startsWith('Sold — ')
+    ? { label: 'Why you sold', text: soldReasonText(r.decisionNote) }
+    : { label: 'Your reason', text: r.decisionNote };
 }

@@ -8,6 +8,7 @@ import type { Talk } from '../lib/talks.ts';
 import type { LookFor } from '../lib/lookFor.ts';
 import { cleanLookBack, mergeLookBack, type LookBackLog } from '../lib/lookBack.ts';
 import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
+import { SWAP_MOVED, swapNote } from '../lib/swap.ts';
 import { NotFoundError } from '../lib/loadError.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
@@ -30,6 +31,23 @@ const state = {
   diveIds: [] as string[],
   talks: {} as Record<string, { ticker: string; askedAt?: string; talks: Record<string, Talk> }>,
 };
+
+/** A holding leaves your 10 (sold or swapped out) for the watchlist, with its history. */
+function takeOut(slot: number, note?: string, reason?: string, swappedFor?: string) {
+  const h = state.portfolio.find((p) => p.slot === slot);
+  if (!h) return;
+  state.portfolio = state.portfolio.filter((p) => p.slot !== slot);
+  const call = {
+    status: 'watchlist' as const, decisionNote: note?.trim() || undefined, decidedAt: new Date().toISOString(),
+    sold: reason ? soldRecord(reason as SellReason, h, { why: note, swappedFor }) ?? undefined : undefined,
+  };
+  const summary = state.history.find((x) => x.id === h.reportId);
+  // Demo holdings without their own research still show up in History once sold.
+  if (summary) Object.assign(summary, call);
+  else state.history.unshift({ id: h.reportId, createdAt: h.addedAt, ticker: h.ticker, name: h.name, oneLiner: h.oneLiner, fitScore: h.fitScore ?? 5, days: 1, ...call });
+  if (state.report.id === h.reportId) Object.assign(state.report, call);
+  if (h.reportId === demoTide.id) Object.assign(demoTide, call);
+}
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
 
@@ -109,9 +127,14 @@ export const demoApi: Api = {
       r.question = d.question;
       state.focus = { reportId: id, ticker: r.ticker, day: r.chapters.length + 1 };
     } else if (d.action === 'add') {
-      if (d.replaceSlot) state.portfolio = state.portfolio.filter((p) => p.slot !== d.replaceSlot);
+      if (d.replace) {
+        const { slot: from, reportId, reason } = d.replace;
+        if (state.portfolio.find((p) => p.slot === from)?.reportId !== reportId) throw new Error(SWAP_MOVED);
+        const why = swapNote(r.ticker, reason ?? null);
+        takeOut(from, why, reason ?? 'better-idea', r.ticker);
+      }
       const used = new Set(state.portfolio.map((p) => p.slot));
-      const slot = d.replaceSlot ?? [...Array(10).keys()].map((i) => i + 1).find((n) => !used.has(n))!;
+      const slot = d.replace?.slot ?? [...Array(10).keys()].map((i) => i + 1).find((n) => !used.has(n))!;
       state.portfolio.push({ slot, ticker: r.ticker, name: r.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', fitScore: r.fitScore, oneLiner: r.oneLiner, sector: r.sector });
       state.portfolio.sort((a, b) => a.slot - b.slot);
       r.status = 'added';
@@ -129,20 +152,7 @@ export const demoApi: Api = {
   },
   portfolio: () => wait(state.portfolio),
   async removeHolding(slot, opts) {
-    const h = state.portfolio.find((p) => p.slot === slot);
-    if (!h) return wait(undefined);
-    state.portfolio = state.portfolio.filter((p) => p.slot !== slot);
-    const now = new Date().toISOString();
-    const call = {
-      status: 'watchlist' as const, decisionNote: opts?.note?.trim() || undefined, decidedAt: now,
-      sold: opts?.reason ? soldRecord(opts.reason as SellReason, h.addedAt) ?? undefined : undefined,
-    };
-    const summary = state.history.find((x) => x.id === h.reportId);
-    // Demo holdings without their own research still show up in History once sold.
-    if (summary) Object.assign(summary, call);
-    else state.history.unshift({ id: h.reportId, createdAt: h.addedAt, ticker: h.ticker, name: h.name, oneLiner: h.oneLiner, fitScore: h.fitScore ?? 5, days: 1, ...call });
-    if (state.report.id === h.reportId) Object.assign(state.report, call);
-    if (h.reportId === demoTide.id) Object.assign(demoTide, call);
+    takeOut(slot, opts?.note, opts?.reason);
     await wait(null);
   },
   async recordKept(slot, reason, opts) {

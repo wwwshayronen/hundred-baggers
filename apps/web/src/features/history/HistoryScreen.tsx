@@ -8,7 +8,7 @@ import {
   FILTER_HELP, HISTORY_FILTERS, countByFilter, fitBand, visibleReports, waitingOnYou,
   type HistoryFilter, type HistorySort,
 } from '../../lib/history.ts';
-import { soldReasonText, soldShort } from '../../lib/sellCheck.ts';
+import { callReason, soldShort } from '../../lib/sellCheck.ts';
 import { findTip, isNewAnswer, tipName, tipsLine } from '../../lib/yourTips.ts';
 import { lookBackLine, lookedBackText, reviewFor, type LookReview } from '../../lib/lookBack.ts';
 import { useLookBack } from '../lookback/useLookBack.ts';
@@ -157,7 +157,7 @@ export function HistoryScreen() {
                   <span className="history-name">{r.name}</span>
                   {r.oneLiner && <span className="history-line muted">{r.oneLiner}</span>}
                   {r.decisionNote && (r.status === 'watchlist' || r.status === 'passed') && (
-                    <span className="history-reason"><span className="sr-only">{r.sold ? 'Why you sold: ' : 'Your reason: '}</span>{r.sold ? soldReasonText(r.decisionNote) : r.decisionNote}</span>
+                    <span className="history-reason"><span className="sr-only">{callReason(r)!.label}: </span>{callReason(r)!.text}</span>
                   )}
                   {looked.has(r.id) && <span className={`history-looked tone-${looked.get(r.id)!.verdict}`}>{lookedBackText(looked.get(r.id)!)}</span>}
                   <span className="faint" style={{ display: 'block', fontSize: 12, marginTop: 4 }}>

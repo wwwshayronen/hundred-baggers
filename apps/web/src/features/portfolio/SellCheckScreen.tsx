@@ -253,7 +253,7 @@ function SellFlow({ holding: h }: { holding: PortfolioItem }) {
                 <button type="button" role="radio" aria-checked={choice === 'sell'} tabIndex={tabStop(choice, 'sell', false)}
                   className={`lesson-option sell-option${choice === 'sell' ? ' on' : ''}`} onClick={() => setChoice('sell')}>
                   <span className="sell-radio" aria-hidden="true" />
-                  <span style={{ flex: 1 }}><b>Sell and free the slot</b><span className="faint">It moves to your watchlist marked “Sold”, with your reason</span></span>
+                  <span style={{ flex: 1 }}><b>Sell and free the slot</b><span className="faint">It moves to your watchlist marked “Sold” — your reasons and check-ups stay in its file</span></span>
                 </button>
               </div>
             )}

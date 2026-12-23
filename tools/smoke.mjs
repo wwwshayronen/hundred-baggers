@@ -3565,6 +3565,59 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await down.close();
 }
 
+// A swap keeps your story: who leaves, an honest fit comparison, why in one tap — and the old stock's file has it all
+{
+  const sw = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const wp = await sw.newPage();
+  wp.on('pageerror', (e) => errors.push(`swap: ${e.message}`));
+  await wp.goto(url);
+  await wp.evaluate(() => { localStorage.setItem('hb.demo', 'true'); localStorage.setItem('hb.introSeen', 'true'); localStorage.setItem('hb.installDismissedAt', String(Date.now())); });
+  await wp.goto(`${url}/#/today`);
+  await wp.reload();
+  await wp.waitForTimeout(700);
+  if (await wp.locator('.intro').count()) { await wp.keyboard.press('Escape'); await wp.waitForTimeout(400); }
+  await wp.getByRole('button', { name: /Add to my 10/ }).first().click();
+  const sheet = wp.getByRole('dialog', { name: 'Add NWND' });
+  await sheet.getByRole('tab', { name: 'Replace a stock' }).click();
+  await sheet.getByRole('heading', { name: 'PNTR leaves your 10' }).waitFor();
+  await sheet.getByText('Suggested because Pointer Security has your weakest 100× fit.').waitFor();
+  await sheet.getByText('NWND has the higher 100× fit: 7.4 against 4.7.').waitFor();
+  await sheet.getByRole('button', { name: 'Choose another' }).click();
+  await wp.waitForTimeout(200);
+  await wp.screenshot({ path: `${out}/swap-choose.png` });
+  await sheet.getByRole('button', { name: /TIDE/ }).click();
+  await sheet.getByRole('heading', { name: 'TIDE leaves your 10' }).waitFor();
+  await wp.waitForTimeout(200);
+  if (!(await wp.evaluate(() => document.activeElement?.id === 'swap-head'))) errors.push('swap: focus does not land on the stock you chose');
+  await sheet.getByText(/NWND has the lower 100× fit: 7\.4 against 8\.2/).waitFor();
+  await sheet.getByText(/Every new port makes its data better/).waitFor();
+  await wp.screenshot({ path: `${out}/swap-leaves.png` });
+  await sheet.getByRole('button', { name: 'The price dropped a lot' }).click();
+  await sheet.getByText(/A lower price alone doesn’t mean TIDE’s story broke/).waitFor();
+  if ((await sheet.getByRole('link', { name: /Check TIDE’s story first/ }).getAttribute('href')) !== '#/sell/1') errors.push('swap: the story check link is wrong');
+  await sheet.locator('.swap-hint').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await wp.waitForTimeout(200);
+  await wp.screenshot({ path: `${out}/swap-why.png` });
+  await wp.setViewportSize({ width: 320, height: 640 });
+  if ((await sheet.evaluate((el) => el.scrollWidth - el.clientWidth)) > 1) errors.push('swap: the sheet scrolls sideways at 320px');
+  await wp.setViewportSize({ width: 390, height: 844 });
+  await sheet.getByRole('button', { name: 'NWND looks stronger' }).click();
+  await sheet.getByRole('button', { name: 'Swap TIDE for NWND' }).click();
+  await wp.getByText('NWND took TIDE’s place in your 10').waitFor();
+  await wp.evaluate(() => { location.hash = '#/report/d4/story'; });
+  const file = wp.locator('.file');
+  await file.getByText('You swapped it for NWND', { exact: true }).waitFor();
+  await file.getByRole('button', { name: /Show all/ }).click();
+  for (const t of ['It looked stronger.', /Every new port makes its data better/, 'You added it to your 10', 'You thought about selling — and kept it']) {
+    if (!(await file.locator('.file-seen').getByText(t).count())) errors.push(`swap: the old stock's file lost "${t}"`);
+  }
+  await wp.waitForTimeout(3500); // the toast leaves
+  const hide = await wp.addStyleTag({ content: '.tabbar, .demo-pill, .toast { visibility: hidden !important; }' });
+  await file.screenshot({ path: `${out}/swap-file.png` });
+  await hide.evaluate((el) => el.remove());
+  await sw.close();
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

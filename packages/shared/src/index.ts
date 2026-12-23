@@ -199,6 +199,15 @@ export interface SoldRecord {
   /** When it went into your 10. */
   addedAt: string;
   reason: string;
+  /** Why you sold, as saved then — `decisionNote` changes if you later watch or pass on it. */
+  why?: string;
+  /** Why you bought it ('' = you never wrote it down). Missing on sales from before this was kept. */
+  note?: string;
+  /** What you did while you owned it: your last story check and the times you nearly sold. */
+  storyCheck?: StoryCheck;
+  kept?: KeptMoment[];
+  /** Swapped out for this stock (its ticker), rather than sold on its own. */
+  swappedFor?: string;
 }
 
 /** A time you thought about selling a holding and kept it (a reason id from the sell check). */

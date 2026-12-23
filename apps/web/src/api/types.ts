@@ -6,6 +6,7 @@ import type { LookBackLog } from '../lib/lookBack.ts';
 import type { TraitFacts } from '../lib/findTraits.ts';
 import type { Talk } from '../lib/talks.ts';
 import type { LookFor } from '../lib/lookFor.ts';
+import type { SwapReason } from '../lib/swap.ts';
 import type { DigQuestion, Holding, MorningChoice, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck, TipRequest, TipSourceId } from '@hb/shared';
 
 export interface ReportSummary {
@@ -43,7 +44,8 @@ export interface TodayData {
 }
 
 export type Decision =
-  | { action: 'add'; replaceSlot?: number; note?: string }
+  /** replace: the holding that leaves for it — it goes to your watchlist as sold, with its history. */
+  | { action: 'add'; replace?: { slot: number; reportId: string; reason?: SwapReason }; note?: string }
   /** question: what you're unsure about — the next deep dive digs into it (none = Claude chooses). */
   | { action: 'keep-researching'; question?: DigQuestion }
   | { action: 'watchlist'; note?: string }
