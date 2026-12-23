@@ -1,0 +1,332 @@
+{
+  "date": "2026-12-23",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "ticker": "MAB1",
+        "name": "Mortgage Advice Bureau (Holdings) plc",
+        "exchange": "LSE",
+        "sector": "Mortgage and insurance advice network",
+        "why": "It passes every default filter: about $277M in size, founder-CEO Peter Brodnicki owns about 18%, it has earned roughly 16–18% on its money in the last two years, and after falling more than half from its 52-week high (818p) it trades at about 8× spare cash with a dividend near 6%. The catch: it lives and dies with the UK housing market, and its 2026 profit growth was cut to about 5% in September.",
+        "whatTheyDo": "Finds mortgages and home or life insurance for people in Britain through about 2,200 advisers. Banks pay it a fee for each mortgage, insurers pay it commission, and some buyers pay a fee too.",
+        "oneLiner": "A founder-run British mortgage broker network with about 8% of the market, now at half its old price after the housing recovery stalled.",
+        "story": "Peter Brodnicki founded Mortgage Advice Bureau and still runs it as CEO, owning about 18% of the shares (about 10.4 million). It is the biggest listed mortgage-broker network in Britain: about 2,194 advisers at the end of June 2026, some in firms MAB owns part of and many in independent firms that trade under its rules and support. In 2025 it took in £318.8M (about $407M), helped arrange £32bn of mortgages, and had about 8.4% of all new UK home lending.\n\nWhy people and banks pay: buying a home or renewing a mortgage is confusing, and an adviser shops dozens of lenders for you. Banks like brokers because it is cheaper than hiring their own staff, so they pay a fee on each loan (about £134M of MAB's 2025 revenue). Advisers also sell life and home insurance, which brought in about £117M. MAB keeps about £29 of every £100 after paying its advisers and partners, and turns more than all of its adjusted profit into cash.\n\nWhy it could get bigger: about 92% of new UK mortgages still go through someone else. MAB grows by adding advisers (up 10% in 2025), buying small broker firms (eight in 2025, two more in early 2026), and selling more insurance per customer. A big wave of fixed-rate mortgages ends in 2027 (the company says about 30% more than 2026), and each one needs a new deal.\n\nWhy the market may be missing it: the shares fell about 20% in one day on 9 September 2026 when it cut its 2026 profit target to about £38M, because Fluent, a lead-finding business it bought in 2022, was slow to start new partner deals, and home purchases stayed weak. At about 376p, the whole company is valued at roughly £217M (about $277M), around 8× its yearly spare cash, for a business that grew revenue 69% from 2021 to 2025.\n\nThe biggest worry is the housing cycle and the quality of the profit. More customers are just renewing with their existing bank, which pays brokers less. Its 'adjusted' profit (£36.3M in 2025) is much bigger than the official profit (£22.1M), mostly because of costs from buying companies. Three senior leaders, including the finance chief, left or are leaving in 2026, and becoming 100 times bigger in one country's mortgage market is a very long shot.",
+        "fitScore": 5.1,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About £217M (~$277M) at 376.5p on 22 December 2026."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "About 16% return on invested capital now and 18% in 2025 (StockAnalysis), though it dipped to about 10% in the 2023 housing slump."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "Only about 8% of new UK home loans, so plenty of room to win share, but it is tied to one country's housing market."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Founder and CEO Peter Brodnicki owns about 18% (10.4 million shares); other directors own very little."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 8× spare cash and about 8.5× last year's adjusted profit per share, with a dividend yield near 6%."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Size, lender ties and its own software help, but advisers can move to rival networks and banks keep pushing customers to renew directly."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "A founder with a big stake and steady cash help, but profits swing with house sales and interest rates, and the dividend has been larger than official profit."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "verdict": "Sales grew from £188M in 2021 to £318M in 2025, but slowed to about 9% in early 2026 and profit growth is only about 5% this year.",
+            "grade": "ok"
+          },
+          {
+            "id": "profitability",
+            "verdict": "Keeps about £29 of every £100 after paying advisers and earns about 16% on its money, but only about £9 of every £100 ends up as adjusted profit before tax.",
+            "grade": "ok"
+          },
+          {
+            "id": "safety",
+            "verdict": "Small net debt of about £15M, less than half a year's profit, but its bank loans needed refinancing this year.",
+            "grade": "ok"
+          },
+          {
+            "id": "price",
+            "verdict": "About 8× spare cash and a dividend near 6%: cheap if UK home buying recovers.",
+            "grade": "good"
+          },
+          {
+            "id": "owners",
+            "verdict": "The founder still runs it and owns about 18%; directors made small share purchases in autumn 2026.",
+            "grade": "good"
+          }
+        ],
+        "metrics": [
+          {
+            "key": "revenueGrowth",
+            "value": 8.6,
+            "explain": "Sales rose 8.6% to £161.0M in the first half of 2026, down from almost 20% growth in 2025. Bars are yearly sales converted at about $1.278 per £.",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 240890220
+              },
+              {
+                "label": "FY2022",
+                "value": 293403240
+              },
+              {
+                "label": "FY2023",
+                "value": 304304580
+              },
+              {
+                "label": "FY2024",
+                "value": 339015060
+              },
+              {
+                "label": "FY2025",
+                "value": 405918360
+              }
+            ]
+          },
+          {
+            "key": "freeCashFlow",
+            "value": 35490060,
+            "explain": "About £27.8M (~$35.5M) of spare cash in the 12 months to June 2026, about £8 of every £100 of sales; part of it belongs to partners who co-own some of the adviser firms.",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 34071480
+              },
+              {
+                "label": "FY2022",
+                "value": 26978580
+              },
+              {
+                "label": "FY2023",
+                "value": 29151180
+              },
+              {
+                "label": "FY2024",
+                "value": 37892700
+              },
+              {
+                "label": "FY2025",
+                "value": 42365700
+              }
+            ]
+          },
+          {
+            "key": "roic",
+            "value": 15.9,
+            "explain": "For every £100 tied up in the business it earns about £16 a year (StockAnalysis); it fell to about £10 in the 2023 housing slump.",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 43.55
+              },
+              {
+                "label": "FY2022",
+                "value": 21.23
+              },
+              {
+                "label": "FY2023",
+                "value": 9.65
+              },
+              {
+                "label": "FY2024",
+                "value": 16.56
+              },
+              {
+                "label": "FY2025",
+                "value": 18.1
+              }
+            ]
+          },
+          {
+            "key": "grossMargin",
+            "value": 29.4,
+            "explain": "After paying advisers, partner firms and lead costs, MAB keeps about £29 of every £100 of sales (first half of 2026).",
+            "series": [
+              {
+                "label": "FY2024",
+                "value": 28.9
+              },
+              {
+                "label": "FY2025",
+                "value": 28.8
+              }
+            ]
+          },
+          {
+            "key": "netCash",
+            "value": -19297800,
+            "explain": "About £15.1M (~$19M) more debt than free cash at 30 June 2026, under half a year's profit. Much of its cash is held back against commissions that may have to be repaid, so it is not counted here.",
+            "series": [
+              {
+                "label": "FY2024",
+                "value": -12396600
+              },
+              {
+                "label": "FY2025",
+                "value": -4217400
+              },
+              {
+                "label": "H1 2026",
+                "value": -19297800
+              }
+            ]
+          },
+          {
+            "key": "shareCount",
+            "value": 1.7,
+            "explain": "Diluted shares went from about 58M to 59M in 2025; slow creep, mostly from staff share schemes and earlier deals.",
+            "series": [
+              {
+                "label": "FY2021",
+                "value": 54
+              },
+              {
+                "label": "FY2022",
+                "value": 57
+              },
+              {
+                "label": "FY2023",
+                "value": 57
+              },
+              {
+                "label": "FY2024",
+                "value": 58
+              },
+              {
+                "label": "FY2025",
+                "value": 59
+              }
+            ]
+          },
+          {
+            "key": "insiderOwnership",
+            "value": 18.0,
+            "explain": "Founder-CEO Peter Brodnicki owns about 18% (10.4M shares); the rest of the board owns well under 1%."
+          },
+          {
+            "key": "marketCap",
+            "value": 277000000,
+            "explain": "About 57.6M shares × 376.5p = roughly £217M, about $277M, on 22 December 2026."
+          },
+          {
+            "key": "priceToFcf",
+            "value": 7.8,
+            "explain": "You pay about £7.80 for every £1 of yearly spare cash (£217M ÷ £27.8M)."
+          },
+          {
+            "key": "peRatio",
+            "value": 18.8,
+            "explain": "About 19× official profit (20p a share over the last 12 months); on the company's adjusted profit, which leaves out deal-related costs, it is about 8.5×."
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 10,
+          "multipleNow": 8,
+          "multipleFair": 14,
+          "explain": "If spare cash grows about 10% a year for 15 years (about 4×) and investors pay 14× instead of 8× (about 1.75×), the shares could rise roughly 7×, plus dividends. Reaching 100× would need much faster growth than any UK mortgage broker has shown."
+        },
+        "bull": [
+          "Founder-CEO owns about 18% and has run it since the start, so his interests match yours.",
+          "Cheap: about 8× spare cash with a dividend near 6%, after a fall of more than half from the 52-week high.",
+          "A big wave of fixed-rate mortgages ends in 2027 (about 30% more than 2026, the company says), and each needs a new deal and maybe new insurance.",
+          "Room to win share: it arranges only about 8% of new UK home loans and kept adding advisers (+10% in 2025)."
+        ],
+        "bear": [
+          "Tied to the UK housing market: purchases stayed weak in 2026 and the company saw no quick recovery.",
+          "Fluent, the lead-finding business bought in 2022, was slow to deliver and forced the September 2026 profit cut.",
+          "Official profit (£22.1M in 2025) is far below 'adjusted' profit (£36.3M), and the dividend has been larger than official profit.",
+          "Leadership churn: the finance chief, operations chief and former deputy CEO all left or are leaving in 2026."
+        ],
+        "mustGoRight": [
+          "UK home buying and remortgaging recover over the next few years, especially with the 2027 refinancing wave.",
+          "Fluent's partner leads finally scale up in 2027 as promised.",
+          "Advisers keep joining and staying, and insurance sales per customer keep rising."
+        ],
+        "killSwitches": [
+          "Adviser numbers start falling or a big partner firm leaves.",
+          "Another profit-target cut, or the dividend cut because cash falls short.",
+          "Peter Brodnicki sells a large part of his stake.",
+          "Regulators or banks push most renewals away from brokers."
+        ],
+        "sources": [
+          {
+            "title": "MAB FY2025 final results (17 Mar 2026)",
+            "url": "https://www.lse.co.uk/rns/final-results-ofrg2apz7qs5jaq.html"
+          },
+          {
+            "title": "MAB interim results H1 2026 (22 Sep 2026)",
+            "url": "https://shareprices.com/rns/interim-results-82hw27w8rnqrlxm/"
+          },
+          {
+            "title": "AJ Bell / Alliance News: Mortgage Advice Bureau lowers 2026 guidance; shares plunge",
+            "url": "https://www.ajbell.co.uk/news/articles/mortgage-advice-bureau-lowers-2026-guidance-shares-plunge"
+          },
+          {
+            "title": "Mortgage Solutions: MAB lowers profit expectations",
+            "url": "https://www.mortgagesolutions.co.uk/mortgage-news/2026/09/09/mab-lowers-profit-expectations-as-challenging-market-knocks-growth/"
+          },
+          {
+            "title": "AskTraders: MAB cuts FY2026 profit guidance on Fluent delays",
+            "url": "https://www.asktraders.com/analysis/mab-cuts-fy2026-profit-guidance-as-shares-slump-19-on-fluent-delays/"
+          },
+          {
+            "title": "Mortgage Introducer: MAB's half-year and the product transfer trap",
+            "url": "https://www.mpamag.com/uk/news/general/busy-but-no-richer-mabs-half-year-shows-the-product-transfer-trap/591387"
+          },
+          {
+            "title": "MAB 2025 annual report",
+            "url": "https://www.mortgageadvicebureau.com/media/lnrdaewg/2025-annual-report.pdf"
+          },
+          {
+            "title": "StockAnalysis: MAB1 financials",
+            "url": "https://stockanalysis.com/quote/aim/MAB1/financials"
+          },
+          {
+            "title": "StockAnalysis: MAB1 ratios",
+            "url": "https://stockanalysis.com/quote/lon/MAB1/financials/ratios/"
+          },
+          {
+            "title": "StockAnalysis: MAB1 income statement",
+            "url": "https://stockanalysis.com/quote/lon/MAB1/financials/income-statement/"
+          },
+          {
+            "title": "Simply Wall St: MAB1 ownership",
+            "url": "https://simplywall.st/stocks/gb/diversified-financials/aim-mab1/mortgage-advice-bureau-holdings-shares/ownership"
+          }
+        ]
+      }
+    }
+  ],
+  "deepDives": []
+}
