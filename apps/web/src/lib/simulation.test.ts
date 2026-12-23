@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_INPUTS, adjustMix, mixTotal, portfolioMultiple, runSimulation } from './simulation.ts';
+import {
+  DEFAULT_INPUTS, adjustMix, hasDefaultScenarios, hasOldDefaults, indexScore, isOrdered, mixTotal, mixWords, portfolioMultiple, runSimulation,
+  simulatePath, verdict, withoutHundredBaggers, type Mix, type SimInputs,
+} from './simulation.ts';
 
 describe('simulation', () => {
   it('one 100-bagger alone makes the portfolio 10x', () => {
@@ -42,5 +45,75 @@ describe('scenario order', () => {
     const bad = { ...DEFAULT_INPUTS, scenarios: [DEFAULT_INPUTS.scenarios[2]!, DEFAULT_INPUTS.scenarios[1]!, DEFAULT_INPUTS.scenarios[0]!].map((sc, i) => ({ ...sc, id: (['worst', 'mediocre', 'best'] as const)[i] })) };
     expect(isOrdered(bad.scenarios)).toBe(false);
     expect(isOrdered(sortScenarios(bad).scenarios)).toBe(true);
+  });
+});
+
+describe('honest examples', () => {
+  const amounts: [number, number][] = [[10_000, 500], [10_000, 0], [0, 200], [5_000, 200], [1_000, 5_000]];
+
+  it('shows a loss, a shrug and a win at 20 years, whatever you put in', () => {
+    for (const [start, monthly] of amounts) {
+      const { results, benchmark } = runSimulation({ ...DEFAULT_INPUTS, start, monthly });
+      const kinds = results.map((r) => verdict(r.at20, benchmark.contributed[20]!, benchmark.values[20]!)!.kind);
+      expect(kinds).toEqual(['loss', 'behind', 'ahead']);
+    }
+  });
+
+  it('keeps 10 stocks, in order', () => {
+    for (const s of DEFAULT_INPUTS.scenarios) expect(mixTotal(s.mix)).toBe(10);
+    expect(isOrdered(DEFAULT_INPUTS.scenarios)).toBe(true);
+  });
+
+  it('monthly money can never turn a losing mix into a winner', () => {
+    const losing: Mix = { zero: 6, flat: 3, x5: 1, x20: 0, x100: 0 };
+    const p = simulatePath((t) => portfolioMultiple(losing, t), 0, 500);
+    p.values.slice(1).forEach((v, i) => expect(v).toBeLessThanOrEqual(p.contributed[i + 1]!));
+  });
+
+  it('the index path matches month-by-month compounding', () => {
+    let v = 10_000;
+    for (let m = 0; m < 240; m++) v = v * Math.pow(1.08, 1 / 12) + 500;
+    expect(runSimulation(DEFAULT_INPUTS).benchmark.values[20]!).toBeCloseTo(v, 2);
+  });
+});
+
+describe('verdicts', () => {
+  it('says plainly what happened', () => {
+    expect(verdict(900, 1_000, 2_000)!.text).toBe('You’d lose $100 of the money you put in. An index fund would have left you $1,100 better off.');
+    expect(verdict(1_005, 1_000, 2_000)!.kind).toBe('even');
+    expect(verdict(1_500, 1_000, 2_000)!.text).toBe('You’d make $500, but an index fund would have left you $500 better off.');
+    expect(verdict(1_990, 1_000, 2_000)!.kind).toBe('level');
+    expect(verdict(3_000, 1_000, 2_000)!.text).toBe('You’d end up $1,000 ahead of an index fund.');
+  });
+  it('doesn’t credit the index when it did worse, or judge no money at all', () => {
+    expect(verdict(900, 1_000, 850)!.text).toBe('You’d lose $100 of the money you put in.');
+    expect(verdict(0, 0, 0)).toBeNull();
+  });
+  it('counts how often the index fund wins', () => {
+    const v = [900, 1_500, 3_000];
+    const count = (index: number) => indexScore(v.map((x) => verdict(x, 1_000, index)), index, v);
+    expect(count(2_000)).toMatch(/in 2 of these 3 cases/);
+    expect(count(5_000)).toMatch(/in all 3 cases/);
+    expect(count(800)).toMatch(/too hopeful/);
+    expect(indexScore([null], 0, [0])).toBeNull();
+  });
+  it('describes a mix and what it is without its 100-bagger', () => {
+    expect(mixWords({ zero: 6, flat: 3, x5: 1, x20: 0, x100: 0 }).replace(/\u00a0/g, ' ')).toBe('6 wiped out · 3 went nowhere · 1 at 5×');
+    expect(withoutHundredBaggers({ zero: 1, flat: 2, x5: 3, x20: 3, x100: 1 })).toEqual({ zero: 1, flat: 3, x5: 3, x20: 3, x100: 0 });
+    expect(withoutHundredBaggers(DEFAULT_INPUTS.scenarios[0]!.mix)).toBeNull();
+  });
+});
+
+describe('scenarios saved before the change', () => {
+  const old: SimInputs['scenarios'] = [
+    { id: 'worst', name: 'Worst case', mix: { zero: 4, flat: 4, x5: 2, x20: 0, x100: 0 } },
+    { id: 'mediocre', name: 'Mediocre case', mix: { zero: 2, flat: 3, x5: 3, x20: 2, x100: 0 } },
+    { id: 'best', name: 'Best case', mix: { zero: 1, flat: 2, x5: 3, x20: 3, x100: 1 } },
+  ];
+  it('offers the new examples only for untouched old ones', () => {
+    expect(hasOldDefaults(old)).toBe(true);
+    expect(hasOldDefaults(old.map((s) => (s.id === 'worst' ? { ...s, mix: adjustMix(s.mix, 'zero', 1) } : s)))).toBe(false);
+    expect(hasOldDefaults(DEFAULT_INPUTS.scenarios)).toBe(false);
+    expect(hasDefaultScenarios(DEFAULT_INPUTS.scenarios)).toBe(true);
   });
 });

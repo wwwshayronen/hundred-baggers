@@ -4,9 +4,12 @@
  * Each scenario says how the 10 stocks end up after 20 years, in buckets:
  * wiped out (0×), flat (1×), solid (5×), big winner (20×), 100-bagger (100×).
  * Each bucket compounds smoothly toward its 20-year multiple; wiped-out
- * stocks fade to zero over the first 10 years. Monthly additions are
- * invested at the portfolio's value at that moment.
+ * stocks fade to zero over their first 10 years. Every month's money is split
+ * evenly across 10 stocks with the same odds as the first money: it can't know
+ * which ones will win, so it never piles into the eventual winners.
  */
+import { money } from './format.ts';
+
 
 export const OUTCOMES = [
   { key: 'zero', label: 'Wiped out', multiple: 0 },
@@ -41,11 +44,25 @@ export const DEFAULT_INPUTS: SimInputs = {
   monthly: 500,
   benchmarkPct: 8,
   scenarios: [
-    { id: 'worst', name: 'Worst case', mix: { zero: 4, flat: 4, x5: 2, x20: 0, x100: 0 } },
-    { id: 'mediocre', name: 'Mediocre case', mix: { zero: 2, flat: 3, x5: 3, x20: 2, x100: 0 } },
+    { id: 'worst', name: 'Worst case', mix: { zero: 6, flat: 3, x5: 1, x20: 0, x100: 0 } },
+    { id: 'mediocre', name: 'Mediocre case', mix: { zero: 3, flat: 4, x5: 2, x20: 1, x100: 0 } },
     { id: 'best', name: 'Best case', mix: { zero: 1, flat: 2, x5: 3, x20: 3, x100: 1 } },
   ],
 };
+
+/** The starting examples before Dec 2026: the "worst" one still made money and "mediocre" beat the index. */
+const OLD_DEFAULT_MIXES: Record<ScenarioId, Mix> = {
+  worst: { zero: 4, flat: 4, x5: 2, x20: 0, x100: 0 },
+  mediocre: { zero: 2, flat: 3, x5: 3, x20: 2, x100: 0 },
+  best: { zero: 1, flat: 2, x5: 3, x20: 3, x100: 1 },
+};
+
+const sameMix = (a: Mix, b: Mix) => OUTCOMES.every((o) => a[o.key] === b[o.key]);
+
+/** Saved scenarios nobody changed from the old examples: worth offering the new ones (never swapped silently). */
+export const hasOldDefaults = (scenarios: Scenario[]) => scenarios.every((s) => sameMix(s.mix, OLD_DEFAULT_MIXES[s.id]));
+export const hasDefaultScenarios = (scenarios: Scenario[]) =>
+  scenarios.every((s) => sameMix(s.mix, DEFAULT_INPUTS.scenarios.find((d) => d.id === s.id)!.mix));
 
 export const mixTotal = (m: Mix) => OUTCOMES.reduce((s, o) => s + m[o.key], 0);
 
@@ -66,19 +83,16 @@ export interface Path {
   contributed: number[];
 }
 
-export function simulatePath(growthAt: (t: number) => number, start: number, monthly: number): Path {
+/** `growth(t)` is what $1 becomes after `t` years; each month's money grows from the day it went in. */
+export function simulatePath(growth: (t: number) => number, start: number, monthly: number): Path {
   const values = [start];
   const contributed = [start];
-  let value = start;
-  let paid = start;
+  let added = 0; // what all monthly additions so far are worth: one more month of age each month
   for (let m = 1; m <= HORIZON_YEARS * 12; m++) {
-    const prev = growthAt((m - 1) / 12);
-    const next = growthAt(m / 12);
-    value = (prev > 0 ? value * (next / prev) : 0) + monthly;
-    paid += monthly;
+    added += monthly * growth((m - 1) / 12);
     if (m % 12 === 0) {
-      values.push(value);
-      contributed.push(paid);
+      values.push(start * growth(m / 12) + added);
+      contributed.push(start + monthly * m);
     }
   }
   return { values, contributed };
@@ -89,20 +103,16 @@ export interface ScenarioResult {
   path: Path;
   at10: number;
   at20: number;
-  /** Yearly return of the stocks themselves over 20 years. */
-  cagrPct: number;
 }
 
 export function runSimulation(inputs: SimInputs): { results: ScenarioResult[]; benchmark: Path } {
   const results = inputs.scenarios.map((scenario) => {
     const path = simulatePath((t) => portfolioMultiple(scenario.mix, t), inputs.start, inputs.monthly);
-    const m20 = portfolioMultiple(scenario.mix, HORIZON_YEARS);
     return {
       scenario,
       path,
       at10: path.values[10]!,
       at20: path.values[20]!,
-      cagrPct: (Math.pow(Math.max(m20, 0), 1 / HORIZON_YEARS) - 1) * 100,
     };
   });
   const r = inputs.benchmarkPct / 100;
@@ -154,4 +164,46 @@ export function adjustMix(mix: Mix, key: OutcomeKey, delta: number): Mix {
   if (others > STOCKS) return mix;
   next.flat = STOCKS - others;
   return next;
+}
+
+/** "6 wiped out · 3 went nowhere · 1 at 5×": the reason behind a scenario's number. Lines break only between items. */
+export function mixWords(mix: Mix): string {
+  const words: Record<OutcomeKey, string> = { zero: 'wiped out', flat: 'went nowhere', x5: 'at 5×', x20: 'at 20×', x100: 'at 100×' };
+  return OUTCOMES.filter((o) => mix[o.key] > 0).map((o) => `${mix[o.key]} ${words[o.key]}`.replace(/ /g, '\u00a0')).join(' · ');
+}
+
+export type VerdictKind = 'loss' | 'even' | 'behind' | 'level' | 'ahead';
+export interface Verdict { kind: VerdictKind; tone: 'good' | 'ok' | 'bad'; text: string }
+
+/** Differences under 2% are "about the same": the model isn't precise enough to call them. */
+const CLOSE = 0.02;
+
+/** What a result means for a beginner: did you lose your own money, and would an index fund have done better? */
+export function verdict(value: number, paidIn: number, index: number): Verdict | null {
+  if (paidIn <= 0) return null;
+  const better = index - value;
+  const indexWins = better > index * CLOSE;
+  const indexText = indexWins ? ` An index fund would have left you ${money(better)} better off.` : '';
+  if (value < paidIn * (1 - CLOSE)) {
+    return { kind: 'loss', tone: 'bad', text: `You’d lose ${money(paidIn - value)} of the money you put in.${indexText}` };
+  }
+  if (value <= paidIn * (1 + CLOSE)) return { kind: 'even', tone: 'ok', text: `You’d only get back about what you put in.${indexText}` };
+  if (indexWins) return { kind: 'behind', tone: 'ok', text: `You’d make ${money(value - paidIn)}, but an index fund would have left you ${money(better)} better off.` };
+  if (-better <= index * CLOSE) return { kind: 'level', tone: 'ok', text: 'You’d end up about level with an index fund, for a much bumpier ride.' };
+  return { kind: 'ahead', tone: 'good', text: `You’d end up ${money(-better)} ahead of an index fund.` };
+}
+
+/** The same scenario if its 100-baggers had gone nowhere instead; null when it has none. */
+export function withoutHundredBaggers(mix: Mix): Mix | null {
+  return mix.x100 > 0 ? { ...mix, flat: mix.flat + mix.x100, x100: 0 } : null;
+}
+
+/** One line for all cases together: how often the simple alternative would have won. */
+export function indexScore(verdicts: (Verdict | null)[], indexValue: number, results: number[]): string | null {
+  if (verdicts.some((v) => !v)) return null;
+  const wins = results.filter((v) => indexValue - v > indexValue * CLOSE).length;
+  const n = results.length;
+  if (wins === 0) return `The index fund doesn’t win any of these ${n} cases. Are they too hopeful?`;
+  if (wins === n) return `You’d have been better off in the index fund in all ${n} cases.`;
+  return `You’d have been better off in the index fund in ${wins} of these ${n} cases.`;
 }

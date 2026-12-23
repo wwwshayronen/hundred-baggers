@@ -940,7 +940,17 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .plan-note.tone-ok > svg { color: var(--ok); }
 .sim-plan { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; font-size: 13px; }
 .sim-plan .chip { gap: 6px; }
-.sim-plan .btn.small { min-height: 44px; padding: 0 14px; }
+.sim-plan .btn.small, .sim-offer .btn.small { min-height: 44px; padding: 0 14px; }
+.sim-offer { gap: 12px; }
+.sim-offer h2, .sim-case h2 { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.sim-offer p { font-size: 13px; line-height: 1.5; margin-top: 4px; }
+.sim-mix { font-size: 12px; line-height: 1.5; margin-top: 6px; }
+.sim-verdict { font-size: 14px; line-height: 1.5; margin-top: 8px; }
+.sim-verdict.bad { color: var(--bad); }
+.sim-verdict.ok { color: var(--ok); }
+.sim-verdict.good { color: var(--good); }
+.sim-index { background: transparent; border: 1px dashed var(--line); }
+.sim-score { font-size: 14px; font-weight: 600; line-height: 1.5; margin-top: 8px; }
 @media (hover: hover) { .plan-line:hover { background: var(--surface-3); } .plan-preset:hover { border-color: var(--accent); } }
 .plan-sub-2 { margin-top: 0; }
 .plan-each.plan-error { color: var(--ok); }

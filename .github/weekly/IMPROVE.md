@@ -37,9 +37,10 @@ Scores are my reading of the screens and code; there is no usage data behind the
   *Now:* the sheet shows who leaves, whether the new one really scores higher, and why you bought the old one; one optional tap says why it goes.
   Its reasons, check-ups and *kept it* moments stay in its file (for a normal sale too). *Better when:* a swapped-out stock's file shows its whole
   history (tests + smoke).
-- [ ] **An honest simulator.** *Weak:* the worst case makes money and mediocre beats the index. *Should:* a worst case that loses, a mediocre
-  case at or below the index, *you'd have been better off in an index fund* said when true; saved numbers left alone.
-  *Better when:* the defaults show a loss, a shrug and a win.
+- [x] **An honest simulator.** *Weak:* the worst case made money and mediocre beat the index; monthly money also flowed into the eventual
+  winners, as if you knew them in advance, which lifted every result. *Now:* the examples are a loss, a shrug and a win; each says in words what
+  happened to your money next to an index fund; monthly money is split evenly with the same odds. Saved scenarios stay; people on the old
+  examples are offered the new ones. *Better when:* the defaults show a loss, a shrug and a win for any amount (tests + smoke).
 - [ ] **History: clear the undecided pile.** *Weak:* each waiting pick is its own trip. *Should:* shorter rows, and undecided picks one after
   another (fit, the biggest risk, watch / pass / open). *Better when:* three waiting picks take under a minute.
 - [ ] **Numbers: the answer first.** *Weak:* 5,353px before you know what's weak. *Should:* the five answers on top, each jumping to its section.
@@ -56,3 +57,6 @@ Scores are my reading of the screens and code; there is no usage data behind the
 - 2026-12-22 — audit written; bad connections fixed on Today, My 10, History, reports, Compare, sell check, Add, Setup and app start — next: Today tells the truth about the day.
 - 2026-12-23 — Today names the day it's showing: dive days, days without new research, new accounts — next: a swap keeps your story.
 - 2026-12-23 — a swap (and a sale) keeps the old stock's whole story, with an honest fit comparison and one-tap why — next: an honest simulator.
+- 2026-12-23 — the simulator shows a loss, a shrug and a win, each next to an index fund; monthly money no longer favours winners — next: History, clear the undecided pile.
+
+Note: the PR description is ~250 characters from GitHub's 65,536 limit. Shorten the oldest entries before adding the next one (move detail to DATA-NOTES.md, keep each title, one line and a screenshot).

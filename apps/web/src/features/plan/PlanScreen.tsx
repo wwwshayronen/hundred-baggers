@@ -251,7 +251,7 @@ function PlanSummary({ plan, owned, headingRef, rules, onToggleRule, onEdit }: {
         </dl>
         <p className="faint plan-foot">That’s why the 10 are equal: losing one costs a tenth, and one big winner can carry the rest. Most picks won’t be 100-baggers, and the ones that do usually halve along the way.</p>
         <a className="sell-link" href={href({ name: 'simulate' })}>
-          <span style={{ flex: 1, minWidth: 0 }}><b>See what 10 stocks could become</b><span className="faint">Best, mediocre and worst cases in the simulator</span></span>
+          <span style={{ flex: 1, minWidth: 0 }}><b>See what 10 stocks could become</b><span className="faint">Best, mediocre and worst cases, next to an index fund</span></span>
           <Icon name="chevron" size={16} />
         </a>
       </section>

@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ChartCard } from '../../charts/ChartCard.tsx';
 import { LineChart } from '../../charts/LineChart.tsx';
-import { money, pct } from '../../lib/format.ts';
-import { DEFAULT_INPUTS, isOrdered, runSimulation, sortScenarios, tryUpdateScenario, type ScenarioId, type SimInputs } from '../../lib/simulation.ts';
+import { money } from '../../lib/format.ts';
+import {
+  DEFAULT_INPUTS, hasDefaultScenarios, hasOldDefaults, indexScore, isOrdered, mixWords, portfolioMultiple, runSimulation, simulatePath,
+  sortScenarios, tryUpdateScenario, verdict, withoutHundredBaggers, type ScenarioId, type SimInputs,
+} from '../../lib/simulation.ts';
 import { useToast } from '../../ui/Toast.tsx';
 import { storage } from '../../lib/storage.ts';
 import { Segmented } from '../../ui/Segmented.tsx';
@@ -43,14 +46,31 @@ export function SimulateScreen({ focus }: { focus?: string[] } = {}) {
   const toast = useToast();
   const [horizon, setHorizon] = useState<'10' | '20'>('20');
   const [editing, setEditing] = useState<ScenarioId>('mediocre');
-  useEffect(() => storage.set('hb.sim', inputs), [inputs]);
+  // Saved only when you change something, so untouched examples can improve later without touching your numbers.
+  const set = (patch: Partial<SimInputs>) => {
+    const next = { ...inputs, ...patch };
+    setInputs(next);
+    storage.set('hb.sim', next);
+  };
+  const [keptOld, setKeptOld] = useState(() => storage.get('hb.sim.keep-old', false));
+  const offerNew = !keptOld && hasOldDefaults(inputs.scenarios);
 
   const { results, benchmark } = useMemo(() => runSimulation(inputs), [inputs]);
   const years = Number(horizon);
   const labels = Array.from({ length: years + 1 }, (_, i) => (i === 0 ? 'Now' : `Yr ${i}`));
   const contributed = benchmark.contributed[years]!;
-  const set = (patch: Partial<SimInputs>) => setInputs((s) => ({ ...s, ...patch }));
   const scenario = inputs.scenarios.find((s) => s.id === editing)!;
+  const indexValue = benchmark.values[years]!;
+  const cases = results.map((r) => {
+    const value = r.path.values[years]!;
+    const plain = withoutHundredBaggers(r.scenario.mix);
+    return {
+      ...r, value,
+      verdict: verdict(value, contributed, indexValue),
+      without100: plain && simulatePath((t) => portfolioMultiple(plain, t), inputs.start, inputs.monthly).values[years]!,
+    };
+  });
+  const score = indexScore(cases.map((c) => c.verdict), indexValue, cases.map((c) => c.value));
 
   return (
     <main className="screen">
@@ -66,29 +86,64 @@ export function SimulateScreen({ focus }: { focus?: string[] } = {}) {
         { value: '20', label: 'In 20 years' },
       ]} />
 
+      {offerNew && (
+        <section className="card tight stack sim-offer" aria-labelledby="sim-offer-title">
+          <div>
+            <h2 id="sim-offer-title">We made the examples more honest</h2>
+            <p className="muted">Your three cases are our old examples, and they were too rosy. In the new ones the worst case loses money and the mediocre case trails an index fund.</p>
+          </div>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <button className="btn primary small" onClick={() => { set({ scenarios: DEFAULT_INPUTS.scenarios }); toast('New examples are in. Your amounts didn’t change.'); }}>Use the new ones</button>
+            <button className="btn ghost small" onClick={() => { setKeptOld(true); storage.set('hb.sim.keep-old', true); }}>Keep mine</button>
+          </div>
+        </section>
+      )}
+
       <div className="stack" style={{ gap: 10 }}>
-        {results.map((r) => {
-          const v = years === 10 ? r.at10 : r.at20;
-          return (
-            <section key={r.scenario.id} className="card tight rise spread" style={{ borderLeft: 0 }}>
-              <div className="row" style={{ gap: 12 }}>
-                <span className="dot" style={{ color: COLORS[r.scenario.id], width: 10, height: 10 }} />
-                <div>
-                  <div style={{ fontWeight: 600 }}>{r.scenario.name}</div>
-                  <div className="faint" style={{ fontSize: 12 }}>Stocks return {pct(r.cagrPct, 1)} a year</div>
-                </div>
+        {contributed > 0 ? (
+          <p className="muted" style={{ fontSize: 14 }}>
+            You put in <b style={{ color: 'var(--text)' }} className="num">{money(contributed)}</b> over {years} years. Three made-up endings, next to simply buying an index fund:
+          </p>
+        ) : (
+          <p className="card tight muted" style={{ fontSize: 14 }}>Add a starting or monthly amount under <b style={{ color: 'var(--text)' }}>Your money</b> to see what could happen to it.</p>
+        )}
+        {cases.map((c) => (
+          <section key={c.scenario.id} className="card tight rise sim-case" data-case={c.scenario.id} aria-label={c.scenario.name}>
+            <div className="spread" style={{ alignItems: 'flex-start' }}>
+              <div className="row" style={{ gap: 10 }}>
+                <span className="dot" style={{ color: COLORS[c.scenario.id], width: 10, height: 10 }} />
+                <h2>{c.scenario.name}</h2>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div className="num title-l">{money(v)}</div>
-                <div className="faint num" style={{ fontSize: 12 }}>{(v / contributed).toFixed(1)}× what you put in</div>
+                <div className="num title-l">{money(c.value)}</div>
+                {contributed > 0 && <div className="faint num" style={{ fontSize: 12 }}>{(c.value / contributed).toFixed(1)}× what you put in</div>}
               </div>
-            </section>
-          );
-        })}
-        <p className="muted" style={{ fontSize: 13 }}>
-          You put in <b style={{ color: 'var(--text)' }} className="num">{money(contributed)}</b> over {years} years.
-          An index fund at {inputs.benchmarkPct}% would be <b style={{ color: 'var(--text)' }} className="num">{money(benchmark.values[years]!)}</b>.
-        </p>
+            </div>
+            <p className="faint num sim-mix">{years < 20 ? 'On the way to: ' : ''}{mixWords(c.scenario.mix)}</p>
+            {c.verdict && (
+              <p className={`sim-verdict ${c.verdict.tone}`}>
+                {c.verdict.text}
+                {c.without100 !== null && c.verdict.kind === 'ahead' && (
+                  <> If {c.scenario.mix.x100 === 1 ? 'the 100-bagger' : 'the 100-baggers'} went nowhere instead: <b className="num">{money(c.without100)}</b>.</>
+                )}
+              </p>
+            )}
+          </section>
+        ))}
+        <section className="card tight sim-case sim-index" data-case="index" aria-label="Index fund">
+          <div className="spread" style={{ alignItems: 'flex-start' }}>
+            <div className="row" style={{ gap: 10 }}>
+              <span className="dot" style={{ color: 'var(--series-4)', width: 10, height: 10 }} />
+              <h2>Index fund</h2>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div className="num title-l">{money(indexValue)}</div>
+              {contributed > 0 && <div className="faint num" style={{ fontSize: 12 }}>{(indexValue / contributed).toFixed(1)}× what you put in</div>}
+            </div>
+          </div>
+          <p className="faint sim-mix">One fund that owns hundreds of companies, so there’s nothing to pick. Growing {inputs.benchmarkPct}% a year here; real years go up and down.</p>
+          {score && <p className="sim-score" aria-live="polite">{score}</p>}
+        </section>
         {years < 20 && (
           <p className="card tight muted" style={{ fontSize: 13 }}>
             Winners grow slowly, then fast. Here each one compounds steadily toward its 20-year result, so at year 10 a future
@@ -146,13 +201,15 @@ export function SimulateScreen({ focus }: { focus?: string[] } = {}) {
         <h2 className="title-m">Shape each scenario</h2>
         <Segmented label="Scenario to edit" value={editing} onChange={setEditing}
           options={inputs.scenarios.map((s) => ({ value: s.id, label: s.name.replace(' case', '') }))} />
-        <ScenarioEditor scenario={scenario} perStock={inputs.start / 10} years={years}
+        <ScenarioEditor scenario={scenario} perStock={inputs.start / 10} years={years} benchmarkPct={inputs.benchmarkPct}
           onChange={(next) => {
             const r = tryUpdateScenario(inputs.scenarios, next);
             if (r.ok) set({ scenarios: r.scenarios });
             else toast(r.reason);
           }} />
-        <button className="btn ghost small" onClick={() => setInputs(DEFAULT_INPUTS)}>Reset to defaults</button>
+        {!hasDefaultScenarios(inputs.scenarios) && (
+          <button className="btn ghost small" onClick={() => { set({ scenarios: DEFAULT_INPUTS.scenarios }); toast('Back to the example scenarios. Your amounts didn’t change.'); }}>Back to the example scenarios</button>
+        )}
       </section>
 
       <BumpyRoad stake={inputs.start >= 100 ? inputs.start / 10 : 1000} />
@@ -160,7 +217,12 @@ export function SimulateScreen({ focus }: { focus?: string[] } = {}) {
       <section className="card tight">
         <p className="muted" style={{ fontSize: 13 }}>
           <b style={{ color: 'var(--text)' }}>Why one winner matters:</b> with 10 equal stocks, a single 100-bagger alone makes the whole
-          portfolio 10× — even if every other stock goes to zero. This is a what-if tool, not a forecast.
+          portfolio 10× — even if every other stock goes to zero. But they’re very rare, so don’t count on one.
+        </p>
+        <p className="muted" style={{ fontSize: 13, marginTop: 8 }}>
+          <b style={{ color: 'var(--text)' }}>How this is worked out:</b> each month’s money is split evenly across 10 stocks with the same odds as
+          your first money, because nobody knows in advance which will win. Stocks grow smoothly here; real ones don’t. Taxes, fees and rising
+          prices aren’t counted. This is a what-if tool, not a forecast.
         </p>
       </section>
     </main>

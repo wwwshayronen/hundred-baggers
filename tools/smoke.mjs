@@ -60,6 +60,50 @@ for (const [name, hash] of routes) {
 // Simulator: the bumpy road to 100× — try selling in a crash / at 2×
 await page.goto(`${url}/#/simulate`);
 await page.waitForTimeout(800);
+// An honest simulator: a loss, a shrug and a win, each said out loud next to the index fund
+{
+  const said = async (id, re) => { if (!re.test(await page.locator(`[data-case="${id}"]`).innerText())) errors.push(`simulate: the ${id} case doesn't say ${re}`); };
+  await said('worst', /You’d lose \$\d+K of the money you put in/);
+  await said('mediocre', /You’d make .* but an index fund would have left you/);
+  await said('best', /ahead of an index fund.*went nowhere instead/s);
+  await said('index', /better off in the index fund in 2 of these 3 cases/);
+  if (await page.evaluate(() => localStorage.getItem('hb.sim'))) errors.push('simulate: just looking saved numbers you never chose');
+  await page.screenshot({ path: `${out}/simulate-honest.png` });
+  await page.getByRole('tab', { name: 'In 10 years' }).click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/simulate-honest-10.png` });
+  await page.getByRole('tab', { name: 'In 20 years' }).click();
+  await page.setViewportSize({ width: 320, height: 844 });
+  if ((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) > 0) errors.push('simulate: scrolls sideways at 320px');
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Nothing put in: no 0/0, just what to do
+  await page.getByLabel('Starting amount ($)').fill('0');
+  await page.getByLabel('Added every month').fill('0');
+  await page.getByText(/Add a starting or monthly amount/).waitFor();
+  if (/NaN|Infinity/.test(await page.locator('main').innerText())) errors.push('simulate: shows NaN with no money in');
+  // The old examples, saved by an earlier version: offered the new ones, amounts left alone
+  const oldSim = { start: 7000, monthly: 100, benchmarkPct: 8, scenarios: [
+    { id: 'worst', name: 'Worst case', mix: { zero: 4, flat: 4, x5: 2, x20: 0, x100: 0 } },
+    { id: 'mediocre', name: 'Mediocre case', mix: { zero: 2, flat: 3, x5: 3, x20: 2, x100: 0 } },
+    { id: 'best', name: 'Best case', mix: { zero: 1, flat: 2, x5: 3, x20: 3, x100: 1 } }] };
+  await page.evaluate((v) => localStorage.setItem('hb.sim', JSON.stringify(v)), oldSim);
+  await page.reload();
+  await page.getByText('We made the examples more honest').waitFor();
+  await page.locator('[data-case="worst"]').getByText(/4\swiped\sout/).waitFor();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${out}/simulate-offer.png` });
+  await page.getByRole('button', { name: 'Keep mine' }).click();
+  await page.reload();
+  await page.locator('[data-case="worst"]').getByText(/4\swiped\sout/).waitFor();
+  if (await page.getByText('We made the examples more honest').count()) errors.push('simulate: asks again after "Keep mine"');
+  await page.evaluate(() => localStorage.removeItem('hb.sim.keep-old'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Use the new ones' }).click();
+  await page.locator('[data-case="worst"]').getByText(/6\swiped\sout/).waitFor();
+  if ((await page.getByLabel('Starting amount ($)').inputValue()) !== '7000') errors.push('simulate: new examples changed your amounts');
+  // Leaves numbers saved from before, for the money-plan check further down
+}
 const road = page.locator('section.road');
 // Element shots: hide the fixed tab bar and demo badge so they don't cover the card.
 const hideFixed = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
