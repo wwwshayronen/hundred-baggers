@@ -1054,7 +1054,10 @@ if (notifyLabel === 'Blocked') {
   const card = page.locator('.card', { has: page.locator('.dive-asked') }).first();
   await card.getByText('You asked').waitFor();
   await card.getByText('Could a bigger rival crush it?').waitFor();
-  await card.getByRole('link', { name: /Make your call/ }).waitFor();
+  // A deep-dive day has no new pick: Today says so, leads with the dive, and your call is right below it
+  await page.getByRole('heading', { name: 'Today’s deep dive', level: 1 }).waitFor();
+  await page.getByText('New picks are paused while Claude digs into NWND. They come back once you decide.').waitFor();
+  await page.getByRole('heading', { name: 'Your call on NWND' }).waitFor();
   // Money words M3: the deep dive on Today explains its money words too
   if (!(await card.locator('.word').count())) errors.push('words: the deep dive card on Today marks no money words');
   const answered = page.locator('.dig-answered');
@@ -1070,7 +1073,8 @@ if (notifyLabel === 'Blocked') {
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/dig-answered-call.png` });
   // Read the deep dive: the report opens on Deep dives, the answering dive is pointed out and says "You asked"
-  await answered.getByRole('link', { name: 'Read the dive' }).click();
+  if (await answered.getByText('Short answer').count()) errors.push('dive day: Your call repeats the answer shown right above it');
+  await card.getByRole('link', { name: 'Read it all' }).click();
   await page.waitForURL(/#\/report\/demo-nwnd\/dives\/day-2/);
   await page.getByText('Claude answered your question', { exact: false }).waitFor();
   const dive = page.locator('[data-spot="day-2"]');
@@ -1287,6 +1291,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
 // Money plan M3: "Not now" on the invite is for good; a "not yet" plan gets a "ready now?" check-in after 30 days
 {
   await page.goto(`${url}/#/today`);
+  await page.reload(); // fresh demo state: a new pick again (the deep-dive day above has none)
   await page.locator('.hero').first().waitFor();
   await page.waitForTimeout(600);
   if (await page.getByRole('heading', { name: 'How much should go into each stock?' }).count()) errors.push('plan M3: invite shown with a plan saved / after Not now');
@@ -3397,6 +3402,66 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await settle();
   if (!(await tp.evaluate(() => document.activeElement?.closest('.sheet')))) errors.push('talk note: focus is lost when the sheet turns into the note');
   await need(note, 'no way to note an answer without sending');
+  await ctx.close();
+}
+
+// The four kinds of day on Today: a new pick, a deep dive, nothing new, a brand-new account
+{
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2 });
+  const dp = await ctx.newPage();
+  dp.on('pageerror', (e) => errors.push(`day: ${e.message}`));
+  await dp.goto(url);
+  await dp.evaluate(() => {
+    localStorage.setItem('hb.demo', 'true');
+    localStorage.setItem('hb.introSeen', 'true');
+    localStorage.setItem('hb.installDismissedAt', String(Date.now()));
+  });
+  const day = async (kind) => {
+    await dp.evaluate((k) => sessionStorage.setItem('hb.demo.day', k), kind);
+    await dp.goto(`${url}/#/today`);
+    await dp.reload();
+    await dp.waitForTimeout(900);
+    if (await dp.getByRole('dialog', { name: 'What’s a 100-bagger?' }).count()) { await dp.keyboard.press('Escape'); await dp.waitForTimeout(400); }
+  };
+  const says = async (what, yes, no) => {
+    const t = await dp.locator('main').innerText();
+    for (const r of yes) if (!r.test(t)) errors.push(`day (${what}): missing ${r}`);
+    for (const r of no) if (r.test(t)) errors.push(`day (${what}): should not say ${r}`);
+  };
+  await day('');
+  await says('pick', [/Today’s pick/], [/No new research|next research arrives|paused/]);
+  await day('quiet');
+  await says('quiet', [/Yesterday’s pick/, /No new research yet today|The next research arrives/], [/Today’s pick|first research/]);
+  await dp.screenshot({ path: `${out}/day-quiet.png` });
+  await day('new');
+  await says('new', [/Welcome/, /Your first research arrives (tomorrow )?at \d/], [/Today’s pick|No new research/]);
+  await dp.screenshot({ path: `${out}/day-new.png` });
+
+  // Deep-dive day, then deciding on it: the dive stays, and it never turns into an empty account
+  await day('');
+  await dp.getByRole('button', { name: /keep researching/ }).click();
+  await dp.waitForTimeout(500);
+  await dp.getByRole('radio', { name: /Could a bigger rival crush it\?/ }).click();
+  await dp.locator('.sheet').getByRole('button', { name: 'Ask Claude to dig in' }).click();
+  await dp.waitForTimeout(700);
+  await dp.getByRole('button', { name: /skip to tomorrow’s deep dive/ }).click();
+  await dp.waitForTimeout(900);
+  await says('dive', [/Today’s deep dive/, /New picks are paused while Claude digs into NWND/, /Your call on NWND/], [/first research|Today’s pick/]);
+  if (/earlier picks?:.*NWND|deep dive on NWND|question on NWND/.test(await dp.locator('section.since').innerText().catch(() => ''))) errors.push('day (dive): the strip repeats the dive that leads Today');
+  await dp.waitForTimeout(3000);
+  await dp.evaluate(() => window.scrollTo(0, 0));
+  await dp.screenshot({ path: `${out}/day-dive.png` });
+  await dp.screenshot({ path: `${out}/day-dive-full.png`, fullPage: true });
+  await dp.setViewportSize({ width: 320, height: 640 });
+  if (await dp.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push('day (dive): spills at 320px');
+  await dp.setViewportSize({ width: 390, height: 844 });
+  await dp.getByRole('button', { name: 'Watchlist', exact: true }).click();
+  await dp.waitForTimeout(500);
+  await dp.locator('.sheet').getByRole('button', { name: 'Save to watchlist' }).click();
+  await dp.waitForTimeout(3500);
+  await says('dive, decided', [/Today’s deep dive/, /new picks are back tomorrow at \d/, /On your watchlist today/], [/first research|paused/]);
+  await dp.evaluate(() => window.scrollTo(0, 0));
+  await dp.screenshot({ path: `${out}/day-decided.png` });
   await ctx.close();
 }
 

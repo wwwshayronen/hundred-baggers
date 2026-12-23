@@ -13,7 +13,11 @@ import { DigSheet } from './DigSheet.tsx';
 import { LookedBackNote } from '../lookback/LookedBackNote.tsx';
 
 /** The four choices after reading a report — and, once you've decided, your call with a way to change it. */
-export function DecisionBar({ report }: { report: Report }) {
+export function DecisionBar({ report, answerAbove = false }: {
+  report: Report;
+  /** The deep dive that answered your question is right above: don't repeat its answer here. */
+  answerAbove?: boolean;
+}) {
   const [adding, setAdding] = useState(false);
   const [call, setCall] = useState<SoftCall | null>(null);
   const [digging, setDigging] = useState(false);
@@ -106,11 +110,13 @@ export function DecisionBar({ report }: { report: Report }) {
               <b>{questionText(answered.question, report.mustGoRight)}</b>
             </span>
           </div>
-          {chapter.answer && <p className="dig-answered-a"><span className="sr-only">Short answer: </span>{chapter.answer}</p>}
+          {chapter.answer && !answerAbove && <p className="dig-answered-a"><span className="sr-only">Short answer: </span>{chapter.answer}</p>}
           <div className="row" style={{ gap: 8 }}>
-            <a className="btn ghost small" style={{ flex: 1 }} href={href({ name: 'report', id: report.id, tab: 'dives', focus: [`day-${chapter.day}`] })}>
-              Read the dive
-            </a>
+            {!answerAbove && (
+              <a className="btn ghost small" style={{ flex: 1 }} href={href({ name: 'report', id: report.id, tab: 'dives', focus: [`day-${chapter.day}`] })}>
+                Read the dive
+              </a>
+            )}
             <button className="btn ghost small" style={{ flex: 1 }} onClick={() => setDigging(true)} aria-label={`Ask another question about ${report.ticker}`}>Ask another</button>
           </div>
         </div>

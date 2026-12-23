@@ -31,13 +31,14 @@ function offsetMinutes(tz: string, at: Date): number {
   return Math.round((Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute')) - at.getTime()) / 60000);
 }
 
-function ymd(tz: string, at: Date): string {
+/** The calendar day in that zone, as YYYY-MM-DD. */
+export function localDay(tz: string, at: Date): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(at);
 }
 
 /** The instant of today's 9:00 notification (today = the day in Israel at `now`). */
 export function notifyInstant(now: Date): Date {
-  const [y, m, d] = ymd(NOTIFY_TZ, now).split('-').map(Number) as [number, number, number];
+  const [y, m, d] = localDay(NOTIFY_TZ, now).split('-').map(Number) as [number, number, number];
   const wall = Date.UTC(y, m - 1, d, NOTIFY_AT.hour, NOTIFY_AT.minute);
   let t = wall - offsetMinutes(NOTIFY_TZ, new Date(wall)) * 60000;
   t = wall - offsetMinutes(NOTIFY_TZ, new Date(t)) * 60000; // settle across a clock change
@@ -55,7 +56,8 @@ export interface LocalTime {
   line: string;
 }
 
-const hm = (tz: string, at: Date) => {
+/** "9:00" / "23:00" in that zone. */
+export const clockTime = (tz: string, at: Date) => {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', hour: 'numeric', minute: '2-digit' }).formatToParts(at);
   const v = (t: string) => parts.find((p) => p.type === t)?.value ?? '0';
   return `${Number(v('hour'))}:${v('minute')}`;
@@ -63,9 +65,9 @@ const hm = (tz: string, at: Date) => {
 
 export function localNotifyTime(now: Date, userTz: string): LocalTime {
   const at = notifyInstant(now);
-  const time = hm(userTz, at);
-  const dayShift = Math.round((Date.parse(ymd(userTz, at)) - Date.parse(ymd(NOTIFY_TZ, at))) / 864e5);
-  const same = dayShift === 0 && time === hm(NOTIFY_TZ, at);
+  const time = clockTime(userTz, at);
+  const dayShift = Math.round((Date.parse(localDay(userTz, at)) - Date.parse(localDay(NOTIFY_TZ, at))) / 864e5);
+  const same = dayShift === 0 && time === clockTime(NOTIFY_TZ, at);
   const when = dayShift < 0 ? ' the evening before' : dayShift > 0 ? ' the next day' : '';
   const line = same
     ? 'Every morning at 9:00, when the day’s research is ready.'
@@ -229,7 +231,7 @@ export function previewMessage(
 }
 
 /** Weekday (0 = Sunday) of today's 9:00 note — the day in Israel, like the server. */
-export const notifyWeekday = (now: Date) => new Date(`${ymd(NOTIFY_TZ, now)}T12:00:00Z`).getUTCDay();
+export const notifyWeekday = (now: Date) => new Date(`${localDay(NOTIFY_TZ, now)}T12:00:00Z`).getUTCDay();
 
 /** "Once a week" is offered in Setup now that the Sunday summary (`weeklyNote`) exists. */
 export const WEEKLY_CHOICE_READY = true;

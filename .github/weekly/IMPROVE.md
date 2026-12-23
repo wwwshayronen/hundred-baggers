@@ -29,9 +29,10 @@ Scores are my reading of the screens and code; there is no usage data behind the
   *Weak:* a failed load looked like you'd lost everything; offline, a save could spin forever, and Add could choose a slot from an old copy.
   *Now:* each main screen says what couldn't load and that your things are safe, with *Try again*, and loads by itself once connected.
   *Better when:* no failed load shows *0/10*, an empty slot or *first research* (checked in smoke on 7 screens).
-- [ ] **Today tells the truth about the day.** *Weak:* deep-dive-only days look like a brand-new account; an old pick sits under today's date.
-  *Should:* lead with the deep dive on those days, and date an older pick (*Yesterday's pick — no new research today*).
-  *Better when:* new user, dive day, no-research day and normal day each show the right heading (tests + demo states).
+- [x] **Today tells the truth about the day.** *Weak:* deep-dive-only days looked like a brand-new account; an old pick sat under today's date.
+  *Now:* the heading names the day (*Today's deep dive*, *Yesterday's pick*, *Pick from Dec 4*), one line says why there's no new pick or when the
+  next comes, a dive day has the dive and your call together, and an app left open overnight looks for new research by itself.
+  *Better when:* new user, dive day, no-research day and normal day each show the right heading (11 tests + demo states in smoke).
 - [ ] **A swap keeps your story.** *Weak:* swapping erases why you bought the old stock. *Should:* say what leaves, ask why in one tap,
   and keep the reason, held-since date and notes in its file, like a sell. *Better when:* a swapped-out stock's file shows its whole history.
 - [ ] **An honest simulator.** *Weak:* the worst case makes money and mediocre beats the index. *Should:* a worst case that loses, a mediocre
@@ -44,8 +45,9 @@ Scores are my reading of the screens and code; there is no usage data behind the
 - [ ] **My 10: less empty space.** *Weak:* empty slots bury the watchlist and check-up. *Should:* one row for all open slots.
   *Better when:* the watchlist starts within two phone screens with six stocks.
 - [ ] **Keep researching: say how long it lasts.** *Weak:* it says *tomorrow*, but new picks stay paused until you decide. *Should:* say so in the
-  sheet and while it's on. *Better when:* both places say it. (Whether picks should continue meanwhile is Shay's call: it changes the pipeline.)
+  sheet and while it's on (Today says it on dive days since 23 Dec; the sheet and the other days don't yet). *Better when:* both places say it. (Whether picks should continue meanwhile is Shay's call: it changes the pipeline.)
 
 ## Log
 - 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
 - 2026-12-22 — audit written; bad connections fixed on Today, My 10, History, reports, Compare, sell check, Add, Setup and app start — next: Today tells the truth about the day.
+- 2026-12-23 — Today names the day it's showing: dive days, days without new research, new accounts — next: a swap keeps your story.

@@ -104,21 +104,30 @@ export const firestoreApi: Api = {
       decisions(db, uid),
       getDocs(collection(db, `users/${uid}/holdings`)),
     ]);
-    let pickId = dailySnap.docs[0]?.get('pickId') as string | null | undefined;
+    const day = dailySnap.docs[0];
+    let pickId = day?.get('pickId') as string | null | undefined;
+    let date = (day?.id ?? null) as string | null;
+    const diveIds = (day?.get('deepDiveIds') as string[] | undefined) ?? [];
     // Brand-new users have no personal feed until the next morning: show the latest shared pick.
     if (dailySnap.empty) {
-      const global = await getDocs(query(collection(db, 'daily'), orderBy('date', 'desc'), limit(1)));
-      const picks = (knownList(global)[0]?.get('picks') as { reportId: string; groups: string[] }[] | undefined) ?? [];
+      const global = await getDocs(query(collection(db, 'daily'), orderBy('date', 'desc'), limit(7)));
+      type Picks = { reportId: string; groups: string[] }[];
+      // A day can hold only deep dives for other people: go back to the last one with a pick.
+      const latest = knownList(global).find((d) => (d.get('picks') as Picks | undefined)?.length);
+      const picks = (latest?.get('picks') as Picks | undefined) ?? [];
+      date = latest?.id ?? null;
       pickId = (picks.find((p) => p.groups.includes('default')) ?? picks[0])?.reportId;
     }
     const pick = pickId ? await getReport(db, pickId) : null;
-    // Every stock you're still researching (newest chapters arrive via your daily feed).
+    // Every stock you're still researching, and the day's new dives even once you've decided on them.
     const researching = [...mine].filter(([, m]) => m.status === 'researching').map(([id]) => id);
-    const dives = (await Promise.all(researching.map((id) => reportIfReachable(db, id)))).filter((r): r is Report => !!r);
+    const dives = (await Promise.all([...new Set([...diveIds, ...researching])].map((id) => reportIfReachable(db, id)))).filter((r): r is Report => !!r);
     return {
       report: pick ? withStatus(pick, mine.get(pick.id)) : null,
       deepDives: dives.map((r) => withStatus(r, mine.get(r.id))),
       portfolioCount: holdings.size,
+      date,
+      diveIds,
     };
   },
 

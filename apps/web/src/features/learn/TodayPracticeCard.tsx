@@ -22,10 +22,10 @@ export function TodayPracticeCard({ report }: { report: Report }) {
       <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
         <span className="next-lesson-icon" aria-hidden="true"><Icon name="sparkle" size={20} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div className="eyebrow" style={{ color: 'var(--accent)' }}>Practice · today’s pick</div>
+          <div className="eyebrow" style={{ color: 'var(--accent)' }}>Practice · this pick</div>
           <h2 id="today-practice-title" className="title-m" style={{ marginTop: 2 }}>Can you read {report.ticker}’s numbers?</h2>
           <p className="muted" style={{ fontSize: 13, marginTop: 2 }}>
-            A few quick questions on today’s research — then see if you read it the way the research does.
+            A few quick questions on this research — then see if you read it the way the research does.
           </p>
         </div>
       </div>

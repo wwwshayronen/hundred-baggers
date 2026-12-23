@@ -33,9 +33,13 @@ export type PortfolioItem = Holding & { fitScore: number | null; oneLiner: strin
 export interface TodayData {
   /** Today's new pick (shared by everyone). */
   report: Report | null;
-  /** Stocks this user asked Claude to keep researching. */
+  /** Stocks this user asked Claude to keep researching, plus any with a new deep dive in the latest research. */
   deepDives: Report[];
   portfolioCount: number;
+  /** The day this research is from (YYYY-MM-DD), which can be earlier than today. Null: no research yet. */
+  date: string | null;
+  /** Which of `deepDives` got a new deep dive that day (still listed after you decide on them). */
+  diveIds: string[];
 }
 
 export type Decision =

@@ -26,12 +26,19 @@ const state = {
   lookBack: { reviews: {} } as LookBackLog,
   morning: DEFAULT_MORNING_CHOICE as MorningChoice,
   lookFor: null as LookFor | null,
+  /** Reports whose deep dive is the newest research (after "skip to tomorrow"): a day with a dive has no new pick. */
+  diveIds: [] as string[],
   talks: {} as Record<string, { ticker: string; askedAt?: string; talks: Record<string, Talk> }>,
 };
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
 
 const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Demo only, for tools/smoke.mjs: sessionStorage `hb.demo.day` = "quiet" (nothing new since yesterday) or "new" (a new account). */
+function demoDay(): string | null {
+  try { return sessionStorage.getItem('hb.demo.day'); } catch { return null; }
+}
 
 /**
  * Demo only: pretend tomorrow's research answered your waiting tips. The demo never looks a company up, so the
@@ -69,17 +76,25 @@ export function demoAnswerTomorrow(id: string): boolean {
   const now = new Date();
   r.chapters = [...r.chapters, { ...dive, day: r.chapters.length + 1, date: localDay(now), addedAt: now.toISOString() }];
   r.fitScore = Math.round(Math.min(10, Math.max(0, r.fitScore + dive.scoreChange)) * 10) / 10;
+  state.diveIds = [id];
   const summary = state.history.find((h) => h.id === id);
   if (summary) { summary.fitScore = r.fitScore; summary.days = r.chapters.length; }
   return true;
 }
 
 export const demoApi: Api = {
-  today: () => wait({
-    report: state.report,
-    deepDives: state.focus ? [state.report] : [],
-    portfolioCount: state.portfolio.length,
-  }),
+  today: () => {
+    const day = demoDay();
+    if (day === 'new') return wait({ report: null, deepDives: [], portfolioCount: 0, date: null, diveIds: [] });
+    const diveIds = state.diveIds;
+    return wait({
+      report: diveIds.length ? null : state.report,
+      deepDives: state.focus || diveIds.length ? [state.report] : [],
+      portfolioCount: state.portfolio.length,
+      date: localDay(new Date(Date.now() - (day === 'quiet' ? 864e5 : 0))),
+      diveIds,
+    });
+  },
   reports: () => wait(state.history),
   report: (id) =>
     id === state.report.id ? wait(state.report)

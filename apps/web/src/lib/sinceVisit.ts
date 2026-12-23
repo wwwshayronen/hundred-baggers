@@ -96,11 +96,14 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 /**
  * The strip's rows, most personal first: each answered question and each tip answer gets its own row; look-backs,
- * other dives and earlier picks get one row each. Today's own pick is left out — it's right below.
+ * other dives and earlier picks get one row each. Today's own pick, and the deep dives leading Today (`leadIds`),
+ * are left out — they're right below.
  */
-export function sinceRows(w: WeekInput, todayPickId?: string): SinceRow[] {
+export function sinceRows(w: WeekInput, todayPickId?: string, leadIds: readonly string[] = []): SinceRow[] {
+  const shown = (id: string) => leadIds.includes(id);
+  const dives = w.dives.filter((d) => !shown(d.reportId));
   const rows: SinceRow[] = [];
-  for (const s of w.answered) {
+  for (const s of w.answered.filter((a) => !shown(a.reportId))) {
     rows.push({
       key: `q-${s.reportId}`, icon: 'question', yours: true,
       title: `Your question on ${s.ticker} was answered`, sub: 'Read the deep dive',
@@ -122,16 +125,16 @@ export function sinceRows(w: WeekInput, todayPickId?: string): SinceRow[] {
       to: { name: 'lookback' },
     });
   }
-  if (w.dives.length) {
-    const one = w.dives.length === 1;
+  if (dives.length) {
+    const one = dives.length === 1;
     rows.push({
       key: 'dives', icon: 'layers',
-      title: `${one ? 'A new deep dive' : 'New deep dives'} on ${names(w.dives.map((d) => d.ticker))}`,
+      title: `${one ? 'A new deep dive' : 'New deep dives'} on ${names(dives.map((d) => d.ticker))}`,
       sub: one ? 'A stock you asked Claude to keep researching' : 'Stocks you asked Claude to keep researching',
-      to: { name: 'report', id: w.dives[0]!.reportId, tab: 'dives' },
+      to: { name: 'report', id: dives[0]!.reportId, tab: 'dives' },
     });
   }
-  const picks = w.picks.filter((p) => p.id !== todayPickId);
+  const picks = w.picks.filter((p) => p.id !== todayPickId && !shown(p.id));
   if (picks.length) {
     const one = picks.length === 1;
     rows.push({

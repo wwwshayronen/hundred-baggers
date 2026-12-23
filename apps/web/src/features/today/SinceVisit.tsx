@@ -35,13 +35,14 @@ export interface SinceVisitState {
   listed: ReadonlySet<string>;
 }
 
+const NO_LEADS: readonly string[] = [];
 const NONE: ReadonlySet<string> = new Set();
 
 /**
  * What the strip shows, kept by Today so "For you" can see it too (see `todayFocus`'s `listedAbove`).
  * Records this visit once per mount.
  */
-export function useSinceVisit(todayPickId?: string): SinceVisitState {
+export function useSinceVisit(todayPickId?: string, leadIds: readonly string[] = NO_LEADS): SinceVisitState {
   const demo = useDemo();
   const [mark, setMark] = useVisitMark(demo);
   const [seen, setSeen] = useState(false);
@@ -59,8 +60,8 @@ export function useSinceVisit(todayPickId?: string): SinceVisitState {
       lookBacks: look ? newlyDue(look.due, since.start) : 0,
       since: since.start,
     });
-    return sinceRows(week, todayPickId);
-  }, [since, today, tips, reports, look, todayPickId]);
+    return sinceRows(week, todayPickId, leadIds);
+  }, [since, today, tips, reports, look, todayPickId, leadIds.join()]);
   const listed = useMemo(() => (seen || !rows.length ? NONE : new Set(rows.map((r) => r.key))), [seen, rows]);
 
   return { since, rows, seen, listed, markAsSeen: () => { setMark(markSeen()); setSeen(true); } };

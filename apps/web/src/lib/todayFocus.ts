@@ -80,7 +80,7 @@ export const LEAD_WHY: Record<FocusKind, string> = {
   'plan-recheck': 'a check-in you asked for',
   'plan-make': 'your money limits come first',
   lesson: 'the basics before the practice',
-  practice: 'a few questions on today’s pick',
+  practice: 'a few questions on this pick',
 };
 
 /** "Up first · …" above the lead — only when something else is waiting (alone, it needs no reason). */

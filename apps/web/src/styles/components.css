@@ -1205,6 +1205,14 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .since-foot .btn.ghost { border-color: transparent; color: var(--muted); }
 @media (hover: hover) { .since-foot .btn.ghost:hover { color: var(--text); background: var(--surface-2); } }
 
+/* Today · one line under the heading: why there's no new pick, or how old this one is */
+.day-note { margin: -4px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
+/* A deep dive on Today: what it is and how the score moved. Wraps as whole pieces, never inside one. */
+.dive-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 8px; }
+.dive-head > span, .dive-head .chip, .dive-head .num { white-space: nowrap; }
+.dive-who { margin-bottom: 14px; }
+.dive-who-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* Today · "For you": the lead card in full, the rest as one short list */
 .also { padding: 16px 16px 8px; }
 .also-title { margin: 0 0 2px; color: var(--muted); }
