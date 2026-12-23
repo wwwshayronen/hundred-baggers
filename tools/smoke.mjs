@@ -856,7 +856,8 @@ await page.screenshot({ path: `${out}/learn-deeplink.png` });
 
 // History: waiting nudge → Undecided list, sort by fit, search what they do
 await page.goto(`${url}/#/history`);
-await page.getByRole('button', { name: /still waiting on your call/ }).click();
+if ((await page.getByRole('link', { name: /still waiting on your call/ }).getAttribute('href')) !== '#/undecided') errors.push('history: the waiting picks do not open one after another');
+await page.getByRole('button', { name: /^Undecided/ }).click();
 await page.getByText('Researched, but you haven’t made a call').waitFor();
 if (await page.locator('.history-item').count() !== 2) errors.push('history: Undecided list should show 2 demo picks');
 await page.waitForTimeout(300);
@@ -2848,7 +2849,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.waitForTimeout(400);
   await card.screenshot({ path: `${out}/find-report-like.png` });
   // A partial match says how many, and the change link keeps your picks
-  await page.goto(`${url}/#/report/d4`); // demo: only NWND and TIDE have full research
+  await page.goto(`${url}/#/report/d4`); // demo: TIDE has full research
   await page.getByRole('heading', { level: 1, name: 'TIDE' }).waitFor({ timeout: 5000 });
   await page.waitForTimeout(300);
   const tide = await card.locator('.like-match-line').innerText({ timeout: 5000 }).catch(() => '');
@@ -3660,6 +3661,89 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await file.screenshot({ path: `${out}/swap-file.png` });
   await hide.evaluate((el) => el.remove());
   await sw.close();
+}
+
+// Picks waiting on your call: one after another, with a reason if you like, the full report and back, and an honest end
+{
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const up = await ctx.newPage();
+  up.on('pageerror', (e) => errors.push(`undecided: ${e.message}`));
+  await up.goto(url);
+  await up.evaluate(() => {
+    localStorage.setItem('hb.demo', 'true'); localStorage.setItem('hb.introSeen', 'true'); localStorage.setItem('hb.installDismissedAt', String(Date.now()));
+    sessionStorage.setItem('hb.demo.pile', '1');
+  });
+  await up.goto(`${url}/#/history`);
+  await up.reload();
+  await up.waitForTimeout(700);
+  if (await up.locator('.intro').count()) { await up.keyboard.press('Escape'); await up.waitForTimeout(400); }
+  await up.getByRole('link', { name: /3 earlier picks still waiting on your call/ }).click();
+  // Best fit first, both sides shown
+  const title = (name) => up.getByRole('heading', { level: 1, name });
+  await title('Lumen Water Testing').waitFor();
+  await up.getByText('Your call · 1 of 3').waitFor();
+  await up.getByText('Towns must test their water by law', { exact: false }).waitFor();
+  await up.getByText('One supplier makes the key sensor', { exact: false }).waitFor();
+  if (await up.locator('.tabbar').count()) errors.push('undecided: tab bar shown');
+  await up.waitForTimeout(300);
+  await up.screenshot({ path: `${out}/undecided-pick.png` });
+  await up.getByRole('button', { name: 'Pass', exact: true }).click();
+  const sheet = up.getByRole('dialog', { name: 'Pass on LUMA' });
+  await sheet.getByRole('button', { name: 'Too risky for me' }).click();
+  if (/tomorrow/i.test(await sheet.innerText())) errors.push('undecided: an old pick talks about tomorrow’s new one');
+  await up.waitForTimeout(300);
+  if (!(await sheet.getByRole('button', { name: 'Pass on it' }).evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight))) errors.push('undecided: the button to confirm is below the fold');
+  await up.screenshot({ path: `${out}/undecided-why.png` });
+  await sheet.getByRole('button', { name: 'Pass on it' }).click();
+  await title('Quill Payments').waitFor();
+  await up.waitForTimeout(200);
+  if ((await up.evaluate(() => document.activeElement?.tagName)) !== 'H1') errors.push('undecided: focus does not follow to the next pick');
+  // The full report and back: the same pick
+  await up.getByRole('link', { name: /Read the full report/ }).click();
+  await title('QUIL').waitFor();
+  await up.getByRole('button', { name: 'Back', exact: true }).click();
+  await title('Quill Payments').waitFor();
+  await up.getByText('Your call · 2 of 3').waitFor();
+  // …and a call made in the report counts
+  await up.getByRole('link', { name: /Read the full report/ }).click();
+  await title('QUIL').waitFor();
+  await up.getByRole('button', { name: 'Watchlist', exact: true }).click();
+  await up.getByRole('button', { name: 'Save to watchlist' }).click();
+  await up.getByText('On your watchlist today').waitFor();
+  await up.getByRole('button', { name: 'Back', exact: true }).click();
+  // The last one has no full research here: it says so, and you can still leave it
+  await title('Fernway Garden Tools').waitFor();
+  await up.getByText(/couldn’t load/).waitFor();
+  await up.setViewportSize({ width: 320, height: 640 });
+  if (await up.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('undecided: scrolls sideways at 320px');
+  await up.waitForTimeout(200);
+  await up.screenshot({ path: `${out}/undecided-320.png` });
+  await up.setViewportSize({ width: 390, height: 664 });
+  await up.getByRole('button', { name: 'Leave it for later' }).click();
+  await title('2 calls made').waitFor();
+  await up.getByText(/1 pick is still waiting/).waitFor();
+  const chips = (await up.locator('.lookback-list .chip').allInnerTexts()).join();
+  if (chips !== 'Passed,Watchlist,Left for later') errors.push(`undecided: the round ends with ${chips}`);
+  if (await up.getByRole('button', { name: 'Keep going' }).count()) errors.push('undecided: offers the pick you just left again');
+  await up.waitForTimeout(300);
+  await up.screenshot({ path: `${out}/undecided-done.png` });
+  await up.getByRole('link', { name: 'Done', exact: true }).click();
+  await up.getByRole('link', { name: /1 earlier pick still waiting on your call/ }).waitFor();
+  await up.locator('.history-item', { hasText: 'LUMA' }).getByText('Too risky for me.').waitFor();
+  await up.waitForTimeout(300);
+  await up.screenshot({ path: `${out}/undecided-history.png` });
+  // Offline, a call isn't lost quietly: the sheet stays with your words
+  await up.getByRole('link', { name: /1 earlier pick/ }).click();
+  await title('Fernway Garden Tools').waitFor();
+  await ctx.setOffline(true);
+  await up.getByRole('button', { name: 'Pass', exact: true }).click();
+  await up.getByRole('button', { name: 'Pass on it' }).click();
+  await up.getByText(/isn’t saved/).waitFor();
+  if (!(await up.getByRole('dialog').count())) errors.push('undecided: offline, the sheet closed as if it had saved');
+  await ctx.setOffline(false);
+  await up.getByRole('button', { name: 'Pass on it' }).click();
+  await title('You’re all caught up').waitFor();
+  await ctx.close();
 }
 
 await browser.close();

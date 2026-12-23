@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ReportSummary } from '../api/types.ts';
-import { countByFilter, fitBand, matchesQuery, sortReports, visibleReports, waitingOnYou } from './history.ts';
+import { countByFilter, fitBand, matchesQuery, sortReports, visibleReports } from './history.ts';
 
 const r = (id: string, day: string, fitScore: number, status: ReportSummary['status'], extra: Partial<ReportSummary> = {}): ReportSummary => ({
   id, createdAt: `${day}T06:00:00.000Z`, ticker: id.toUpperCase(), name: `${id} Inc`, oneLiner: '', fitScore, status, days: 1, ...extra,
@@ -34,10 +34,6 @@ describe('history', () => {
   it('filters, searches and sorts together', () => {
     expect(visibleReports(list, 'new', '', 'fit').map((x) => x.id)).toEqual(['bbb', 'ddd']);
     expect(visibleReports(list, 'all', 'ccc', 'newest').map((x) => x.id)).toEqual(['ccc']);
-  });
-
-  it('counts only earlier undecided picks as waiting', () => {
-    expect(waitingOnYou(list, new Date('2026-12-01T12:00:00'))).toBe(1);
   });
 
   it('uses the fit sheet’s bands, in two words', () => {

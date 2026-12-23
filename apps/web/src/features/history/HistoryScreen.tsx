@@ -5,9 +5,10 @@ import type { ReportSummary } from '../../api/types.ts';
 import { href } from '../../app/router.ts';
 import { relativeDay } from '../../lib/format.ts';
 import {
-  FILTER_HELP, HISTORY_FILTERS, countByFilter, fitBand, visibleReports, waitingOnYou,
+  FILTER_HELP, HISTORY_FILTERS, countByFilter, fitBand, visibleReports,
   type HistoryFilter, type HistorySort,
 } from '../../lib/history.ts';
+import { waitingPicks, walkMinutes } from '../../lib/undecided.ts';
 import { callReason, soldShort } from '../../lib/sellCheck.ts';
 import { findTip, isNewAnswer, tipName, tipsLine } from '../../lib/yourTips.ts';
 import { lookBackLine, lookedBackText, reviewFor, type LookReview } from '../../lib/lookBack.ts';
@@ -38,7 +39,7 @@ export function HistoryScreen() {
   const [q, setQ] = useState('');
   const [guide, setGuide] = useState(false);
   const counts = useMemo(() => countByFilter(data), [data]);
-  const waiting = useMemo(() => waitingOnYou(data), [data]);
+  const waiting = useMemo(() => waitingPicks(data).length, [data]);
   const lookState = useLookBack();
   const look = !loading && lookState?.calls.length ? { due: lookState.due.length, next: lookState.next } : null;
   // "Looked back 3 weeks ago · still holds" on the rows you've looked back at (that exact call, not an older one).
@@ -86,15 +87,15 @@ export function HistoryScreen() {
         </button>
       </header>
 
-      {filter === 'all' && waiting > 0 && (
-        <button className="card history-waiting" onClick={() => setFilter('new')}>
+      {(filter === 'all' || filter === 'new') && waiting > 0 && (
+        <a className="card history-waiting" href={href({ name: 'undecided' })}>
           <span className="history-waiting-icon" aria-hidden><Icon name="bell" size={18} /></span>
           <span style={{ flex: 1 }}>
             <b>{waiting} earlier pick{waiting > 1 ? 's' : ''} still waiting on your call</b>
-            <span className="muted" style={{ display: 'block', fontSize: 13 }}>Buy, watch, dig deeper or pass — so nothing good slips by.</span>
+            <span className="muted" style={{ display: 'block', fontSize: 13 }}>Go through {waiting > 1 ? 'them one by one' : 'it'} · {walkMinutes(waiting)}</span>
           </span>
           <Icon name="chevron" size={16} />
-        </button>
+        </a>
       )}
 
       <div className="field" style={{ position: 'relative' }}>
@@ -145,31 +146,34 @@ export function HistoryScreen() {
             const [label, tone] = r.status === 'new' && relativeDay(r.createdAt) === 'Today' ? ['New', 'good']
               : r.sold && r.status !== 'added' ? ['Sold', 'sold'] : STATUS_CHIP[r.status];
             const band = fitBand(r.fitScore);
+            const why = r.decisionNote && (r.status === 'watchlist' || r.status === 'passed') ? callReason(r) : null;
             const dives = r.days > 1 ? ` · ${r.days - 1} deep dive${r.days > 2 ? 's' : ''}` : '';
             return (
               <a key={r.id} className="list-item history-item" href={href({ name: 'report', id: r.id })}>
                 <span className="avatar">{r.ticker.slice(0, 4)}</span>
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <span className="row" style={{ gap: 8 }}>
-                    <b>{r.ticker}</b>
-                    <span className={`chip ${tone}`} style={{ padding: '2px 8px', fontSize: 11 }}>{label}</span>
+                <span className="history-body">
+                  <span className="history-top">
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span className="row" style={{ gap: 8 }}>
+                        <b>{r.ticker}</b>
+                        <span className={`chip ${tone}`} style={{ padding: '2px 8px', fontSize: 11 }}>{label}</span>
+                      </span>
+                      <span className="history-name">{r.name}</span>
+                    </span>
+                    <span className="history-fit" aria-label={`100× fit ${r.fitScore.toFixed(1)} out of 10, ${band.word.toLowerCase()}`}>
+                      <b className={`num ${band.tone}`}>{r.fitScore.toFixed(1)}</b>
+                      <span className="faint">{band.word}</span>
+                    </span>
                   </span>
-                  <span className="history-name">{r.name}</span>
-                  {r.oneLiner && <span className="history-line muted">{r.oneLiner}</span>}
-                  {r.decisionNote && (r.status === 'watchlist' || r.status === 'passed') && (
-                    <span className="history-reason"><span className="sr-only">{callReason(r)!.label}: </span>{callReason(r)!.text}</span>
-                  )}
+                  {/* Once you've said why, your reason tells you more than the pitch: the pitch gets one line. */}
+                  {r.oneLiner && <span className={`history-line muted${why ? ' one' : ''}`}>{r.oneLiner}</span>}
+                  {why && <span className="history-reason"><span className="sr-only">{why.label}: </span>{why.text}</span>}
                   {looked.has(r.id) && <span className={`history-looked tone-${looked.get(r.id)!.verdict}`}>{lookedBackText(looked.get(r.id)!)}</span>}
-                  <span className="faint" style={{ display: 'block', fontSize: 12, marginTop: 4 }}>
+                  <span className="faint history-meta">
                     {r.sold && r.status !== 'added' ? `${soldShort(r.sold)} · researched ${researchedWhen(r.createdAt)}` : `${relativeDay(r.createdAt)}${dives}`}
                     {files.has(r.id) && <> · <span className="history-file">{files.get(r.id)} moments in your file</span></>}
                   </span>
                 </span>
-                <span className="history-fit" aria-label={`100× fit ${r.fitScore.toFixed(1)} out of 10, ${band.word.toLowerCase()}`}>
-                  <b className={`num ${band.tone}`}>{r.fitScore.toFixed(1)}</b>
-                  <span className="faint">{band.word}</span>
-                </span>
-                <Icon name="chevron" size={16} />
               </a>
             );
           })}

@@ -1,5 +1,5 @@
 import { DEFAULT_MORNING_CHOICE, DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, type MorningChoice, chapterAngles, goalIndex, isDigAngle, tipKey, type Report, type ResearchSettings, type TipRequest } from '@hb/shared';
-import { demoHistory, demoPortfolio, demoReport, demoTide, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
+import { demoHistory, demoPile, demoPortfolio, demoQuil, demoReport, demoTide, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
@@ -15,6 +15,8 @@ import type { Api, PortfolioItem } from './types.ts';
 /** In-memory backend so the app is explorable before a server is connected. */
 const state = {
   report: structuredClone(demoReport) as Report,
+  /** Other undecided picks with full research. */
+  others: [demoQuil] as Report[],
   history: structuredClone(demoHistory),
   portfolio: structuredClone(demoPortfolio) as PortfolioItem[],
   focus: null as null | { reportId: string; ticker: string; day: number },
@@ -32,6 +34,17 @@ const state = {
   talks: {} as Record<string, { ticker: string; askedAt?: string; talks: Record<string, Talk> }>,
 };
 
+/** Demo only, for tools/smoke.mjs: sessionStorage `hb.demo.pile` adds two more picks waiting on your call. */
+try {
+  if (sessionStorage.getItem('hb.demo.pile')) {
+    const { summaries, report } = demoPile();
+    state.others.push(report);
+    state.history.push(...summaries);
+  }
+} catch { /* no session storage: just the normal demo */ }
+
+const pickById = (id: string) => (state.report.id === id ? state.report : state.others.find((r) => r.id === id));
+
 /** A holding leaves your 10 (sold or swapped out) for the watchlist, with its history. */
 function takeOut(slot: number, note?: string, reason?: string, swappedFor?: string) {
   const h = state.portfolio.find((p) => p.slot === slot);
@@ -45,7 +58,8 @@ function takeOut(slot: number, note?: string, reason?: string, swappedFor?: stri
   // Demo holdings without their own research still show up in History once sold.
   if (summary) Object.assign(summary, call);
   else state.history.unshift({ id: h.reportId, createdAt: h.addedAt, ticker: h.ticker, name: h.name, oneLiner: h.oneLiner, fitScore: h.fitScore ?? 5, days: 1, ...call });
-  if (state.report.id === h.reportId) Object.assign(state.report, call);
+  const full = pickById(h.reportId);
+  if (full) Object.assign(full, call);
   if (h.reportId === demoTide.id) Object.assign(demoTide, call);
 }
 
@@ -107,7 +121,7 @@ export const demoApi: Api = {
     const diveIds = state.diveIds;
     return wait({
       report: diveIds.length ? null : state.report,
-      deepDives: state.focus || diveIds.length ? [state.report] : [],
+      deepDives: diveIds.length ? [state.report] : state.focus ? [pickById(state.focus.reportId)!] : [],
       portfolioCount: state.portfolio.length,
       date: localDay(new Date(Date.now() - (day === 'quiet' ? 864e5 : 0))),
       diveIds,
@@ -115,13 +129,19 @@ export const demoApi: Api = {
   },
   reports: () => wait(state.history),
   report: (id) =>
-    id === state.report.id ? wait(state.report)
+    pickById(id) ? wait(pickById(id)!)
     : id === demoTide.id ? wait(demoTide)
-    : Promise.reject(new NotFoundError('In the demo, only NWND and TIDE have full research')),
+    : Promise.reject(new NotFoundError('In the demo, only NWND, TIDE and QUIL have full research')),
   async decide(id, d) {
-    const r = state.report;
-    if (id !== r.id) return;
     const summary = state.history.find((h) => h.id === id);
+    const r = pickById(id);
+    if (!r) {
+      // No full research in the demo: watching or passing still works.
+      if (summary && (d.action === 'watchlist' || d.action === 'pass')) {
+        Object.assign(summary, { status: d.action === 'pass' ? 'passed' : 'watchlist', decisionNote: d.note?.trim() || undefined, decidedAt: new Date().toISOString() });
+      }
+      return wait(undefined);
+    }
     if (d.action === 'keep-researching') {
       r.status = 'researching';
       r.question = d.question;
@@ -139,10 +159,10 @@ export const demoApi: Api = {
       state.portfolio.sort((a, b) => a.slot - b.slot);
       r.status = 'added';
       r.sold = undefined;
-      state.focus = null;
+      if (state.focus?.reportId === id) state.focus = null;
     } else {
       r.status = d.action === 'pass' ? 'passed' : 'watchlist';
-      state.focus = null;
+      if (state.focus?.reportId === id) state.focus = null;
     }
     if (d.action !== 'keep-researching') r.question = undefined;
     r.decisionNote = d.action === 'watchlist' || d.action === 'pass' ? d.note?.trim() || undefined : undefined;

@@ -30,6 +30,8 @@ export type Route =
   | { name: 'lookback' }
   /** "Do you remember?": a short round on the money words you looked up in the research. */
   | { name: 'words' }
+  /** Earlier picks still waiting on your call, one after another. */
+  | { name: 'undecided' }
   /** "Find by what matters to you": the companies with the traits you picked (#/find/runway,highRoic). */
   | { name: 'find'; traits?: TraitId[] };
 
@@ -66,6 +68,7 @@ export function parse(hash: string): Route {
     case 'find': { const traits = cleanTraits(list(id) ?? []); return traits.length ? { name: 'find', traits } : { name: 'find' }; }
     case 'lookback':
     case 'words':
+    case 'undecided':
     case 'history':
       return { name };
     case 'setup': return id === 'notify' ? { name: 'setup', section: 'notify' } : { name: 'setup' };

@@ -25,6 +25,7 @@ import { TodayScreen } from '../features/today/TodayScreen.tsx';
 import { TipScreen } from '../features/tip/TipScreen.tsx';
 import { TipsScreen } from '../features/tip/TipsScreen.tsx';
 import { LookBackScreen } from '../features/lookback/LookBackScreen.tsx';
+import { UndecidedScreen, forgetWalk } from '../features/undecided/UndecidedScreen.tsx';
 import { FindScreen } from '../features/find/FindScreen.tsx';
 import { useOnline } from '../lib/online.ts';
 import { Icon, type IconName } from '../ui/Icon.tsx';
@@ -44,7 +45,7 @@ const TABS: { route: Route; label: string; icon: IconName }[] = [
 ];
 
 /** Screens that take the whole page for one job (no tab bar). */
-const FULL_SCREEN = new Set<Route['name']>(['lesson', 'practice', 'sell', 'plan', 'tip', 'tips', 'lookback', 'words', 'find']);
+const FULL_SCREEN = new Set<Route['name']>(['lesson', 'practice', 'sell', 'plan', 'tip', 'tips', 'lookback', 'words', 'find', 'undecided']);
 
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
@@ -62,6 +63,7 @@ function Screen({ route }: { route: Route }) {
     case 'tip': return <TipScreen q={route.q} key={route.q ?? ''} />;
     case 'tips': return <TipsScreen tipKey={route.key} key={route.key ?? ''} />;
     case 'lookback': return <LookBackScreen />;
+    case 'undecided': return <UndecidedScreen />;
     case 'words': return <WordsPracticeScreen />;
     case 'find': return <FindScreen traits={route.traits} key={route.traits?.join() ?? ''} />;
     case 'learn': return <LearnScreen term={route.term} key={route.term ?? ''} />;
@@ -77,6 +79,7 @@ export function App() {
   const uid = auth.status === 'signed-in' ? auth.user.uid : null;
   useEffect(() => {
     resetCache();
+    forgetWalk();
     if (uid) ensureUserDoc(uid).catch(() => undefined); // offline: the next start does it
   }, [uid]);
   // Course progress follows the account across devices (not in demo mode).

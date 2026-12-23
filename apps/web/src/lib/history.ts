@@ -74,9 +74,3 @@ export function sortReports(list: ReportSummary[], sort: HistorySort): ReportSum
 export function visibleReports(list: ReportSummary[], filter: HistoryFilter, q: string, sort: HistorySort): ReportSummary[] {
   return sortReports(list.filter((r) => (filter === 'all' || r.status === filter) && matchesQuery(r, q)), sort);
 }
-
-/** Undecided picks from before today — today's pick already has its own screen. */
-export function waitingOnYou(list: ReportSummary[], now = new Date()): number {
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  return list.filter((r) => r.status === 'new' && new Date(r.createdAt).getTime() < startOfToday).length;
-}

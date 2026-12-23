@@ -41,8 +41,10 @@ Scores are my reading of the screens and code; there is no usage data behind the
   winners, as if you knew them in advance, which lifted every result. *Now:* the examples are a loss, a shrug and a win; each says in words what
   happened to your money next to an index fund; monthly money is split evenly with the same odds. Saved scenarios stay; people on the old
   examples are offered the new ones. *Better when:* the defaults show a loss, a shrug and a win for any amount (tests + smoke).
-- [ ] **History: clear the undecided pile.** *Weak:* each waiting pick is its own trip. *Should:* shorter rows, and undecided picks one after
-  another (fit, the biggest risk, watch / pass / open). *Better when:* three waiting picks take under a minute.
+- [x] **History: clear the undecided pile.** *Weak:* each waiting pick was its own trip, and rows ran 5–9 lines in a narrow column.
+  *Now:* *Go through them* shows waiting picks one after another, best fit first and five at a time: what it does, one reason it could win, one thing
+  that could go wrong, then pass / watchlist / later. The full report is one tap away and Back returns to the same pick. The list is about a quarter shorter.
+  *Better when:* three waiting picks take under a minute (two taps each; the whole path is in smoke, not timed with a person).
 - [ ] **Numbers: the answer first.** *Weak:* 5,353px before you know what's weak. *Should:* the five answers on top, each jumping to its section.
   *Better when:* the weakest area shows without scrolling.
 - [ ] **My 10: less empty space.** *Weak:* empty slots bury the watchlist and check-up. *Should:* one row for all open slots.
@@ -51,6 +53,9 @@ Scores are my reading of the screens and code; there is no usage data behind the
   sheet and while it's on (Today says it on dive days since 23 Dec; the sheet and the other days don't yet). *Better when:* both places say it. (Whether picks should continue meanwhile is Shay's call: it changes the pipeline.)
 - [ ] **Buying back keeps the first time.** *Weak:* adding a stock you once sold deletes the record of that sale and everything in it. *Should:* the
   file shows both times. *Better when:* buy → sell → buy again shows all three. (Found 23 Dec.)
+- [ ] **History counts only your picks.** *Weak:* `reports()` lists the latest 100 reports for everyone, so with several filter groups, picks made for
+  other people count as *waiting on your call*. *Should:* only picks from your own days (plus ones you opened or decided on) count as waiting.
+  *Better when:* a new account doesn't start with a pile. (Found 23 Dec by reading the code; check how many reports went to other groups first.)
 
 ## Log
 - 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
@@ -58,5 +63,6 @@ Scores are my reading of the screens and code; there is no usage data behind the
 - 2026-12-23 — Today names the day it's showing: dive days, days without new research, new accounts — next: a swap keeps your story.
 - 2026-12-23 — a swap (and a sale) keeps the old stock's whole story, with an honest fit comparison and one-tap why — next: an honest simulator.
 - 2026-12-23 — the simulator shows a loss, a shrug and a win, each next to an index fund; monthly money no longer favours winners — next: History, clear the undecided pile.
+- 2026-12-23 — waiting picks one after another, shorter History rows, the reason sheet's button always in view — next: Numbers, the answer first.
 
-Note: the PR description is ~250 characters from GitHub's 65,536 limit. Shorten the oldest entries before adding the next one (move detail to DATA-NOTES.md, keep each title, one line and a screenshot).
+Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

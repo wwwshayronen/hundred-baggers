@@ -138,12 +138,15 @@
 .history-bar .segmented button { min-height: 36px; padding: 0 12px; font-size: 13px; }
 .history-item { align-items: flex-start; }
 .history-item > .avatar { margin-top: 2px; }
-.history-item > svg { align-self: center; flex: none; color: var(--faint); }
+.history-body { flex: 1; min-width: 0; }
+.history-top { display: flex; align-items: flex-start; gap: 12px; }
 .history-name { display: block; font-size: 14px; color: var(--text); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .history-line {
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-  font-size: 13px; line-height: 1.4; margin-top: 2px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 13px; line-height: 1.4; margin-top: 4px;
 }
+.history-line.one { -webkit-line-clamp: 1; }
+.history-meta { display: block; font-size: 12px; margin-top: 4px; }
 .history-fit { display: flex; flex-direction: column; align-items: flex-end; flex: none; min-width: 52px; padding-top: 2px; }
 .history-fit b { font-size: 18px; line-height: 1.2; }
 .history-fit span { font-size: 11px; white-space: nowrap; }
@@ -151,6 +154,7 @@
   display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; color: var(--text);
   border-color: var(--ok-soft); cursor: pointer; font: inherit;
 }
+.history-waiting > svg { flex: none; color: var(--faint); }
 .history-waiting-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--ok-soft); color: var(--ok); }
 .history-reason { display: block; font-size: 12px; line-height: 1.4; margin-top: 4px; color: var(--muted); font-style: italic; }
 .history-reason::before { content: '“'; }
@@ -1762,3 +1766,19 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .swap-name .faint { font-size: 13px; }
 .swap-row .chip { flex: none; }
 .swap-score { flex: none; min-width: 28px; text-align: right; font-weight: 600; }
+
+/* Picks waiting on your call, one after another (#/undecided) */
+.undecided .lesson-page { padding-top: 24px; }
+.undecided-head { display: flex; align-items: flex-start; gap: 16px; }
+.undecided-head .lesson-title { margin-top: 4px; overflow-wrap: anywhere; }
+.undecided-when { font-size: 13px; margin-top: 6px; }
+.undecided-what { font-size: 16px; line-height: 1.5; }
+.undecided-points { margin: 0; display: grid; gap: 10px; }
+.undecided-points > div { padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+.undecided-points dt { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.undecided-points .is-win dt { color: var(--good); }
+.undecided-points .is-risk dt { color: var(--bad); }
+.undecided-points dd { margin: 4px 0 0; font-size: 15px; line-height: 1.45; }
+.undecided-thin { font-size: 14px; }
+.undecided .lesson-actions .btn.block { flex: 1; }
+.btn.undecided-later { min-height: 44px; border-color: transparent; color: var(--muted); }

@@ -156,6 +156,78 @@ export const demoTide: Report = {
   status: 'added',
 };
 
+const quilVerdicts: Record<SectionId, [string, Metric['grade']]> = {
+  growth: ['Good — sales grew about 24% last year.', 'good'],
+  profitability: ['Yes, but margins are starting to slip.', 'good'],
+  safety: ['Little debt, a thin cash cushion.', 'ok'],
+  price: ['Fair for the growth, if it lasts.', 'ok'],
+  owners: ['The founder runs it and owns 16%.', 'good'],
+};
+const quilMetrics: Metric[] = [
+  m('revenueGrowth', 24, 'good', 'Sales grew about 24% last year, mostly from new salons signing up.'),
+  m('freeCashFlow', 6e6, 'ok', 'It keeps about $8 of every $100 of sales as spare cash.'),
+  m('grossMargin', 48, 'ok', 'About $48 of each $100 sale is left after direct costs, down from $52 two years ago.'),
+  m('netCash', 9e6, 'ok', 'It holds $9M more cash than debt, a thin cushion for a company this size.'),
+  m('insiderOwnership', 16, 'good', 'The founder owns 16% and still runs the company.', undefined, 'web-research'),
+  m('marketCap', 210e6, 'good', 'At $210M it is small enough to have plenty of room to grow.'),
+  m('priceToFcf', 35, 'ok', 'You pay about 35 years of today’s free cash flow.'),
+];
+
+/** The demo's pick you never decided on, so "Go through them" has something real to show. */
+export const demoQuil: Report = {
+  ...demoReport,
+  id: 'd5',
+  createdAt: new Date(Date.now() - 4 * 864e5).toISOString(),
+  ticker: 'QUIL',
+  name: 'Quill Payments',
+  exchange: 'OTCQX',
+  sector: 'Payments for small shops',
+  whatTheyDo: 'Gives hair salons a card reader and an app for bookings and invoices, and keeps a small cut of every payment.',
+  oneLiner: 'Card readers and invoicing for hair salons — sticky customers, but big rivals are cutting prices.',
+  story:
+    'Quill sells one box that takes card payments, books appointments and sends invoices for hair salons.\n\n' +
+    'Once a salon’s bookings and customer list live in Quill, moving is a chore, so few leave.\n\n' +
+    'The worry is price: the big payment companies are cutting their fees, and Quill has had to follow.',
+  fitScore: 5.6,
+  twinEngines: { earningsGrowthPct: 20, multipleNow: 35, multipleFair: 25, explain: 'If cash flow grows 20% a year for 12 years it becomes ~9× bigger. If the market pays 25× instead of 35×, that takes away ~30%. Together ≈ 6×.' },
+  checklist: [
+    { key: 'smallCap', label: 'Small company (under $1B)', status: 'pass', note: 'Worth $210M today.' },
+    { key: 'highRoic', label: 'Earns a lot on its money', status: 'pass', note: 'It needs little equipment to add a salon.' },
+    { key: 'runway', label: 'Long runway to grow', status: 'pass', note: 'In about 3% of salons so far.' },
+    { key: 'ownerOperator', label: 'Founders run it and own a lot', status: 'pass', note: 'Founder owns 16%.' },
+    { key: 'valuation', label: 'Reasonable price', status: 'pass', note: 'Fair if growth holds.' },
+    { key: 'moat', label: 'Hard to copy', status: 'unclear', note: 'Salons rarely switch, but rivals can undercut it.' },
+    { key: 'coffeeCan', label: 'Could you hold it 10+ years?', status: 'unclear', note: 'Depends on the price war.' },
+  ],
+  sections: (Object.keys(SECTION_TITLES) as SectionId[]).map((id) => ({
+    id, title: SECTION_TITLES[id], verdict: quilVerdicts[id][0], grade: quilVerdicts[id][1],
+    metrics: quilMetrics.filter((x) => METRIC_META[x.key].section === id),
+  })),
+  mustGoRight: ['Keeps its fees steady while rivals cut theirs', 'Moves beyond hair salons', 'Stays profitable while it grows'],
+  killSwitches: ['Gross margin falls below 40%', 'Salons start leaving for a cheaper reader'],
+  bull: ['Bookings, invoices and payments live in one app, so salons rarely leave', 'In only about 3% of salons so far', 'The founder still runs it and owns 16%'],
+  bear: ['Big payment companies are cutting fees, and Quill has had to follow', 'A thin cash cushion if growth slows', 'Everything depends on one kind of shop'],
+  sources: [{ title: 'Demo data — Quill Payments is a fictional company', url: 'https://example.com' }],
+  chapters: [
+    { day: 1, date: new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10), title: 'Why Claude picked it', body: 'Small, founder-run and hard to leave once a salon is set up.', findings: [], scoreChange: 0 },
+  ],
+  status: 'new',
+};
+
+/** Demo only, for tools/smoke.mjs (`hb.demo.pile`): two more waiting picks, one of them without its full research. */
+export const demoPile = (): { summaries: ReportSummary[]; report: Report } => {
+  const at = (d: number) => new Date(Date.now() - d * 864e5).toISOString();
+  const report: Report = {
+    ...demoQuil, id: 'd8', createdAt: at(9), ticker: 'LUMA', name: 'Lumen Water Testing', exchange: 'NASDAQ', sector: 'Water testing', fitScore: 6.6,
+    whatTheyDo: 'Sells sensors that test drinking water for towns, and charges a yearly fee to watch the results.',
+    oneLiner: 'Water sensors for small towns — steady yearly fees, but one supplier makes the key part.',
+    bull: ['Towns must test their water by law, so the yearly fee is hard to cut'], bear: ['One supplier makes the key sensor, so a delay there stops new sales'],
+  };
+  const sum = (r: Pick<Report, 'id' | 'createdAt' | 'ticker' | 'name' | 'oneLiner' | 'fitScore'>): ReportSummary =>
+    ({ id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: 'new', days: 1 });
+  return { report, summaries: [sum(report), sum({ id: 'd9', createdAt: at(12), ticker: 'FERN', name: 'Fernway Garden Tools', oneLiner: 'Battery garden tools sold online — growing, but easy to copy.', fitScore: 4.2 })] };
+};
+
 const ago = (d: number) => new Date(Date.now() - d * 864e5).toISOString();
 /** "Find by what matters": checklist (smallCap, highRoic, runway, ownerOperator, valuation, moat, coffeeCan) as p/u/f, then grades (growth, profitability, safety, price, owners) as g/o/b. */
 const facts = (exchange: string, checks: string, grades: string): TraitFacts => {
