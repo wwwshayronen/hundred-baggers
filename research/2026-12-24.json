@@ -1,0 +1,417 @@
+{
+  "date": "2026-12-24",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-12-24-TXT",
+        "createdAt": "2026-12-24T06:00:00.000Z",
+        "ticker": "TXT",
+        "name": "Text S.A.",
+        "exchange": "WSE",
+        "sector": "Customer chat software",
+        "whatTheyDo": "Makes the little chat window you see in the corner of shop and company websites, plus robots that answer customers' questions on their own. About 35,000 businesses pay it a monthly fee for each person or helper using it.",
+        "oneLiner": "A founder-run Polish maker of website chat software that is hugely profitable and cheap, but has stopped growing while it bets on AI helpers.",
+        "story": "Text S.A., known for years as LiveChat Software, was started in Wrocław, Poland in 2002 and listed in Warsaw in 2014. CEO Mariusz Ciepły has run it for about 17 years and owns about 13%; two other early partners on the supervisory board own about 12% and 9%, and the finance chief about 5%. It sells a chat box for websites (LiveChat), a tool for building answer-robots (ChatBot), a help-desk, and a newer all-in-one product simply called Text. The company says it has more than 35,000 paying customers; almost all are outside Poland and it bills mostly in US dollars.\n\nWhy customers pay: a shop that answers a question while you are still on the page sells more. Customers pay per person using the tool, so a growing shop pays more over time. Because the software is already built, almost every extra customer is profit: in its year to March 2026 it kept about 35 zł of every 100 zł of sales as profit after tax, and turned even more than that into cash.\n\nWhy it could get bigger: the new Text product adds AI helpers that answer questions, suggest products and even finish a sale on Shopify stores without a person. The company says more than half of its customers now use Text, and its stated goal is $100M of yearly recurring sales, up from about $87.5M in September 2026. If AI helpers let it charge per answer or per sale instead of per person, the pie could be much larger than chat boxes.\n\nWhy the market may be missing it: the shares fell from about 105 zł in March 2023 to about 42 zł now. The whole company is valued at about 1.09 billion zł (about $263M), around 9× yearly profit and 6× spare cash, and it pays out nearly everything as dividends (4.26 zł a share for the last year). A strong złoty also shrank reported results, because most sales come in dollars.\n\nThe biggest worry is that AI turns its product into something anyone can build cheaply. Sales in złoty fell 7% in the year to March 2026 and profit fell 29%; monthly recurring sales slipped again in the September quarter, from $7.46M to $7.29M. Big rivals like Intercom and Zendesk are racing into AI helpers too, the analyst firm Oddo BHF started coverage at 'Underperform', and a 100-fold rise from a mature chat business is a very long shot.",
+        "fitScore": 5.2,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About 1.09 billion zł (~$263M) at 42.30 zł on 23 December 2026."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "Return on invested capital is above 100% (StockAnalysis), because the business needs almost no factories, stock or debt."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "Online customer service and AI selling are huge markets, but its own sales have been flat to falling for two years."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Insiders own about 39%: CEO Mariusz Ciepły about 13%, board members Jakub Sitarz about 12% and Maciej Jarzębowski about 9%, CFO Urszula Jarzębowska about 5%."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 9× profit and about 6× spare cash, with a dividend yield near 10%."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "A known brand, thousands of integrations and sticky customers help, but AI is making chat tools easier to build and gross margin fell from about 86% to 68% in four years."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "Owners with big stakes, no debt and huge cash flow help, but whether its products stay needed in an AI world is a genuine open question."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Sales doubled from 2021 to 2025 but fell 7% last year in złoty, and grew only about 1% in the six months to September 2026.",
+            "grade": "bad",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": -4.4,
+                "grade": "bad",
+                "explain": "Sales in złoty fell 4.4% over the last 12 months to September 2026 (in dollars they grew about 3% in the last half-year). Bars are yearly sales to March, converted at today's rate of about $0.241 per złoty.",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 53627320
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 71268520
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 80819350
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 85357380
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 79305870
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Keeps about 36 zł of every 100 zł of sales as profit and earns over 100% a year on the money tied up in the business.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 43271550,
+                "grade": "ok",
+                "explain": "About 180 million zł (~$43M) of spare cash in the 12 months to September 2026, more than half of every sale. Converted at about $0.241 per złoty.",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 23760190
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 39119120
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 35499300
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 35836700
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 31117920
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 132.8,
+                "grade": "good",
+                "explain": "For every 100 zł tied up in the business it earns well over 100 zł a year. The number is huge because it needs almost no equipment and pays most cash out, so treat it as 'extremely high' rather than exact.",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 197
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 337.6
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 515.6
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 322.9
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 220.7
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 67.8,
+                "grade": "good",
+                "explain": "Keeps about 68 zł of every 100 zł of sales after paying for servers and AI costs, down from about 86 zł in 2022: running AI helpers costs more.",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 85.6
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 84.3
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 81
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 75.8
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 67.6
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "No real debt and about 126 million zł of cash in September 2026, though it pays out almost all its profit as dividends.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": 30472040,
+                "grade": "good",
+                "explain": "About 126 million zł (~$30M) more cash than debt at the end of September 2026, before paying the next dividend advance. Converted at about $0.241 per złoty.",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 13026050
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 22854030
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 20190980
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 18725700
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 15129980
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": 0,
+                "grade": "good",
+                "explain": "About 25.75 million shares, unchanged for years: owners are not being diluted. Yearly counts worked out from net profit divided by profit per share.",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 25.76
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 25.75
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 25.74
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 25.73
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 25.74
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "About 9× profit and 6× spare cash: priced as if it will keep shrinking.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 263000000,
+                "grade": "good",
+                "explain": "The whole company is valued at about 1.09 billion zł (~$263M) at 42.30 zł a share on 23 December 2026.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 6.2,
+                "grade": "good",
+                "explain": "You pay about 6 zł for every 1 zł of yearly spare cash, a price usually reserved for businesses expected to shrink.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 9.1,
+                "grade": "good",
+                "explain": "You pay about 9 zł for every 1 zł of yearly profit.",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "The founder-CEO and early partners still own about 39% and the share count has not grown.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 38.7,
+                "grade": "good",
+                "explain": "Founder-CEO Mariusz Ciepły (~13%), Jakub Sitarz (~12%), Maciej Jarzębowski (~9%) and CFO Urszula Jarzębowska (~5%) together own about 39%. No insider buying or selling in the last 12 months.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 5,
+          "multipleNow": 9,
+          "multipleFair": 15,
+          "explain": "Rough math: if profit grew 5% a year for 15 years (about 2×) and the price rose from 9× to 15× profit (about 1.7×), the shares would rise about 3.5×, plus roughly 10% a year in dividends. Reaching 100× would need AI helpers to turn it back into a fast grower for many years; nothing today shows that."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Extremely profitable and debt-free: more than half of every sale turned into spare cash in the last 12 months.",
+          "Priced at about 9× profit with a dividend near 10%, so you are paid well to wait.",
+          "Founders and early partners still own about 39% and have never diluted shareholders.",
+          "Recurring sales in dollars grew 4% in the year to June 2026 after ending old cheap price plans, and the company says more than half of customers now use its new AI product."
+        ],
+        "bear": [
+          "Sales in złoty fell 7% in the year to March 2026 and profit fell 29%; monthly recurring sales slipped again in the September quarter.",
+          "AI may make chat and answer-robots cheap and common, and big rivals like Intercom and Zendesk are racing in too.",
+          "Gross margin fell from about 86% to 68% in four years as AI and server costs rose.",
+          "It pays out more than its profit as dividends, leaving little to invest, and a strong złoty keeps shrinking its dollar sales."
+        ],
+        "mustGoRight": [
+          "The new AI product must bring back steady growth in recurring sales, toward the company's $100M yearly goal.",
+          "AI costs must stop eating into the margin.",
+          "Customers must keep choosing a small specialist over all-in-one suites."
+        ],
+        "killSwitches": [
+          "Recurring dollar sales (MRR) keep falling for several quarters in a row.",
+          "The dividend is cut without a clear plan to invest the money in growth.",
+          "Founders start selling big blocks of shares."
+        ],
+        "sources": [
+          {
+            "title": "Text: Q2 FY2026/27 results, 'Text's net profit up 18.7% in Q2' (GlobeNewswire, 25 Nov 2026)",
+            "url": "https://www.globenewswire.com/news-release/2026/11/25/3410543/0/en/text-s-net-profit-up-18-7-in-q2.html"
+          },
+          {
+            "title": "Text: ARR exceeds $89.5M, FY2025/26 figures (Investing News, 6 Jul 2026)",
+            "url": "https://investingnews.com/text-s-arr-exceeds-89-5-million-following-a-7-6-q-q-increase/"
+          },
+          {
+            "title": "Strefa Inwestorów: Text Q1 FY2026/27 results (31 Aug 2026)",
+            "url": "https://strefainwestorow.pl/wiadomosci/20260831/grupa-text-zanotowala-832-mln-zl-przychodow-i-291-mln-zl-zysku-netto-w-i"
+          },
+          {
+            "title": "Parkiet: 'Text disappointed' on H1 FY2025/26 (27 Nov 2025)",
+            "url": "https://www.parkiet.com/technologie/art43410751-text-rozczarowal-zaskakujaco-mocny-spadek-zysku"
+          },
+          {
+            "title": "StockAnalysis: Text S.A. financials",
+            "url": "https://stockanalysis.com/quote/wse/TXT/financials/"
+          },
+          {
+            "title": "StockAnalysis: Text S.A. ratios",
+            "url": "https://stockanalysis.com/quote/wse/TXT/financials/ratios"
+          },
+          {
+            "title": "StockAnalysis: Text S.A. overview",
+            "url": "https://stockanalysis.com/quote/wse/TXT/"
+          },
+          {
+            "title": "Simply Wall St: Text ownership",
+            "url": "https://simplywall.st/stocks/pl/software/wse-txt/text-shares/ownership"
+          },
+          {
+            "title": "GuruFocus: Text summary",
+            "url": "https://www.gurufocus.com/stock/WAR:TXT/summary"
+          },
+          {
+            "title": "Wikipedia: Text (company)",
+            "url": "https://en.wikipedia.org/wiki/Text_(company)"
+          },
+          {
+            "title": "CustomerThink: Text's new agentic AI capabilities (12 May 2026)",
+            "url": "https://customerthink.com/text-turns-customer-service-into-a-profit-engine-with-new-agentic-ai-capabilities/"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-24",
+            "title": "Why Claude picked it",
+            "body": "It passes every default filter by a wide margin: about $263M in size, founders and early partners own about 39%, it earns far more than 15% on its money, and it has no debt. After a long slide it trades at about 9× profit and about 6× spare cash, with a dividend near 10%. The catch is real: sales have stopped growing and AI may make chat tools cheaper for everyone.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
