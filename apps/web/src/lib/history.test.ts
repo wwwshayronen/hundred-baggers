@@ -20,15 +20,15 @@ describe('history', () => {
   it('sorts newest first, or by fit with date as tie-break', () => {
     expect(sortReports(list, 'newest').map((x) => x.id)).toEqual(['bbb', 'aaa', 'ccc', 'ddd']);
     expect(sortReports(list, 'fit').map((x) => x.id)).toEqual(['ccc', 'bbb', 'aaa', 'ddd']);
-    expect(list[0].id).toBe('aaa'); // input untouched
+    expect(list[0]!.id).toBe('aaa'); // input untouched
   });
 
   it('searches ticker, name and what they do, ignoring case and accents', () => {
-    expect(matchesQuery(list[0], 'TRUCK')).toBe(true);
-    expect(matchesQuery(list[0], 'software fleets')).toBe(true);
-    expect(matchesQuery(list[0], 'software ports')).toBe(false);
-    expect(matchesQuery(list[1], 'cafe breton')).toBe(true);
-    expect(matchesQuery(list[1], '   ')).toBe(true);
+    expect(matchesQuery(list[0]!, 'TRUCK')).toBe(true);
+    expect(matchesQuery(list[0]!, 'software fleets')).toBe(true);
+    expect(matchesQuery(list[0]!, 'software ports')).toBe(false);
+    expect(matchesQuery(list[1]!, 'cafe breton')).toBe(true);
+    expect(matchesQuery(list[1]!, '   ')).toBe(true);
   });
 
   it('filters, searches and sorts together', () => {

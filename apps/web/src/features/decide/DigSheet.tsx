@@ -1,16 +1,19 @@
 import { Fragment, useEffect, useState } from 'react';
 import type { Report } from '@hb/shared';
 import { answeredQuestion, answeredWhen, digOptions, questionText, pendingQuestion, storedQuestion, type DigChoice } from '../../lib/digQuestion.ts';
+import { pauseTerms, type Others } from '../../lib/digPause.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 import { Sheet } from '../../ui/Sheet.tsx';
 
 /**
- * "Not sure yet — keep researching" → say what you're unsure about. Tomorrow's deep dive answers that
- * question instead of a random angle. One tap is enough: "let Claude choose" is always there.
+ * "Not sure yet — keep researching" → say what you're unsure about. The next deep dive answers that
+ * question instead of a random angle, and it says up front how long this lasts: until you decide. One tap is enough: "let Claude choose" is always there.
  */
-export function DigSheet({ report, open, onClose, onConfirm }: {
+export function DigSheet({ report, others, open, onClose, onConfirm }: {
   report: Pick<Report, 'ticker' | 'name' | 'chapters' | 'question' | 'status' | 'decidedAt' | 'mustGoRight'>; open: boolean; onClose: () => void;
+  /** Other stocks you're still researching: they keep new picks paused too. */
+  others: Others;
   onConfirm: (question: ReturnType<typeof storedQuestion>) => Promise<void>;
 }) {
   const answered = answeredQuestion(report);
@@ -35,13 +38,20 @@ export function DigSheet({ report, open, onClose, onConfirm }: {
       <div className="stack" style={{ gap: 14 }}>
         {answered && (
           <p className="muted" style={{ fontSize: 14, margin: 0 }}>
-            Claude answered <b style={{ color: 'var(--text)' }}>{questionText(answered.question, report.mustGoRight)}</b> {answeredWhen(answered.chapter.date)}. What else would help you decide? Tomorrow’s deep dive answers it.
+            Claude answered <b style={{ color: 'var(--text)' }}>{questionText(answered.question, report.mustGoRight)}</b> {answeredWhen(answered.chapter.date)}. What else would help you decide? The next deep dive answers it.
           </p>
         )}
         {!answered && (
           <p className="muted" style={{ fontSize: 14, margin: 0 }}>
-            Tomorrow Claude researches {report.ticker} again instead of a new pick — aimed at your question. The answer appears under <b style={{ color: 'var(--text)' }}>Deep dives</b>.
+            The next deep dive on {report.ticker} answers your question. You’ll see it on Today.
           </p>
+        )}
+        {/* Said before you ask, not discovered a week later. Once it's running, Your call says it. */}
+        {report.status !== 'researching' && (
+          <div className="dig-pause">
+            <Icon name="pause" size={18} />
+            <p><b>New picks pause until you decide</b> {pauseTerms(report.ticker, others)}</p>
+          </div>
         )}
         <div className="lesson-options dig-options" role="radiogroup" aria-label={`What you want to know about ${report.ticker}`} onKeyDown={onRadioKeys}>
           {options.map((o, i) => (
@@ -71,7 +81,7 @@ export function DigSheet({ report, open, onClose, onConfirm }: {
             <Icon name="search" size={18} /> {asked ? 'Save my question' : 'Ask Claude to dig in'}
           </button>
           <p className="faint" style={{ fontSize: 12, margin: '8px 0 0', textAlign: 'center' }}>
-            {choice ? 'You can change it until tomorrow’s research runs.' : 'Pick one — or let Claude choose.'}
+            {!choice ? 'Pick one — or let Claude choose.' : asked ? 'You can change it until the next research runs.' : 'You can stop any time: just make your call.'}
           </p>
         </div>
       </div>

@@ -874,6 +874,13 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .dig-pending .faint { display: block; font-size: 12px; }
 .dig-pending b { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; }
 .dig-pending-icon { flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.dig-pause {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 14px;
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--muted);
+}
+.dig-pause svg { flex: none; margin-top: 1px; color: var(--ok); }
+.dig-pause p { margin: 0; font-size: 14px; line-height: 1.45; }
+.dig-pause b { display: block; color: var(--text); font-weight: 600; }
 .dig-pending .btn.small { min-height: 44px; padding: 0 14px; flex: none; }
 
 /* A deep dive's question and its short answer, before the detail */

@@ -58,6 +58,12 @@ export function resetCache() {
   emit();
 }
 
+/**
+ * What's already loaded under this key, else load it. For a side fact (which stocks are being researched) on a
+ * screen that shouldn't read the account again just to know it.
+ */
+export const cachedOr = <T>(key: string, load: () => Promise<T>) => () => (cache.has(key) ? Promise.resolve(cache.get(key) as T) : load());
+
 export function useResource<T>(key: string, load: () => Promise<T>) {
   const [data, setData] = useState<T | undefined>(() => cache.get(key) as T | undefined);
   const [error, setError] = useState<Error | null>(null);

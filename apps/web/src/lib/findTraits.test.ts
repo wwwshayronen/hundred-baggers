@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Report } from '@hb/shared';
-import {
+import { type TraitId,
   presetCount, MARK_LEGEND,
   COURSE_TRAITS, TRAITS, TRAIT_PRESETS, cleanTraits, companiesLike, likeSearch, matchPicks, sharedLine, traitsHad, findByTraits, missLine, resultHeadline, rowSentence, traitCounts, traitFacts, type TraitFacts,
 } from './findTraits.ts';
@@ -113,7 +113,7 @@ describe('the match on a report', () => {
   it('says how it matches what you look for', () => {
     expect(matchPicks(a, [])).toBeNull();
     expect(matchPicks(a, ['highRoic', 'runway', 'owners'])!.line).toBe('Has all 3 things you look for');
-    const m = matchPicks(a, ['price', 'runway', 'bogus'])!;
+    const m = matchPicks(a, ['price', 'runway', 'bogus' as TraitId])!;
     expect([m.hits, m.total, m.line]).toEqual([1, 2, 'Has 1 of the 2 things you look for']);
     expect(m.has.map((h) => h.trait.id)).toEqual(['runway', 'price']);
     expect(matchPicks(a, ['coffeeCan'])!.line).toBe('Doesn’t have the one thing you look for — yet');

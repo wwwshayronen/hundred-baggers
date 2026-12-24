@@ -42,7 +42,7 @@ describe('scenario order', () => {
   });
   it('re-sorts saved inputs that are out of order', async () => {
     const { sortScenarios, isOrdered } = await import('./simulation.ts');
-    const bad = { ...DEFAULT_INPUTS, scenarios: [DEFAULT_INPUTS.scenarios[2]!, DEFAULT_INPUTS.scenarios[1]!, DEFAULT_INPUTS.scenarios[0]!].map((sc, i) => ({ ...sc, id: (['worst', 'mediocre', 'best'] as const)[i] })) };
+    const bad = { ...DEFAULT_INPUTS, scenarios: [DEFAULT_INPUTS.scenarios[2]!, DEFAULT_INPUTS.scenarios[1]!, DEFAULT_INPUTS.scenarios[0]!].map((sc, i) => ({ ...sc, id: (['worst', 'mediocre', 'best'] as const)[i]! })) };
     expect(isOrdered(bad.scenarios)).toBe(false);
     expect(isOrdered(sortScenarios(bad).scenarios)).toBe(true);
   });

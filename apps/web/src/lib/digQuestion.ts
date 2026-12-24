@@ -130,5 +130,5 @@ export function digToast(ticker: string, q: DigChoice | null | undefined, change
   if (changed) return asked ? `Question changed — tomorrow: “${asked}”` : `Question changed — Claude chooses the angle for ${ticker}`;
   return asked
     ? `Tomorrow Claude digs into ${ticker}: “${asked}”`
-    : `Tomorrow you get a deep dive on ${ticker} instead of a new pick`;
+    : `Tomorrow Claude digs into ${ticker}, on what matters most next`;
 }

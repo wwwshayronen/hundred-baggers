@@ -1,5 +1,6 @@
 import type { Report } from '@hb/shared';
 import { shortDate } from './deepDives.ts';
+import { tickerList } from './digPause.ts';
 import { NOTIFY_TZ, localDay, notifyInstant, clockTime } from './notify.ts';
 
 /*
@@ -17,6 +18,8 @@ type Dive = Pick<Report, 'id' | 'ticker' | 'status'>;
 
 export interface DayInput {
   hasPick: boolean;
+  /** The pick's report id: when it's the stock being researched, Your call under it already says picks are paused. */
+  pickId?: string;
   /** The day the research on Today is from (YYYY-MM-DD). Null: no research at all yet. */
   date: string | null;
   /** Reports whose new deep dive arrived on `date`. */
@@ -56,13 +59,6 @@ function headingFor(what: string, date: string, today: string): string {
   return /\d/.test(name) ? `${capital(what)} from ${name}` : `${capital(name)}’s ${what}`;
 }
 
-/** "NWND", "NWND and TIDE", "NWND, TIDE and 2 more". */
-function tickers(ds: readonly Dive[]): string {
-  const t = ds.map((d) => d.ticker);
-  if (t.length < 3) return t.join(' and ');
-  return `${t[0]}, ${t[1]} and ${t.length - 2} more`;
-}
-
 /** When the next research comes. Once the day's research is here, that's the next morning's, even before 9:00. */
 function nextResearch(date: string | null, now: Date, tz: string): string {
   const arrived = !!date && date >= localDay(NOTIFY_TZ, now);
@@ -88,19 +84,28 @@ export function todayState(d: DayInput, now: Date, tz: string): DayState {
     : late ? 'No new research yet today. It’ll show up here when it’s ready.'
     : `The next research arrives ${next}.`;
 
-  if (d.hasPick) return { lead: 'pick', heading: headingFor('pick', date, today), note: waiting, leadIds: [], fresh, next };
+  const digging = d.deepDives.filter((r) => r.status === 'researching');
+  const names = tickerList(digging.map((r) => r.ticker));
+  const paused = `New picks are paused while Claude digs into ${names}. They come back once you decide.`;
+  const withWait = (line: string) => (waiting ? `${waiting} ${line}` : line);
+
+  if (d.hasPick) {
+    const elsewhere = digging.some((r) => r.id !== d.pickId);
+    // Today's pick is here, so the pause hasn't been felt yet: say it's coming.
+    const pause = fresh ? `This is the last new pick for now: Claude is digging into ${names}. New picks come back once you decide.` : paused;
+    return { lead: 'pick', heading: headingFor('pick', date, today), note: elsewhere ? withWait(pause) : waiting, leadIds: [], fresh, next };
+  }
 
   const lead = d.deepDives.filter((r) => d.diveIds.includes(r.id));
-  if (!lead.length) return { lead: 'none', heading: 'Today', note: waiting, leadIds: [], fresh, next };
+  if (!lead.length) return { lead: 'none', heading: 'Today', note: digging.length ? withWait(paused) : waiting, leadIds: [], fresh, next };
 
-  const digging = d.deepDives.filter((r) => r.status === 'researching');
   const picks = digging.length
-    ? `New picks are paused while Claude digs into ${tickers(digging)}. They come back once you decide.`
+    ? paused
     : 'You’ve made your call, so new picks are back with the next research.';
   return {
     lead: 'dives',
     heading: headingFor(lead.length === 1 ? 'deep dive' : 'deep dives', date, today),
-    note: fresh && !digging.length ? `You’ve made your call, so new picks are back ${next}.` : waiting ? `${waiting} ${picks}` : picks,
+    note: fresh && !digging.length ? `You’ve made your call, so new picks are back ${next}.` : withWait(picks),
     leadIds: lead.map((r) => r.id),
     fresh,
     next,

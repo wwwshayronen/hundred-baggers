@@ -4,12 +4,14 @@ import { api, invalidate } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { answeredQuestion, answeredWhen, digToast, pendingQuestion, questionText } from '../../lib/digQuestion.ts';
 import { changeOptions, decidedLine, type SoftCall } from '../../lib/decisionNote.ts';
+import { callEffect, callToast, pauseTerms, tickerList } from '../../lib/digPause.ts';
 import { callReason, soldLine } from '../../lib/sellCheck.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { CallSheet } from './CallSheet.tsx';
 import { DecideSheet } from './DecideSheet.tsx';
 import { DigSheet } from './DigSheet.tsx';
+import { useOtherDigs } from './useOtherDigs.ts';
 import { LookedBackNote } from '../lookback/LookedBackNote.tsx';
 
 /** The four choices after reading a report — and, once you've decided, your call with a way to change it. */
@@ -22,6 +24,7 @@ export function DecisionBar({ report, answerAbove = false }: {
   const [call, setCall] = useState<SoftCall | null>(null);
   const [digging, setDigging] = useState(false);
   const toast = useToast();
+  const others = useOtherDigs(report.id);
 
   const refresh = () => invalidate('today', 'reports', `report:${report.id}`);
 
@@ -43,7 +46,7 @@ export function DecisionBar({ report, answerAbove = false }: {
       await api.decide(report.id, { action: c, note: note || undefined });
       refresh();
       setCall(null);
-      toast(c === 'watchlist' ? 'Saved to watchlist' : 'Passed — Claude finds a new one tomorrow');
+      toast(callToast(c, others));
     } catch (e) {
       toast((e as Error).message);
     }
@@ -52,8 +55,8 @@ export function DecisionBar({ report, answerAbove = false }: {
   const sheets = (
     <>
       <DecideSheet report={report} open={adding} onClose={() => setAdding(false)} />
-      <CallSheet report={report} call={call} onClose={() => setCall(null)} onConfirm={confirmCall} />
-      <DigSheet report={report} open={digging} onClose={() => setDigging(false)} onConfirm={keepResearching} />
+      <CallSheet report={report} call={call} effect={call ? callEffect(call, others) : ''} onClose={() => setCall(null)} onConfirm={confirmCall} />
+      <DigSheet report={report} others={others} open={digging} onClose={() => setDigging(false)} onConfirm={keepResearching} />
     </>
   );
 
@@ -121,7 +124,7 @@ export function DecisionBar({ report, answerAbove = false }: {
             <button className="btn ghost small" style={{ flex: 1 }} onClick={() => setDigging(true)} aria-label={`Ask another question about ${report.ticker}`}>Ask another</button>
           </div>
         </div>
-        <p className="dig-ready"><b>Ready to decide?</b> If that settles it, make your call. Not sure yet is fine too — ask another question.</p>
+        <p className="dig-ready"><b>Ready to decide?</b> If that settles it, make your call. Not sure yet is fine too: ask another question. New picks stay paused until you decide{others?.length ? ` on ${tickerList([report.ticker, ...others])}` : ''}.</p>
         <button className="btn primary block" onClick={() => setAdding(true)}><Icon name="plus" /> Add to my 10</button>
         <div className="row">
           <button className="btn ghost" style={{ flex: 1 }} onClick={() => setCall('watchlist')}>Watchlist</button>
@@ -139,7 +142,7 @@ export function DecisionBar({ report, answerAbove = false }: {
         <div className="dig-pending" aria-live="polite">
           <span className="dig-pending-icon" aria-hidden><Icon name="search" size={16} strokeWidth={2.2} /></span>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span className="faint">Tomorrow’s deep dive</span>
+            <span className="faint">Next deep dive</span>
             <b>{questionText(pendingQuestion(report), report.mustGoRight)}</b>
           </span>
           <button className="btn ghost small" onClick={() => setDigging(true)} aria-label={`Change the question for ${report.ticker}`}>Change</button>
@@ -148,6 +151,12 @@ export function DecisionBar({ report, answerAbove = false }: {
         <button className="btn block" onClick={() => setDigging(true)}>
           <Icon name="layers" /> Not sure yet — keep researching
         </button>
+      )}
+      {report.status === 'researching' && (
+        <div className="dig-pause">
+          <Icon name="pause" size={18} />
+          <p><b>New picks are paused</b> {pauseTerms(report.ticker, others)}</p>
+        </div>
       )}
       <div className="row">
         <button className="btn ghost" style={{ flex: 1 }} onClick={() => setCall('watchlist')}>Watchlist</button>

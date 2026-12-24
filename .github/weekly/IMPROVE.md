@@ -53,8 +53,10 @@ Scores are my reading of the screens and code; there is no usage data behind the
   *Now:* one row for all open slots (a new account gets one, not ten); your watchlist reasons use the full width; the check-up starts with what needs
   you most and folds what's fine into one line; the scores have a heading. *Better when:* the check-up starts within two phone screens with six stocks
   (was about 1,710px, now 1,454px; checked in smoke). The old measure, the watchlist within two screens, was already met (about 1,100px, now 915px).
-- [ ] **Keep researching: say how long it lasts.** *Weak:* it says *tomorrow*, but new picks stay paused until you decide. *Should:* say so in the
-  sheet and while it's on (Today says it on dive days since 23 Dec; the sheet and the other days don't yet). *Better when:* both places say it. (Whether picks should continue meanwhile is Shay's call: it changes the pipeline.)
+- [x] **Keep researching: say how long it lasts.** *Weak:* it said *tomorrow*, but new picks stay paused until you decide. Passing on a stock also
+  promised *a new one tomorrow* even while another stock kept picks paused. *Now:* the sheet says it before you ask, your call says it while it runs with
+  every way to end it, and Today, the watch/pass sheets and the toasts know about other stocks still being researched. *Better when:* both places say
+  it, and no call promises a pick that won't come (tests + smoke with one and two stocks). (Whether picks should continue meanwhile is Shay's call: it changes the pipeline.)
 - [ ] **Buying back keeps the first time.** *Weak:* adding a stock you once sold deletes the record of that sale and everything in it. *Should:* the
   file shows both times. *Better when:* buy → sell → buy again shows all three. (Found 23 Dec.)
 - [ ] **History counts only your picks.** *Weak:* `reports()` lists the latest 100 reports for everyone, so with several filter groups, picks made for
@@ -70,5 +72,6 @@ Scores are my reading of the screens and code; there is no usage data behind the
 - 2026-12-23 — waiting picks one after another, shorter History rows, the reason sheet's button always in view — next: Numbers, the answer first.
 - 2026-12-24 — Numbers opens with the weakest answer and all five a tap away; charts folded under their question — next: My 10, less empty space.
 - 2026-12-24 — My 10: one row for open slots, wider watchlist reasons, check-up starts with what needs you — next: Keep researching, say how long it lasts.
+- 2026-12-24 — Keep researching says how long it lasts, also with several stocks; first full typecheck of this branch: errors fixed, verify.sh smoke-tests a demo build when npm works — next: Buying back keeps the first time.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

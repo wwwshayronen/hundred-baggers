@@ -47,7 +47,7 @@ describe('question words', () => {
 
   it('toasts say what happens tomorrow', () => {
     expect(digToast('NWND', 'moat', false)).toBe('Tomorrow Claude digs into NWND: “Could a bigger rival crush it?”');
-    expect(digToast('NWND', 'any', false)).toBe('Tomorrow you get a deep dive on NWND instead of a new pick');
+    expect(digToast('NWND', 'any', false)).toBe('Tomorrow Claude digs into NWND, on what matters most next');
     expect(digToast('NWND', 'any', true)).toBe('Question changed — Claude chooses the angle for NWND');
   });
 });

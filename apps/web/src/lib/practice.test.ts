@@ -168,7 +168,7 @@ describe('reading the 100× fit', () => {
     const hold = fitQuestions(tide, seeded(5)).find((q) => q.id.includes(':hold:'))!;
     expect(hold.id).toBe(`fit:${tide.id}:hold:ownerOperator`); // fails; runway and valuation are only unclear
     expect(hold.options).toHaveLength(3);
-    expect(right(hold)[0]!.sub).toBe('Founder retired; managers own 9%.');
+    expect(hold.options.find((o) => o.correct)!.sub).toBe('Founder retired; managers own 9%.');
     expect(hold.options.filter((o) => !o.correct).every((o) => tide.checklist.find((c) => c.label === o.text)?.status === 'pass')).toBe(true);
     expect(hold.see).toMatchObject({ tab: 'story', focus: ['check-ownerOperator'] });
     expect(yourAnswerLine(hold, hold.options.findIndex((o) => !o.correct))).toBe('You picked a line that lifts it');

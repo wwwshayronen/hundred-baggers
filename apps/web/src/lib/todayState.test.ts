@@ -41,6 +41,18 @@ describe('todayState', () => {
     expect(s).toMatchObject({ lead: 'dives', note: 'You’ve made your call, so new picks are back tomorrow at 9:00.' });
   });
 
+  it('a pick day while another stock is being researched: says new picks are paused, and why', () => {
+    const d = { ...base, pickId: 'p', deepDives: [tide] };
+    expect(todayState(d, at('2026-12-23T08:00Z'), TZ).note).toBe('This is the last new pick for now: Claude is digging into TIDE. New picks come back once you decide.');
+    const old = todayState({ ...d, date: '2026-12-22' }, at('2026-12-23T04:51Z'), TZ);
+    expect(old.note).toBe('The next research arrives at 9:00. New picks are paused while Claude digs into TIDE. They come back once you decide.');
+  });
+
+  it('researching today’s own pick: Your call under it says so, not the top of the page too', () => {
+    expect(todayState({ ...base, pickId: 'n', deepDives: [nwnd] }, at('2026-12-23T08:00Z'), TZ).note).toBeNull();
+    expect(todayState({ ...base, pickId: 'n', deepDives: [nwnd, tide] }, at('2026-12-23T08:00Z'), TZ).note).toMatch(/NWND and TIDE/);
+  });
+
   it('two dives: plural, and only the ones still being researched pause new picks', () => {
     const d = { hasPick: false, date: '2026-12-22', diveIds: ['n', 't'], deepDives: [{ ...nwnd, status: 'passed' as const }, tide] };
     const s = todayState(d, at('2026-12-23T10:00Z'), TZ);

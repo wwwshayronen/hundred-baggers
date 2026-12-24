@@ -210,7 +210,7 @@ export const LEARN_SECTIONS: LearnSection[] = [
       {
         id: 'deep-dive',
         title: 'Deep dive',
-        what: 'When you tap “Not sure yet — keep researching”, the next daily research brings you a new chapter on that company instead of a new pick, each time from a fresh angle: the bosses, the competition, the strongest case against it, the latest news.',
+        what: 'When you tap “Not sure yet — keep researching”, the next daily research brings you a new chapter on that company instead of a new pick, each time from a fresh angle: the bosses, the competition, the strongest case against it, the latest news. It goes on every day until you add the stock, watch it or pass. Then new picks come back.',
         why: 'Good decisions take more than one look. Each deep dive can move the fit score up or down as Claude learns more.',
         alsoKnownAs: ['keep researching', 'researching'],
       },

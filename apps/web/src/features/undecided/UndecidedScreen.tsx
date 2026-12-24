@@ -198,7 +198,7 @@ function PickStep({ pick, index, total, headingRef, onDone }: {
         </div>
         <button className="btn ghost block undecided-later" onClick={() => onDone('later')}>Leave it for later</button>
       </footer>
-      <CallSheet report={pick} call={call} effect={call ? EFFECT[call] : undefined} onClose={() => setCall(null)} onConfirm={confirm} />
+      <CallSheet report={pick} call={call} effect={call ? EFFECT[call] : ''} onClose={() => setCall(null)} onConfirm={confirm} />
     </>
   );
 }

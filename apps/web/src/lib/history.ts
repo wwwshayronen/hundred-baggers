@@ -34,7 +34,7 @@ export const FILTER_HELP: Record<HistoryFilter, { help: string; empty: string }>
     empty: 'Your watchlist is empty. Tap “Watchlist” on a pick you like but aren’t ready to buy.',
   },
   researching: {
-    help: 'Claude is digging deeper on these — a new chapter lands with each daily run.',
+    help: 'Claude is digging deeper on these — a new chapter lands with each daily run. New picks are paused until you’ve decided on them.',
     empty: 'Nothing in deep research. Tap “Keep researching” on a pick to learn more before deciding.',
   },
   passed: {

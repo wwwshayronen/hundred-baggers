@@ -16,25 +16,25 @@ describe('watch bench', () => {
 
   it('counts time from the watchlist call, falling back to the research date', () => {
     const [withCall] = benchItems([r('a', 5, 'watchlist', { decidedAt: ago(10) })], NOW);
-    expect(withCall.days).toBe(10);
-    expect(withCall.since).toBe('Watching for 10 days');
-    expect(withCall.secondLook).toBe(false);
+    expect(withCall!.days).toBe(10);
+    expect(withCall!.since).toBe('Watching for 10 days');
+    expect(withCall!.secondLook).toBe(false);
     const [old] = benchItems([r('b', 5, 'watchlist')], NOW);
-    expect(old.days).toBe(100);
-    expect(old.since).toBe('Watching for 3 months');
-    expect(old.secondLook).toBe(true);
+    expect(old!.days).toBe(100);
+    expect(old!.since).toBe('Watching for 3 months');
+    expect(old!.secondLook).toBe(true);
     const [fresh] = benchItems([r('c', 5, 'watchlist', { decidedAt: ago(0.2) })], NOW);
-    expect(fresh.since).toBe('Watching since today');
+    expect(fresh!.since).toBe('Watching since today');
   });
 
   it('says when a watched stock is one you sold', () => {
     const [sold] = benchItems([r('a', 5, 'watchlist', { decidedAt: ago(26), sold: { at: ago(26), addedAt: ago(178), reason: 'story-broke' } })], NOW);
-    expect(sold.since).toBe('Sold after 4 months · 4 weeks ago');
+    expect(sold!.since).toBe('Sold after 4 months · 4 weeks ago');
   });
 
   it('nudges a second look from 60 days', () => {
-    expect(benchItems([r('a', 5, 'watchlist', { decidedAt: ago(59) })], NOW)[0].secondLook).toBe(false);
-    expect(benchItems([r('a', 5, 'watchlist', { decidedAt: ago(60) })], NOW)[0].secondLook).toBe(true);
+    expect(benchItems([r('a', 5, 'watchlist', { decidedAt: ago(59) })], NOW)[0]!.secondLook).toBe(false);
+    expect(benchItems([r('a', 5, 'watchlist', { decidedAt: ago(60) })], NOW)[0]!.secondLook).toBe(true);
   });
 
   it('says durations in plain words', () => {
@@ -54,9 +54,9 @@ describe('watch bench', () => {
 
   it('asks about your own reason when there is one', () => {
     const [withNote] = benchItems([r('a', 5, 'watchlist', { decisionNote: 'Wait for results.' })], NOW);
-    expect(secondLookLine(withNote)).toMatch(/what you were waiting for/);
+    expect(secondLookLine(withNote!)).toMatch(/what you were waiting for/);
     const [noNote] = benchItems([r('a', 5, 'watchlist')], NOW);
-    expect(secondLookLine(noNote)).toMatch(/still a company/);
+    expect(secondLookLine(noNote!)).toMatch(/still a company/);
   });
 
   it('says every open slot in one row, pointing at the watchlist when it has something', () => {

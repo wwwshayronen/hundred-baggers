@@ -271,7 +271,7 @@ describe('where each sentence sits in the report', () => {
     expect(placeAt(withDive, 99, 0)).toBeNull();
   });
   it('a dive heard on its own has no places (nothing to show from Today)', () => {
-    const dive = diveScript(report, ch(2, '2026-12-20', { findings: ['A'] }));
+    const dive = diveScript({ ...report, ticker: 'VIC' }, ch(2, '2026-12-20', { findings: ['A'] }));
     expect(placeAt(dive, 0, 0)).toBeNull();
   });
 });

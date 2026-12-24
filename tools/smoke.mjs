@@ -1087,6 +1087,11 @@ if (notifyLabel === 'Blocked') {
   await sheet.waitFor();
   const ask = sheet.getByRole('button', { name: 'Ask Claude to dig in' });
   if (!(await ask.isDisabled())) errors.push('dig sheet: Ask is enabled before choosing a question');
+  // How long it lasts is said before you ask, in the first view of the sheet
+  const terms = sheet.locator('.dig-pause');
+  if (!/New picks pause until you decide\s+Claude digs into NWND every day until you add it to your 10, put it on your watchlist or pass\./.test(await terms.innerText().catch(() => ''))) errors.push('dig sheet: does not say new picks pause until you decide');
+  const termsBox = await terms.boundingBox();
+  if (!termsBox || termsBox.y + termsBox.height > 844) errors.push('dig sheet: the pause is below the first view');
   // Keyboard: Tab lands on the first question, arrows move and pick, like native radios
   await sheet.getByRole('radio').first().focus();
   await page.keyboard.press('ArrowDown');
@@ -1108,6 +1113,7 @@ if (notifyLabel === 'Blocked') {
   const pending = page.locator('.dig-pending');
   await pending.getByText('Could a bigger rival crush it?').waitFor();
   await page.getByText(/Your question: Could a bigger rival crush it\?/).waitFor();
+  if (!/New picks are paused/.test(await page.locator('.dig-pause').innerText().catch(() => ''))) errors.push('researching: Your call does not say new picks are paused');
   await page.waitForTimeout(3200);
   await pending.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(300);
@@ -1162,6 +1168,7 @@ if (notifyLabel === 'Blocked') {
   await page.screenshot({ path: `${out}/dig-answered-today.png` });
   await answered.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(300);
+  if (!/New picks stay paused until you decide\./.test(await page.locator('.dig-ready').first().innerText().catch(() => ''))) errors.push('answered question: does not say new picks stay paused');
   await page.screenshot({ path: `${out}/dig-answered-call.png` });
   // Read the deep dive: the report opens on Deep dives, the answering dive is pointed out and says "You asked"
   if (await answered.getByText('Short answer').count()) errors.push('dive day: Your call repeats the answer shown right above it');
@@ -3562,6 +3569,39 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await says('dive, decided', [/Today’s deep dive/, /new picks are back tomorrow at \d/, /On your watchlist today/], [/first research|paused/]);
   await dp.evaluate(() => window.scrollTo(0, 0));
   await dp.screenshot({ path: `${out}/day-decided.png` });
+
+  // Researching two stocks: a call on one must not promise new picks — the other still pauses them
+  await day('');
+  const dig = async () => {
+    await dp.getByRole('button', { name: /keep researching/ }).click();
+    await dp.getByRole('radio', { name: /let Claude choose/ }).click();
+    await dp.locator('.sheet').getByRole('button', { name: 'Ask Claude to dig in' }).click();
+    await dp.waitForTimeout(900);
+  };
+  await dp.evaluate(() => { location.hash = '#/report/d5'; });
+  await dp.getByRole('button', { name: /keep researching/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('two digs: QUIL has no "keep researching"'));
+  await dig();
+  await dp.evaluate(() => { location.hash = '#/today'; });
+  await dp.waitForTimeout(900);
+  await says('pick, digging elsewhere', [/Today’s pick/, /This is the last new pick for now: Claude is digging into QUIL/], []);
+  await dp.evaluate(() => window.scrollTo(0, 0));
+  await dp.waitForTimeout(3000);
+  await dp.screenshot({ path: `${out}/dig-elsewhere-today.png` });
+  await dig();
+  const two = dp.locator('.dig-pause');
+  if (!/also researching QUIL, so new picks come back once you’ve decided on both/.test(await two.innerText().catch(() => ''))) errors.push(`two digs: Your call says "${await two.innerText().catch(() => '')}"`);
+  await dp.waitForTimeout(3000);
+  await two.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await dp.waitForTimeout(300);
+  await dp.screenshot({ path: `${out}/dig-two.png` });
+  await dp.getByRole('button', { name: 'Pass', exact: true }).click();
+  await dp.waitForTimeout(500);
+  if (!/New picks stay paused while Claude digs into QUIL/.test(await dp.locator('.sheet').innerText())) errors.push('two digs: the pass sheet does not say picks stay paused');
+  await dp.screenshot({ path: `${out}/dig-two-pass.png` });
+  await dp.locator('.sheet').getByRole('button', { name: 'Pass on it' }).click();
+  await dp.getByText('Passed — new picks stay paused for QUIL').waitFor({ timeout: 3000 }).catch(() => errors.push('two digs: the toast promises a new pick, or says nothing'));
+  await dp.setViewportSize({ width: 320, height: 640 });
+  if (await dp.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push('two digs: spills at 320px');
   await ctx.close();
 }
 

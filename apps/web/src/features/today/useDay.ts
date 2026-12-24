@@ -15,7 +15,7 @@ const CHECK_EVERY = 5 * MINUTE;
 export function useDay(data: TodayData | undefined): DayState | null {
   const [now, setNow] = useState(() => new Date());
   const day = useMemo(() => (data ? todayState({
-    hasPick: !!data.report, date: data.date, diveIds: data.diveIds, deepDives: data.deepDives,
+    hasPick: !!data.report, pickId: data.report?.id, date: data.date, diveIds: data.diveIds, deepDives: data.deepDives,
   }, now, Intl.DateTimeFormat().resolvedOptions().timeZone) : null), [data, now]);
 
   const checked = useRef(Date.now());

@@ -19,7 +19,6 @@ const state = {
   others: [demoQuil] as Report[],
   history: structuredClone(demoHistory),
   portfolio: structuredClone(demoPortfolio) as PortfolioItem[],
-  focus: null as null | { reportId: string; ticker: string; day: number },
   settings: { ...DEFAULT_RESEARCH_SETTINGS } as ResearchSettings,
   course: {} as CourseProgress,
   plan: null as MoneyPlan | null,
@@ -121,7 +120,7 @@ export const demoApi: Api = {
     const diveIds = state.diveIds;
     return wait({
       report: diveIds.length ? null : state.report,
-      deepDives: diveIds.length ? [state.report] : state.focus ? [pickById(state.focus.reportId)!] : [],
+      deepDives: [state.report, ...state.others].filter((r) => r.status === 'researching' || diveIds.includes(r.id)),
       portfolioCount: state.portfolio.length,
       date: localDay(new Date(Date.now() - (day === 'quiet' ? 864e5 : 0))),
       diveIds,
@@ -145,7 +144,6 @@ export const demoApi: Api = {
     if (d.action === 'keep-researching') {
       r.status = 'researching';
       r.question = d.question;
-      state.focus = { reportId: id, ticker: r.ticker, day: r.chapters.length + 1 };
     } else if (d.action === 'add') {
       if (d.replace) {
         const { slot: from, reportId, reason } = d.replace;
@@ -159,10 +157,8 @@ export const demoApi: Api = {
       state.portfolio.sort((a, b) => a.slot - b.slot);
       r.status = 'added';
       r.sold = undefined;
-      if (state.focus?.reportId === id) state.focus = null;
     } else {
       r.status = d.action === 'pass' ? 'passed' : 'watchlist';
-      if (state.focus?.reportId === id) state.focus = null;
     }
     if (d.action !== 'keep-researching') r.question = undefined;
     r.decisionNote = d.action === 'watchlist' || d.action === 'pass' ? d.note?.trim() || undefined : undefined;

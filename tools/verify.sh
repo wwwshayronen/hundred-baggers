@@ -27,7 +27,10 @@ if [ "$MODE" = npm ]; then
   npm test
   step "Production build"
   npm run build
-  rm -rf "$PREVIEW" && cp -r apps/web/dist "$PREVIEW"
+  # The smoke test walks demo mode, which the production build doesn't start in: give it its own build.
+  step "Demo build for the smoke test"
+  rm -rf "$PREVIEW"
+  VITE_DEMO=true NODE_ENV=development npm exec -w @hb/web -- vite build --mode development --outDir "$PREVIEW" --emptyOutDir --logLevel error
 else
   step "Offline setup (global React, Firebase stand-ins)"
   mkdir -p node_modules/@hb

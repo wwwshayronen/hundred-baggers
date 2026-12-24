@@ -104,7 +104,7 @@ export function queueTips(
   for (const r of requests) {
     if (r.answer || !r.key || tipKey(r.key) !== r.key) continue;
     if (tipAnswerFresh(stored.get(r.key), now)) continue;
-    const e = byKey.get(r.key) ?? { spellings: new Map(), requests: 0, heardFrom: {}, since: r.askedAt };
+    const e = byKey.get(r.key) ?? { spellings: new Map<string, number>(), requests: 0, heardFrom: {} as QueuedTip['heardFrom'], since: r.askedAt };
     e.requests++;
     const q = (r.query ?? '').trim() || r.key;
     e.spellings.set(q, (e.spellings.get(q) ?? 0) + 1);

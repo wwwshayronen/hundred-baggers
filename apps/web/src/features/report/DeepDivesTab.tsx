@@ -53,7 +53,7 @@ export function DeepDivesTab({ report }: { report: Report }) {
       {dives === 0 && (
         <section className="card tight">
           <p className="muted" style={{ fontSize: 14, marginBottom: 10 }}>
-            Not sure yet? Tap <b style={{ color: 'var(--text)' }}>Not sure yet — keep researching</b> and tomorrow Claude digs into a new angle of {report.ticker} instead of picking a new stock. Each deep dive can move the 100× fit score up or down.
+            Not sure yet? Tap <b style={{ color: 'var(--text)' }}>Not sure yet — keep researching</b> and Claude digs into a new angle of {report.ticker} every day, instead of picking new stocks, until you decide. Each deep dive can move the 100× fit score up or down.
           </p>
           <h4 className="eyebrow" style={{ marginBottom: 8 }}>Angles a deep dive can take</h4>
           <AngleChips report={report} />
