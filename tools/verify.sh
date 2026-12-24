@@ -17,7 +17,7 @@ step "Research tools"
 node tools/research-context.ts >/dev/null && echo "✓ research-context runs"
 
 MODE=offline
-if timeout 120 npm install --no-audit --no-fund --loglevel=error >/dev/null 2>&1; then MODE=npm; fi
+if timeout 120 npm install --no-package-lock --no-audit --no-fund --loglevel=error >/dev/null 2>&1; then MODE=npm; fi
 echo "dependency mode: $MODE"
 
 if [ "$MODE" = npm ]; then
