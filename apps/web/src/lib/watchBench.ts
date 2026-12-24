@@ -3,7 +3,7 @@ import { soldShort } from './sellCheck.ts';
 
 /**
  * "Your watchlist" on My 10 — the stocks you liked but didn't buy, shown where you'd
- * fill an empty slot. Pure logic; PortfolioScreen renders it.
+ * fill an open slot. Pure logic; PortfolioScreen renders it.
  */
 
 /** After about two months on the list, nudge for a second look: results have usually come out by then. */
@@ -56,7 +56,7 @@ export function benchIntro(openSlots: number, count: number): string {
   if (!openSlots) {
     return 'Your 10 are full. If one of these looks better than a holding, you can swap — but only after its story check, not on a whim.';
   }
-  return `You have ${openSlots} open slot${openSlots > 1 ? 's' : ''}. You already liked ${count > 1 ? 'these' : 'this one'} — re-read your reason before waiting for something new.`;
+  return `You already liked ${count > 1 ? 'these' : 'this one'}. Re-read your reason before waiting for something new.`;
 }
 
 /** What to do with a stock that's been watched a while. Deciding either way is fine. */
@@ -66,7 +66,10 @@ export function secondLookLine(item: BenchItem): string {
     : 'Time for a second look: is it still a company you’d want to own? Add it, or let it go — both are fine.';
 }
 
-/** Short words for the first empty slot on My 10 (the rest point at today's pick). */
-export function emptySlotLabel(benchCount: number): string {
-  return benchCount ? `Empty slot — ${benchCount} on your watchlist` : 'Empty slot — see today’s pick';
+/** The single row that stands for every open slot on My 10. `toList` = tapping goes to the watchlist, not today's pick. */
+export function openSlotsRow(openSlots: number, benchCount: number, filled: number): { title: string; sub: string; toList: boolean } | null {
+  if (openSlots <= 0) return null;
+  const title = `${openSlots} open slot${openSlots > 1 ? 's' : ''}`;
+  if (benchCount) return { title, sub: `No rush. ${benchCount} wait${benchCount > 1 ? '' : 's'} on your watchlist`, toList: true };
+  return { title, sub: filled ? 'No rush. See today’s research' : 'Fill them one at a time, only with companies you understand', toList: false };
 }

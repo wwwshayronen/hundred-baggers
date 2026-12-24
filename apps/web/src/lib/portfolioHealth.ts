@@ -3,7 +3,7 @@ import { dueHoldings } from './storyCheck.ts';
 
 /**
  * A plain-words check-up of the whole "My 10": is it spread out, have you written
- * your reasons, which holding is the weakest, and how many slots are left.
+ * your reasons, and which holding is the weakest.
  * Pure logic — the Portfolio screen renders it.
  */
 
@@ -134,11 +134,18 @@ export function portfolioHealth(holdings: HealthHolding[], size = PORTFOLIO_SIZE
     });
   }
 
-  // 5. Room left.
-  const free = size - n;
-  rows.push(free > 0
-    ? { id: 'room', tone: 'good', title: `${free} slot${free > 1 ? 's' : ''} still open`, body: 'No rush to fill them. Wait for a pick you truly understand and believe in.' }
-    : { id: 'room', tone: 'good', title: 'All 10 slots filled', body: 'To add a new idea, swap out the one you believe in least — not the one that fell most.' });
+  // 5. A full 10: how to make room. (Open slots have their own row in the list of stocks.)
+  if (n >= size) {
+    rows.push({ id: 'room', tone: 'good', title: `All ${size} slots filled`, body: 'To add a new idea, swap out the one you believe in least — not the one that fell most.' });
+  }
 
   return rows;
+}
+
+/** What needs you, most pressing first, apart from what's already fine (which can sit folded). */
+export function splitHealth<T extends { tone: Tone }>(rows: T[]): { look: T[]; fine: T[] } {
+  return {
+    look: [...rows.filter((r) => r.tone === 'bad'), ...rows.filter((r) => r.tone === 'ok')],
+    fine: rows.filter((r) => r.tone === 'good'),
+  };
 }

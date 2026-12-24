@@ -1,5 +1,5 @@
 import type { PortfolioItem } from '../../api/types.ts';
-import { portfolioHealth, type HealthRow } from '../../lib/portfolioHealth.ts';
+import { portfolioHealth, splitHealth, type HealthRow } from '../../lib/portfolioHealth.ts';
 import { href } from '../../app/router.ts';
 import { holdingsLookRow } from '../../lib/lookBack.ts';
 import { Icon, type IconName } from '../../ui/Icon.tsx';
@@ -14,7 +14,33 @@ export function PortfolioHealth({ items, onOpen }: { items: PortfolioItem[]; onO
   const lookRow = look ? holdingsLookRow(look.calls, look.log) : null;
   const rows: HealthRow[] = [...portfolioHealth(items), ...(lookRow ? [{ id: 'lookback' as const, ...lookRow }] : [])];
   if (!rows.length) return null;
-  const attention = rows.filter((r) => r.tone !== 'good').length;
+  const { look: toLook, fine } = splitHealth(rows);
+  const attention = toLook.length;
+
+  const row = (r: HealthRow) => {
+    const target = r.slot !== undefined ? items.find((h) => h.slot === r.slot) : undefined;
+    return (
+      <li key={r.id} className="check">
+        <span className={`check-icon tone-${r.tone}`} role="img" aria-label={TONE_LABEL[r.tone]}>
+          <Icon name={r.tone === 'good' ? 'check' : ICON[r.id]} size={15} strokeWidth={2.2} />
+        </span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <b className="health-title">{r.title}</b>
+          <p className="muted" style={{ fontSize: 13, marginTop: 2 }}>{r.body}</p>
+          {r.id === 'lookback' && r.action && (
+            <a className="btn small health-action" href={href({ name: 'lookback' })}>
+              {r.action} <Icon name="chevron" size={14} />
+            </a>
+          )}
+          {target && r.action && (
+            <button className="btn small health-action" onClick={() => onOpen(target)}>
+              {r.action} <Icon name="chevron" size={14} />
+            </button>
+          )}
+        </div>
+      </li>
+    );
+  };
 
   return (
     <section className="card" aria-labelledby="health-head">
@@ -26,31 +52,18 @@ export function PortfolioHealth({ items, onOpen }: { items: PortfolioItem[]; onO
       </div>
       <p className="muted" style={{ fontSize: 13, marginTop: 4 }}>A quick check of the whole group — not today’s prices.</p>
       <ul className="health-list">
-        {rows.map((r) => {
-          const target = r.slot !== undefined ? items.find((h) => h.slot === r.slot) : undefined;
-          return (
-            <li key={r.id} className="check">
-              <span className={`check-icon tone-${r.tone}`} role="img" aria-label={TONE_LABEL[r.tone]}>
-                <Icon name={r.tone === 'good' ? 'check' : ICON[r.id]} size={15} strokeWidth={2.2} />
-              </span>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <b className="health-title">{r.title}</b>
-                <p className="muted" style={{ fontSize: 13, marginTop: 2 }}>{r.body}</p>
-                {r.id === 'lookback' && r.action && (
-                  <a className="btn small health-action" href={href({ name: 'lookback' })}>
-                    {r.action} <Icon name="chevron" size={14} />
-                  </a>
-                )}
-                {target && r.action && (
-                  <button className="btn small health-action" onClick={() => onOpen(target)}>
-                    {r.action} <Icon name="chevron" size={14} />
-                  </button>
-                )}
-              </div>
-            </li>
-          );
-        })}
+        {(attention ? toLook : fine).map(row)}
       </ul>
+      {/* What's fine stays one line: it needs nothing from you. */}
+      {attention > 0 && fine.length > 0 && (
+        <details className="section-charts health-fine">
+          <summary>
+            <span className="learn-chevron" aria-hidden="true"><Icon name="chevron" size={16} /></span>
+            {fine.length === 1 ? `Looks good: ${fine[0]!.title}` : `${fine.length} things look good`}
+          </summary>
+          <ul className="health-list">{fine.map(row)}</ul>
+        </details>
+      )}
     </section>
   );
 }

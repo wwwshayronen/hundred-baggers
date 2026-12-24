@@ -127,7 +127,7 @@ export const demoApi: Api = {
       diveIds,
     });
   },
-  reports: () => wait(state.history),
+  reports: () => wait(demoDay() === 'new' ? [] : state.history),
   report: (id) =>
     pickById(id) ? wait(pickById(id)!)
     : id === demoTide.id ? wait(demoTide)
@@ -170,7 +170,7 @@ export const demoApi: Api = {
     if (summary) { summary.status = r.status; summary.decisionNote = r.decisionNote; summary.decidedAt = r.decidedAt; summary.sold = r.sold; }
     await wait(null);
   },
-  portfolio: () => wait(state.portfolio),
+  portfolio: () => wait(demoDay() === 'new' ? [] : state.portfolio),
   async removeHolding(slot, opts) {
     takeOut(slot, opts?.note, opts?.reason);
     await wait(null);

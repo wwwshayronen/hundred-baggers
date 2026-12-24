@@ -49,8 +49,10 @@ Scores are my reading of the screens and code; there is no usage data behind the
   *Now:* a card on top names the weakest answer and why, then lists all five; each leads to its numbers. Charts sit folded under their own question.
   Tapping any report tab brings its content up. The demo page is 3,536px, a third shorter. *Better when:* the weakest area shows without
   scrolling (checked in smoke on two companies at 390×844, + 5 tests).
-- [ ] **My 10: less empty space.** *Weak:* empty slots bury the watchlist and check-up. *Should:* one row for all open slots.
-  *Better when:* the watchlist starts within two phone screens with six stocks.
+- [x] **My 10: less empty space.** *Weak:* four identical empty rows, a cramped watchlist and "all fine" lines pushed what needs you down the page.
+  *Now:* one row for all open slots (a new account gets one, not ten); your watchlist reasons use the full width; the check-up starts with what needs
+  you most and folds what's fine into one line; the scores have a heading. *Better when:* the check-up starts within two phone screens with six stocks
+  (was about 1,710px, now 1,454px; checked in smoke). The old measure, the watchlist within two screens, was already met (about 1,100px, now 915px).
 - [ ] **Keep researching: say how long it lasts.** *Weak:* it says *tomorrow*, but new picks stay paused until you decide. *Should:* say so in the
   sheet and while it's on (Today says it on dive days since 23 Dec; the sheet and the other days don't yet). *Better when:* both places say it. (Whether picks should continue meanwhile is Shay's call: it changes the pipeline.)
 - [ ] **Buying back keeps the first time.** *Weak:* adding a stock you once sold deletes the record of that sale and everything in it. *Should:* the
@@ -67,5 +69,6 @@ Scores are my reading of the screens and code; there is no usage data behind the
 - 2026-12-23 — the simulator shows a loss, a shrug and a win, each next to an index fund; monthly money no longer favours winners — next: History, clear the undecided pile.
 - 2026-12-23 — waiting picks one after another, shorter History rows, the reason sheet's button always in view — next: Numbers, the answer first.
 - 2026-12-24 — Numbers opens with the weakest answer and all five a tap away; charts folded under their question — next: My 10, less empty space.
+- 2026-12-24 — My 10: one row for open slots, wider watchlist reasons, check-up starts with what needs you — next: Keep researching, say how long it lasts.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

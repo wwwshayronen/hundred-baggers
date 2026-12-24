@@ -604,7 +604,18 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 28px; }
 .notify-prompt-actions { margin-top: 10px; flex-wrap: wrap; gap: 8px; }
 #notify { scroll-margin-top: 24px; }
 
-/* My 10: your watchlist, where you'd fill an empty slot */
+/* My 10: your stocks, then one row for every open slot */
+.slots-head { display: flex; justify-content: space-between; padding: 12px 28px 2px 0; font-size: 12px; }
+.open-slots { color: var(--text); }
+.open-slots .avatar { background: transparent; border: 1.5px dashed var(--line-strong); color: var(--accent); }
+.open-slots > svg, .open-slots > span:last-child { flex: none; color: var(--faint); }
+.open-slots b { display: block; font-size: 15px; font-weight: 600; }
+.open-slots-sub { display: block; font-size: 13px; line-height: 1.4; margin-top: 1px; color: var(--muted); }
+.open-slots-down { display: inline-flex; transform: rotate(90deg); }
+.health-fine { border-top: 1px solid var(--line); margin: 0 0 -10px; }
+.health-fine .health-list { margin: 0 0 10px; }
+
+/* My 10: your watchlist, where you'd fill an open slot */
 .bench-list { list-style: none; margin: 8px 0 0; padding: 0; }
 .bench-list li + li { border-top: 1px solid var(--line); }
 .bench-item { align-items: flex-start; border-bottom: 0; }

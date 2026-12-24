@@ -268,7 +268,11 @@ await page.getByRole('button', { name: 'Close' }).click();
 await page.waitForTimeout(400);
 const health = page.locator('section[aria-labelledby="health-head"]');
 await health.getByText('3 of 6 are tied to software').waitFor();
-await health.getByText('Story checks up to date').waitFor(); // TIDE was just checked
+// TIDE was just checked: fine, so it's one folded line under what needs you (most pressing first)
+await health.locator('summary', { hasText: 'Looks good: Story checks up to date' }).click();
+await health.getByText('You’ve looked at every holding in the last 3 months').waitFor();
+await health.locator('summary').click();
+if (!/Reasons written|weakest fit/.test(await health.locator('li').first().innerText())) errors.push('portfolio: the check-up should start with what needs attention most');
 await health.scrollIntoViewIfNeeded();
 await page.waitForTimeout(400);
 const hideChrome = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
@@ -283,19 +287,31 @@ await page.getByRole('button', { name: 'Close' }).click();
 await page.waitForTimeout(400);
 const bench = page.locator('section[aria-labelledby="bench-head"]');
 await bench.locator('b', { hasText: 'KORA' }).waitFor();
-await bench.getByText('You have 4 open slots').waitFor();
+await bench.getByText('You already liked these.').waitFor();
 await bench.getByText('1 for a second look').waitFor();
 await bench.getByText(/Watching for 2 months/).waitFor();
 await bench.getByText(/^Sold after 4 months · 4 weeks ago/).waitFor(); // a stock you sold sits on the watchlist too
 await bench.getByText(/has what you were waiting for happened/).waitFor();
 await page.evaluate(() => window.scrollTo(0, 0));
-await page.getByRole('button', { name: 'Empty slot — 2 on your watchlist' }).click();
+if ((await page.locator('.open-slots').count()) !== 1) errors.push('portfolio: open slots should take exactly one row');
+{
+  const top = (sel) => page.locator(sel).evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+  const [w, h, vh] = [await top('#watchlist'), await top('section[aria-labelledby="health-head"]'), await page.evaluate(() => innerHeight)];
+  console.log(`  my 10: watchlist starts at ${w}px, check-up at ${h}px, screen ${vh}px`);
+  if (h > 2 * 844) errors.push(`portfolio: the check-up starts at ${h}px, past two phone screens`);
+}
+await page.getByRole('button', { name: /4 open slots.*2 wait on your watchlist/ }).click();
 await page.waitForTimeout(800);
-if (!(await bench.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= -2 && r.top < innerHeight / 2; }))) errors.push('portfolio: the first empty slot should scroll to the watchlist');
+if (!(await bench.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= -2 && r.top < innerHeight / 2; }))) errors.push('portfolio: the open-slots row should scroll to the watchlist');
 const hideChrome2 = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
 await bench.screenshot({ path: `${out}/watch-bench.png` });
 await hideChrome2.evaluate((el) => el.remove());
 await page.screenshot({ path: `${out}/my10-bench.png`, fullPage: true });
+await page.setViewportSize({ width: 320, height: 640 });
+await page.waitForTimeout(300);
+if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push('portfolio: sideways scroll at 320px');
+await page.screenshot({ path: `${out}/my10-320.png`, fullPage: true });
+await page.setViewportSize(devices['iPhone 13'].viewport);
 // "Thinking of selling?": reason → what the method says (your reasons, your story check) → your call
 {
   await page.goto(`${url}/#/portfolio`);
@@ -3509,6 +3525,15 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await says('quiet', [/Yesterday’s pick/, /No new research yet today|The next research arrives/], [/Today’s pick|first research/]);
   await dp.screenshot({ path: `${out}/day-quiet.png` });
   await day('new');
+  // A new account's My 10: one row for all ten slots, not ten empty rows
+  await dp.evaluate(() => { location.hash = '#/portfolio'; });
+  await dp.getByRole('link', { name: /10 open slots.*one at a time/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('portfolio (new account): no single row for the ten open slots'));
+  if (await dp.locator('section[aria-labelledby="health-head"]').count()) errors.push('portfolio (new account): a check-up of nothing');
+  if (await dp.getByText('See past picks in History').count()) errors.push('portfolio (new account): offers past picks that don’t exist');
+  await dp.waitForTimeout(700);
+  await dp.screenshot({ path: `${out}/my10-new.png` });
+  await dp.evaluate(() => { location.hash = '#/today'; });
+  await dp.waitForTimeout(600);
   await says('new', [/Welcome/, /Your first research arrives (tomorrow )?at \d/], [/Today’s pick|No new research/]);
   await dp.screenshot({ path: `${out}/day-new.png` });
 
@@ -3557,7 +3582,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await fail('today,reports,portfolio,report,settings');
   for (const [name, hash, title, lie] of [
     ['today', '#/today', 'Couldn’t load today’s research', /first research arrives|slots filled/],
-    ['my10', '#/portfolio', 'Couldn’t load your 10', /Empty slot|\/10/],
+    ['my10', '#/portfolio', 'Couldn’t load your 10', /open slot|\/10/],
     ['history', '#/history', 'Couldn’t load your history', /No research yet|0 companies/],
     ['report', '#/report/demo-nwnd', 'Couldn’t load this research', /demo: made/],
     ['compare', '#/compare/demo-nwnd/demo-tide', 'Couldn’t load this comparison', /demo: made/],

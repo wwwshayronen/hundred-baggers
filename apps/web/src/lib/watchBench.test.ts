@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ReportSummary } from '../api/types.ts';
-import { benchIntro, benchItems, durationWords, emptySlotLabel, secondLookLine } from './watchBench.ts';
+import { benchIntro, benchItems, durationWords, openSlotsRow, secondLookLine } from './watchBench.ts';
 
 const NOW = Date.parse('2026-12-04T10:00:00.000Z');
 const ago = (d: number) => new Date(NOW - d * 864e5).toISOString();
@@ -46,8 +46,8 @@ describe('watch bench', () => {
   });
 
   it('frames the list around open slots', () => {
-    expect(benchIntro(4, 1)).toMatch(/4 open slots.*this one/);
-    expect(benchIntro(1, 2)).toMatch(/1 open slot\..*these/);
+    expect(benchIntro(4, 1)).toMatch(/liked this one/);
+    expect(benchIntro(1, 2)).toMatch(/liked these/);
     expect(benchIntro(0, 2)).toMatch(/full.*story check/);
     expect(benchIntro(3, 0)).toMatch(/tap Watchlist/);
   });
@@ -59,8 +59,11 @@ describe('watch bench', () => {
     expect(secondLookLine(noNote)).toMatch(/still a company/);
   });
 
-  it('points empty slots at the watchlist when it has something', () => {
-    expect(emptySlotLabel(0)).toBe('Empty slot — see today’s pick');
-    expect(emptySlotLabel(2)).toBe('Empty slot — 2 on your watchlist');
+  it('says every open slot in one row, pointing at the watchlist when it has something', () => {
+    expect(openSlotsRow(4, 2, 6)).toEqual({ title: '4 open slots', sub: 'No rush. 2 wait on your watchlist', toList: true });
+    expect(openSlotsRow(1, 0, 9)).toEqual({ title: '1 open slot', sub: 'No rush. See today’s research', toList: false });
+    expect(openSlotsRow(3, 1, 7)!.sub).toBe('No rush. 1 waits on your watchlist');
+    expect(openSlotsRow(10, 0, 0)!.sub).toMatch(/one at a time/);
+    expect(openSlotsRow(0, 2, 10)).toBeNull();
   });
 });

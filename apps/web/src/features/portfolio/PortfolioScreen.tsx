@@ -7,7 +7,7 @@ import { money, relativeDay } from '../../lib/format.ts';
 import { perStock } from '../../lib/moneyPlan.ts';
 import { useMoneyPlan } from '../plan/planStore.ts';
 import { checkTiming } from '../../lib/storyCheck.ts';
-import { benchItems, emptySlotLabel } from '../../lib/watchBench.ts';
+import { benchItems, openSlotsRow } from '../../lib/watchBench.ts';
 import { AvgFitSheet } from '../report/FitGuide.tsx';
 import { Icon } from '../../ui/Icon.tsx';
 import { LoadError } from '../../ui/LoadError.tsx';
@@ -39,13 +39,13 @@ export function PortfolioScreen({ slot }: { slot?: number } = {}) {
   const openItem = open ? items.find((h) => h.slot === open.slot) ?? open : null;
   const scores = items.map((i) => i.fitScore).filter((x): x is number => x !== null);
   const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
-  const firstEmpty = Array.from({ length: PORTFOLIO_SIZE }, (_, i) => i + 1).findIndex((n) => !items.some((h) => h.slot === n));
   const toBench = () => {
     const el = document.getElementById('watchlist');
     el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     el?.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
   };
-  const slots = Array.from({ length: PORTFOLIO_SIZE }, (_, i) => items.find((h) => h.slot === i + 1) ?? null);
+  const stocks = [...items].sort((a, b) => a.slot - b.slot);
+  const open10 = openSlotsRow(PORTFOLIO_SIZE - items.length, benchCount, items.length);
 
   if (!loaded && error) return (
     <main className="screen">
@@ -93,12 +93,13 @@ export function PortfolioScreen({ slot }: { slot?: number } = {}) {
         </a>
       </section>
 
-      <section className="card" style={{ paddingTop: 4, paddingBottom: 4 }}>
+      <section className="card" aria-label="Your stocks" style={{ paddingTop: 4, paddingBottom: 4 }}>
         {loading && <div className="skeleton" style={{ height: 300, margin: '12px 0' }} />}
-        <div className="list">
-          {!loading && slots.map((h, i) =>
-            h ? (
-              <button key={i} className="list-item" onClick={() => setOpen(h)}>
+        {!loading && (
+          <div className="list">
+            {stocks.length > 0 && <div className="slots-head faint" aria-hidden="true"><span>Your stocks</span><span>100× fit</span></div>}
+            {stocks.map((h) => (
+              <button key={h.slot} className="list-item" onClick={() => setOpen(h)}>
                 <span className="avatar">{h.ticker.slice(0, 4)}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <b>{h.ticker}</b>
@@ -108,25 +109,16 @@ export function PortfolioScreen({ slot }: { slot?: number } = {}) {
                       : <>{h.name} · since {relativeDay(h.addedAt)}</>}
                   </span>
                 </span>
-                <span className={`num ${fitClass(h.fitScore)}`} style={{ fontWeight: 700 }}>{h.fitScore?.toFixed(1) ?? '—'}</span>
+                <span className={`num ${fitClass(h.fitScore)}`} style={{ fontWeight: 700 }}><span className="sr-only">100× fit </span>{h.fitScore?.toFixed(1) ?? '—'}</span>
                 <Icon name="chevron" size={16} />
               </button>
-            ) : benchCount > 0 && i === firstEmpty ? (
-              // The first open slot points down to your watchlist: stocks you already liked.
-              <button key={i} className="list-item" onClick={toBench} style={{ color: 'var(--faint)' }}>
-                <span className="avatar" style={{ background: 'transparent', border: '1.5px dashed var(--line-strong)', color: 'var(--faint)' }}>{i + 1}</span>
-                <span style={{ flex: 1 }}>{emptySlotLabel(benchCount)}</span>
-                <span aria-hidden="true" style={{ display: 'inline-flex', transform: 'rotate(90deg)' }}><Icon name="chevron" size={16} /></span>
-              </button>
-            ) : (
-              <a key={i} className="list-item" href={href({ name: 'today' })} style={{ color: 'var(--faint)' }}>
-                <span className="avatar" style={{ background: 'transparent', border: '1.5px dashed var(--line-strong)', color: 'var(--faint)' }}>{i + 1}</span>
-                <span style={{ flex: 1 }}>Empty slot — see today’s pick</span>
-                <Icon name="plus" size={16} />
-              </a>
-            ),
-          )}
-        </div>
+            ))}
+            {/* Every open slot in one row: down to your watchlist when it has something, else today's research. */}
+            {open10 && (open10.toList
+              ? <button className="list-item open-slots" onClick={toBench}><OpenSlots {...open10} /></button>
+              : <a className="list-item open-slots" href={href({ name: 'today' })}><OpenSlots {...open10} /></a>)}
+          </div>
+        )}
       </section>
 
       <AvgFitSheet open={fitOpen} onClose={() => setFitOpen(false)} items={items} />
@@ -135,8 +127,20 @@ export function PortfolioScreen({ slot }: { slot?: number } = {}) {
 
       {!loading && <PortfolioHealth items={items} onOpen={setOpen} />}
 
-
       <HoldingSheet holding={openItem} onClose={() => setOpen(null)} />
     </main>
+  );
+}
+
+function OpenSlots({ title, sub, toList }: { title: string; sub: string; toList: boolean }) {
+  return (
+    <>
+      <span className="avatar" aria-hidden="true"><Icon name="plus" size={18} /></span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <b>{title}</b>
+        <span className="open-slots-sub">{sub}</span>
+      </span>
+      <span className={toList ? 'open-slots-down' : undefined} aria-hidden="true"><Icon name="chevron" size={16} /></span>
+    </>
   );
 }
