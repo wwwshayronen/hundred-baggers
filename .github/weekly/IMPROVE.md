@@ -45,8 +45,10 @@ Scores are my reading of the screens and code; there is no usage data behind the
   *Now:* *Go through them* shows waiting picks one after another, best fit first and five at a time: what it does, one reason it could win, one thing
   that could go wrong, then pass / watchlist / later. The full report is one tap away and Back returns to the same pick. The list is about a quarter shorter.
   *Better when:* three waiting picks take under a minute (two taps each; the whole path is in smoke, not timed with a person).
-- [ ] **Numbers: the answer first.** *Weak:* 5,353px before you know what's weak. *Should:* the five answers on top, each jumping to its section.
-  *Better when:* the weakest area shows without scrolling.
+- [x] **Numbers: the answer first.** *Weak:* 5,353px before you know what's weak, with the charts at the bottom, far from their question.
+  *Now:* a card on top names the weakest answer and why, then lists all five; each leads to its numbers. Charts sit folded under their own question.
+  Tapping any report tab brings its content up. The demo page is 3,536px, a third shorter. *Better when:* the weakest area shows without
+  scrolling (checked in smoke on two companies at 390×844, + 5 tests).
 - [ ] **My 10: less empty space.** *Weak:* empty slots bury the watchlist and check-up. *Should:* one row for all open slots.
   *Better when:* the watchlist starts within two phone screens with six stocks.
 - [ ] **Keep researching: say how long it lasts.** *Weak:* it says *tomorrow*, but new picks stay paused until you decide. *Should:* say so in the
@@ -64,5 +66,6 @@ Scores are my reading of the screens and code; there is no usage data behind the
 - 2026-12-23 — a swap (and a sale) keeps the old stock's whole story, with an honest fit comparison and one-tap why — next: an honest simulator.
 - 2026-12-23 — the simulator shows a loss, a shrug and a win, each next to an index fund; monthly money no longer favours winners — next: History, clear the undecided pile.
 - 2026-12-23 — waiting picks one after another, shorter History rows, the reason sheet's button always in view — next: Numbers, the answer first.
+- 2026-12-24 — Numbers opens with the weakest answer and all five a tap away; charts folded under their question — next: My 10, less empty space.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

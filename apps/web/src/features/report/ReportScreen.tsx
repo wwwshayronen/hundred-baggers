@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import { href, navigate, type ReportTab } from '../../app/router.ts';
@@ -56,6 +56,16 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
   }, []);
   useEffect(() => (shown ? spotlight([shown.place.spot], { focus: false, delay: 60 }) : undefined), [shown]);
 
+  // Tapping a tab brings its content up: the tabs sit low on a phone, so its first lines would stay below the screen.
+  const tabs = useRef<HTMLDivElement>(null);
+  const [taps, setTaps] = useState(0);
+  const pickTab = (t: Tab) => { setTab(t); setTaps((n) => n + 1); };
+  useLayoutEffect(() => {
+    if (!taps) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    tabs.current?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  }, [taps]);
+
   // Only when there's nothing to show: a failed refresh keeps the research you're reading on screen.
   if (error && !report) return (
     <main className="screen">
@@ -89,12 +99,12 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
       <Listen report={report} onShow={show} />
       <ResearchTrust report={report} />
 
-      <Segmented label="Report sections" value={tab} onChange={setTab} options={[
+      <div ref={tabs} className="report-tabs"><Segmented label="Report sections" value={tab} onChange={pickTab} options={[
         { value: 'story', label: 'Story' },
         { value: 'numbers', label: 'Numbers' },
         { value: 'risks', label: 'Risks' },
         { value: 'dives', label: report.chapters.length > 1 ? `Deep dives · ${report.chapters.length - 1}` : 'Deep dives' },
-      ]} />
+      ]} /></div>
 
       {tab === 'story' && <StoryTab report={report} />}
       {tab === 'numbers' && <NumbersTab report={report} />}

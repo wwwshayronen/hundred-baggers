@@ -792,10 +792,38 @@ await page.goto(`${url}/#/report/demo-nwnd`);
 await page.waitForTimeout(800);
 await page.getByRole('tab', { name: 'Numbers' }).click();
 await page.getByText('Strong at 15%+').first().waitFor();
-await page.getByText('Does it make real money?').first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
+await page.locator('[data-spot="section-profitability"]').evaluate((el) => el.scrollIntoView({ block: 'start' }));
 await page.evaluate(() => window.scrollBy(0, -40));
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${out}/benchmark-tiles.png` });
+// The answer first: tapping Numbers shows which question is weakest without scrolling; each row leads to its numbers
+{
+  for (const [id, headline, name] of [['demo-nwnd', 'Nothing weak, but the price is only okay.', 'nwnd'], ['d4', 'Nothing weak, but only 1 of 5 is strong.', 'tide']]) {
+    await page.goto(`${url}/#/report/${id}`);
+    await page.waitForTimeout(900);
+    await page.getByRole('tab', { name: 'Numbers' }).click();
+    await page.waitForTimeout(900);
+    const answers = page.locator('section.answers');
+    if (!(await answers.getByRole('heading', { name: headline }).count())) errors.push(`numbers: headline on ${id} (${await answers.getByRole('heading').innerText().catch(() => 'none')})`);
+    const box = await answers.boundingBox();
+    const bar = await page.locator('.tabbar').boundingBox();
+    if (!box || box.y < 0 || box.y + box.height > bar.y) errors.push(`numbers: the five answers don't fit on the first screen of ${id} (${JSON.stringify(box)})`);
+    if ((await answers.getByRole('button').count()) !== 5) errors.push('numbers: expected five answers');
+    await page.screenshot({ path: `${out}/numbers-answers-${name}.png` });
+  }
+  await page.goto(`${url}/#/report/demo-nwnd/numbers`);
+  await page.waitForTimeout(900);
+  await page.locator('section.answers').getByRole('button', { name: /Is the price fair/ }).click();
+  await page.locator('[data-spot="section-price"].spotlight').waitFor({ timeout: 4000 }).catch(() => errors.push('numbers: an answer did not lead to its section'));
+  await page.waitForTimeout(700);
+  if ((await page.evaluate(() => document.activeElement?.textContent)) !== 'Is the price fair?') errors.push('numbers: focus did not follow to the section');
+  await page.screenshot({ path: `${out}/numbers-jump.png` });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.locator('section.answers').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push('numbers: spills out at 320px');
+  await page.screenshot({ path: `${out}/numbers-answers-320.png` });
+  await page.setViewportSize({ width: 390, height: 844 });
+}
 // Trend in words: tiles say which way each number is heading; the ⓘ sheet explains it; charts get a sentence
 {
   await page.getByText('Turned positive in 2021').first().waitFor();
@@ -813,12 +841,14 @@ await page.screenshot({ path: `${out}/benchmark-tiles.png` });
   await page.screenshot({ path: `${out}/trend-sheet.png` });
   await page.keyboard.press('Escape');
   await sheet.waitFor({ state: 'hidden' });
+  if (await page.locator('.section-charts svg.chart').count()) errors.push('numbers: charts should stay folded until asked for');
+  await page.locator('[data-spot="section-growth"] summary').click();
   const summary = page.locator('.chart-summary', { hasText: 'Sales rose every year, from $21M in 2018 to $142M in 2025 — about 31% a year.' });
   await summary.waitFor();
   await summary.evaluate((el) => el.closest('.card').scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/trend-chart.png` });
-  await page.getByText('Does it make real money?').first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.locator('[data-spot="section-profitability"]').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await page.evaluate(() => window.scrollBy(0, -40));
 }
 // Lower-is-better ruler (price): okay zone, flipped scale
