@@ -416,6 +416,71 @@ export function readSold(raw: unknown): SoldRecord | undefined {
   };
 }
 
+/** Stored earlier sales; an unreadable one is skipped, never fatal. Undefined when there are none. */
+export function readEarlier(raw: unknown): SoldRecord[] | undefined {
+  const all = Array.isArray(raw) ? raw.map(readSold).filter((s): s is SoldRecord => !!s) : [];
+  return all.length ? all : undefined;
+}
+
+/** Every time you sold it, oldest first: the ones before you bought it back, then the latest. */
+export function pastSales(r: { sold?: SoldRecord; earlier?: SoldRecord[] }): SoldRecord[] {
+  const byDate = new Map([...(r.earlier ?? []), ...(r.sold ? [r.sold] : [])].map((s) => [s.at, s]));
+  return [...byDate.values()].sort((a, b) => a.at.localeCompare(b.at));
+}
+
+/** Buying it back: the latest sale joins the earlier ones, so the new holding starts clean and nothing is lost. */
+export function onBuyBack(r: { sold?: SoldRecord; earlier?: SoldRecord[] }): { sold: undefined; earlier: SoldRecord[] | undefined } {
+  const all = pastSales(r);
+  return { sold: undefined, earlier: all.length ? all : undefined };
+}
+
+/** The question worth answering before buying back, given why you sold. */
+function buyBackAsk(reason: string): string {
+  switch (reason) {
+    case 'story-broke': return 'Has that been fixed? The research and its risks say where things stand now.';
+    case 'price-drop':
+    case 'big-gain': return 'That was about the price. What do you know about the company now that you didn’t then?';
+    case 'better-idea': return 'Is this really the stronger idea now, or just the one on your mind today?';
+    case 'need-money': return 'Is this money you won’t need for years this time?';
+    default: return 'What are you surer about now?';
+  }
+}
+
+export interface OwnedBefore {
+  /** "You sold it on Dec 3, after 5 months." */
+  line: string;
+  /** Why you sold, in the words saved then. */
+  why: { label: string; text: string } | null;
+  /** One question to answer before buying it back. */
+  ask: string;
+}
+
+/** Adding a stock you once sold: when it left and why, so you can check whether that reason is gone. Null the first time. */
+export function ownedBefore(r: { sold?: SoldRecord; earlier?: SoldRecord[]; decisionNote?: string }, now = Date.now()): OwnedBefore | null {
+  const all = pastSales(r);
+  const last = all[all.length - 1];
+  if (!last) return null;
+  const times = all.length === 1 ? '' : `You’ve sold it ${all.length === 2 ? 'twice' : `${all.length} times`} before. `;
+  const line = soldLine(last, now);
+  // The note on the call is the sale's own only until a newer call replaces it; a sale's note always starts like one.
+  const note = r.sold?.at === last.at && r.decisionNote?.startsWith('Sold — ') ? r.decisionNote : undefined;
+  return { line: `${times}${line}.`, why: saleWhy(last, note), ask: buyBackAsk(last.reason) };
+}
+
+/**
+ * Why a stock left your 10, as saved then. Older sales kept their words only as the note on the call (`callNote`: pass
+ * it only while that call is still the sale). With neither, the reason you picked still says something.
+ */
+export function saleWhy(s: SoldRecord, callNote?: string): { label: string; text: string } | null {
+  const saved = s.why?.trim() || callNote?.trim() || '';
+  if (s.swappedFor) {
+    const text = swapWhy(saved, s.swappedFor);
+    return text ? { label: 'Why you swapped', text } : null;
+  }
+  if (saved) return { label: 'Why you sold', text: soldReasonText(saved) };
+  return isReason(s.reason) ? { label: 'Why you sold', text: `${findReason(s.reason)!.label}.` } : null;
+}
+
 /** "Sold after 5 months" — short, for lists. */
 export function soldShort(s: SoldRecord): string {
   const held = heldFor(s.addedAt, new Date(s.at).getTime());
@@ -432,6 +497,14 @@ export function soldLine(s: SoldRecord, now = Date.now()): string {
 /** The stored "Sold — <reason>. <words>" note without its "Sold — " lead, for places that already say "sold". */
 export function soldReasonText(note: string): string {
   const rest = note.replace(/^Sold — /, '');
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
+}
+
+/** Just the reason from a swap note ("It looked stronger."), where the swap itself is already said; '' if none was given. */
+export function swapWhy(note: string, next: string): string {
+  const lead = `Sold — swapped for ${next}`;
+  if (!note.startsWith(lead)) return note;
+  const rest = note.slice(lead.length).replace(/^[:.]\s*/, '');
   return rest.charAt(0).toUpperCase() + rest.slice(1);
 }
 

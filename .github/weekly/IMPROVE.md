@@ -57,8 +57,10 @@ Scores are my reading of the screens and code; there is no usage data behind the
   promised *a new one tomorrow* even while another stock kept picks paused. *Now:* the sheet says it before you ask, your call says it while it runs with
   every way to end it, and Today, the watch/pass sheets and the toasts know about other stocks still being researched. *Better when:* both places say
   it, and no call promises a pick that won't come (tests + smoke with one and two stocks). (Whether picks should continue meanwhile is Shay's call: it changes the pipeline.)
-- [ ] **Buying back keeps the first time.** *Weak:* adding a stock you once sold deletes the record of that sale and everything in it. *Should:* the
-  file shows both times. *Better when:* buy → sell → buy again shows all three. (Found 23 Dec.)
+- [x] **Buying back keeps the first time.** *Weak:* adding a stock you once sold deleted the record of that sale and everything in it.
+  *Now:* the sale moves to an `earlier` list in the same write, so the file shows every time you owned it. The Add sheet says when and why it left,
+  with one question that fits that reason, and asks what's different now. *Better when:* buy → sell → buy again shows all three (tests + smoke).
+  Sales already lost to an earlier buy-back can't be recovered.
 - [ ] **History counts only your picks.** *Weak:* `reports()` lists the latest 100 reports for everyone, so with several filter groups, picks made for
   other people count as *waiting on your call*. *Should:* only picks from your own days (plus ones you opened or decided on) count as waiting.
   *Better when:* a new account doesn't start with a pile. (Found 23 Dec by reading the code; check how many reports went to other groups first.)
@@ -73,5 +75,6 @@ Scores are my reading of the screens and code; there is no usage data behind the
 - 2026-12-24 — Numbers opens with the weakest answer and all five a tap away; charts folded under their question — next: My 10, less empty space.
 - 2026-12-24 — My 10: one row for open slots, wider watchlist reasons, check-up starts with what needs you — next: Keep researching, say how long it lasts.
 - 2026-12-24 — Keep researching says how long it lasts, also with several stocks; first full typecheck of this branch: errors fixed, verify.sh smoke-tests a demo build when npm works — next: Buying back keeps the first time.
+- 2026-12-24 — buying back a sold stock keeps the first time, and the Add sheet reminds you why it left; smoke waits for slow screens — next: History counts only your picks.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

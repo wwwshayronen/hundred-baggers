@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { callReason, readSold, soldLine, soldReasonText, soldRecord } from './sellCheck.ts';
-import { leavingLine, swapFit, swapHint, swapNote, swapReasons, swapWhy, weakestFirst } from './swap.ts';
+import { callReason, readSold, soldLine, soldReasonText, soldRecord, swapWhy } from './sellCheck.ts';
+import { leavingLine, swapFit, swapHint, swapNote, swapReasons, weakestFirst } from './swap.ts';
 
 const now = Date.parse('2026-12-17T10:00:00Z');
 const ago = (d: number) => new Date(now - d * 864e5).toISOString();

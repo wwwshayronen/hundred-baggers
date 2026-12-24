@@ -7,3 +7,5 @@ Moved here from the PR description (GitHub's length limit).
 **Swap / sale (23 Dec):** `sold` on `users/{uid}/decisions/{id}` gains optional `why`, `note`, `storyCheck`, `kept`, `swappedFor` — copied from the holding in the same write that empties or overwrites its slot. Inside the existing rules; older sales read as before.
 
 **Simulator (23 Dec):** `hb.sim` (this device only) is now written when you change something, not on every visit. New `hb.sim.keep-old` remembers *Keep mine*. No Firestore change.
+
+**Buying back (24 Dec):** `users/{uid}/decisions/{id}` gains optional `earlier: SoldRecord[]`. Adding a stock you once sold moves `sold` there in the same batch (it used to be erased). Inside the existing rules; nothing is migrated.

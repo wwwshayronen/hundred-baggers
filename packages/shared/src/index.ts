@@ -117,6 +117,8 @@ export interface Report {
   decidedAt?: string;
   /** Set when you sold it out of your 10 (per user). */
   sold?: SoldRecord;
+  /** Earlier times you owned it and sold, before buying it back (per user), oldest first. */
+  earlier?: SoldRecord[];
   /** While you're researching it: the question you asked Claude to dig into next (per user). */
   question?: DigQuestion;
 }

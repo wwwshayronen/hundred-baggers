@@ -24,6 +24,8 @@ export interface ReportSummary {
   decidedAt?: string;
   /** Set when you sold it out of your 10. */
   sold?: SoldRecord;
+  /** Earlier times you owned it and sold, before buying it back. Oldest first. */
+  earlier?: SoldRecord[];
   /** What "Find by what matters to you" reads: checklist statuses, section grades, where it trades. */
   facts?: TraitFacts;
 }

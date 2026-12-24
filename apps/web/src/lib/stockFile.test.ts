@@ -97,13 +97,32 @@ describe('buildStockFile', () => {
     expect(passed.map((m) => m.kind)).toEqual(['call', 'sold', 'kept', 'story', 'call']);
     expect(passed[0]!.quote).toEqual({ label: 'Your reason', text: 'Growth stalled' });
     expect(passed[1]!.quote!.text).toBe('It looked stronger.');
-    // Bought again: the holding tells the story now.
-    expect(buildStockFile({ report: report({ status: 'added', sold }), holding: { addedAt: ago(1), note: '' } }, now).moments.filter((m) => m.mine).map((m) => m.kind)).toEqual(['call']);
+  });
+
+  it('keeps both times when you buy it back, and a third', () => {
+    const first = { at: ago(60), addedAt: ago(100), reason: 'price-drop', why: 'Sold — the price dropped a lot.', note: 'Ports keep paying.', kept: [{ at: ago(80), reason: 'big-gain' }] };
+    const held = { addedAt: ago(5), note: 'Debt is paid down.', storyCheck: { at: ago(1), keep: ['good' as const], rethink: [] } };
+    const back = buildStockFile({ report: report({ status: 'added', earlier: [first] }), holding: held }, now);
+    const mine = back.moments.filter((m) => m.mine);
+    expect(mine.map((m) => m.title)).toEqual(['You checked the story', 'You bought it back', 'You sold it', 'You thought about selling — and kept it', 'You added it to your 10']);
+    expect(mine[1]!.quote).toEqual({ label: 'Why you bought it back', text: 'Debt is paid down.' });
+    expect(mine[4]!.quote).toEqual({ label: 'Why you bought it', text: 'Ports keep paying.' });
+    expect(back.call).toEqual({ kind: 'added', at: ago(5), again: true });
+    expect(back.thenNow!.when).toBe('when you bought it back');
+
+    // Sold a second time: both sales, each with its own reason.
+    const second = { at: ago(0), addedAt: ago(5), reason: 'story-broke', note: held.note };
+    const again = buildStockFile({ report: report({ status: 'watchlist', decidedAt: ago(0), decisionNote: 'Sold — they lost a client.', earlier: [first], sold: second }) }, now);
+    expect(again.moments.filter((m) => m.kind === 'sold').map((m) => m.quote!.text)).toEqual(['They lost a client.', 'The price dropped a lot.']);
+    expect(again.call?.kind).toBe('sold');
+    // Bought back by mistake and taken out again: the first time is still there.
+    const oops = buildStockFile({ report: report({ status: 'watchlist', decidedAt: ago(0), earlier: [first] }) }, now);
+    expect(oops.moments.filter((m) => m.mine).map((m) => m.kind)).toEqual(['call', 'sold', 'kept', 'call']);
   });
 
   it('never shows a later reason as why you sold (older sales)', () => {
     const f = buildStockFile({ report: report({ status: 'passed', decidedAt: ago(1), decisionNote: 'Growth stalled', sold: { at: ago(5), addedAt: ago(100), reason: 'unsure' } }) }, now);
-    expect(f.moments.find((m) => m.kind === 'sold')!.quote).toBeUndefined();
+    expect(f.moments.find((m) => m.kind === 'sold')!.quote).toEqual({ label: 'Why you sold', text: 'I’m just not sure about it anymore.' });
   });
 
   it('notes a call with no reason, and a pass', () => {

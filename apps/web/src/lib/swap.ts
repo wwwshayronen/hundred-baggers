@@ -56,14 +56,6 @@ export function swapNote(next: string, reason: SwapReason | null): string {
   return `Sold — swapped for ${next}: ${reason === 'better-idea' ? 'it looked stronger' : lower(findReason(reason)!.label)}.`;
 }
 
-/** Just the reason from a swap note ("It looked stronger."), where the swap itself is already said; '' if none was given. */
-export function swapWhy(note: string, next: string): string {
-  const lead = `Sold — swapped for ${next}`;
-  if (!note.startsWith(lead)) return note;
-  const rest = note.slice(lead.length).replace(/^[:.]\s*/, '');
-  return rest.charAt(0).toUpperCase() + rest.slice(1);
-}
-
 /** "In your 10 for 6 months · you nearly sold it once" */
 export function leavingLine(h: Pick<Holding, 'addedAt' | 'kept'>, now = Date.now()): string {
   const held = heldFor(h.addedAt, now);

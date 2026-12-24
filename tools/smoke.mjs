@@ -3521,8 +3521,14 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
     await dp.waitForTimeout(900);
     if (await dp.getByRole('dialog', { name: 'What’s a 100-bagger?' }).count()) { await dp.keyboard.press('Escape'); await dp.waitForTimeout(400); }
   };
+  // A slow machine may still be loading: wait for the words, then judge the screen as it is.
   const says = async (what, yes, no) => {
-    const t = await dp.locator('main').innerText();
+    let t = '';
+    for (let i = 0; i < 20; i++) {
+      t = await dp.locator('main').innerText();
+      if (yes.every((r) => r.test(t)) && !no.some((r) => r.test(t))) return;
+      await dp.waitForTimeout(250);
+    }
     for (const r of yes) if (!r.test(t)) errors.push(`day (${what}): missing ${r}`);
     for (const r of no) if (r.test(t)) errors.push(`day (${what}): should not say ${r}`);
   };
@@ -3756,6 +3762,59 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await file.screenshot({ path: `${out}/swap-file.png` });
   await hide.evaluate((el) => el.remove());
   await sw.close();
+}
+
+// Buying back a stock you sold: the Add sheet says why it left, and its file keeps both times
+{
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const bp = await ctx.newPage();
+  bp.on('pageerror', (e) => errors.push(`buy back: ${e.message}`));
+  await bp.goto(url);
+  await bp.evaluate(() => { localStorage.setItem('hb.demo', 'true'); localStorage.setItem('hb.introSeen', 'true'); localStorage.setItem('hb.installDismissedAt', String(Date.now())); });
+  await bp.goto(`${url}/#/today`);
+  await bp.reload();
+  await bp.waitForTimeout(700);
+  if (await bp.locator('.intro').count()) { await bp.keyboard.press('Escape'); await bp.waitForTimeout(400); }
+  // First time buying: no reminder
+  await bp.getByRole('button', { name: /Add to my 10/ }).first().click();
+  const first = bp.getByRole('dialog', { name: 'Add NWND' });
+  await first.getByRole('button', { name: 'Add to my 10' }).waitFor();
+  if (await first.locator('.owned-before').count()) errors.push('buy back: a reminder on a stock you never owned');
+  // TIDE leaves in a swap, with a reason
+  await first.getByRole('tab', { name: 'Replace a stock' }).click();
+  await first.getByRole('button', { name: 'Choose another' }).click();
+  await first.getByRole('button', { name: /TIDE/ }).click();
+  await first.getByRole('button', { name: 'The price dropped a lot' }).click();
+  await first.getByRole('button', { name: 'Swap TIDE for NWND' }).click();
+  await bp.getByText('NWND took TIDE’s place in your 10').waitFor();
+  // …and comes back
+  await bp.evaluate(() => { location.hash = '#/report/d4/story'; });
+  await bp.getByRole('button', { name: 'Add to my 10' }).first().click();
+  const again = bp.getByRole('dialog', { name: 'Add TIDE' });
+  const card = again.locator('.owned-before');
+  await card.getByText('You’ve owned TIDE before').waitFor();
+  await card.getByText('You swapped it for NWND today, after 5 months.').waitFor().catch(async () => errors.push(`buy back: the reminder says "${await card.innerText()}"`));
+  await card.getByText(/The price dropped a lot\./).waitFor();
+  await card.getByText(/That was about the price/).waitFor();
+  await bp.waitForTimeout(3500); // the toast leaves
+  await bp.screenshot({ path: `${out}/buy-back-sheet.png` });
+  await bp.setViewportSize({ width: 320, height: 640 });
+  if ((await again.evaluate((el) => el.scrollWidth - el.clientWidth)) > 1) errors.push('buy back: the sheet scrolls sideways at 320px');
+  await bp.setViewportSize({ width: 390, height: 844 });
+  await again.getByLabel(/what’s different now/).fill('The debt is nearly paid off, and that was my worry.');
+  await again.getByRole('button', { name: 'Add to my 10' }).click();
+  await bp.getByText('TIDE is back in your 10').waitFor();
+  const file = bp.locator('.file');
+  await file.getByText('You bought it back', { exact: true }).waitFor();
+  await file.getByRole('button', { name: /Show all/ }).click();
+  for (const t of ['The debt is nearly paid off, and that was my worry.', 'You swapped it for NWND', 'The price dropped a lot.', 'You thought about selling — and kept it', 'You added it to your 10', /Every new port makes its data better/]) {
+    if (!(await file.locator('.file-seen').getByText(t).count())) errors.push(`buy back: the file lost "${t}"`);
+  }
+  await bp.waitForTimeout(3500);
+  const hide = await bp.addStyleTag({ content: '.tabbar, .demo-pill, .toast { visibility: hidden !important; }' });
+  await file.screenshot({ path: `${out}/buy-back-file.png` });
+  await hide.evaluate((el) => el.remove());
+  await ctx.close();
 }
 
 // Picks waiting on your call: one after another, with a reason if you like, the full report and back, and an honest end

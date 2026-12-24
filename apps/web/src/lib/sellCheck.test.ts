@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from './course.ts';
 import {
-  DRAFT_TTL, NO_CHANGE, SELL_REASONS, addKept, canSellPart, changedDetail, changedVerdict, findReason, readDraft, swapCompareLink, toggleTick, keptList, keptSummary, lastKeptLine, lastStory, sellGuide, sellSteps, soldLine, soldNote, soldReasonText, soldRecord, soldShort, type SellContext,
+  DRAFT_TTL, NO_CHANGE, SELL_REASONS, addKept, canSellPart, changedDetail, changedVerdict, findReason, readDraft, swapCompareLink, toggleTick, keptList, keptSummary, lastKeptLine, lastStory, sellGuide, sellSteps, soldLine, soldNote, soldReasonText, soldRecord, soldShort, onBuyBack, ownedBefore, pastSales, readEarlier, type SellContext,
 } from './sellCheck.ts';
 
 const DAY = 864e5;
@@ -223,5 +223,40 @@ describe('sell check — polish (M4)', () => {
 
   it('never claims every big winner crashed', () => {
     expect(sellGuide('price-drop', base, now).body).not.toMatch(/almost every|every 100-bagger/i);
+  });
+});
+
+describe('buying back a stock you sold', () => {
+  const first = { at: ago(200), addedAt: ago(400), reason: 'price-drop', why: 'Sold — the price dropped a lot.' };
+  const second = { at: ago(30), addedAt: ago(100), reason: 'story-broke' };
+
+  it('moves the sale to the earlier ones, oldest first, and starts clean', () => {
+    expect(onBuyBack({ sold: first })).toEqual({ sold: undefined, earlier: [first] });
+    expect(onBuyBack({ sold: second, earlier: [first] })).toEqual({ sold: undefined, earlier: [first, second] });
+    expect(onBuyBack({})).toEqual({ sold: undefined, earlier: undefined });
+  });
+  it('counts a sale once, even if it is in both places', () => {
+    expect(pastSales({ sold: first, earlier: [first] })).toEqual([first]);
+  });
+  it('skips an unreadable earlier sale', () => {
+    expect(readEarlier([null, { at: ago(3) }, first])).toEqual([first]);
+    expect(readEarlier('x')).toBeUndefined();
+    expect(readEarlier([])).toBeUndefined();
+  });
+  it('reminds you when and why it left, with a question that fits', () => {
+    expect(ownedBefore({ sold: first }, now)).toMatchObject({
+      line: expect.stringMatching(/^You sold it on .+, after 6 months\.$/), why: { label: 'Why you sold', text: 'The price dropped a lot.' }, ask: expect.stringContaining('about the price'),
+    });
+    const twice = ownedBefore({ sold: second, earlier: [first] }, now)!;
+    expect(twice.line).toMatch(/^You’ve sold it twice before\. You sold it on /);
+    expect(twice.why!.text).toBe('Something about the company changed.');
+    expect(ownedBefore({ decisionNote: 'Too expensive' }, now)).toBeNull();
+  });
+  it('never shows a later note as why you sold', () => {
+    expect(ownedBefore({ sold: second, decisionNote: 'Waiting for results' }, now)!.why!.text).toBe('Something about the company changed.');
+    expect(ownedBefore({ sold: second, decisionNote: 'Sold — they lost a client.' }, now)!.why!.text).toBe('They lost a client.');
+  });
+  it('says nothing about why for a swap without a reason', () => {
+    expect(ownedBefore({ sold: { ...second, reason: 'better-idea', swappedFor: 'NWND', why: 'Sold — swapped for NWND.' } }, now)!.why).toBeNull();
   });
 });

@@ -7,7 +7,7 @@ import type { WordsProgress } from '../lib/wordsLog.ts';
 import type { Talk } from '../lib/talks.ts';
 import type { LookFor } from '../lib/lookFor.ts';
 import { cleanLookBack, mergeLookBack, type LookBackLog } from '../lib/lookBack.ts';
-import { addKept, soldRecord, type SellReason } from '../lib/sellCheck.ts';
+import { addKept, onBuyBack, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import { SWAP_MOVED, swapNote } from '../lib/swap.ts';
 import { NotFoundError } from '../lib/loadError.ts';
 import type { Api, PortfolioItem } from './types.ts';
@@ -42,7 +42,9 @@ try {
   }
 } catch { /* no session storage: just the normal demo */ }
 
-const pickById = (id: string) => (state.report.id === id ? state.report : state.others.find((r) => r.id === id));
+/** Every company with full research here. TIDE starts in your 10; sell it and you can buy it back. */
+const fullReports = () => [state.report, ...state.others, demoTide];
+const pickById = (id: string) => fullReports().find((r) => r.id === id);
 
 /** A holding leaves your 10 (sold or swapped out) for the watchlist, with its history. */
 function takeOut(slot: number, note?: string, reason?: string, swappedFor?: string) {
@@ -59,7 +61,6 @@ function takeOut(slot: number, note?: string, reason?: string, swappedFor?: stri
   else state.history.unshift({ id: h.reportId, createdAt: h.addedAt, ticker: h.ticker, name: h.name, oneLiner: h.oneLiner, fitScore: h.fitScore ?? 5, days: 1, ...call });
   const full = pickById(h.reportId);
   if (full) Object.assign(full, call);
-  if (h.reportId === demoTide.id) Object.assign(demoTide, call);
 }
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
@@ -120,7 +121,7 @@ export const demoApi: Api = {
     const diveIds = state.diveIds;
     return wait({
       report: diveIds.length ? null : state.report,
-      deepDives: [state.report, ...state.others].filter((r) => r.status === 'researching' || diveIds.includes(r.id)),
+      deepDives: fullReports().filter((r) => r.status === 'researching' || diveIds.includes(r.id)),
       portfolioCount: state.portfolio.length,
       date: localDay(new Date(Date.now() - (day === 'quiet' ? 864e5 : 0))),
       diveIds,
@@ -129,7 +130,6 @@ export const demoApi: Api = {
   reports: () => wait(demoDay() === 'new' ? [] : state.history),
   report: (id) =>
     pickById(id) ? wait(pickById(id)!)
-    : id === demoTide.id ? wait(demoTide)
     : Promise.reject(new NotFoundError('In the demo, only NWND, TIDE and QUIL have full research')),
   async decide(id, d) {
     const summary = state.history.find((h) => h.id === id);
@@ -156,14 +156,14 @@ export const demoApi: Api = {
       state.portfolio.push({ slot, ticker: r.ticker, name: r.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', fitScore: r.fitScore, oneLiner: r.oneLiner, sector: r.sector });
       state.portfolio.sort((a, b) => a.slot - b.slot);
       r.status = 'added';
-      r.sold = undefined;
+      Object.assign(r, onBuyBack(r));
     } else {
       r.status = d.action === 'pass' ? 'passed' : 'watchlist';
     }
     if (d.action !== 'keep-researching') r.question = undefined;
     r.decisionNote = d.action === 'watchlist' || d.action === 'pass' ? d.note?.trim() || undefined : undefined;
     r.decidedAt = new Date().toISOString();
-    if (summary) { summary.status = r.status; summary.decisionNote = r.decisionNote; summary.decidedAt = r.decidedAt; summary.sold = r.sold; }
+    if (summary) { summary.status = r.status; summary.decisionNote = r.decisionNote; summary.decidedAt = r.decidedAt; summary.sold = r.sold; summary.earlier = r.earlier; }
     await wait(null);
   },
   portfolio: () => wait(demoDay() === 'new' ? [] : state.portfolio),

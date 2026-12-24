@@ -9,7 +9,9 @@ import { AddPlanLine } from '../plan/PlanNotes.tsx';
 import { FutureNotes } from '../lookback/FutureNotes.tsx';
 import { OpinionReminder } from '../share/SecondOpinions.tsx';
 import type { PreBuyId } from '../../lib/preBuy.ts';
+import { OwnedBefore } from './OwnedBefore.tsx';
 import { SwapOut } from './SwapOut.tsx';
+import { pastSales } from '../../lib/sellCheck.ts';
 import { SWAP_MOVED, weakestFirst, type SwapReason } from '../../lib/swap.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { LoadError } from '../../ui/LoadError.tsx';
@@ -36,6 +38,7 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
     if (next.has(id)) next.delete(id); else next.add(id);
     return next;
   });
+  const back = pastSales(report).length > 0;
   const toast = useToast();
   const effectiveMode = full ? 'replace' : mode;
   const targetHolding = byWeakest.find((h) => h.reportId === picked) ?? byWeakest[0];
@@ -46,7 +49,7 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
     try {
       await api.decide(report.id, { action: 'add', note, replace: swapping && { slot: swapping.slot, reportId: swapping.reportId, reason: reason ?? undefined } });
       invalidate('today', 'portfolio', 'reports', `report:${report.id}`, ...(swapping ? [`report:${swapping.reportId}`] : []));
-      toast(swapping ? `${report.ticker} took ${swapping.ticker}’s place in your 10` : `${report.ticker} added to your 10`);
+      toast(swapping ? `${report.ticker} took ${swapping.ticker}’s place in your 10` : back ? `${report.ticker} is back in your 10` : `${report.ticker} added to your 10`);
       onClose();
     } catch (e) {
       toast((e as Error).message);
@@ -80,13 +83,15 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
             onPick={(id) => { if (id !== swapping.reportId) setReason(null); setPicked(id); }} onClose={onClose} />
         )}
 
+        <OwnedBefore report={report} />
+
         <OpinionReminder reportId={report.id} buying />
 
         <PreBuyCheck report={report} ticked={ticked} onToggle={toggle} />
 
         <FutureNotes moment="buy" about={report.id} ticker={report.ticker} />
 
-        <ThesisField id="why-note" label="Why I’m buying (you’ll thank yourself in 5 years)" report={report} value={note} onChange={setNote} />
+        <ThesisField id="why-note" label={back ? 'Why I’m buying it back — what’s different now?' : 'Why I’m buying (you’ll thank yourself in 5 years)'} report={report} value={note} onChange={setNote} />
 
         <HowToBuy report={report} />
 

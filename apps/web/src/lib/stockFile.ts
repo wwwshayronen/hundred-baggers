@@ -2,8 +2,7 @@ import type { CallKind, KeptMoment, Report, StoryCheck, TipRequest } from '@hb/s
 import { scoreJourney } from './deepDives.ts';
 import { pendingQuestion, questionText } from './digQuestion.ts';
 import { agoText, verdictLabel, type LookReview } from './lookBack.ts';
-import { reasonWords, soldReasonText } from './sellCheck.ts';
-import { swapWhy } from './swap.ts';
+import { pastSales, reasonWords, saleWhy } from './sellCheck.ts';
 import { verdict as storyVerdict } from './storyCheck.ts';
 import { talkSentence, whoText, leanOf, type Talk } from './talks.ts';
 import { answeredOn, VERDICT_SHORT } from './yourTips.ts';
@@ -50,7 +49,7 @@ export interface FileHolding {
 
 export interface FileInput {
   report: Pick<Report, 'id' | 'ticker' | 'createdAt' | 'fitScore' | 'chapters' | 'status' | 'decisionNote' | 'decidedAt' | 'sold'>
-    & Partial<Pick<Report, 'question' | 'mustGoRight'>>;
+    & Partial<Pick<Report, 'question' | 'mustGoRight' | 'earlier'>>;
   /** This stock in your 10, if it is. */
   holding?: FileHolding | null;
   /** Your latest look-back at this stock. */
@@ -65,6 +64,8 @@ export interface FileInput {
 export interface FileCall {
   kind: CallKind;
   at: string;
+  /** You owned it before, sold it and bought it back. */
+  again?: boolean;
 }
 
 export interface ThenNow {
@@ -100,7 +101,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 /** The call you have on it now, with its date — null if you haven't decided (or the date is missing). */
 export function currentCall(input: Pick<FileInput, 'report' | 'holding'>): FileCall | null {
   const { report: r, holding: h } = input;
-  if (h && isIso(h.addedAt)) return { kind: 'added', at: h.addedAt };
+  if (h && isIso(h.addedAt)) return { kind: 'added', at: h.addedAt, ...(pastSales(r).length ? { again: true } : {}) };
   if (r.status === 'watchlist' && r.sold && isIso(r.sold.at)) return { kind: 'sold', at: r.sold.at };
   if ((r.status === 'watchlist' || r.status === 'passed') && isIso(r.decidedAt)) return { kind: r.status, at: r.decidedAt };
   return null;
@@ -134,10 +135,11 @@ export function thenNow(report: Pick<Report, 'fitScore' | 'chapters'>, call: Fil
   const tone: MomentTone = Math.abs(diff) < 0.05 ? 'neutral' : diff > 0 ? 'good' : 'bad';
   const how = tone === 'neutral' ? 'about the same case' : tone === 'good' ? 'the case got stronger' : 'the case got weaker';
   const ago = agoText(call.at, now);
+  const when = call.again ? 'when you bought it back' : WHEN[call.kind];
   const divesText = dives ? ` after ${dives} deep dive${dives === 1 ? '' : 's'}` : '';
   return {
-    when: WHEN[call.kind], ago, then, now: current, dives, tone,
-    text: `Fit ${then.toFixed(1)} ${WHEN[call.kind]} (${ago}), ${current.toFixed(1)} now${divesText} — ${how}.`,
+    when, ago, then, now: current, dives, tone,
+    text: `Fit ${then.toFixed(1)} ${when} (${ago}), ${current.toFixed(1)} now${divesText} — ${how}.`,
   };
 }
 
@@ -155,8 +157,34 @@ const scoreText = (n: number) => `fit ${n.toFixed(1)}`;
 
 /** The report fields your own moments read — a History summary has them too (minus the question). */
 export type YourInput = Omit<FileInput, 'report'> & {
-  report: Pick<Report, 'id' | 'ticker' | 'status' | 'decisionNote' | 'decidedAt' | 'sold'> & Partial<Pick<Report, 'question' | 'mustGoRight'>>;
+  report: Pick<Report, 'id' | 'ticker' | 'status' | 'decisionNote' | 'decidedAt' | 'sold'> & Partial<Pick<Report, 'question' | 'mustGoRight' | 'earlier'>>;
 };
+
+/** Into your 10, for the first time or back again. A sale from before reasons were kept has no note at all: say nothing. */
+function boughtMoment(o: Pick<FileHolding, 'addedAt' | 'note'>, again: boolean): Moment {
+  const note = o.note?.trim();
+  return { kind: 'call', call: 'added', at: o.addedAt, title: again ? 'You bought it back' : 'You added it to your 10', tone: 'good', mine: true,
+    ...(note ? { quote: { label: again ? 'Why you bought it back' : 'Why you bought it', text: note } } : o.note === undefined ? {} : { detail: 'No reason written down' }) };
+}
+
+/** What you did while you owned it: your last story check and the times you nearly sold (they stay after you sell). */
+function ownedMoments(o: Pick<FileHolding, 'storyCheck' | 'kept'>): Moment[] {
+  const moments: Moment[] = [];
+  const sc = o.storyCheck;
+  if (sc && isIso(sc.at)) {
+    const all = [...sc.keep, ...sc.rethink];
+    const v = storyVerdict(sc);
+    const good = all.filter((a) => a === 'good').length;
+    moments.push({ kind: 'story', at: sc.at, title: 'You checked the story', tone: v?.tone ?? 'neutral', mine: true,
+      detail: all.length ? `${v ? `${v.title} · ` : ''}${good} of ${all.length} parts still holding` : undefined });
+  }
+  for (const k of o.kept ?? []) {
+    if (!isIso(k.at)) continue;
+    moments.push({ kind: 'kept', at: k.at, title: k.part ? 'You sold part and kept the rest' : 'You thought about selling — and kept it',
+      detail: `The reason then: ${reasonWords(k.reason)}`, tone: 'ok', mine: true });
+  }
+  return moments;
+}
 
 /** Your side of the file: the tip you asked, your call in your words, check-ups, kept moments, your look-back. */
 export function yourMoments(input: YourInput, now = new Date()): Moment[] {
@@ -169,15 +197,15 @@ export function yourMoments(input: YourInput, now = new Date()): Moment[] {
     moments.push({ kind: 'tip', at: tip.askedAt, title: 'You asked Claude to check a tip about it', detail: answered, tone: 'neutral', mine: true });
   }
 
-  // Sold, and not bought again since. Any later call (you passed, or asked for more research) is a moment of its own.
+  // Every time you sold it. The latest one is where things stand unless you own it again; any later call (you passed,
+  // or asked for more research) is a moment of its own.
+  const sales = pastSales(r).filter((s) => isIso(s.at));
   const sold = !h && r.status !== 'added' && r.sold && isIso(r.sold.at) ? r.sold : null;
   const calledAgain = !!sold && (r.status !== 'watchlist' || (isIso(r.decidedAt) && time(r.decidedAt) - time(sold.at) > SAME_CALL));
 
   // Your call, in your words.
   if (h && isIso(h.addedAt)) {
-    const note = h.note?.trim();
-    moments.push({ kind: 'call', call: 'added', at: h.addedAt, title: 'You added it to your 10', tone: 'good', mine: true,
-      ...(note ? { quote: { label: 'Why you bought it', text: note } } : { detail: 'No reason written down' }) });
+    moments.push(boughtMoment(h, sales.length > 0));
   } else if (sold && !calledAgain) {
     // The sale is your current call: added below.
   } else if (r.status === 'researching' && isIso(r.decidedAt)) {
@@ -191,33 +219,15 @@ export function yourMoments(input: YourInput, now = new Date()): Moment[] {
       ...(note ? { quote: { label: 'Your reason', text: note } } : { detail: 'No reason written down' }) });
   }
 
-  // A sale (or swap), whatever you called it since: when you bought it and why, then why it left.
-  if (sold) {
-    const bought = sold.note?.trim();
-    if (isIso(sold.addedAt)) moments.push({ kind: 'call', call: 'added', at: sold.addedAt, title: 'You added it to your 10', tone: 'good', mine: true,
-      ...(bought ? { quote: { label: 'Why you bought it', text: bought } } : sold.note === '' ? { detail: 'No reason written down' } : {}) });
-    // Older sales kept their reason only on the call itself, until a newer call replaced it.
-    const saved = sold.why?.trim() || (calledAgain ? '' : r.decisionNote?.trim()) || '';
-    const why = sold.swappedFor ? swapWhy(saved, sold.swappedFor) : saved;
-    moments.push({ kind: 'sold', at: sold.at, title: sold.swappedFor ? `You swapped it for ${sold.swappedFor}` : 'You sold it', detail: 'It moved to your watchlist', tone: 'ok', mine: true,
-      ...(why ? { quote: { label: sold.swappedFor ? 'Why you swapped' : 'Why you sold', text: soldReasonText(why) } } : {}) });
-  }
-
-  // Your check-ups while you owned it (they stay in the file after you sell).
-  const owned = h ?? sold;
-  const sc = owned?.storyCheck;
-  if (sc && isIso(sc.at)) {
-    const all = [...sc.keep, ...sc.rethink];
-    const v = storyVerdict(sc);
-    const good = all.filter((a) => a === 'good').length;
-    moments.push({ kind: 'story', at: sc.at, title: 'You checked the story', tone: v?.tone ?? 'neutral', mine: true,
-      detail: all.length ? `${v ? `${v.title} · ` : ''}${good} of ${all.length} parts still holding` : undefined });
-  }
-  for (const k of owned?.kept ?? []) {
-    if (!isIso(k.at)) continue;
-    moments.push({ kind: 'kept', at: k.at, title: k.part ? 'You sold part and kept the rest' : 'You thought about selling — and kept it',
-      detail: `The reason then: ${reasonWords(k.reason)}`, tone: 'ok', mine: true });
-  }
+  // Each time you owned and sold it, whatever you called it since: when you bought it and why, what you did, why it left.
+  sales.forEach((s, i) => {
+    if (isIso(s.addedAt)) moments.push(boughtMoment(s, i > 0));
+    moments.push(...ownedMoments(s));
+    const why = saleWhy(s, s.at === sold?.at && !calledAgain ? r.decisionNote : undefined);
+    moments.push({ kind: 'sold', at: s.at, title: s.swappedFor ? `You swapped it for ${s.swappedFor}` : 'You sold it', detail: 'It moved to your watchlist', tone: 'ok', mine: true,
+      ...(why ? { quote: why } : {}) });
+  });
+  if (h) moments.push(...ownedMoments(h));
 
   // What someone you trust said.
   for (const t of input.talks ?? []) {

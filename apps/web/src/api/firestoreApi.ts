@@ -6,7 +6,7 @@ import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, morningChoiceOf, type Mornin
 import { currentUser } from '../firebase/auth.ts';
 import { getFb } from '../firebase/client.ts';
 import type { CourseProgress } from '../lib/course.ts';
-import { addKept, readSold, soldRecord, type SellReason } from '../lib/sellCheck.ts';
+import { addKept, readEarlier, readSold, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import { SWAP_MOVED, swapNote } from '../lib/swap.ts';
 import { cleanLookBack, mergeLookBack } from '../lib/lookBack.ts';
 import { traitFacts } from '../lib/findTraits.ts';
@@ -20,9 +20,10 @@ import type { Api, PortfolioItem } from './types.ts';
  *                                    morning = what the 9:00 note tells you about (MorningChoice)
  *   users/{uid}/daily/{date}         { pickId, deepDiveIds } — your own day, written by the server
  *   deepDiveRequests/{reportId}      { ticker, requestedBy: uid[] } — read by the daily research run
- *   users/{uid}/decisions/{reportId} { status, at, note?, sold?, question? } — note: your reason for watching / passing;
+ *   users/{uid}/decisions/{reportId} { status, at, note?, sold?, earlier?, question? } — note: your reason for watching / passing;
  *                                    question: while researching, what you asked Claude to dig into — an angle, or 'goal:<n>' for "is must-go-right item n still on track?" (read by the server);
- *                                    sold: SoldRecord once you sold or swapped it out of your 10 (takes the holding's history along)
+ *                                    sold: SoldRecord once you sold or swapped it out of your 10 (takes the holding's history along);
+ *                                    earlier: SoldRecord[] — sales from before you bought it back (`sold` moves here when you do)
  *   users/{uid}/holdings/{slot}      Holding
  *   users/{uid}/pushSubs/{id}        PushSubscription
  *   users/{uid}/learn/course         { lessons: { [lessonId]: { doneAt, firstTry } }, updatedAt } — course progress
@@ -49,7 +50,7 @@ async function ctx(): Promise<{ db: Firestore; uid: string }> {
   return { db: fb.db, uid: (await currentUser()).uid };
 }
 
-interface Mine { status: UserStatus; note?: string; at?: string; sold?: SoldRecord; question?: DigQuestion }
+interface Mine { status: UserStatus; note?: string; at?: string; sold?: SoldRecord; earlier?: SoldRecord[]; question?: DigQuestion }
 
 function readDecision(d: DocumentSnapshot): Mine | undefined {
   if (!d.exists()) return undefined;
@@ -58,6 +59,7 @@ function readDecision(d: DocumentSnapshot): Mine | undefined {
   return {
     status: d.get('status') as UserStatus, note: typeof note === 'string' && note ? note : undefined, at: at?.toDate?.().toISOString(),
     sold: readSold(d.get('sold')),
+    earlier: readEarlier(d.get('earlier')),
     question: isDigQuestion(d.get('question')) ? (d.get('question') as DigQuestion) : undefined,
   };
 }
@@ -67,7 +69,7 @@ async function decisions(db: Firestore, uid: string): Promise<Map<string, Mine>>
   return new Map(snap.docs.map((d) => [d.id, readDecision(d)!]));
 }
 
-const withStatus = (r: Report, m: Mine | undefined): Report => ({ ...r, status: m?.status ?? 'new', decisionNote: m?.note, decidedAt: m?.at, sold: m?.sold,
+const withStatus = (r: Report, m: Mine | undefined): Report => ({ ...r, status: m?.status ?? 'new', decisionNote: m?.note, decidedAt: m?.at, sold: m?.sold, earlier: m?.earlier,
   question: m?.status === 'researching' ? m.question : undefined });
 
 async function getReport(db: Firestore, id: string): Promise<Report | null> {
@@ -79,7 +81,8 @@ async function getReport(db: Firestore, id: string): Promise<Report | null> {
 const reportIfReachable = (db: Firestore, id: string) => getReport(db, id).catch(() => null);
 
 /**
- * Your call on a stock. A "sold" record survives later soft calls (watchlist ↔ pass) and goes away if you buy it again.
+ * Your call on a stock. A "sold" record survives later soft calls (watchlist ↔ pass). Buying it again starts clean:
+ * `decide` moves the sale to `earlier` in the same write.
  * A deep-dive question lives only while you're researching it.
  */
 const decisionData = (status: UserStatus, note?: string, sold?: SoldRecord, question?: DigQuestion) => ({
@@ -139,7 +142,7 @@ export const firestoreApi: Api = {
     ]);
     return knownList(snap).map((d) => {
       const r = d.data() as Report;
-      return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id)?.status ?? 'new', decisionNote: mine.get(r.id)?.note, decidedAt: mine.get(r.id)?.at, sold: mine.get(r.id)?.sold, days: r.chapters.length, facts: traitFacts(r) };
+      return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id)?.status ?? 'new', decisionNote: mine.get(r.id)?.note, decidedAt: mine.get(r.id)?.at, sold: mine.get(r.id)?.sold, earlier: mine.get(r.id)?.earlier, days: r.chapters.length, facts: traitFacts(r) };
     });
   },
 
@@ -166,9 +169,10 @@ export const firestoreApi: Api = {
       return;
     }
 
-    const held = await getDocs(collection(db, `users/${uid}/holdings`));
-    // Choosing a slot from an old copy could overwrite a stock added on another device.
-    if (held.metadata.fromCache) throw new OfflineError(OFFLINE_SAVE);
+    const call = doc(db, `users/${uid}/decisions/${id}`);
+    const [held, before] = await Promise.all([getDocs(collection(db, `users/${uid}/holdings`)), getDoc(call)]);
+    // Choosing a slot from an old copy could overwrite a stock added on another device; an old call could miss a sale.
+    if (held.metadata.fromCache || before.metadata.fromCache) throw new OfflineError(OFFLINE_SAVE);
     const holdings = held.docs.map((x) => x.data() as Holding);
     if (holdings.some((h) => h.reportId === id)) throw new Error('Already in your 10');
     const batch = writeBatch(db);
@@ -191,7 +195,9 @@ export const firestoreApi: Api = {
     }
     const holding: Holding = { slot, ticker: report.ticker, name: report.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '' };
     batch.set(doc(db, `users/${uid}/holdings/${slot}`), holding);
-    batch.set(doc(db, `users/${uid}/decisions/${id}`), { status: 'added', at: serverTimestamp() });
+    // Buying back a stock you sold: that sale (as stored) joins the earlier ones, so its file keeps both times.
+    const sale: unknown = before.get('sold');
+    batch.set(call, { ...decisionData('added'), ...(readSold(sale) ? { earlier: arrayUnion(sale) } : {}) }, { merge: true });
     await batch.commit();
     await withdrawDeepDive(db, uid, id);
   },
