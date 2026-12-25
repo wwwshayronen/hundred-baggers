@@ -1,0 +1,425 @@
+{
+  "date": "2026-12-25",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-12-25-IXX",
+        "createdAt": "2026-12-25T06:00:00.000Z",
+        "ticker": "IXX",
+        "name": "init innovation in traffic systems SE",
+        "exchange": "XETRA",
+        "sector": "Public transport technology",
+        "whatTheyDo": "Makes the computers and ticket readers inside buses and trains, plus programs that track every bus and sell tickets. Cities like Atlanta, London and soon Sydney pay it to install them, then pay for years to keep them running.",
+        "oneLiner": "A founder-run German company that quietly runs the tracking and ticketing for more than 1,400 bus and train operators, growing fast but earning only modest returns on a lumpy project business.",
+        "story": "init was started in Karlsruhe, Germany in 1983 by Dr. Gottfried Greschner, who is still CEO today and, with family and related holdings, owns about 39% of the company. It sells the 'brains' of public transport: the onboard computers that tell a control room where every bus is, the planning software for timetables and drivers, passenger information screens, and ticketing, from the readers you tap your card on to the back-office systems behind them. More than 1,400 transport companies use its products.\n\nCustomers pay twice. First for a big installation project, then for years of maintenance, cloud hosting and updates. Once a city has wired thousands of buses with init's equipment and trained its staff on it, switching is slow, expensive and risky, so many customers stay for decades. The company says it already has about €1.2 billion of signed service work for future years, on top of an order book of €388 million at the end of September 2026.\n\nIt is growing quickly. Sales rose from about €177 million in 2021 to €330 million in 2025 and were up 29% in the first nine months of 2026, helped by ticketing work in Atlanta before the 2026 World Cup. In 2026 it won the job to upgrade Sydney's Opal ticketing system with 25,000 new readers and a ten-year running contract, and it bought a majority of a Norwegian start-up that supervises self-driving buses. Cities everywhere are moving to tap-your-bank-card ticketing and to electric and, later, driverless buses, and all of that needs exactly this kind of software.\n\nThe market may be missing it because it is a small, German-listed company that most investors never look at, and because the shares fell about a third this year after a profit warning. The margin story is what worries people: init keeps only about €10 of every €100 of sales as operating profit, big projects swallow cash before they pay, and in June 2026 it sold 1 million new shares (about 10% more shares) to fund that working capital.\n\nThe biggest worries are that profits are lumpy and thin, the warning in November showed high-margin add-on orders can vanish quickly, and the founder was born in 1946, so a hand-over is coming. This is a solid, hard-to-replace business, but it does not earn the very high returns on capital that most 100-baggers had.",
+        "fitScore": 5.3,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About €349M (~$371M) at €31.60 on 23 December 2026."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "fail",
+            "note": "Our rough estimate is about 11% after tax on the money tied up in the business in 2025, and 8–11% in earlier years: below the 15% filter."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "pass",
+            "note": "Cities worldwide are replacing old ticketing and tracking systems, and the company targets 10–15% growth a year; Sydney and Atlanta show it can win giant jobs."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Founder-CEO Gottfried Greschner and related parties own about 39%, and other board members about 4% more (30 September 2026)."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 17–18× the last 12 months' profit and about 19× spare cash, after a 33% fall this year."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "pass",
+            "note": "Transit systems are deeply wired into buses and control rooms, and €1.2 billion of signed future service work shows customers stay for years."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "The business should last, but thin margins, lumpy projects and a founder who turns 80 this year make the next decade less predictable."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Sales nearly doubled from 2021 to 2025 and rose another 29% in the first nine months of 2026.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 28.9,
+                "grade": "good",
+                "explain": "Sales grew 28.9% in the first nine months of 2026 (€292.6M vs €226.9M). Bars are yearly sales, converted at about $1.064 per euro (the rate implied by Simply Wall St's figures on 23 December 2026).",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 187966000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 203490000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 224292000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 282677000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 350769000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Keeps only about €10 of every €100 of sales as operating profit and earns roughly 11% on its money: fine, not special.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 19780000,
+                "grade": "good",
+                "explain": "About €18.6M (~$19.8M) of spare cash in the 12 months to September 2026, roughly $5 of every $100 of sales. It swings a lot because big projects are paid in lumps: 2025 was strong, 2023–24 weak.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 13885000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 21333000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 4139000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 4479000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 47242000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 11.4,
+                "grade": "ok",
+                "explain": "Our own rough math, not a reported figure: 2025 operating profit after an assumed 30% German tax, divided by equity plus debt minus cash. About $11 a year for every $100 tied up in the business, held down by the cash big projects swallow.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 9.9
+                  },
+                  {
+                    "label": "2022",
+                    "value": 10.6
+                  },
+                  {
+                    "label": "2023",
+                    "value": 9
+                  },
+                  {
+                    "label": "2024",
+                    "value": 8.2
+                  },
+                  {
+                    "label": "2025",
+                    "value": 11.4
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 32.4,
+                "grade": "ok",
+                "explain": "Keeps about €32 of every €100 of sales after paying for hardware and project staff (last 12 months to September 2026), lower than before because 2026 had a lot of low-margin installation work.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 35.5
+                  },
+                  {
+                    "label": "2022",
+                    "value": 40
+                  },
+                  {
+                    "label": "2023",
+                    "value": 38.1
+                  },
+                  {
+                    "label": "2024",
+                    "value": 37
+                  },
+                  {
+                    "label": "2025",
+                    "value": 36.6
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "Carried about €59M more debt than cash at the end of 2025, then raised about €47M of new money in June 2026; cash from operations was weak in 2026 so far.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": -62989000,
+                "grade": "bad",
+                "explain": "At the end of 2025 init had about €59M (~$63M) more debt than cash. It raised about €47M from new shares in June 2026, which should have shrunk that gap, but the company has not published a net-debt figure since, so we show the year-end number.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": -17875000
+                  },
+                  {
+                    "label": "2022",
+                    "value": -23834000
+                  },
+                  {
+                    "label": "2023",
+                    "value": -44688000
+                  },
+                  {
+                    "label": "2024",
+                    "value": -79800000
+                  },
+                  {
+                    "label": "2025",
+                    "value": -62989000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": 11.5,
+                "grade": "bad",
+                "explain": "About 10.97 million shares are out now versus about 9.84 million at the end of 2025, after 1 million new shares were sold at €46.95 in June 2026. Earlier years are worked out from net profit divided by profit per share.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 9.93
+                  },
+                  {
+                    "label": "2022",
+                    "value": 9.94
+                  },
+                  {
+                    "label": "2023",
+                    "value": 9.84
+                  },
+                  {
+                    "label": "2024",
+                    "value": 9.67
+                  },
+                  {
+                    "label": "2025",
+                    "value": 9.84
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "About 17–18× profit after a profit warning, a fair price for a growing, founder-run business.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 371200000,
+                "grade": "good",
+                "explain": "The whole company is valued at about €349M (~$371M) at €31.60 a share on 23 December 2026.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 18.8,
+                "grade": "good",
+                "explain": "You pay about €19 for every €1 of spare cash from the last 12 months; that cash swings a lot from year to year, so treat this as rough.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 17.5,
+                "grade": "good",
+                "explain": "You pay about €17.50 for every €1 of profit from the last 12 months (€31.60 price, €1.81 profit per share).",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "The founder still owns about 39%, but shareholders were diluted about 10% by the June 2026 share sale.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 39,
+                "grade": "good",
+                "explain": "Founder-CEO Dr. Gottfried Greschner, directly, indirectly and with related parties, owns 38.99% (30 September 2026), down from 42.84% only because of the new shares. Other board members own another 3.97%.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 12,
+          "multipleNow": 17.5,
+          "multipleFair": 20,
+          "explain": "Rough math: if profit grew 12% a year for 15 years (about 5.5×) and the price rose from about 17.5× to 20× profit (about 1.15×), the shares would rise about 6×, plus a small dividend. Getting anywhere near 100× would need init to become a much more profitable software-and-service business, which nothing yet shows."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Founder-run since 1983 with about 39% ownership: the person in charge has his own money on the line.",
+          "Sales up 29% in the first nine months of 2026, with a record Sydney ticketing win and about €1.2 billion of signed future service work.",
+          "Customers rarely switch: once a city's buses, control room and ticket readers run on init, replacing it is slow and risky.",
+          "Shares are about a third cheaper than at the start of 2026, at roughly 17–18× profit."
+        ],
+        "bear": [
+          "Returns on capital of only about 8–11% a year, far below the 15%+ typical of 100-baggers.",
+          "Thin, lumpy margins: in November 2026 it cut its profit forecast to €33–37M from €38–42M after high-margin add-on orders dried up.",
+          "Big projects swallow cash: operating cash flow was only €6.7M in the first nine months of 2026, and it sold 10% more shares to fund working capital.",
+          "The founder was born in 1946, and we found no public succession plan."
+        ],
+        "mustGoRight": [
+          "The Sydney, Atlanta and other big projects must be delivered on time and on budget.",
+          "More of the business must shift to recurring cloud and service fees, lifting margins toward the mid-teens.",
+          "A capable successor must take over from the founder without losing the culture or the family's commitment."
+        ],
+        "killSwitches": [
+          "A large project goes badly wrong and causes big write-downs or penalties.",
+          "Another profit warning in 2027, or operating margin stuck below about 8%.",
+          "More share sales to fund working capital, or the Greschner family starts selling large blocks."
+        ],
+        "sources": [
+          {
+            "title": "init: Q3/9M 2026 results, 'Group revenue increased by almost 30 per cent to over EUR 292m' (EQS, 12 Nov 2026)",
+            "url": "https://www.webdisclosure.com/press-release/inits-group-revenue-increased-by-almost-30-per-cent-to-over-eur-292m-3Mvyzktqdw0"
+          },
+          {
+            "title": "init: ad hoc EBIT forecast cut for 2026 (EQS, 2 Nov 2026)",
+            "url": "https://live.deutsche-boerse.com/nachrichten/EQS-Adhoc-init-Konzern-passt-vor-dem-Hintergrund-der-zunehmenden-Risiken-in-der-Ergebnisentwicklung-die-EBIT-Prognose-fuer-das-Geschaeftsjahr-2026-an-c3c99489-0293-44dc-9b27-9e16f4b43e40"
+          },
+          {
+            "title": "init: H1 2026 results (EQS, 13 Aug 2026)",
+            "url": "https://live.deutsche-boerse.com/news/EQS-News-init-on-course-for-another-record-year-in-its-25th-year-on-the-stock-market-22e610e0-31b3-4711-8792-6c6b2c0eb129"
+          },
+          {
+            "title": "init: FY2025 results and 2026 outlook (EQS via boersengefluester, 19 Mar 2026)",
+            "url": "https://app.boersengefluester.de/en/newswire/DE0005759807/init-innovation-in-traffic-systems-se/init-expects-growth-of-at-least-15-per-cent-again-in-2026-2293072"
+          },
+          {
+            "title": "init: capital increase completed (EQS, 24 Jun 2026)",
+            "url": "https://www.webdisclosure.com/press-release/eqs-adhoc-init-innovation-in-traffic-systems-se-successfully-completes-cash-capital-increase-through-accelerated-bookbuilding-FawL0nH2GmO"
+          },
+          {
+            "title": "init: The share — shareholder structure",
+            "url": "https://www.initse.com/ende/investors/the-share/"
+          },
+          {
+            "title": "init: fact sheet",
+            "url": "https://www.initse.com/fileadmin/user_upload/Content/8_IR/4_Share/fact_sheet_en.pdf"
+          },
+          {
+            "title": "init: Sydney Opal 2.0 ticketing press release (6 May 2026)",
+            "url": "https://www.initse.com/ende/news-resources/knowledge-database/press-releases/2026/init-goes-sydney-a-new-benchmark-for-customer-focused-public-transport-ticketing-is-coming-to-nsw/"
+          },
+          {
+            "title": "Railway News: NSW awards AUD 820M ticketing contracts (16 May 2026)",
+            "url": "https://railwaynews.net/new-south-wales-transport-awards-aud-820m-ticketing-contracts.html"
+          },
+          {
+            "title": "init: stake in Applied Autonomy (EQS, 5 Oct 2026)",
+            "url": "https://live.deutsche-boerse.com/nachrichten/EQS-News-init-steigt-durch-eine-Beteiligung-an-einem-erfolgreichen-norwegischen-Start-Up-in-den-Markt-zur-Steuerung-autonomer-Flotten-ein-539895cd-bbe2-44fe-8ff8-7ecfdaeca62c"
+          },
+          {
+            "title": "init: Dr. Gottfried Greschner profile",
+            "url": "https://www.initse.com/enus/company/organization/init-se/g-greschner/"
+          },
+          {
+            "title": "StockAnalysis: init income statement",
+            "url": "https://stockanalysis.com/quote/etr/IXX/financials/income-statement/"
+          },
+          {
+            "title": "Simply Wall St: init balance sheet health",
+            "url": "https://simplywall.st/stocks/de/software/etr-ixx/init-innovation-in-traffic-systems-shares/health"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-25",
+            "title": "Why Claude picked it",
+            "body": "A founder who started the company in 1983 still runs it and owns about 39%, sales grew 29% in the first nine months of 2026, and it just won a big ticketing job in Sydney. After a November profit warning the shares are about 33% lower this year, at roughly 17–18× profit. It misses the 15% return-on-capital filter: by our rough math it earns only about 11% on its money, because big projects tie up a lot of cash.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
