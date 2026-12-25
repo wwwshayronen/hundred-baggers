@@ -230,29 +230,29 @@ export const demoPile = (yours = true): { summaries: ReportSummary[]; report: Re
 };
 
 const ago = (d: number) => new Date(Date.now() - d * 864e5).toISOString();
-/** "Find by what matters": checklist (smallCap, highRoic, runway, ownerOperator, valuation, moat, coffeeCan) as p/u/f, then grades (growth, profitability, safety, price, owners) as g/o/b. */
-const facts = (exchange: string, checks: string, grades: string): TraitFacts => {
+/** "Find by what matters": checklist (smallCap, highRoic, runway, ownerOperator, valuation, moat, coffeeCan) as p/u/f, then grades (growth, profitability, safety, price, owners) as g/o/b, then its sector and [size, return on capital, insider %]. */
+const facts = (exchange: string, checks: string, grades: string, sector: string, [marketCapUsd, roicPct, insiderPct]: [number, number | null, number]): TraitFacts => {
   const C = { p: 'pass', u: 'unclear', f: 'fail' } as const;
   const G = { g: 'good', o: 'ok', b: 'bad' } as const;
   const keys = ['smallCap', 'highRoic', 'runway', 'ownerOperator', 'valuation', 'moat', 'coffeeCan'];
   const ids: SectionId[] = ['growth', 'profitability', 'safety', 'price', 'owners'];
   return {
-    exchange,
+    exchange, sector, marketCapUsd, roicPct, insiderPct,
     checks: Object.fromEntries(keys.map((k, i) => [k, C[checks[i] as keyof typeof C]])),
     grades: Object.fromEntries(ids.map((k, i) => [k, G[grades[i] as keyof typeof G]])),
   };
 };
 export const demoHistory: ReportSummary[] = [
   { id: demoReport.id, createdAt: ago(0), ticker: 'NWND', name: 'Northwind Labs', oneLiner: demoReport.oneLiner, fitScore: 7.4, status: 'new', days: 1, facts: traitFacts(demoReport) },
-  { id: 'd2', createdAt: ago(1), ticker: 'ALPN', name: 'Alpine Grid', oneLiner: 'Builds small solar farms and sells the power — growing fast, but borrows heavily and barely profits.', fitScore: 3.8, status: 'passed', days: 1, decidedAt: ago(1), decisionNote: 'Too much debt for a company that barely makes money.', facts: facts('NYSE', 'pfpufuu', 'gbbob') },
-  { id: 'd3', createdAt: ago(74), decidedAt: ago(72), ticker: 'KORA', name: 'Kora Biofoods', oneLiner: 'Makes high-protein snacks for gyms and grocery chains — popular brand, thin margins, founder-run.', fitScore: 6.1, status: 'watchlist', days: 3, decisionNote: 'Good business, but the price feels high. Wait for next results.', facts: facts('LSE AIM', 'puppfuu', 'gogbg') },
+  { id: 'd2', createdAt: ago(1), ticker: 'ALPN', name: 'Alpine Grid', oneLiner: 'Builds small solar farms and sells the power — growing fast, but borrows heavily and barely profits.', fitScore: 3.8, status: 'passed', days: 1, decidedAt: ago(1), decisionNote: 'Too much debt for a company that barely makes money.', facts: facts('NYSE', 'pfpufuu', 'gbbob', 'Solar power', [480e6, 4, 6]) },
+  { id: 'd3', createdAt: ago(74), decidedAt: ago(72), ticker: 'KORA', name: 'Kora Biofoods', oneLiner: 'Makes high-protein snacks for gyms and grocery chains — popular brand, thin margins, founder-run.', fitScore: 6.1, status: 'watchlist', days: 3, decisionNote: 'Good business, but the price feels high. Wait for next results.', facts: facts('LSE AIM', 'puppfuu', 'gogbg', 'Packaged foods', [190e6, 16, 31]) },
   { id: 'd4', createdAt: ago(182), ticker: 'TIDE', name: 'Tidewater Analytics', oneLiner: demoTide.oneLiner, fitScore: 8.2, status: 'added', days: 3, facts: traitFacts(demoTide) },
-  { id: 'd6', createdAt: ago(200), decidedAt: ago(26), ticker: 'HALO', name: 'Halo Kitchens', oneLiner: 'Rents fitted-out kitchens to delivery-only restaurants — grew fast, but leaned on one big customer.', fitScore: 5.2, status: 'watchlist', days: 2, facts: facts('NASDAQ', 'ppuupfu', 'gooog'),
+  { id: 'd6', createdAt: ago(200), decidedAt: ago(26), ticker: 'HALO', name: 'Halo Kitchens', oneLiner: 'Rents fitted-out kitchens to delivery-only restaurants — grew fast, but leaned on one big customer.', fitScore: 5.2, status: 'watchlist', days: 2, facts: facts('NASDAQ', 'ppuupfu', 'gooog', 'Restaurant services', [350e6, 18, 12]),
     decisionNote: 'Sold — something about the company changed. Their biggest customer, a meal-kit chain, left.',
     sold: { at: ago(26), addedAt: ago(178), reason: 'story-broke' } },
-  { id: 'd7', createdAt: ago(17), decidedAt: ago(16), ticker: 'BRIK', name: 'Brickline Homes', oneLiner: 'Builds starter homes in fast-growing towns — sales are rising, but it borrows heavily to buy land.', fitScore: 4.4, status: 'passed', days: 1, facts: facts('NYSE American', 'pfuupff', 'gobgo'),
+  { id: 'd7', createdAt: ago(17), decidedAt: ago(16), ticker: 'BRIK', name: 'Brickline Homes', oneLiner: 'Builds starter homes in fast-growing towns — sales are rising, but it borrows heavily to buy land.', fitScore: 4.4, status: 'passed', days: 1, facts: facts('NYSE American', 'pfuupff', 'gobgo', 'Homebuilding', [420e6, 11, 14]),
     decisionNote: 'It borrows too much to buy land — one bad year and the debt bites.' },
-  { id: 'd5', createdAt: ago(4), ticker: 'QUIL', name: 'Quill Payments', oneLiner: 'Card readers and invoicing for hair salons — sticky customers, but big rivals are cutting prices.', fitScore: 5.6, status: 'new', days: 1, facts: facts('OTCQX', 'pppppuu', 'ggoog') },
+  { id: 'd5', createdAt: ago(4), ticker: 'QUIL', name: 'Quill Payments', oneLiner: 'Card readers and invoicing for hair salons — sticky customers, but big rivals are cutting prices.', fitScore: 5.6, status: 'new', days: 1, facts: facts('OTCQX', 'pppppuu', 'ggoog', demoQuil.sector, [210e6, 21, 16]) },
 ];
 
 export const demoPortfolio: PortfolioItem[] = [

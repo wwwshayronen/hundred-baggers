@@ -79,9 +79,13 @@ Scores are my reading of the screens and code; there is no usage data behind the
   font is ours. One visit keeps the whole app on the phone; if the connection hangs, the kept copy opens after 2.5 s; a release while the app is open no
   longer strands you. *Better when:* Today needs under 400 KB of code (checked), and `tools/opening.ts` (in verify) passes: offline, hanging, new release.
   After merge: the `/assets/` files of a first open should total about 330 KB in Railway's log (plus the rest of the screens right after).
-- [ ] **Setup: how strict is all of it together?** *Weak:* each filter explains itself, but nobody can tell that five strict ones leave almost nothing to
-  pick from; the page is 2,830px, with the notification preview and steps between the filters and the rest. *Instead:* one line that sums the set up in words and says
-  which filter narrows most, updated as you change it; what's rarely needed folded. *Better when:* a beginner can say what Claude will look for without scrolling.
+- [x] **Setup: how strict is all of it together?**
+  *Weak:* each filter explained itself, but nobody could tell that five strict ones leave almost nothing; the page was 2,830px, Save sat at its bottom, and
+  saving anything else on it (the notification choice) wiped unsaved filters. *Now:* the filters are summed up in one description, then tried on the
+  companies Claude has really researched: *20 of 26 fit*, which filter narrows most, and who is left out and why. Each filter is one row that opens its
+  control; the count and Save follow you while you change it. The notification choice is folded. Page 2,216px. The count is a feel, not the whole market
+  (most were found with the standard filters), and the sheet says so; markets Claude hasn't looked in get no verdict. *Better when:* what Claude looks for
+  and how strict it is show without scrolling at 390×664 (checked in smoke, + 11 tests).
 - [ ] **Compare: the differences first.** *Weak:* on the demo pair 6 of 10 numbers are even and take as much room as the 4 that differ (2,820px).
   *Instead:* what differs on top with what it means, the even ones in one folded line. *Better when:* every difference fits in two phone screens.
 - [ ] **Today: the pick higher up.** *Weak:* with a full *Since your last visit* the pick starts at 517px of an 844px screen, under the news about it.
@@ -114,5 +118,6 @@ Seven days of web logs show one real visit (Dec 20), so these are my readings, n
 - 2026-12-24 — buying back a sold stock keeps the first time, and the Add sheet reminds you why it left; smoke waits for slow screens — next: History counts only your picks.
 - 2026-12-25 — found that picks reached nobody since Dec 8; default picks are delivered again, and only your own wait on you — next: check the log after merge, then audit again.
 - 2026-12-25 — second audit; the app opens in 3.1 s instead of 9.2 s on a slow phone, works offline after one visit, survives a release — next: Setup, how strict is all of it together.
+- 2026-12-25 — Setup says what the filters add up to and how strict they are together, tried on the researched companies; unsaved changes survive — next: Compare, the differences first.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

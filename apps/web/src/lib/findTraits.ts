@@ -1,4 +1,4 @@
-import type { CheckStatus, Grade, Report, SectionId } from '@hb/shared';
+import type { CheckStatus, Grade, MetricKey, Report, SectionId } from '@hb/shared';
 import { listingFor } from './howToBuy.ts';
 
 /**
@@ -14,6 +14,11 @@ export interface TraitFacts {
   checks?: Partial<Record<string, CheckStatus>>;
   /** Section → grade, from the five questions. */
   grades?: Partial<Record<SectionId, Grade>>;
+  /** What your research filters look at (Setup). Null = the research couldn't find it. */
+  sector?: string;
+  marketCapUsd?: number | null;
+  roicPct?: number | null;
+  insiderPct?: number | null;
 }
 
 /** Has it (`yes`), not proven / only okay (`maybe`), or doesn't (`no`). `unknown` = the research doesn't say. */
@@ -106,12 +111,17 @@ export const TRAIT_PRESETS: TraitPreset[] = [
 ];
 
 /** The facts a trait is read from, taken from a full report (the server keeps the same on each summary). */
-export function traitFacts(r: Pick<Report, 'exchange' | 'checklist' | 'sections'>): TraitFacts {
+export function traitFacts(r: Pick<Report, 'exchange' | 'checklist' | 'sections'> & Partial<Pick<Report, 'sector'>>): TraitFacts {
   const checks: Record<string, CheckStatus> = {};
   for (const c of r.checklist ?? []) checks[c.key] = c.status;
   const grades: Partial<Record<SectionId, Grade>> = {};
   for (const s of r.sections ?? []) grades[s.id] = s.grade;
-  return { exchange: r.exchange, checks, grades };
+  const metrics = (r.sections ?? []).flatMap((s) => s.metrics ?? []);
+  const value = (key: MetricKey) => metrics.find((m) => m.key === key)?.value ?? null;
+  return {
+    exchange: r.exchange, checks, grades,
+    sector: r.sector, marketCapUsd: value('marketCap'), roicPct: value('roic'), insiderPct: value('insiderOwnership'),
+  };
 }
 
 export interface TraitRow<R> {

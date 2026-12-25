@@ -191,9 +191,87 @@ await page.getByRole('dialog', { name: 'Earns at least this on its money' }).wai
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${out}/setup-filter-info.png` });
 
-// Setup → "How this app works" reopens the tour; Skip closes it.
 await page.keyboard.press('Escape');
 await page.waitForTimeout(300);
+
+// Setup filters: what they add up to first, how strict together (on really researched companies), live while you change them
+{
+  await page.goto(`${url}/#/today`);
+  await page.goto(`${url}/#/setup`);
+  const hunt = page.locator('.hunt');
+  await hunt.locator('.hunt-check').waitFor();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(500);
+  const screenH = page.viewportSize().height;
+  const lastRow = await page.locator('#filter-avoidSectors').evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY);
+  const pageH = await page.evaluate(() => document.querySelector('main').scrollHeight);
+  console.log(`  setup: sum and all five filters end at ${Math.round(lastRow)}px, page ${pageH}px, screen ${screenH}px`);
+  const checkEnd = await hunt.locator('.hunt-check').evaluate((el) => el.getBoundingClientRect().bottom);
+  if (checkEnd > screenH - 82) errors.push(`setup: what Claude looks for and how strict it is needs scrolling (${checkEnd})`);
+  if (!/up to \$1B that earn at least 15% a year.*at least 10% owned.*the US.*No biotech, mining or crypto/.test(await hunt.locator('.hunt-sentence').innerText())) errors.push('setup: the filters are not summed up in words');
+  if (!/4 of 7/.test(await hunt.locator('.hunt-count').innerText())) errors.push(`setup: standard filters should fit 4 of 7 demo companies (got ${await hunt.locator('.hunt-count').innerText()})`);
+  if (await page.locator('.save-bar').count()) errors.push('setup: Save shows with nothing changed');
+  await page.screenshot({ path: `${out}/setup-top.png` });
+
+  // The link in the sum opens the filter that costs most; the count follows the slider
+  await hunt.locator('.hunt-link').click();
+  const roic = page.locator('#roic');
+  if (!(await roic.isVisible())) errors.push('setup: the narrowest filter does not open from the sum');
+  await roic.fill('25');
+  const bar = page.locator('.save-bar');
+  await bar.waitFor();
+  if (!/1 of 7 fit[\s\S]*4 with your saved filters/.test(await bar.innerText())) errors.push(`setup: the save bar doesn't say what the change does (${await bar.innerText()})`);
+  if (!/Very strict/.test(await hunt.locator('.hunt-check').innerText())) errors.push('setup: 1 of 7 should read as very strict');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/setup-strict.png` });
+
+  // Which ones, and why; opening one and coming back keeps the unsaved change
+  await hunt.getByRole('button', { name: 'See the 7 Claude has researched' }).click();
+  const list = page.getByRole('dialog', { name: 'Your filters, tried out' });
+  await list.getByText('Earns 19.4% on its money · 9% owned by insiders').waitFor();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/setup-which.png` });
+  await list.getByRole('link', { name: /Northwind Labs/ }).click();
+  await page.waitForURL(/report\/demo-nwnd/);
+  await hunt.waitFor({ state: 'detached' });
+  if (await bar.count()) errors.push('setup: the save bar followed you to another screen');
+  await page.goBack();
+  await bar.waitFor();
+  if (await list.count()) errors.push('setup: the list of companies is still open after coming back');
+
+  // Saving something else on this screen used to wipe unsaved filters
+  await page.locator('.notify-choice summary').click();
+  await page.getByRole('radio', { name: /^Only what’s mine/ }).click();
+  await page.waitForTimeout(600);
+  if (!/1 of 7 fit/.test(await bar.innerText().catch(() => ''))) errors.push('setup: saving the notification choice wiped the unsaved filters');
+  await page.getByRole('radio', { name: /^Everything/ }).click();
+  await page.waitForTimeout(400);
+  await page.locator('.notify-choice summary').click();
+
+  // No market: can't be saved, and says so
+  await hunt.getByRole('button', { name: /^Markets/ }).click();
+  for (const m of ['US', 'Canada', 'UK', 'Europe', 'Israel']) await page.locator('#filter-markets').getByRole('button', { name: m, exact: true }).click();
+  if (!/Pick at least one market/.test(await bar.innerText()) || !(await bar.getByRole('button', { name: 'Save' }).isDisabled())) errors.push('setup: saving without a market is not stopped');
+  // Only a market Claude hasn't looked at: no verdict from companies that couldn't fit
+  await page.locator('#filter-markets').getByRole('button', { name: 'Asia', exact: true }).click();
+  if (!/hasn’t researched a company in Asia yet/.test(await hunt.locator('.hunt-check').innerText())) errors.push('setup: an unresearched market gets a verdict');
+  await bar.getByRole('button', { name: 'Undo' }).click();
+  if (await bar.count()) errors.push('setup: Undo leaves the save bar up');
+
+  // Save, then back to the standard filters
+  await hunt.getByRole('button', { name: /^Biggest company size/ }).click();
+  await page.locator('#filter-maxMarketCapUsd').getByRole('button', { name: '$300M' }).click();
+  await bar.getByRole('button', { name: 'Save' }).click();
+  await bar.waitFor({ state: 'detached' });
+  if (!/up to \$300M/.test(await hunt.locator('.hunt-sentence').innerText())) errors.push('setup: the saved size is not in the summary');
+  await hunt.getByRole('button', { name: 'Go back to the standard filters' }).click();
+  await bar.getByRole('button', { name: 'Save' }).click();
+  await bar.waitFor({ state: 'detached' });
+  if (!/up to \$1B/.test(await hunt.locator('.hunt-sentence').innerText())) errors.push('setup: the standard filters did not come back');
+  await page.locator('.toast').waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+}
+
+// Setup → "How this app works" reopens the tour; Skip closes it.
 await page.getByRole('button', { name: 'How this app works' }).click();
 await page.getByRole('dialog', { name: 'What’s a 100-bagger?' }).waitFor();
 await page.getByRole('button', { name: 'Skip', exact: true }).click();
@@ -679,7 +757,7 @@ await page.screenshot({ path: `${out}/howbuy-word.png` });
 // Investing words: from Setup, search, open a word; and straight from a number's ⓘ
 await page.goto(`${url}/#/setup`);
 await page.waitForTimeout(800);
-await page.getByRole('link', { name: 'Learn: a short course & investing words' }).click();
+await page.getByRole('link', { name: 'Learn: course & words' }).click();
 await page.getByRole('heading', { name: 'The 100-bagger course' }).waitFor();
 await page.getByText('0/6').waitFor();
 await page.waitForTimeout(400);
@@ -960,11 +1038,11 @@ const notify = page.locator('#notify');
 await notify.getByRole('heading', { name: 'Morning notification' }).waitFor();
 // The fix-it state and the choice come before the explainer, which sits folded under "What it leads with".
 {
-  const order = await notify.evaluate((el) => ['.notify-state', '.notify-choice', '.notify-how']
+  const order = await notify.evaluate((el) => ['.notify-state', '.notify-choice', '.notify-lead']
     .map((c) => [...el.children].findIndex((k) => k.matches(c))));
   if (order.some((i) => i < 0) || !(order[0] < order[1] && order[1] < order[2])) errors.push(`notification card order should be state → choice → explainer (got ${order})`);
-  if (await notify.locator('.notify-how').evaluate((d) => d.open)) errors.push('"What it leads with" should start folded');
-  const sum = (await notify.locator('.notify-how summary').innerText()).trim();
+  if (await notify.locator('.notify-lead').evaluate((d) => d.open)) errors.push('"What it leads with" should start folded');
+  const sum = (await notify.locator('.notify-lead summary').innerText()).trim();
   if (!/What it leads with/.test(sum) || !/This morning: |Nothing new for you/.test(sum)) errors.push(`"What it leads with" summary should say this morning's lead (got ${sum})`);
 }
 await notify.locator('.notify-status').waitFor();
@@ -974,7 +1052,7 @@ await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !imp
   await notify.screenshot({ path: `${out}/notify-card-folded.png` });
   await tag.evaluate((t) => t.remove());
 });
-await notify.locator('.notify-how summary').click();
+await notify.locator('.notify-lead summary').click();
 // The preview is your own note (morningNote): its headline and the highlighted step of "what comes first" agree.
 await notify.getByRole('list', { name: /most personal first/ }).waitFor();
 {
@@ -995,6 +1073,9 @@ await page.waitForTimeout(600);
 await notify.screenshot({ path: `${out}/notify-card.png` });
 // What it tells you about: a choice saved to the account; "Only what's mine" never previews a pick-only note.
 {
+  const choiceHead = notify.locator('.notify-choice summary');
+  if (!/Everything/.test(await choiceHead.innerText())) errors.push('the folded notification choice should say what is chosen');
+  await choiceHead.click();
   const group = notify.getByRole('radiogroup', { name: 'What should it tell you about?' });
   await group.waitFor();
   const n = await group.getByRole('radio').count();

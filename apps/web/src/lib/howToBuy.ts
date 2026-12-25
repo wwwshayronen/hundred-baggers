@@ -44,6 +44,7 @@ const FOREIGN: { match: RegExp; country: string; currency: string; name: string 
   { match: /^(EURONEXT|EPA|AMS|EBR|ELI)/, country: 'Europe', currency: 'euros', name: 'Euronext' },
   { match: /^(STO|OMX|NASDAQ STOCKHOLM|NASDAQ COPENHAGEN|NASDAQ HELSINKI|OSE|OSLO)/, country: 'the Nordics', currency: 'local currency (kronor, kroner or euros)', name: 'a Nordic exchange' },
   { match: /^(SIX|SWX)$/, country: 'Switzerland', currency: 'Swiss francs', name: 'the Swiss exchange' },
+  { match: /^(WSE|GPW|WARSAW|NEWCONNECT)$/, country: 'Poland', currency: 'Polish zloty', name: 'the Warsaw Stock Exchange' },
   { match: /^(TSE|TYO|JPX)$/, country: 'Japan', currency: 'Japanese yen', name: 'the Tokyo Stock Exchange' },
   { match: /^(HKEX|HKG|SEHK)$/, country: 'Hong Kong', currency: 'Hong Kong dollars', name: 'the Hong Kong exchange' },
   { match: /^(SGX)$/, country: 'Singapore', currency: 'Singapore dollars', name: 'the Singapore exchange' },

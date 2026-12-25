@@ -15,6 +15,7 @@ export function setDemo(on: boolean) {
   demo = on;
   storage.set('hb.demo', on);
   cache.clear();
+  resets.forEach((r) => r());
   emit();
 }
 

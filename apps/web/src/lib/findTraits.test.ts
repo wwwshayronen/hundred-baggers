@@ -100,7 +100,7 @@ describe('findTraits', () => {
       checklist: [{ key: 'runway', label: 'Long runway', status: 'pass', note: '' }],
       sections: [{ id: 'safety', title: '', verdict: '', grade: 'ok', metrics: [] }],
     } as Pick<Report, 'exchange' | 'checklist' | 'sections'>);
-    expect(f).toEqual({ exchange: 'NASDAQ', checks: { runway: 'pass' }, grades: { safety: 'ok' } });
+    expect(f).toMatchObject({ exchange: 'NASDAQ', checks: { runway: 'pass' }, grades: { safety: 'ok' } });
   });
 });
 

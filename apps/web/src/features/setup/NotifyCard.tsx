@@ -149,8 +149,15 @@ export function NotifyCard() {
         </div>
       )}
       {canChoose && (
-        <div className="notify-choice stack" style={{ gap: 10 }}>
-          <h3 id="notify-choice-head" className="title-s">What should it tell you about?</h3>
+        <details className="notify-how notify-choice">
+          <summary>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <b id="notify-choice-head">What should it tell you about?</b>
+              <span className="faint">{options.find((o) => o.id === choice)?.label}</span>
+            </span>
+            <span className="learn-chevron" aria-hidden="true"><Icon name="chevron" size={16} /></span>
+          </summary>
+          <div className="stack notify-how-body" style={{ gap: 10 }}>
           <div className="lesson-options notify-options" role="radiogroup" aria-labelledby="notify-choice-head" onKeyDown={onRadioKeys}>
             {options.map((o, i) => (
               <button key={o.id} type="button" role="radio" aria-checked={choice === o.id} tabIndex={tabStop(choice, o.id, i === 0)}
@@ -164,10 +171,11 @@ export function NotifyCard() {
             ))}
           </div>
           <p className="notify-note">For every device you’ve turned it on for. You can change it any time.</p>
-        </div>
+          </div>
+        </details>
       )}
 
-      <details className="notify-how">
+      <details className="notify-how notify-lead">
         <summary>
           <span style={{ flex: 1, minWidth: 0 }}>
             <b>{choice === 'weekly' ? 'What Sunday’s note sums up' : 'What it leads with'}</b>
