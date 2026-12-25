@@ -61,9 +61,16 @@ Scores are my reading of the screens and code; there is no usage data behind the
   *Now:* the sale moves to an `earlier` list in the same write, so the file shows every time you owned it. The Add sheet says when and why it left,
   with one question that fits that reason, and asks what's different now. *Better when:* buy → sell → buy again shows all three (tests + smoke).
   Sales already lost to an earlier buy-back can't be recovered.
-- [ ] **History counts only your picks.** *Weak:* `reports()` lists the latest 100 reports for everyone, so with several filter groups, picks made for
-  other people count as *waiting on your call*. *Should:* only picks from your own days (plus ones you opened or decided on) count as waiting.
-  *Better when:* a new account doesn't start with a pile. (Found 23 Dec by reading the code; check how many reports went to other groups first.)
+- [x] **Picks reach people again, and only yours wait on you.** (Was: *History counts only your picks*.)
+  *Weak:* checking how many picks went to other groups showed something bigger: from Dec 8 to Dec 24 every pick was tagged only `default`, and the
+  server delivers by filter group, so nobody got it. Railway logs: *0 user feed(s)* and *sent to 0 device(s)* every day Dec 18–24 (older logs are gone).
+  The research run made no request to `/api/public/queue` in those 7 days, so it didn't know the groups. History also counted every report as yours.
+  *Now:* a `default` pick goes to everyone on the default filters, and the log warns when a drop reaches nobody. Only your own picks wait on your
+  call (including the default ones since you joined that were never delivered); the rest sits under *More ideas*, with nothing to decide.
+  *Better when:* the ingest log shows at least 1 user feed the morning after this ships; a new account starts with no pile (tests + smoke).
+- [ ] **The research run reads the queue again.** (Needs Shay.) Until it does, people with their own filters get no picks, deep dives and tips you ask for
+  aren't seen, and anyone keeping a stock researched gets nothing new. Likely cause: the app's address isn't allowed in that task's network settings.
+- [ ] **Audit again.** The checklist is otherwise done: re-score every feature, starting with what someone sees when a day brings them nothing.
 
 ## Log
 - 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
@@ -76,5 +83,6 @@ Scores are my reading of the screens and code; there is no usage data behind the
 - 2026-12-24 — My 10: one row for open slots, wider watchlist reasons, check-up starts with what needs you — next: Keep researching, say how long it lasts.
 - 2026-12-24 — Keep researching says how long it lasts, also with several stocks; first full typecheck of this branch: errors fixed, verify.sh smoke-tests a demo build when npm works — next: Buying back keeps the first time.
 - 2026-12-24 — buying back a sold stock keeps the first time, and the Add sheet reminds you why it left; smoke waits for slow screens — next: History counts only your picks.
+- 2026-12-25 — found that picks reached nobody since Dec 8; default picks are delivered again, and only your own wait on you — next: check the log after merge, then audit again.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

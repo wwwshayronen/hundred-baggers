@@ -1,6 +1,6 @@
 import type { ReportStatus } from '@hb/shared';
 import type { ReportSummary } from '../api/types.ts';
-import { sortReports } from './history.ts';
+import { needsYourCall, sortReports } from './history.ts';
 
 /**
  * "Picks waiting on your call" — earlier picks you never decided on, a few at a time: the case, the risk, then
@@ -16,10 +16,10 @@ export interface WalkEntry { id: string; ticker: string; name: string; outcome: 
 /** A round in progress: fixed when it starts, so a saved call never reshuffles what's left. */
 export interface Walk { ids: string[]; done: WalkEntry[] }
 
-/** Undecided picks from before today (today's pick has its own screen), best fit first. */
+/** Your undecided picks from before today (today's pick has its own screen), best fit first. */
 export function waitingPicks(list: ReportSummary[], now = new Date()): ReportSummary[] {
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  return sortReports(list.filter((r) => r.status === 'new' && new Date(r.createdAt).getTime() < startOfToday), 'fit');
+  return sortReports(list.filter((r) => needsYourCall(r) && new Date(r.createdAt).getTime() < startOfToday), 'fit');
 }
 
 /** The next round. Picks you left for later wait until everything else has had its turn. */

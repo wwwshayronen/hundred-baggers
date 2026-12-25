@@ -33,10 +33,11 @@ const state = {
   talks: {} as Record<string, { ticker: string; askedAt?: string; talks: Record<string, Talk> }>,
 };
 
-/** Demo only, for tools/smoke.mjs: sessionStorage `hb.demo.pile` adds two more picks waiting on your call. */
+/** Demo only, for tools/smoke.mjs: sessionStorage `hb.demo.pile` adds two more picks waiting on your call ("others": two that weren't picked for you). */
 try {
-  if (sessionStorage.getItem('hb.demo.pile')) {
-    const { summaries, report } = demoPile();
+  const pile = sessionStorage.getItem('hb.demo.pile');
+  if (pile) {
+    const { summaries, report } = demoPile(pile !== 'others');
     state.others.push(report);
     state.history.push(...summaries);
   }

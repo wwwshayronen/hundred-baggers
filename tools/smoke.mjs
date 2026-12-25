@@ -3817,6 +3817,40 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await ctx.close();
 }
 
+// Research that wasn't picked for you: in History to read, never waiting on your call — until you make one
+{
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const mp = await ctx.newPage();
+  mp.on('pageerror', (e) => errors.push(`more ideas: ${e.message}`));
+  await mp.goto(url);
+  await mp.evaluate(() => {
+    localStorage.setItem('hb.demo', 'true'); localStorage.setItem('hb.introSeen', 'true'); localStorage.setItem('hb.installDismissedAt', String(Date.now()));
+    sessionStorage.setItem('hb.demo.pile', 'others');
+  });
+  await mp.goto(`${url}/#/history`);
+  await mp.reload();
+  await mp.waitForTimeout(700);
+  if (await mp.locator('.intro').count()) { await mp.keyboard.press('Escape'); await mp.waitForTimeout(400); }
+  await mp.getByRole('link', { name: /1 earlier pick still waiting on your call/ }).waitFor();
+  await mp.screenshot({ path: `${out}/history-more-all.png` });
+  await mp.getByRole('button', { name: /^Undecided/ }).click();
+  if (await mp.locator('.history-item', { hasText: 'LUMA' }).count()) errors.push('more ideas: someone else’s pick is listed as undecided');
+  await mp.getByRole('button', { name: /^More ideas/ }).click();
+  await mp.getByText('No call needed', { exact: false }).waitFor();
+  if (await mp.locator('.history-item').count() !== 2) errors.push('more ideas: should list 2 companies');
+  if (await mp.getByRole('link', { name: /still waiting on your call/ }).count()) errors.push('more ideas: the waiting card shows here too');
+  if (await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('more ideas: scrolls sideways');
+  await mp.waitForTimeout(300);
+  await mp.screenshot({ path: `${out}/history-more.png` });
+  await mp.locator('.history-item', { hasText: 'LUMA' }).click();
+  await mp.getByRole('button', { name: 'Watchlist', exact: true }).click();
+  await mp.getByRole('button', { name: 'Save to watchlist' }).click();
+  await mp.getByText('On your watchlist today').waitFor();
+  await mp.goto(`${url}/#/history`);
+  await mp.locator('.history-item', { hasText: 'LUMA' }).getByText('Watchlist', { exact: true }).waitFor();
+  await ctx.close();
+}
+
 // Picks waiting on your call: one after another, with a reason if you like, the full report and back, and an honest end
 {
   const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, reducedMotion: 'reduce' });

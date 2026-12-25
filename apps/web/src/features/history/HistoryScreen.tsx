@@ -5,7 +5,7 @@ import type { ReportSummary } from '../../api/types.ts';
 import { href } from '../../app/router.ts';
 import { relativeDay } from '../../lib/format.ts';
 import {
-  FILTER_HELP, HISTORY_FILTERS, countByFilter, fitBand, visibleReports,
+  FILTER_HELP, HISTORY_FILTERS, countByFilter, fitBand, listOf, visibleReports,
   type HistoryFilter, type HistorySort,
 } from '../../lib/history.ts';
 import { waitingPicks, walkMinutes } from '../../lib/undecided.ts';
@@ -111,7 +111,7 @@ export function HistoryScreen() {
         </a>
       )}
       <div className="row" style={{ flexWrap: 'wrap', gap: 8 }} role="group" aria-label="Show">
-        {HISTORY_FILTERS.map((f) => (
+        {HISTORY_FILTERS.filter((f) => f.value !== 'more' || counts.more > 0 || filter === 'more').map((f) => (
           <button key={f.value} className="chip select" aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>
             {f.label}<span className="chip-count num"><span className="sr-only">, </span>{counts[f.value]}</span>
           </button>
@@ -143,7 +143,8 @@ export function HistoryScreen() {
         )}
         <div className="list">
           {list.map((r) => {
-            const [label, tone] = r.status === 'new' && relativeDay(r.createdAt) === 'Today' ? ['New', 'good']
+            const [label, tone] = listOf(r) === 'more' ? ['More ideas', '']
+              : r.status === 'new' && relativeDay(r.createdAt) === 'Today' ? ['New', 'good']
               : r.sold && r.status !== 'added' ? ['Sold', 'sold'] : STATUS_CHIP[r.status];
             const band = fitBand(r.fitScore);
             const why = r.decisionNote && (r.status === 'watchlist' || r.status === 'passed') ? callReason(r) : null;

@@ -170,7 +170,7 @@ const EXAMPLE_WEEK = { title: 'Your week: your question on ABCD answered', body:
 export function weekFromApp(o: {
   deepDives?: readonly Pick<Report, 'id' | 'ticker' | 'chapters' | 'question'>[];
   tips?: readonly Pick<TipRequest, 'key' | 'query' | 'answer' | 'answeredAt'>[];
-  reports?: readonly { id: string; ticker: string; createdAt: string }[];
+  reports?: readonly { id: string; ticker: string; createdAt: string; yours?: boolean }[];
   lookBacks?: number;
   now?: Date;
   /** Start of the window (default: a week ago) — Today's "Since your last visit" passes your previous visit. */
@@ -181,7 +181,7 @@ export function weekFromApp(o: {
     tips: (o.tips ?? []).flatMap((t) => (t.answer
       ? [{ key: t.key, query: t.query, name: t.answer.name, ticker: t.answer.ticker, verdict: t.answer.verdict, answeredAt: t.answeredAt }]
       : [])),
-    picks: o.reports ?? [],
+    picks: (o.reports ?? []).filter((r) => r.yours !== false),
     lookBacks: o.lookBacks ?? 0,
     now: o.now,
     since: o.since,

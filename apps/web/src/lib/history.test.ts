@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ReportSummary } from '../api/types.ts';
-import { countByFilter, fitBand, matchesQuery, sortReports, visibleReports } from './history.ts';
+import { countByFilter, fitBand, listOf, matchesQuery, sortReports, visibleReports } from './history.ts';
 
 const r = (id: string, day: string, fitScore: number, status: ReportSummary['status'], extra: Partial<ReportSummary> = {}): ReportSummary => ({
   id, createdAt: `${day}T06:00:00.000Z`, ticker: id.toUpperCase(), name: `${id} Inc`, oneLiner: '', fitScore, status, days: 1, ...extra,
@@ -14,7 +14,16 @@ const list = [
 
 describe('history', () => {
   it('counts each list', () => {
-    expect(countByFilter(list)).toEqual({ all: 4, new: 2, added: 1, watchlist: 1, researching: 0, passed: 0 });
+    expect(countByFilter(list)).toEqual({ all: 4, new: 2, added: 1, watchlist: 1, researching: 0, passed: 0, more: 0 });
+  });
+
+  it('keeps research that wasn’t picked for you out of Undecided, until you make a call on it', () => {
+    const other = r('eee', '2026-11-26', 9, 'new', { yours: false });
+    const all = [...list, other];
+    expect(countByFilter(all)).toMatchObject({ all: 5, new: 2, more: 1 });
+    expect(visibleReports(all, 'new', '', 'fit').map((x) => x.id)).toEqual(['bbb', 'ddd']);
+    expect(visibleReports(all, 'more', '', 'fit').map((x) => x.id)).toEqual(['eee']);
+    expect(listOf({ ...other, status: 'watchlist' })).toBe('watchlist');
   });
 
   it('sorts newest first, or by fit with date as tie-break', () => {

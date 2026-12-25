@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
-import type { Report } from '@hb/shared';
+import { pickForReader, usesDefaultFilters, type Report } from '@hb/shared';
 import type { ResearchDrop } from '@hb/shared/research';
 import { config } from '../config.ts';
 import { paths } from '../firebase.ts';
@@ -49,7 +49,7 @@ export async function ingestResearch(db: Firestore): Promise<string[]> {
     let users = 0;
     for (const a of audience) {
       const deepDiveIds = a.deepDiveIds.filter((id) => dived.has(id));
-      const pick = a.deepDiveIds.length ? undefined : pickForGroup.get(a.group);
+      const pick = a.deepDiveIds.length ? undefined : pickForReader(pickForGroup, a.group, usesDefaultFilters(a.settings));
       if (!pick && !deepDiveIds.length) continue;
       batch.set(db.doc(`users/${a.uid}/daily/${drop.date}`), { date: drop.date, pickId: pick?.id ?? null, deepDiveIds });
       if (pick) batch.set(db.doc(`users/${a.uid}`), { seenTickers: FieldValue.arrayUnion(pick.ticker) }, { merge: true });
@@ -67,6 +67,8 @@ export async function ingestResearch(db: Firestore): Promise<string[]> {
 
     loaded.push(file);
     console.log(`[ingest] ${file}: ${(drop.picks ?? []).map((e) => e.pick.ticker).join(', ') || 'no picks'}, ${dived.size} deep dive(s), ${drop.tipAnswers?.length ?? 0} tip answer(s), ${users} user feed(s)`);
+    // Silent for weeks once (Dec 2026): research arrived every day and reached nobody.
+    if (!users && audience.length) console.warn(`[ingest] ${file}: reached none of ${audience.length} user(s). Was the queue read? Pick groups: ${[...pickForGroup.keys()].join(', ') || 'none'}`);
   }
   // Every boot: send stored answers to everyone still waiting on that company (new answers and repeat questions).
   await answerTips(db).catch((err) => console.error('[tips] could not send answers', err));

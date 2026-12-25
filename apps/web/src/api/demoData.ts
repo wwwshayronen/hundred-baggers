@@ -214,8 +214,9 @@ export const demoQuil: Report = {
   status: 'new',
 };
 
-/** Demo only, for tools/smoke.mjs (`hb.demo.pile`): two more waiting picks, one of them without its full research. */
-export const demoPile = (): { summaries: ReportSummary[]; report: Report } => {
+/** Demo only, for tools/smoke.mjs (`hb.demo.pile`): two more waiting picks, one of them without its full research.
+ * `yours: false` = the same two, but picked for people with other filters. */
+export const demoPile = (yours = true): { summaries: ReportSummary[]; report: Report } => {
   const at = (d: number) => new Date(Date.now() - d * 864e5).toISOString();
   const report: Report = {
     ...demoQuil, id: 'd8', createdAt: at(9), ticker: 'LUMA', name: 'Lumen Water Testing', exchange: 'NASDAQ', sector: 'Water testing', fitScore: 6.6,
@@ -224,7 +225,7 @@ export const demoPile = (): { summaries: ReportSummary[]; report: Report } => {
     bull: ['Towns must test their water by law, so the yearly fee is hard to cut'], bear: ['One supplier makes the key sensor, so a delay there stops new sales'],
   };
   const sum = (r: Pick<Report, 'id' | 'createdAt' | 'ticker' | 'name' | 'oneLiner' | 'fitScore'>): ReportSummary =>
-    ({ id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: 'new', days: 1 });
+    ({ id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: 'new', days: 1, ...(yours ? {} : { yours }) });
   return { report, summaries: [sum(report), sum({ id: 'd9', createdAt: at(12), ticker: 'FERN', name: 'Fernway Garden Tools', oneLiner: 'Battery garden tools sold online — growing, but easy to copy.', fitScore: 4.2 })] };
 };
 

@@ -18,6 +18,8 @@ export interface ReportSummary {
   fitScore: number;
   status: ReportStatus;
   days: number;
+  /** False: research you can read but that wasn't picked for you (before you joined, or for other filters). Missing: yours. */
+  yours?: boolean;
   /** Your reason for watching or passing, if you wrote one. */
   decisionNote?: string;
   /** When you made your call (watchlist / pass / add), if you have. */

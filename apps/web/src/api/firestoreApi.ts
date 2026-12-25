@@ -2,7 +2,7 @@ import {
   arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc, getDoc, getDocs, limit, orderBy, query,
   serverTimestamp, setDoc, writeBatch, type DocumentSnapshot, type Firestore,
 } from 'firebase/firestore';
-import { DEFAULT_RESEARCH_SETTINGS, PORTFOLIO_SIZE, morningChoiceOf, type MorningChoice, isDigQuestion, normalizeSettings, tipKey, type TipAnswer, type TipRequest, type DigQuestion, type Holding, type Report, type ReportStatus, type ResearchSettings, type SoldRecord } from '@hb/shared';
+import { DEFAULT_RESEARCH_SETTINGS, usesDefaultFilters, PORTFOLIO_SIZE, morningChoiceOf, type MorningChoice, isDigQuestion, normalizeSettings, tipKey, type TipAnswer, type TipRequest, type DigQuestion, type Holding, type Report, type ReportStatus, type ResearchSettings, type SoldRecord } from '@hb/shared';
 import { currentUser } from '../firebase/auth.ts';
 import { getFb } from '../firebase/client.ts';
 import type { CourseProgress } from '../lib/course.ts';
@@ -11,6 +11,7 @@ import { SWAP_MOVED, swapNote } from '../lib/swap.ts';
 import { cleanLookBack, mergeLookBack } from '../lib/lookBack.ts';
 import { traitFacts } from '../lib/findTraits.ts';
 import { knownList, NotFoundError, OFFLINE_SAVE, OfflineError } from '../lib/loadError.ts';
+import { localDay, picksForYou, type SharedDay } from '../lib/yourPicks.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /*
@@ -94,6 +95,28 @@ const decisionData = (status: UserStatus, note?: string, sold?: SoldRecord, ques
 const setDecision = (db: Firestore, uid: string, id: string, status: UserStatus, note?: string, sold?: SoldRecord, question?: DigQuestion) =>
   setDoc(doc(db, `users/${uid}/decisions/${id}`), decisionData(status, note, sold, question), { merge: true });
 
+/** The picks made for you, or null when that can't be told right now (then every pick counts as yours, none is hidden). */
+async function yourPickIds(db: Firestore, uid: string): Promise<Set<string> | null> {
+  try {
+    const [own, shared, me, user] = await Promise.all([
+      getDocs(query(collection(db, `users/${uid}/daily`), orderBy('date', 'desc'), limit(100))),
+      getDocs(query(collection(db, 'daily'), orderBy('date', 'desc'), limit(100))),
+      getDoc(doc(db, 'users', uid)),
+      currentUser(),
+    ]);
+    // An old copy on the phone may miss days: don't call a pick someone else's because of that.
+    if (own.metadata.fromCache || shared.metadata.fromCache || me.metadata.fromCache) return null;
+    return picksForYou({
+      own: own.docs.map((d) => d.get('pickId') as string | null | undefined),
+      shared: shared.docs.map((d): SharedDay => ({ date: d.id, picks: (d.get('picks') as SharedDay['picks'] | undefined) ?? [] })),
+      defaultFilters: usesDefaultFilters(me.get('settings') as Partial<ResearchSettings> | undefined),
+      joined: localDay(user.metadata.creationTime),
+    });
+  } catch {
+    return null;
+  }
+}
+
 /** Users stop counting as "wants more research" once they decide. */
 async function withdrawDeepDive(db: Firestore, uid: string, id: string) {
   await setDoc(doc(db, 'deepDiveRequests', id), { requestedBy: arrayRemove(uid), updatedAt: serverTimestamp() }, { merge: true }).catch(() => undefined);
@@ -136,13 +159,14 @@ export const firestoreApi: Api = {
 
   async reports() {
     const { db, uid } = await ctx();
-    const [snap, mine] = await Promise.all([
+    const [snap, mine, forYou] = await Promise.all([
       getDocs(query(collection(db, 'reports'), orderBy('createdAt', 'desc'), limit(100))),
       decisions(db, uid),
+      yourPickIds(db, uid),
     ]);
     return knownList(snap).map((d) => {
       const r = d.data() as Report;
-      return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id)?.status ?? 'new', decisionNote: mine.get(r.id)?.note, decidedAt: mine.get(r.id)?.at, sold: mine.get(r.id)?.sold, earlier: mine.get(r.id)?.earlier, days: r.chapters.length, facts: traitFacts(r) };
+      return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id)?.status ?? 'new', decisionNote: mine.get(r.id)?.note, decidedAt: mine.get(r.id)?.at, sold: mine.get(r.id)?.sold, earlier: mine.get(r.id)?.earlier, days: r.chapters.length, yours: !forYou || forYou.has(r.id) || mine.has(r.id), facts: traitFacts(r) };
     });
   },
 
