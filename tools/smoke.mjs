@@ -1090,6 +1090,8 @@ if (notifyLabel === 'Blocked') {
   // How long it lasts is said before you ask, in the first view of the sheet
   const terms = sheet.locator('.dig-pause');
   if (!/New picks pause until you decide\s+Claude digs into NWND every day until you add it to your 10, put it on your watchlist or pass\./.test(await terms.innerText().catch(() => ''))) errors.push('dig sheet: does not say new picks pause until you decide');
+  // The sheet slides up: measure where it ends, not where it happens to be.
+  await sheet.evaluate((el) => Promise.allSettled([el, el.parentElement].flatMap((n) => n.getAnimations({ subtree: true })).filter((x) => x.effect?.getComputedTiming().iterations !== Infinity).map((x) => x.finished)));
   const termsBox = await terms.boundingBox();
   if (!termsBox || termsBox.y + termsBox.height > 844) errors.push('dig sheet: the pause is below the first view');
   // Keyboard: Tab lands on the first question, arrows move and pick, like native radios

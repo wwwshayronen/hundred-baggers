@@ -10,13 +10,15 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="preload" href="/fonts/inter-latin-v5.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Asked for by src/firebase/client.ts before anything else can load: start it alongside the scripts. -->
+    <link rel="preload" href="/api/public/config" as="fetch" crossorigin />
+    <style>html { background: #070b0a; }</style>
     <title>100 Baggers Daily</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- The same loading state as App.tsx, so there's something to see while the scripts arrive. -->
+    <div id="root"><div class="app"><main class="screen" aria-busy="true"><div class="skeleton" style="height: 60px"></div><div class="skeleton" style="height: 420px"></div></main></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

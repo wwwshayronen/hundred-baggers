@@ -1,6 +1,5 @@
 import type { Report } from '@hb/shared';
 import { invalidate, useDemo } from '../../api/index.ts';
-import { demoAnswerTomorrow } from '../../api/demoApi.ts';
 import { href } from '../../app/router.ts';
 import { decidedLine } from '../../lib/decisionNote.ts';
 import { changeWords } from '../../lib/deepDives.ts';
@@ -32,7 +31,7 @@ export function DeepDiveCard({ report: d, next, lead = false }: {
   const when = fresh ? answeredWhen(last.date) : 'today';
   const decided = d.status !== 'researching' && d.status !== 'new' ? decidedLine(d.status, d.decidedAt) : '';
 
-  const skipToTomorrow = () => { if (demoAnswerTomorrow(d.id)) invalidate('today', 'reports', `report:${d.id}`); };
+  const skipToTomorrow = async () => { if ((await import('../../api/demoApi.ts')).demoAnswerTomorrow(d.id)) invalidate('today', 'reports', `report:${d.id}`); };
 
   return (
     <PlainWordsProvider reportId={d.id} ticker={d.ticker} where={`${d.ticker}’s deep dive`}>

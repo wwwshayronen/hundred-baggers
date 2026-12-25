@@ -50,3 +50,11 @@ Moved here from the PR description (GitHub's length limit).
 **M2 — the first-time hint → "I know this word" (undo right there) → Learn's Words you looked up:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/plain-words/m2-hint.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/plain-words/m2-know.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/plain-words/m2-learn.png?raw=true" width="220">
 
 **M1 — underlined words in the story → tap "free cash flow":** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/plain-words/m1-story.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/plain-words/m1-sheet.png?raw=true" width="260">
+
+## Thinking of selling? — more screenshots (moved from the PR description, 25 Dec)
+
+**Recap at your call (M4):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/sell-check/sell-recap.png?raw=true" width="260">
+
+**Remembering the call (M2):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/sell-check/sell-kept-sheet.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/sell-check/sell-why-kept-before.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/sell-check/sell-history.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/sell-check/sell-report.png?raw=true" width="260">
+
+**Sharper per reason (M3):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/sell-check/sell-changed.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/sell-check/sell-swap.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/sell-check/sell-part.png?raw=true" width="260">

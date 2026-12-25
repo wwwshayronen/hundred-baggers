@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import { href, navigate, type ReportTab } from '../../app/router.ts';
-import { buildOverview } from '../../lib/overview.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { LoadError } from '../../ui/LoadError.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
-import { useToast } from '../../ui/Toast.tsx';
 import { spotlight, useSpotlight } from '../../ui/spotlight.ts';
 import type { ListenPlace } from '../../lib/listen.ts';
 import { PlainWordsProvider } from '../../ui/PlainWords.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
+import { CopyOverviewButton } from './CopyOverviewButton.tsx';
 import { DeepDivesTab } from './DeepDivesTab.tsx';
 import { NumbersTab } from './NumbersTab.tsx';
 import { ResearchTrust } from './ResearchTrust.tsx';
@@ -24,21 +22,6 @@ import { SecondOpinions } from '../share/SecondOpinions.tsx';
 import { TalkItOverButton } from '../share/TalkItOver.tsx';
 
 type Tab = ReportTab;
-
-export function CopyOverviewButton({ report, label = false }: { report: Report; label?: boolean }) {
-  const toast = useToast();
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(buildOverview(report));
-      toast('Overview copied — paste it into any AI agent');
-    } catch {
-      toast('Copy failed — your browser blocked the clipboard');
-    }
-  };
-  return label
-    ? <button className="btn small" onClick={copy}><Icon name="copy" size={16} /> Copy overview</button>
-    : <button className="icon-btn" onClick={copy} aria-label="Copy overview for another AI agent"><Icon name="copy" size={18} /></button>;
-}
 
 function BackButton() {
   return <button className="icon-btn" onClick={() => history.length > 1 ? history.back() : navigate({ name: 'today' })} aria-label="Back"><Icon name="back" /></button>;

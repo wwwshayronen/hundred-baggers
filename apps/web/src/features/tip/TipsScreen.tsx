@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { TipRequest } from '@hb/shared';
 import { api, invalidate, useDemo, useResource } from '../../api/index.ts';
-import { demoAnswerTips } from '../../api/demoApi.ts';
 import { href, navigate } from '../../app/router.ts';
 import { TIP_HOOKS, TIP_SOURCES, VERDICT_LABEL, tipNotes, type TipHook, type TipSource } from '../../lib/tipCheck.ts';
 import {
@@ -100,7 +99,7 @@ function TipList({ tips, headingRef }: { tips: TipRequest[]; headingRef: React.R
     );
   }
 
-  const skip = () => { if (demoAnswerTips()) invalidate('tips'); };
+  const skip = async () => { if ((await import('../../api/demoApi.ts')).demoAnswerTips()) invalidate('tips'); };
 
   return (
     <>

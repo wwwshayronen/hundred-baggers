@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Report } from '@hb/shared';
-import { api, invalidate, useResource } from '../../api/index.ts';
+import { api, onAccountChange, invalidate, useResource } from '../../api/index.ts';
 import type { ReportSummary } from '../../api/types.ts';
 import { href, navigate } from '../../app/router.ts';
 import type { SoftCall } from '../../lib/decisionNote.ts';
@@ -24,12 +24,13 @@ let reading = false;
 /** Left for later since the app opened: they come back after everything else. */
 const later = new Set<string>();
 
-/** Call when the account changes: a round belongs to whoever started it. */
-export function forgetWalk() {
+/** When the account changes: a round belongs to whoever started it. */
+function forgetWalk() {
   latest = null;
   reading = false;
   later.clear();
 }
+onAccountChange(forgetWalk);
 
 const openedReport = () => { reading = true; };
 const goHistory = () => navigate({ name: 'history' });

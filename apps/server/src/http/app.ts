@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
-import { serveStatic } from '@hono/node-server/serve-static';
 import { config } from '../config.ts';
 import { firebase, paths } from '../firebase.ts';
 import { pushEnabled, sendPush } from '../push/pushService.ts';
 import { researchQueue } from '../research/audience.ts';
+import { staticFiles } from './staticFiles.ts';
 
 export function createApp() {
   const app = new Hono();
@@ -70,7 +70,6 @@ export function createApp() {
     return new Response(upstream.body, { status: upstream.status, headers: { 'content-type': upstream.headers.get('content-type') ?? 'application/json' } });
   });
 
-  app.use('/*', serveStatic({ root: config.webDist }));
-  app.get('*', serveStatic({ root: config.webDist, path: 'index.html' }));
+  app.route('/', staticFiles(config.webDist));
   return app;
 }

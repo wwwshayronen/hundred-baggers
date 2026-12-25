@@ -13,7 +13,7 @@ import { TraitMarks } from '../find/TraitMarks.tsx';
 import { FitButton } from '../report/FitSheet.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
-import { CopyOverviewButton } from '../report/ReportScreen.tsx';
+import { CopyOverviewButton } from '../report/CopyOverviewButton.tsx';
 import { SecondOpinions, TalkFirst } from '../share/SecondOpinions.tsx';
 import { Listen } from '../listen/Listen.tsx';
 import { NotifyPrompt } from './NotifyPrompt.tsx';

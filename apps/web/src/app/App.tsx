@@ -9,24 +9,7 @@ import { useEffect } from 'react';
 import { SignInScreen } from '../features/auth/SignInScreen.tsx';
 import { useAuth } from '../firebase/auth.ts';
 import { ensureUserDoc } from '../api/firestoreApi.ts';
-import { CompareScreen } from '../features/compare/CompareScreen.tsx';
-import { LessonScreen } from '../features/learn/LessonScreen.tsx';
-import { LearnScreen } from '../features/learn/LearnScreen.tsx';
-import { WordsPracticeScreen } from '../features/learn/WordsPracticeScreen.tsx';
-import { PracticeScreen } from '../features/learn/PracticeScreen.tsx';
-import { HistoryScreen } from '../features/history/HistoryScreen.tsx';
-import { PortfolioScreen } from '../features/portfolio/PortfolioScreen.tsx';
-import { PlanScreen } from '../features/plan/PlanScreen.tsx';
-import { SellCheckScreen } from '../features/portfolio/SellCheckScreen.tsx';
-import { ReportScreen } from '../features/report/ReportScreen.tsx';
-import { SetupScreen } from '../features/setup/SetupScreen.tsx';
-import { SimulateScreen } from '../features/simulate/SimulateScreen.tsx';
 import { TodayScreen } from '../features/today/TodayScreen.tsx';
-import { TipScreen } from '../features/tip/TipScreen.tsx';
-import { TipsScreen } from '../features/tip/TipsScreen.tsx';
-import { LookBackScreen } from '../features/lookback/LookBackScreen.tsx';
-import { UndecidedScreen, forgetWalk } from '../features/undecided/UndecidedScreen.tsx';
-import { FindScreen } from '../features/find/FindScreen.tsx';
 import { useOnline } from '../lib/online.ts';
 import { Icon, type IconName } from '../ui/Icon.tsx';
 import { LoadError } from '../ui/LoadError.tsx';
@@ -34,7 +17,36 @@ import { ToastProvider } from '../ui/Toast.tsx';
 import { InstallBanner } from '../ui/InstallBanner.tsx';
 import { IntroTour } from '../features/intro/IntroTour.tsx';
 import { useIntroOpen } from '../lib/intro.ts';
-import { href, useRoute, type Route } from './router.ts';
+import { lazyScreen, warmScreens } from './lazyScreen.tsx';
+import { href, parse, useRoute, type Route } from './router.ts';
+
+// Today is part of the app itself; every other screen is a file of its own.
+const CompareScreen = lazyScreen(() => import('../features/compare/CompareScreen.tsx').then((m) => m.CompareScreen));
+const LessonScreen = lazyScreen(() => import('../features/learn/LessonScreen.tsx').then((m) => m.LessonScreen));
+const LearnScreen = lazyScreen(() => import('../features/learn/LearnScreen.tsx').then((m) => m.LearnScreen));
+const WordsPracticeScreen = lazyScreen(() => import('../features/learn/WordsPracticeScreen.tsx').then((m) => m.WordsPracticeScreen));
+const PracticeScreen = lazyScreen(() => import('../features/learn/PracticeScreen.tsx').then((m) => m.PracticeScreen));
+const HistoryScreen = lazyScreen(() => import('../features/history/HistoryScreen.tsx').then((m) => m.HistoryScreen));
+const PortfolioScreen = lazyScreen(() => import('../features/portfolio/PortfolioScreen.tsx').then((m) => m.PortfolioScreen));
+const PlanScreen = lazyScreen(() => import('../features/plan/PlanScreen.tsx').then((m) => m.PlanScreen));
+const SellCheckScreen = lazyScreen(() => import('../features/portfolio/SellCheckScreen.tsx').then((m) => m.SellCheckScreen));
+const ReportScreen = lazyScreen(() => import('../features/report/ReportScreen.tsx').then((m) => m.ReportScreen));
+const SetupScreen = lazyScreen(() => import('../features/setup/SetupScreen.tsx').then((m) => m.SetupScreen));
+const SimulateScreen = lazyScreen(() => import('../features/simulate/SimulateScreen.tsx').then((m) => m.SimulateScreen));
+const TipScreen = lazyScreen(() => import('../features/tip/TipScreen.tsx').then((m) => m.TipScreen));
+const TipsScreen = lazyScreen(() => import('../features/tip/TipsScreen.tsx').then((m) => m.TipsScreen));
+const LookBackScreen = lazyScreen(() => import('../features/lookback/LookBackScreen.tsx').then((m) => m.LookBackScreen));
+const UndecidedScreen = lazyScreen(() => import('../features/undecided/UndecidedScreen.tsx').then((m) => m.UndecidedScreen));
+const FindScreen = lazyScreen(() => import('../features/find/FindScreen.tsx').then((m) => m.FindScreen));
+
+const CODE: Partial<Record<Route['name'], { fetchCode: () => Promise<unknown> }>> = {
+  report: ReportScreen, compare: CompareScreen, portfolio: PortfolioScreen, simulate: SimulateScreen, history: HistoryScreen,
+  setup: SetupScreen, lesson: LessonScreen, practice: PracticeScreen, sell: SellCheckScreen, plan: PlanScreen, tip: TipScreen,
+  tips: TipsScreen, lookback: LookBackScreen, undecided: UndecidedScreen, words: WordsPracticeScreen, find: FindScreen, learn: LearnScreen,
+};
+
+/** The screen this link opens: ask for its code right away, not after sign-in is settled. */
+export const fetchFirstScreen = () => void CODE[parse(location.hash).name]?.fetchCode().catch(() => undefined);
 
 const TABS: { route: Route; label: string; icon: IconName }[] = [
   { route: { name: 'today' }, label: 'Today', icon: 'today' },
@@ -79,9 +91,13 @@ export function App() {
   const uid = auth.status === 'signed-in' ? auth.user.uid : null;
   useEffect(() => {
     resetCache();
-    forgetWalk();
     if (uid) ensureUserDoc(uid).catch(() => undefined); // offline: the next start does it
   }, [uid]);
+  // The other screens' code, once this one has had time to load what it shows.
+  useEffect(() => {
+    const t = setTimeout(() => void warmScreens(), 1500);
+    return () => clearTimeout(t);
+  }, []);
   // Course progress follows the account across devices (not in demo mode).
   useEffect(() => (uid && !demo ? startCourseSync(api, uid) : undefined), [uid, demo]);
   // So does the money plan (the demo keeps its own on the device).

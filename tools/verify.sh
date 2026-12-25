@@ -41,10 +41,10 @@ else
 
   step "Bundle web app (Bun)"
   rm -rf "$PREVIEW" && mkdir -p "$PREVIEW"
-  bun build apps/web/src/main.tsx --outdir "$PREVIEW" --target browser \
+  bun build apps/web/src/main.tsx --outdir "$PREVIEW" --target browser --external '/fonts/*' \
     --define 'import.meta.env.PROD=false' --define 'import.meta.env.VITE_DEMO="true"' >/dev/null
   bun build apps/web/src/sw.ts --outdir "$PREVIEW" --target browser >/dev/null
-  cp apps/web/public/* "$PREVIEW/"
+  cp -r apps/web/public/* "$PREVIEW/"
   cat > "$PREVIEW/index.html" <<'HTML'
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="/main.css"><title>preview</title></head><body><div id="root"></div><script type="module" src="/main.js"></script></body></html>
 HTML
@@ -65,5 +65,10 @@ step "Smoke test + screenshots"
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT
 sleep 1
+if [ "$MODE" = npm ]; then
+  step "Opening the built app: speed, offline, new releases"
+  node tools/opening.ts apps/web/dist "$OUT"
+fi
+step "Every screen in demo mode"
 node tools/smoke.mjs "http://localhost:$PORT" "$OUT"
 echo -e "\n✓ verify passed ($MODE)"

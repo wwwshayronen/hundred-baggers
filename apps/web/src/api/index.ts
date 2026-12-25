@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { OFFLINE_SAVE, OfflineError } from '../lib/loadError.ts';
 import { isOnline } from '../lib/online.ts';
 import { storage } from '../lib/storage.ts';
-import { demoApi } from './demoApi.ts';
 import { firestoreApi } from './firestoreApi.ts';
 import type { Api } from './types.ts';
 
@@ -35,11 +34,14 @@ function demoFails(key: string): boolean {
   try { return (sessionStorage.getItem('hb.demo.fail') ?? '').split(',').includes(key); } catch { return false; }
 }
 
+/** The fictional companies are a file of their own: most people never open the demo. */
+const source = async (): Promise<Api> => (demo ? (await import('./demoApi.ts')).demoApi : firestoreApi);
+
 export const api: Api = new Proxy({} as Api, {
   get(_, key: keyof Api) {
     return (...args: unknown[]) => YOUR_SAVES.has(key) && !isOnline() ? Promise.reject(new OfflineError(OFFLINE_SAVE))
       : demo && demoFails(key) ? Promise.reject(new Error('demo: made to fail'))
-      : ((demo ? demoApi : firestoreApi)[key] as (...a: unknown[]) => unknown)(...args);
+      : source().then((s) => (s[key] as (...a: unknown[]) => unknown)(...args));
   },
 });
 
@@ -52,9 +54,14 @@ export function invalidate(...keys: string[]) {
   emit();
 }
 
+const resets = new Set<() => void>();
+/** For screens that remember where you were: forget it when the account changes. */
+export const onAccountChange = (forget: () => void) => void resets.add(forget);
+
 /** Call after sign-in/out so nothing from another account lingers. */
 export function resetCache() {
   cache.clear();
+  resets.forEach((r) => r());
   emit();
 }
 

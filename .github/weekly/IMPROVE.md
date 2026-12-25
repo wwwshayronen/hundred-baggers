@@ -70,7 +70,36 @@ Scores are my reading of the screens and code; there is no usage data behind the
   *Better when:* the ingest log shows at least 1 user feed the morning after this ships; a new account starts with no pile (tests + smoke).
 - [ ] **The research run reads the queue again.** (Needs Shay.) Until it does, people with their own filters get no picks, deep dives and tips you ask for
   aren't seen, and anyone keeping a stock researched gets nothing new. Likely cause: the app's address isn't allowed in that task's network settings.
-- [ ] **Audit again.** The checklist is otherwise done: re-score every feature, starting with what someone sees when a day brings them nothing.
+- [x] **Audit again** (table below, 2026-12-25).
+- [x] **The app opens fast, and opens at all.**
+  *Weak:* the whole app was one 1.48 MB script, sent uncompressed: a black screen, then Today after 9.2 s on a slow phone (slow 4G, 4× slower
+  processor, demo data, production build). Railway's log shows the live app sending 1,058,850 bytes for its script on Dec 20. Nothing told browsers what to
+  keep; offline only worked from the second visit; a missing file was answered with a web page.
+  *Now:* 384 KB and 3.1 s, with something on screen within a second. Files are sent compressed, screens arrive when needed (the rest right after), the
+  font is ours. One visit keeps the whole app on the phone; if the connection hangs, the kept copy opens after 2.5 s; a release while the app is open no
+  longer strands you. *Better when:* Today needs under 400 KB of code (checked), and `tools/opening.ts` (in verify) passes: offline, hanging, new release.
+  After merge: the `/assets/` files of a first open should total about 330 KB in Railway's log (plus the rest of the screens right after).
+- [ ] **Setup: how strict is all of it together?** *Weak:* each filter explains itself, but nobody can tell that five strict ones leave almost nothing to
+  pick from; the page is 2,830px, with the notification preview and steps between the filters and the rest. *Instead:* one line that sums the set up in words and says
+  which filter narrows most, updated as you change it; what's rarely needed folded. *Better when:* a beginner can say what Claude will look for without scrolling.
+- [ ] **Compare: the differences first.** *Weak:* on the demo pair 6 of 10 numbers are even and take as much room as the 4 that differ (2,820px).
+  *Instead:* what differs on top with what it means, the even ones in one folded line. *Better when:* every difference fits in two phone screens.
+- [ ] **Today: the pick higher up.** *Weak:* with a full *Since your last visit* the pick starts at 517px of an 844px screen, under the news about it.
+  *Instead:* the list shows its two most useful rows and folds the rest. *Better when:* the pick's name, score and what it does show without scrolling.
+
+## Audit — 2026-12-25
+Same method, plus the production logs and a slowed-down phone. Only what moved or is weak is listed; the rest kept its earlier score.
+
+| Feature | Useful | Easy | Reliable | Deep | Evidence |
+|---|---|---|---|---|---|
+| Daily delivery | 5 | – | 1 | – | Live today: *IXX, 0 user feed(s)*, *sent to 0 device(s)*. Fixed on this branch; it stays broken until this PR is merged |
+| Opening the app | – | 1 | 2 | – | 9.2 s to the first content on a slow phone, 3+ s of black. **Fixed this run** |
+| Compare | 4 | 3 | 4 | 4 | 6 even numbers take as much room as the 4 that differ |
+| Setup | 4 | 3 | 4 | 3 | No word on how strict the filters are together; long page |
+| Today | 4 | 4 | 4 | 4 | Says the right thing on a normal, quiet, dive and first day; the pick starts at 517px under *Since your last visit* |
+| History, My 10, Simulate, Numbers, Add / swap, Keep researching | 4–5 | 4 | 4 | 4 | Reworked this week; nothing new found |
+
+Seven days of web logs show one real visit (Dec 20), so these are my readings, not usage data.
 
 ## Log
 - 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
@@ -84,5 +113,6 @@ Scores are my reading of the screens and code; there is no usage data behind the
 - 2026-12-24 — Keep researching says how long it lasts, also with several stocks; first full typecheck of this branch: errors fixed, verify.sh smoke-tests a demo build when npm works — next: Buying back keeps the first time.
 - 2026-12-24 — buying back a sold stock keeps the first time, and the Add sheet reminds you why it left; smoke waits for slow screens — next: History counts only your picks.
 - 2026-12-25 — found that picks reached nobody since Dec 8; default picks are delivered again, and only your own wait on you — next: check the log after merge, then audit again.
+- 2026-12-25 — second audit; the app opens in 3.1 s instead of 9.2 s on a slow phone, works offline after one visit, survives a release — next: Setup, how strict is all of it together.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.
