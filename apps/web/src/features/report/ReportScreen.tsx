@@ -89,7 +89,7 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
         { value: 'dives', label: report.chapters.length > 1 ? `Deep dives · ${report.chapters.length - 1}` : 'Deep dives' },
       ]} /></div>
 
-      {tab === 'story' && <StoryTab report={report} />}
+      {tab === 'story' && <StoryTab report={report} openAll={shown?.place.spot === 'story' ? shown.n : 0} />}
       {tab === 'numbers' && <NumbersTab report={report} />}
       {tab === 'risks' && <RisksTab report={report} />}
       {tab === 'dives' && <DeepDivesTab report={report} />}

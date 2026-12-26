@@ -4,25 +4,22 @@ import { LineChart } from '../../charts/LineChart.tsx';
 import { StatusIcon } from '../../ui/GradeChip.tsx';
 import { TwoEngines } from './TwoEngines.tsx';
 import { LikeThis } from './LikeThis.tsx';
-import { WordedParagraphs, Worded, WordsHint, useMarked } from '../../ui/PlainWords.tsx';
+import { StoryCard } from './StoryCard.tsx';
+import { WordedParagraphs, Worded, useMarked } from '../../ui/PlainWords.tsx';
 
 /** Research paragraphs; inside a report, money words in them can be tapped for a plain meaning. */
 export function Paragraphs({ text }: { text: string }) {
   return <WordedParagraphs text={text} />;
 }
 
-export function StoryTab({ report }: { report: Report }) {
+export function StoryTab({ report, openAll }: { report: Report; openAll?: number }) {
   const prices = report.priceHistory;
   const notes = useMarked(report.checklist.map((c) => c.note));
   const change = prices.length > 1 ? (prices[prices.length - 1]!.value / prices[0]!.value - 1) * 100 : null;
 
   return (
     <>
-      <section className="card rise" data-spot="story">
-        <div className="eyebrow" style={{ marginBottom: 8 }}>The story</div>
-        <WordsHint texts={[report.story]} />
-        <Paragraphs text={report.story} />
-      </section>
+      <StoryCard key={report.id} story={report.story} openAll={openAll} />
 
       <section className="card rise">
         <h3 className="title-m" style={{ marginBottom: 4 }}>The 100-bagger checklist</h3>

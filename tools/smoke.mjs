@@ -2199,6 +2199,40 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
 }
 
 
+// The story in parts: the main point of each is in view, a tap opens the rest, one button opens it all (and is remembered)
+{
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  await page.waitForTimeout(1000);
+  const story = page.locator('section.story');
+  const heads = await story.locator('h3').allInnerTexts();
+  if (heads.map((h) => h.trim()).join('|') !== 'The company|Why customers pay|Why it could get much bigger|Why the market may be missing it|The biggest worry') errors.push(`story: headings are ${heads.join('|')}`);
+  if (await story.locator('.story-more').count()) errors.push('story: the details are open before you ask');
+  const folded = (await story.boundingBox()).height;
+  await story.screenshot({ path: `${out}/story-parts.png` });
+  for (const b of await story.locator('button.story-head').all()) if (((await b.boundingBox())?.height ?? 0) < 44) errors.push('story: a heading is under 44px');
+  const worry = story.getByRole('button', { name: 'The biggest worry' });
+  await worry.click();
+  if (!(await story.getByText(/new sign-ups fell by a third/).count())) errors.push('story: tapping the worry does not open it');
+  await worry.click();
+  if (await story.locator('.story-more').count()) errors.push('story: a second tap does not close it');
+  await story.getByRole('button', { name: /^Read the whole story · \d+ min$/ }).click();
+  await page.waitForTimeout(400);
+  const whole = (await story.boundingBox()).height;
+  console.log(`  story: ${Math.round(folded)}px in parts, ${Math.round(whole)}px whole`);
+  await story.screenshot({ path: `${out}/story-whole.png` });
+  await page.reload();
+  await page.waitForTimeout(1000);
+  if (!(await story.locator('.story-more').count())) errors.push('story: reading it whole is not remembered');
+  await story.getByRole('button', { name: 'Show only the main points' }).click();
+  await page.waitForTimeout(400);
+  if (await story.locator('.story-more').count()) errors.push('story: "Show only the main points" leaves details open');
+  const top = (await story.boundingBox()).y;
+  if (top < 0 || top > 200) errors.push(`story: folding it leaves you ${Math.round(top)}px from its top`);
+  await page.setViewportSize({ width: 320, height: 640 });
+  if ((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) > 0) errors.push('story: scrolls sideways at 320px');
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
 // Money words, in plain words: finance terms in the research can be tapped for a plain meaning
 {
   await page.goto(`${url}/#/report/demo-nwnd`);
@@ -2207,6 +2241,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   const n = await words.count();
   if (n < 3) errors.push(`words: expected money words marked in the story, found ${n}`);
   const story = page.locator('section.card', { hasText: 'The story' }).first();
+  await story.getByRole('button', { name: /^Read the whole story/ }).click();
   const marked = await story.locator('.word').allInnerTexts();
   if (new Set(marked.map((t) => t.toLowerCase())).size !== marked.length) errors.push(`words: a word is marked twice in one block: ${marked.join(', ')}`);
   if (!(await story.locator('.words-hint').count())) errors.push('words: no first-time "tap an underlined word" hint on the first report');

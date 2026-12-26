@@ -97,7 +97,21 @@ Scores are my reading of the screens and code; there is no usage data behind the
   (*Zephyr Hydrogen: not a fit*) and names the rest in one line that opens. If it isn't ready 0.4 s after the pick, it goes below it. The pick starts at
   347px. *Better when:* its name, score and what it does show without scrolling (score ends at 466px, what they do at 616px, tab bar at 772px; checked in
   smoke, also with a slow list). On a 664px tall screen (demo data) the last line of *What they do* can still sit behind the tab bar.
-- [ ] **Audit again.** Everything else on this list is done. Walk the features with real research (not only the demo companies) and pick the next weakest.
+- [x] **Audit again, with real research** (table below, 2026-12-26).
+- [x] **The story in parts.** *Weak:* real stories are 302–404 words in five unbroken paragraphs; the demo's was much shorter, so earlier audits missed it.
+  *Now:* each paragraph has its heading (taken from its own opening where it has one) with its main point in view; a tap opens the rest, one button
+  opens it all and is remembered. No sentence is rewritten; a story in another order shows as written. The demo story is now as long as a real one.
+  *Better when:* all 27 real stories get five headings and lose no sentence (tests read the drops); the biggest worry shows without opening anything (smoke).
+- [ ] **What the research really expects, next to the score.** *Weak:* the research's own two-engine numbers come to 3–18× over 15 years (middle: about 6×)
+  on all 27 companies, none near 100×, but that sits at the bottom of Story, so *5.5* has no meaning. *Instead:* one plain line by the score (Today,
+  report, the score's sheet): what it adds up to if things go to plan, and the growth 100× would take. *Better when:* it shows without scrolling on the report.
+- [ ] **Pounds and euros beside dollars.** *Weak:* 11 of 27 companies report in another currency: the verdict says *£10.5M of cash* above a tile that says
+  *$14M*, with no word on why. *Instead:* say once per report that tiles are in dollars and the text in the company's currency.
+  *Better when:* no Numbers section shows two currencies without that line.
+- [ ] **History: find your way in a long list.** *Weak:* 27 real companies make a 4,634px list, and 19 of them read *Partial fit*. *Instead:* show the
+  ones that need you or that you chose first, the rest shorter. *Better when:* any company is found within two screens or one filter.
+- [ ] **Deep dives before the first dive.** *Weak:* no real company has a dive yet, so the tab is a promise plus ten source links. *Instead:* lead with what
+  you could ask about this company, and give the sources a place of their own. *Better when:* you can ask a question from the tab in two taps.
 
 ## Audit — 2026-12-25
 Same method, plus the production logs and a slowed-down phone. Only what moved or is weak is listed; the rest kept its earlier score.
@@ -112,6 +126,18 @@ Same method, plus the production logs and a slowed-down phone. Only what moved o
 | History, My 10, Simulate, Numbers, Add / swap, Keep researching | 4–5 | 4 | 4 | 4 | Reworked this week; nothing new found |
 
 Seven days of web logs show one real visit (Dec 20), so these are my readings, not usage data.
+
+## Audit — 2026-12-26, with real research
+The app loaded with all 27 researched companies instead of the demo ones (a scratch build, not committed). Only what is weak is listed.
+
+| Feature | Useful | Easy | Reliable | Deep | Evidence |
+|---|---|---|---|---|---|
+| Story | 4 | 2 | 4 | 5 | 302–404 words, five paragraphs up to 109 words, no headings. **Fixed this run** |
+| 100× fit score | 3 | 3 | 4 | 4 | Every score is between 4.4 and 6.2: 19 *Partial fit*, 8 *Weak fit*. KEYS is *Strong on 3 of 5* and passes 5 of 7 checks, yet scores 5.5; the reason (its own numbers reach about 8.6×) is at the bottom of Story |
+| Numbers | 5 | 3 | 4 | 5 | 11 of 27 mix pounds, euros or złoty in the text with dollars in the tiles, unexplained |
+| History | 4 | 2 | 4 | 4 | 4,634px for 27 companies; a dozen rows look alike |
+| Deep dives | 2 | 3 | 3 | 2 | 0 dives in 27 reports (the research run doesn't read the queue, see above); the tab is mostly source links |
+| Share price chart | – | – | – | – | 26 of 27 reports have no price history, so the chart almost never shows. The guide calls it optional; changing that is a pipeline choice for Shay |
 
 ## Log
 - 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
@@ -129,5 +155,6 @@ Seven days of web logs show one real visit (Dec 20), so these are my readings, n
 - 2026-12-25 — Setup says what the filters add up to and how strict they are together, tried on the researched companies; unsaved changes survive — next: Compare, the differences first.
 - 2026-12-26 — Compare leads with what differs and what it means; even numbers in one line; near-ties no longer count as wins — next: Today, the pick higher up.
 - 2026-12-26 — Today's pick starts 170px higher: two rows of news with the answer first, the rest in one line; a late list never pushes the pick down — next: audit again, with real research.
+- 2026-12-26 — third audit, on the 27 real reports; the story now comes in five headed parts, main points first — next: what the research really expects, next to the score.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

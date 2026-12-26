@@ -1901,3 +1901,16 @@ body:has(.save-bar) .screen { padding-bottom: calc(var(--tabbar-h) + var(--safe-
 .section-charts summary::-webkit-details-marker { display: none; }
 .section-charts[open] .learn-chevron { transform: rotate(90deg); color: var(--accent); }
 .section-charts .card { padding: 14px 0; background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+
+/* The story in parts: each heading opens the rest of its part; the main point is always in view */
+.story { scroll-margin-top: 12px; }
+.story-part + .story-part { margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+.story-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 6px 0; background: none; border: 0; color: var(--text); font: inherit; text-align: left; }
+button.story-head { cursor: pointer; }
+.story-head[aria-expanded='true'] .learn-chevron { transform: rotate(90deg); color: var(--accent); }
+.story-lead { color: #c9d6d0; padding-bottom: 8px; }
+.prose .story-lead + .story-more { margin-top: 4px; }
+.story-more { animation: fade 200ms var(--ease) both; }
+.story-more:last-child { padding-bottom: 8px; }
+.story-all { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .story-more { animation: none; } }
