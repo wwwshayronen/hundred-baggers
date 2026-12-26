@@ -187,8 +187,8 @@ export const LEARN_SECTIONS: LearnSection[] = [
         id: 'fit-score',
         title: '100× fit score',
         what: 'Claude’s overall 0–10 rating of how much a company looks like an early 100-bagger: small, growing, profitable, safe, fairly priced and run by owners.',
-        good: '7+ is a strong fit. 8+ is rare. Under 5 means several important pieces are missing.',
-        why: 'It’s a quick way to compare picks — but it’s an opinion, not a promise. Read the reasons behind it.',
+        good: '8+ is a rare fit, 7+ a good fit, 5+ a partial fit; under 5 is a weak fit — several important pieces are missing.',
+        why: 'It’s a quick way to compare picks — but it’s an opinion, not a promise. Tap the score on any report to see what lifts it and what holds it back, so you can check it yourself.',
         alsoKnownAs: ['fit', 'score', 'rating'],
       },
       {
@@ -210,7 +210,7 @@ export const LEARN_SECTIONS: LearnSection[] = [
       {
         id: 'deep-dive',
         title: 'Deep dive',
-        what: 'When you tap “Not sure yet — keep researching”, the next daily research brings you a new chapter on that company instead of a new pick, each time from a fresh angle: the bosses, the competition, the strongest case against it, the latest news.',
+        what: 'When you tap “Not sure yet — keep researching”, the next daily research brings you a new chapter on that company instead of a new pick, each time from a fresh angle: the bosses, the competition, the strongest case against it, the latest news. It goes on every day until you add the stock, watch it or pass. Then new picks come back.',
         why: 'Good decisions take more than one look. Each deep dive can move the fit score up or down as Claude learns more.',
         alsoKnownAs: ['keep researching', 'researching'],
       },

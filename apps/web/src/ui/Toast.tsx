@@ -9,7 +9,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const show = useCallback((m: string) => {
     setMsg(m);
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setMsg(null), 2400);
+    timer.current = window.setTimeout(() => setMsg(null), Math.max(2400, m.length * 60)); // longer messages stay long enough to read
     navigator.vibrate?.(10);
   }, []);
   return (

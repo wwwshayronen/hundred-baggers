@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoPortfolio } from '../api/demoData.ts';
-import { concentration, portfolioHealth, sectorWords, type HealthHolding } from './portfolioHealth.ts';
+import { concentration, portfolioHealth, sectorWords, splitHealth, type HealthHolding } from './portfolioHealth.ts';
 
 const h = (slot: number, ticker: string, sector: string, note = '', fitScore: number | null = 7): HealthHolding => ({ slot, ticker, sector, note, fitScore });
 
@@ -22,11 +22,10 @@ describe('portfolio health', () => {
 
   it('builds plain-words rows for the demo portfolio', () => {
     const rows = portfolioHealth(demoPortfolio);
-    expect(rows.map((r) => r.id)).toEqual(['spread', 'reasons', 'story', 'weakest', 'room']);
+    expect(rows.map((r) => r.id)).toEqual(['spread', 'reasons', 'story', 'weakest']);
     expect(rows[0]!.title).toBe('3 of 6 are tied to software');
     expect(rows[1]).toMatchObject({ title: 'Reasons written for 1 of 6', tone: 'bad', slot: 2 });
     expect(rows[3]).toMatchObject({ title: 'PNTR is your weakest fit (4.7)', slot: 6 });
-    expect(rows[4]!.title).toBe('4 slots still open');
   });
 
   it('says so when everything looks good', () => {
@@ -34,6 +33,14 @@ describe('portfolio health', () => {
     const rows = portfolioHealth(all);
     expect(rows.every((r) => r.tone === 'good')).toBe(true);
     expect(rows.map((r) => r.title)).toEqual(['Spread across different industries', 'Reasons written for all 10', 'All 10 slots filled']);
+  });
+
+  it('puts what needs you first and keeps the fine rows apart', () => {
+    const { look, fine } = splitHealth(portfolioHealth([...demoPortfolio.slice(1), { ...demoPortfolio[0]!, addedAt: new Date().toISOString() }]));
+    expect(look.map((r) => r.tone)).toEqual([...look.map((r) => r.tone)].sort((a, b) => (a === b ? 0 : a === 'bad' ? -1 : 1)));
+    expect(look[0]!.tone).toBe('bad');
+    expect(fine.every((r) => r.tone === 'good')).toBe(true);
+    expect(splitHealth([])).toEqual({ look: [], fine: [] });
   });
 
   it('is empty for an empty portfolio and ignores missing sectors', () => {

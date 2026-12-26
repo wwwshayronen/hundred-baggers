@@ -1,16 +1,26 @@
+import { useMemo } from 'react';
 import type { MetricKey, Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { formatValue } from '../../lib/format.ts';
 import { biggestRisk, priceCaption, quickRead, quickReadHeadline } from '../../lib/todayGlance.ts';
-import { changeWords } from '../../lib/deepDives.ts';
+import { answeredQuestion } from '../../lib/digQuestion.ts';
 import { Icon } from '../../ui/Icon.tsx';
-import { ScoreRing } from '../../ui/ScoreRing.tsx';
+import { LoadError } from '../../ui/LoadError.tsx';
+import { matchPicks, rowSentence, traitFacts } from '../../lib/findTraits.ts';
+import { useLookFor } from '../../lib/lookFor.ts';
+import { TraitMarks } from '../find/TraitMarks.tsx';
+import { FitButton } from '../report/FitSheet.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
-import { CopyOverviewButton } from '../report/ReportScreen.tsx';
-import { Paragraphs } from '../report/StoryTab.tsx';
+import { CopyOverviewButton } from '../report/CopyOverviewButton.tsx';
+import { SecondOpinions, TalkFirst } from '../share/SecondOpinions.tsx';
+import { Listen } from '../listen/Listen.tsx';
 import { NotifyPrompt } from './NotifyPrompt.tsx';
+import { DeepDiveCard } from './DeepDiveCard.tsx';
+import { ForYou } from './ForYou.tsx';
+import { useDay } from './useDay.ts';
+import { SinceVisit, useSinceVisit } from './SinceVisit.tsx';
 
 const KEY_STATS: MetricKey[] = ['marketCap', 'revenueGrowth', 'roic'];
 
@@ -82,37 +92,99 @@ function QuickRead({ report }: { report: Report }) {
   );
 }
 
+/** How today's pick matches what you look for (saved on Find). Nothing until you've chosen. */
+function PickMatch({ report }: { report: Report }) {
+  const mine = useLookFor().traits;
+  const match = useMemo(() => matchPicks(traitFacts(report), mine), [report, mine]);
+  if (!match) return null;
+  return (
+    <div className="pick-match">
+      <div className="eyebrow">What you look for</div>
+      <p className="pick-match-line">{match.line}</p>
+      <TraitMarks has={match.has} />
+      <span className="sr-only">{rowSentence({ item: null, ...match })}</span>
+    </div>
+  );
+}
+
+function YourCall({ report, filled, title, answerAbove }: { report: Report; filled: number; title: string; answerAbove?: boolean }) {
+  return (
+    <section className="card rise">
+      <h2 className="title-m" style={{ marginBottom: 4 }}>{title}</h2>
+      <p className="muted" style={{ fontSize: 13, marginBottom: 12 }}>{filled} of 10 slots filled</p>
+      <SecondOpinions report={report} />
+      <DecisionBar report={report} answerAbove={answerAbove} />
+      <TalkFirst report={report} />
+    </section>
+  );
+}
+
 export function TodayScreen() {
-  const { data, loading } = useResource('today', api.today);
+  const { data, loading, error, reload } = useResource('today', api.today);
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
+  // Kept here so For you can leave out what "Since your last visit" already lists.
+  const day = useDay(data);
+  const since = useSinceVisit(data?.report?.id, day?.leadIds);
 
+  if (loading || (data && !since.place)) return <main className="screen"><div className="skeleton" style={{ height: 60 }} /><div className="skeleton" style={{ height: 420 }} /></main>;
 
-  if (loading) return <main className="screen"><div className="skeleton" style={{ height: 60 }} /><div className="skeleton" style={{ height: 420 }} /></main>;
+  // Couldn't load is not "no research yet": say so, and don't offer anything built on missing data.
+  if (!data || !day) return (
+    <main className="screen">
+      <header>
+        <div className="eyebrow">{date}</div>
+        <h1 className="title-xl">Today</h1>
+      </header>
+      <LoadError what="today’s research" error={error!} onRetry={reload} safe="Your picks and choices are safe" />
+    </main>
+  );
 
-  const report = data?.report;
-  const dives = data?.deepDives ?? [];
+  const { report, deepDives, portfolioCount } = data;
+  const leads = deepDives.filter((d) => day.leadIds.includes(d.id));
+  const others = deepDives.filter((d) => !day.leadIds.includes(d.id));
+  const only = leads.length === 1 ? leads[0]! : null; // one stock leads: your call on it fits right here
   const passes = report?.checklist.filter((c) => c.status === 'pass').length ?? 0;
+
+  // Not ready in time: it goes under what you're reading instead of pushing it down.
+  const late = since.place === 'below' && <SinceVisit state={since} />;
 
   return (
     <main className="screen">
       <header className="screen-head">
         <div>
           <div className="eyebrow">{date}</div>
-          <h1 className="title-xl">Today’s pick</h1>
+          <h1 className="title-xl">{day.heading}</h1>
         </div>
         {report && <CopyOverviewButton report={report} />}
       </header>
+      {day.note && <p className="day-note">{day.note}</p>}
 
-      {!report && (
+      {since.place === 'above' && <SinceVisit state={since} />}
+
+      {day.lead === 'first' && (
         <section className="card hero stack" style={{ alignItems: 'flex-start' }}>
           <Icon name="sparkle" size={28} />
-          <h2 className="title-l">Your first research arrives at 9:00</h2>
+          <h2 className="title-l">Your first research arrives {day.next}</h2>
           <p className="body">Every morning Claude studies one small company that could grow 100× and explains it in plain language.</p>
         </section>
       )}
 
+      {day.lead === 'none' && (
+        <section className="card stack" style={{ alignItems: 'flex-start' }}>
+          <h2 className="title-m">Nothing new to read right now</h2>
+          <p className="body">Everything Claude has researched for you is in History.</p>
+          <a className="btn small" href={href({ name: 'history' })}>Open History <Icon name="chevron" size={16} /></a>
+        </section>
+      )}
+
+      {leads.map((d) => <DeepDiveCard key={d.id} report={d} next={day.next} lead={!!only} />)}
+      {only && <YourCall report={only} filled={portfolioCount} title={`Your call on ${only.ticker}`} answerAbove={answeredQuestion(only)?.chapter === only.chapters.at(-1)} />}
+      {!report && late}
+
       {report && (
         <>
+          {/* The card is one link to the research; the fit ring sits on top of it as its own button (no button inside a link). */}
+          <div className="pick-wrap">
           <a href={href({ name: 'report', id: report.id })} className="card hero rise" style={{ display: 'block' }}>
             <div className="row" style={{ gap: 14, alignItems: 'flex-start' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -124,7 +196,7 @@ export function TodayScreen() {
                   </div>
                 </div>
               </div>
-              <ScoreRing score={report.fitScore} />
+              <span className="pick-fit-space" aria-hidden="true" />
             </div>
             {report.whatTheyDo && <div style={{ marginTop: 14 }}><WhatTheyDo text={report.whatTheyDo} /></div>}
             <p style={{ fontSize: 17, fontWeight: 500, margin: '14px 0 6px' }}>{report.oneLiner}</p>
@@ -142,43 +214,34 @@ export function TodayScreen() {
               })}
             </div>
             <QuickRead report={report} />
+            <PickMatch report={report} />
             <div className="spread" style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
               <span className="muted" style={{ fontSize: 13 }}>Passes {passes} of {report.checklist.length} 100-bagger checks</span>
               <span className="row" style={{ gap: 4, color: 'var(--accent)', fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap' }}>Full research <Icon name="chevron" size={16} /></span>
             </div>
           </a>
+          <FitButton report={report} className="pick-fit rise" />
+          </div>
 
+          {late}
 
-          <section className="card rise">
-            <h2 className="title-m" style={{ marginBottom: 4 }}>Your call</h2>
-            <p className="muted" style={{ fontSize: 13, marginBottom: 12 }}>{data!.portfolioCount} of 10 slots filled</p>
-            <DecisionBar report={report} />
-          </section>
+          <Listen report={report} />
+
+          <YourCall report={report} filled={portfolioCount} title="Your call" />
         </>
       )}
 
-      {dives.map((d) => {
-        const last = d.chapters[d.chapters.length - 1]!;
-        const fresh = d.chapters.length > 1;
-        return (
-          <section key={d.id} className="card rise">
-            <div className="spread" style={{ marginBottom: 6 }}>
-              <span className="eyebrow" style={{ color: 'var(--accent)' }}>{fresh ? `Deep dive · day ${last.day}` : 'Researching'} · {d.ticker}</span>
-              <span className="row" style={{ gap: 6 }}>
-                {fresh && last.scoreChange !== 0 && <span className={`chip ${last.scoreChange > 0 ? 'good' : 'bad'}`}>{changeWords(last.scoreChange).text}</span>}
-                <span className="num muted" style={{ fontSize: 13 }}>fit {d.fitScore.toFixed(1)}</span>
-              </span>
-            </div>
-            <h2 className="title-m" style={{ marginBottom: 8 }}>{fresh ? last.title : `Claude is digging deeper into ${d.name}`}</h2>
-            {fresh
-              ? <Paragraphs text={last.body.split(/\n\s*\n/).slice(0, 2).join('\n\n')} />
-              : <p className="body">The next chapter arrives with tomorrow’s 9:00 research.</p>}
-            <a href={href({ name: 'report', id: d.id })} className="btn small" style={{ marginTop: 12 }}>Open {d.ticker}</a>
-          </section>
-        );
-      })}
+      {others.map((d) => <DeepDiveCard key={d.id} report={d} next={day.next} />)}
+
+      <ForYou report={report ?? undefined} owned={portfolioCount} listedAbove={since.listed} />
 
       <NotifyPrompt compact />
+
+      <a className="sell-link today-tip" href={href({ name: 'tip' })}>
+        <span className="tip-entry-icon" aria-hidden="true"><Icon name="question" size={18} /></span>
+        <span style={{ flex: 1, minWidth: 0 }}><b>Heard about a stock somewhere else?</b><span className="faint">Check the tip before you trust it · 1 min</span></span>
+        <Icon name="chevron" size={16} />
+      </a>
     </main>
   );
 }

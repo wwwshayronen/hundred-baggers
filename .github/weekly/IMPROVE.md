@@ -1,0 +1,160 @@
+# Improving what exists — plan
+
+Focus since 2026-12-22: no new features; find what isn't good yet and make it good.
+
+## Audit — 2026-12-22
+Every main feature walked at phone size in demo mode, plus the code behind it. 1 = poor, 5 = excellent.
+Scores are my reading of the screens and code; there is no usage data behind them.
+
+| Feature | Useful | Easy | Reliable | Deep | Evidence |
+|---|---|---|---|---|---|
+| Bad connection (every screen) | – | 1 | 1 | – | Failed loads were shown as an empty account: *Your first research arrives at 9:00*, *0/10* and ten empty slots, *No research yet*. **Fixed this run** (row shows how it was) |
+| Today | 4 | 3 | 2 | 4 | On a day with only a deep dive, `pickId` is null, so it says *Your first research arrives at 9:00*. If a day has no research, the last pick still sits under today's date. Demo page is 2,686px long (3+ phone screens) |
+| Add / swap | 4 | 3 | 2 | 4 | A swap overwrites the old holding: why you bought it, its story checks and *kept it* moments go, and no reason is asked. The sell check asks for all of that |
+| Simulate | 4 | 3 | 4 | 3 | The *worst case* still gains 1.7% a year, and the *mediocre* case (two 20× stocks out of ten) beats the index fund. That's too rosy for a beginner |
+| Keep researching | 4 | 4 | 4 | 4 | The sheet says tomorrow's dive comes *instead of a new pick*; it doesn't say that this goes on every day until you decide (`ingest.ts` skips your pick while any stock is being researched) |
+| History | 4 | 3 | 4 | 4 | Undecided picks are opened one by one; rows run 5–7 lines in a narrow column, so few fit on a screen |
+| My 10 | 4 | 4 | 4 | 3 | Good check-up, but four identical *Empty slot* rows push it and the watchlist far down |
+| Numbers tab | 5 | 3 | 4 | 5 | Very long (5,353px); no summary at the top saying which of the five questions is weak |
+| Compare | 4 | 4 | 4 | 4 | Clear headline; numbers where both are even take as much room as the ones that differ |
+| Setup filters | 4 | 4 | 4 | 4 | Good explanations; doesn't say how strict the whole set is together |
+| Story, Risks, Deep dives, 100× fit, Find, Tips, Learn, Look back, Money plan, Listen | 4–5 | 4 | 4 | 4–5 | Recently built and polished; nothing urgent found |
+
+## Checklist (highest priority first, one run each)
+- [x] **Talk it over — finish it** (left half-done in FEATURE.md, so it came before the audit).
+  *Weak:* you could send a take, but the answer had nowhere to go, so it couldn't help you decide.
+  *Now:* note what they said; it's there when you add, watch or pass. *Better when:* people who send a take also note an answer.
+- [x] **Audit every feature** (above).
+- [x] **A bad connection never looks like an empty account.**
+  *Weak:* a failed load looked like you'd lost everything; offline, a save could spin forever, and Add could choose a slot from an old copy.
+  *Now:* each main screen says what couldn't load and that your things are safe, with *Try again*, and loads by itself once connected.
+  *Better when:* no failed load shows *0/10*, an empty slot or *first research* (checked in smoke on 7 screens).
+- [x] **Today tells the truth about the day.** *Weak:* deep-dive-only days looked like a brand-new account; an old pick sat under today's date.
+  *Now:* the heading names the day (*Today's deep dive*, *Yesterday's pick*, *Pick from Dec 4*), one line says why there's no new pick or when the
+  next comes, a dive day has the dive and your call together, and an app left open overnight looks for new research by itself.
+  *Better when:* new user, dive day, no-research day and normal day each show the right heading (11 tests + demo states in smoke).
+- [x] **A swap keeps your story.** *Weak:* swapping erased why you bought the old stock; the list even showed 8.2 → 7.4 in green.
+  *Now:* the sheet shows who leaves, whether the new one really scores higher, and why you bought the old one; one optional tap says why it goes.
+  Its reasons, check-ups and *kept it* moments stay in its file (for a normal sale too). *Better when:* a swapped-out stock's file shows its whole
+  history (tests + smoke).
+- [x] **An honest simulator.** *Weak:* the worst case made money and mediocre beat the index; monthly money also flowed into the eventual
+  winners, as if you knew them in advance, which lifted every result. *Now:* the examples are a loss, a shrug and a win; each says in words what
+  happened to your money next to an index fund; monthly money is split evenly with the same odds. Saved scenarios stay; people on the old
+  examples are offered the new ones. *Better when:* the defaults show a loss, a shrug and a win for any amount (tests + smoke).
+- [x] **History: clear the undecided pile.** *Weak:* each waiting pick was its own trip, and rows ran 5–9 lines in a narrow column.
+  *Now:* *Go through them* shows waiting picks one after another, best fit first and five at a time: what it does, one reason it could win, one thing
+  that could go wrong, then pass / watchlist / later. The full report is one tap away and Back returns to the same pick. The list is about a quarter shorter.
+  *Better when:* three waiting picks take under a minute (two taps each; the whole path is in smoke, not timed with a person).
+- [x] **Numbers: the answer first.** *Weak:* 5,353px before you know what's weak, with the charts at the bottom, far from their question.
+  *Now:* a card on top names the weakest answer and why, then lists all five; each leads to its numbers. Charts sit folded under their own question.
+  Tapping any report tab brings its content up. The demo page is 3,536px, a third shorter. *Better when:* the weakest area shows without
+  scrolling (checked in smoke on two companies at 390×844, + 5 tests).
+- [x] **My 10: less empty space.** *Weak:* four identical empty rows, a cramped watchlist and "all fine" lines pushed what needs you down the page.
+  *Now:* one row for all open slots (a new account gets one, not ten); your watchlist reasons use the full width; the check-up starts with what needs
+  you most and folds what's fine into one line; the scores have a heading. *Better when:* the check-up starts within two phone screens with six stocks
+  (was about 1,710px, now 1,454px; checked in smoke). The old measure, the watchlist within two screens, was already met (about 1,100px, now 915px).
+- [x] **Keep researching: say how long it lasts.** *Weak:* it said *tomorrow*, but new picks stay paused until you decide. Passing on a stock also
+  promised *a new one tomorrow* even while another stock kept picks paused. *Now:* the sheet says it before you ask, your call says it while it runs with
+  every way to end it, and Today, the watch/pass sheets and the toasts know about other stocks still being researched. *Better when:* both places say
+  it, and no call promises a pick that won't come (tests + smoke with one and two stocks). (Whether picks should continue meanwhile is Shay's call: it changes the pipeline.)
+- [x] **Buying back keeps the first time.** *Weak:* adding a stock you once sold deleted the record of that sale and everything in it.
+  *Now:* the sale moves to an `earlier` list in the same write, so the file shows every time you owned it. The Add sheet says when and why it left,
+  with one question that fits that reason, and asks what's different now. *Better when:* buy → sell → buy again shows all three (tests + smoke).
+  Sales already lost to an earlier buy-back can't be recovered.
+- [x] **Picks reach people again, and only yours wait on you.** (Was: *History counts only your picks*.)
+  *Weak:* checking how many picks went to other groups showed something bigger: from Dec 8 to Dec 24 every pick was tagged only `default`, and the
+  server delivers by filter group, so nobody got it. Railway logs: *0 user feed(s)* and *sent to 0 device(s)* every day Dec 18–24 (older logs are gone).
+  The research run made no request to `/api/public/queue` in those 7 days, so it didn't know the groups. History also counted every report as yours.
+  *Now:* a `default` pick goes to everyone on the default filters, and the log warns when a drop reaches nobody. Only your own picks wait on your
+  call (including the default ones since you joined that were never delivered); the rest sits under *More ideas*, with nothing to decide.
+  *Better when:* the ingest log shows at least 1 user feed the morning after this ships; a new account starts with no pile (tests + smoke).
+- [ ] **The research run reads the queue again.** (Needs Shay.) Until it does, people with their own filters get no picks, deep dives and tips you ask for
+  aren't seen, and anyone keeping a stock researched gets nothing new. Likely cause: the app's address isn't allowed in that task's network settings.
+- [x] **Audit again** (table below, 2026-12-25).
+- [x] **The app opens fast, and opens at all.**
+  *Weak:* the whole app was one 1.48 MB script, sent uncompressed: a black screen, then Today after 9.2 s on a slow phone (slow 4G, 4× slower
+  processor, demo data, production build). Railway's log shows the live app sending 1,058,850 bytes for its script on Dec 20. Nothing told browsers what to
+  keep; offline only worked from the second visit; a missing file was answered with a web page.
+  *Now:* 384 KB and 3.1 s, with something on screen within a second. Files are sent compressed, screens arrive when needed (the rest right after), the
+  font is ours. One visit keeps the whole app on the phone; if the connection hangs, the kept copy opens after 2.5 s; a release while the app is open no
+  longer strands you. *Better when:* Today needs under 400 KB of code (checked), and `tools/opening.ts` (in verify) passes: offline, hanging, new release.
+  After merge: the `/assets/` files of a first open should total about 330 KB in Railway's log (plus the rest of the screens right after).
+- [x] **Setup: how strict is all of it together?**
+  *Weak:* each filter explained itself, but nobody could tell that five strict ones leave almost nothing; the page was 2,830px, Save sat at its bottom, and
+  saving anything else on it (the notification choice) wiped unsaved filters. *Now:* the filters are summed up in one description, then tried on the
+  companies Claude has really researched: *20 of 26 fit*, which filter narrows most, and who is left out and why. Each filter is one row that opens its
+  control; the count and Save follow you while you change it. The notification choice is folded. Page 2,216px. The count is a feel, not the whole market
+  (most were found with the standard filters), and the sheet says so; markets Claude hasn't looked in get no verdict. *Better when:* what Claude looks for
+  and how strict it is show without scrolling at 390×664 (checked in smoke, + 11 tests).
+- [x] **Compare: the differences first.** *Weak:* on the demo pair 6 of 10 numbers were even and took as much room as the 4 that differ (2,820px), and
+  the numbers never said what a gap means. *Now:* what differs comes first, widest gap first, each with a sentence in years, dollars or your slice; the
+  even ones wait in one line. A hair apart (49.9% against 51%) counts as even, not a win; a missing number is named instead of left as a dash. If the
+  numbers favour one and the 100× fit the other, it says so. *Better when:* every difference fits in two phone screens on the demo pair (numbers end at
+  1,228px, checklist lines at 1,675px of 1,688; page 2,211px; checked in smoke, + 4 tests). Pairs that differ on more run longer: the 26 researched companies
+  differ on about 4 numbers per pair, 8 at most.
+- [x] **Today: the pick higher up.** *Weak:* with a full *Since your last visit* the pick started at 517px of an 844px screen, under the news about it;
+  the strip could also arrive after the pick and push it down while you read. *Now:* the strip shows its two most personal rows with the answer first
+  (*Zephyr Hydrogen: not a fit*) and names the rest in one line that opens. If it isn't ready 0.4 s after the pick, it goes below it. The pick starts at
+  347px. *Better when:* its name, score and what it does show without scrolling (score ends at 466px, what they do at 616px, tab bar at 772px; checked in
+  smoke, also with a slow list). On a 664px tall screen (demo data) the last line of *What they do* can still sit behind the tab bar.
+- [x] **Audit again, with real research** (table below, 2026-12-26).
+- [x] **The story in parts.** *Weak:* real stories are 302–404 words in five unbroken paragraphs; the demo's was much shorter, so earlier audits missed it.
+  *Now:* each paragraph has its heading (taken from its own opening where it has one) with its main point in view; a tap opens the rest, one button
+  opens it all and is remembered. No sentence is rewritten; a story in another order shows as written. The demo story is now as long as a real one.
+  *Better when:* all 27 real stories get five headings and lose no sentence (tests read the drops); the biggest worry shows without opening anything (smoke).
+- [ ] **What the research really expects, next to the score.** *Weak:* the research's own two-engine numbers come to 3–18× over 15 years (middle: about 6×)
+  on all 27 companies, none near 100×, but that sits at the bottom of Story, so *5.5* has no meaning. *Instead:* one plain line by the score (Today,
+  report, the score's sheet): what it adds up to if things go to plan, and the growth 100× would take. *Better when:* it shows without scrolling on the report.
+- [ ] **Pounds and euros beside dollars.** *Weak:* 11 of 27 companies report in another currency: the verdict says *£10.5M of cash* above a tile that says
+  *$14M*, with no word on why. *Instead:* say once per report that tiles are in dollars and the text in the company's currency.
+  *Better when:* no Numbers section shows two currencies without that line.
+- [ ] **History: find your way in a long list.** *Weak:* 27 real companies make a 4,634px list, and 19 of them read *Partial fit*. *Instead:* show the
+  ones that need you or that you chose first, the rest shorter. *Better when:* any company is found within two screens or one filter.
+- [ ] **Deep dives before the first dive.** *Weak:* no real company has a dive yet, so the tab is a promise plus ten source links. *Instead:* lead with what
+  you could ask about this company, and give the sources a place of their own. *Better when:* you can ask a question from the tab in two taps.
+
+## Audit — 2026-12-25
+Same method, plus the production logs and a slowed-down phone. Only what moved or is weak is listed; the rest kept its earlier score.
+
+| Feature | Useful | Easy | Reliable | Deep | Evidence |
+|---|---|---|---|---|---|
+| Daily delivery | 5 | – | 1 | – | Live today: *IXX, 0 user feed(s)*, *sent to 0 device(s)*. Fixed on this branch; it stays broken until this PR is merged |
+| Opening the app | – | 1 | 2 | – | 9.2 s to the first content on a slow phone, 3+ s of black. **Fixed this run** |
+| Compare | 4 | 3 | 4 | 4 | 6 even numbers take as much room as the 4 that differ |
+| Setup | 4 | 3 | 4 | 3 | No word on how strict the filters are together; long page |
+| Today | 4 | 4 | 4 | 4 | Says the right thing on a normal, quiet, dive and first day; the pick starts at 517px under *Since your last visit* |
+| History, My 10, Simulate, Numbers, Add / swap, Keep researching | 4–5 | 4 | 4 | 4 | Reworked this week; nothing new found |
+
+Seven days of web logs show one real visit (Dec 20), so these are my readings, not usage data.
+
+## Audit — 2026-12-26, with real research
+The app loaded with all 27 researched companies instead of the demo ones (a scratch build, not committed). Only what is weak is listed.
+
+| Feature | Useful | Easy | Reliable | Deep | Evidence |
+|---|---|---|---|---|---|
+| Story | 4 | 2 | 4 | 5 | 302–404 words, five paragraphs up to 109 words, no headings. **Fixed this run** |
+| 100× fit score | 3 | 3 | 4 | 4 | Every score is between 4.4 and 6.2: 19 *Partial fit*, 8 *Weak fit*. KEYS is *Strong on 3 of 5* and passes 5 of 7 checks, yet scores 5.5; the reason (its own numbers reach about 8.6×) is at the bottom of Story |
+| Numbers | 5 | 3 | 4 | 5 | 11 of 27 mix pounds, euros or złoty in the text with dollars in the tiles, unexplained |
+| History | 4 | 2 | 4 | 4 | 4,634px for 27 companies; a dozen rows look alike |
+| Deep dives | 2 | 3 | 3 | 2 | 0 dives in 27 reports (the research run doesn't read the queue, see above); the tab is mostly source links |
+| Share price chart | – | – | – | – | 26 of 27 reports have no price history, so the chart almost never shows. The guide calls it optional; changing that is a pipeline choice for Shay |
+
+## Log
+- 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
+- 2026-12-22 — audit written; bad connections fixed on Today, My 10, History, reports, Compare, sell check, Add, Setup and app start — next: Today tells the truth about the day.
+- 2026-12-23 — Today names the day it's showing: dive days, days without new research, new accounts — next: a swap keeps your story.
+- 2026-12-23 — a swap (and a sale) keeps the old stock's whole story, with an honest fit comparison and one-tap why — next: an honest simulator.
+- 2026-12-23 — the simulator shows a loss, a shrug and a win, each next to an index fund; monthly money no longer favours winners — next: History, clear the undecided pile.
+- 2026-12-23 — waiting picks one after another, shorter History rows, the reason sheet's button always in view — next: Numbers, the answer first.
+- 2026-12-24 — Numbers opens with the weakest answer and all five a tap away; charts folded under their question — next: My 10, less empty space.
+- 2026-12-24 — My 10: one row for open slots, wider watchlist reasons, check-up starts with what needs you — next: Keep researching, say how long it lasts.
+- 2026-12-24 — Keep researching says how long it lasts, also with several stocks; first full typecheck of this branch: errors fixed, verify.sh smoke-tests a demo build when npm works — next: Buying back keeps the first time.
+- 2026-12-24 — buying back a sold stock keeps the first time, and the Add sheet reminds you why it left; smoke waits for slow screens — next: History counts only your picks.
+- 2026-12-25 — found that picks reached nobody since Dec 8; default picks are delivered again, and only your own wait on you — next: check the log after merge, then audit again.
+- 2026-12-25 — second audit; the app opens in 3.1 s instead of 9.2 s on a slow phone, works offline after one visit, survives a release — next: Setup, how strict is all of it together.
+- 2026-12-25 — Setup says what the filters add up to and how strict they are together, tried on the researched companies; unsaved changes survive — next: Compare, the differences first.
+- 2026-12-26 — Compare leads with what differs and what it means; even numbers in one line; near-ties no longer count as wins — next: Today, the pick higher up.
+- 2026-12-26 — Today's pick starts 170px higher: two rows of news with the answer first, the rest in one line; a late list never pushes the pick down — next: audit again, with real research.
+- 2026-12-26 — third audit, on the 27 real reports; the story now comes in five headed parts, main points first — next: what the research really expects, next to the score.
+
+Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 import type { Report } from '@hb/shared';
-import { CALL_EFFECT, CALL_REASONS, MAX_NOTE, cleanNote, hasReason, toggleReason, type SoftCall } from '../../lib/decisionNote.ts';
+import { CALL_REASONS, MAX_NOTE, cleanNote, hasReason, toggleReason, type SoftCall } from '../../lib/decisionNote.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
+import { OpinionReminder } from '../share/SecondOpinions.tsx';
+import { FutureNotes } from '../lookback/FutureNotes.tsx';
 
 /**
  * "Watchlist" / "Pass" with an optional one-line reason — so when you look back
  * (History, the report) you see what you thought at the time, not just a label.
  */
-export function CallSheet({ report, call, onClose, onConfirm }: {
-  report: Pick<Report, 'ticker' | 'name'>; call: SoftCall | null; onClose: () => void;
+export function CallSheet({ report, call, effect, onClose, onConfirm }: {
+  report: Pick<Report, 'id' | 'ticker' | 'name'>; call: SoftCall | null; onClose: () => void;
+  /** What this call does, in plain words. */
+  effect: string;
   onConfirm: (call: SoftCall, note: string) => Promise<void>;
 }) {
   const [note, setNote] = useState('');
@@ -26,7 +30,11 @@ export function CallSheet({ report, call, onClose, onConfirm }: {
   return (
     <Sheet open onClose={onClose} title={watch ? `Watch ${report.ticker}` : `Pass on ${report.ticker}`}>
       <div className="stack" style={{ gap: 16 }}>
-        <p className="muted" style={{ fontSize: 14, margin: 0 }}>{CALL_EFFECT[call]}</p>
+        <p className="muted" style={{ fontSize: 14, margin: 0 }}>{effect}</p>
+
+        <OpinionReminder reportId={report.id} />
+
+        <FutureNotes moment={watch ? 'wait' : 'pass'} about={report.id} ticker={report.ticker} />
 
         <div className="field">
           <span id="call-why-label" className="label">{watch ? 'What are you waiting for?' : 'Why not this one?'} <span className="faint">(optional)</span></span>
@@ -51,9 +59,11 @@ export function CallSheet({ report, call, onClose, onConfirm }: {
           </span>
         </div>
 
-        <button className="btn primary block" onClick={save} disabled={busy}>
-          <Icon name={watch ? 'bell' : 'x'} size={18} /> {watch ? 'Save to watchlist' : 'Pass on it'}
-        </button>
+        <div className="dig-footer">
+          <button className="btn primary block" onClick={save} disabled={busy}>
+            <Icon name={watch ? 'bell' : 'x'} size={18} /> {watch ? 'Save to watchlist' : 'Pass on it'}
+          </button>
+        </div>
       </div>
     </Sheet>
   );

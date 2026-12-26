@@ -1,11 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
-import type { Report } from '@hb/shared';
+import { pickForReader, usesDefaultFilters, type Report } from '@hb/shared';
 import type { ResearchDrop } from '@hb/shared/research';
 import { config } from '../config.ts';
 import { paths } from '../firebase.ts';
 import { loadAudience } from './audience.ts';
+import { answerTips, storeTipAnswers } from './tips.ts';
 
 /**
  * Loads research/<date>.json files committed by the daily Claude run into Firestore,
@@ -39,6 +40,7 @@ export async function ingestResearch(db: Firestore): Promise<string[]> {
       groups.forEach((g) => pickForGroup.set(g, pick));
     }
     for (const dive of drop.deepDives) await appendChapter(db, drop.date, dive);
+    await storeTipAnswers(db, drop);
 
     // Fan out: each user's own daily feed.
     const audience = await loadAudience(db);
@@ -47,7 +49,7 @@ export async function ingestResearch(db: Firestore): Promise<string[]> {
     let users = 0;
     for (const a of audience) {
       const deepDiveIds = a.deepDiveIds.filter((id) => dived.has(id));
-      const pick = a.deepDiveIds.length ? undefined : pickForGroup.get(a.group);
+      const pick = a.deepDiveIds.length ? undefined : pickForReader(pickForGroup, a.group, usesDefaultFilters(a.settings));
       if (!pick && !deepDiveIds.length) continue;
       batch.set(db.doc(`users/${a.uid}/daily/${drop.date}`), { date: drop.date, pickId: pick?.id ?? null, deepDiveIds });
       if (pick) batch.set(db.doc(`users/${a.uid}`), { seenTickers: FieldValue.arrayUnion(pick.ticker) }, { merge: true });
@@ -64,8 +66,12 @@ export async function ingestResearch(db: Firestore): Promise<string[]> {
     await batch.commit();
 
     loaded.push(file);
-    console.log(`[ingest] ${file}: ${(drop.picks ?? []).map((e) => e.pick.ticker).join(', ') || 'no picks'}, ${dived.size} deep dive(s), ${users} user feed(s)`);
+    console.log(`[ingest] ${file}: ${(drop.picks ?? []).map((e) => e.pick.ticker).join(', ') || 'no picks'}, ${dived.size} deep dive(s), ${drop.tipAnswers?.length ?? 0} tip answer(s), ${users} user feed(s)`);
+    // Silent for weeks once (Dec 2026): research arrived every day and reached nobody.
+    if (!users && audience.length) console.warn(`[ingest] ${file}: reached none of ${audience.length} user(s). Was the queue read? Pick groups: ${[...pickForGroup.keys()].join(', ') || 'none'}`);
   }
+  // Every boot: send stored answers to everyone still waiting on that company (new answers and repeat questions).
+  await answerTips(db).catch((err) => console.error('[tips] could not send answers', err));
   return loaded;
 }
 
@@ -94,7 +100,14 @@ async function appendChapter(db: Firestore, date: string, dive: ResearchDrop['de
     const r = snap.data() as Report;
     const known = new Set(r.sources.map((s) => s.url));
     tx.update(ref, {
-      chapters: [...r.chapters, { day: r.chapters.length + 1, date, title: dive.title, body: dive.body, findings: dive.findings, scoreChange: dive.scoreChange }],
+      chapters: [...r.chapters, {
+        day: r.chapters.length + 1, date, title: dive.title, body: dive.body, findings: dive.findings, scoreChange: dive.scoreChange,
+        addedAt: new Date().toISOString(),
+        // Older drops have neither; Firestore rejects undefined fields.
+        ...(dive.angle ? { angle: dive.angle } : {}),
+        ...(dive.answer ? { answer: dive.answer } : {}),
+        ...(Number.isInteger(dive.goal) ? { goal: dive.goal } : {}),
+      }],
       fitScore: Math.min(10, Math.max(0, Math.round((r.fitScore + dive.scoreChange) * 10) / 10)),
       bull: [...r.bull, ...(dive.newBull ?? [])],
       bear: [...r.bear, ...(dive.newBear ?? [])],

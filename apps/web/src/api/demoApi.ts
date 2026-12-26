@@ -1,56 +1,180 @@
-import { DEFAULT_RESEARCH_SETTINGS, type Report, type ResearchSettings } from '@hb/shared';
-import { demoHistory, demoPortfolio, demoReport, demoTide } from './demoData.ts';
+import { DEFAULT_MORNING_CHOICE, DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, type MorningChoice, chapterAngles, goalIndex, isDigAngle, tipKey, type Report, type ResearchSettings, type TipRequest } from '@hb/shared';
+import { demoHistory, demoPile, demoPortfolio, demoQuil, demoReport, demoTide, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
+import type { CourseProgress } from '../lib/course.ts';
+import type { MoneyPlan } from '../lib/moneyPlan.ts';
+import type { PracticeProgress } from '../lib/practice.ts';
+import type { WordsProgress } from '../lib/wordsLog.ts';
+import type { Talk } from '../lib/talks.ts';
+import type { LookFor } from '../lib/lookFor.ts';
+import { cleanLookBack, mergeLookBack, type LookBackLog } from '../lib/lookBack.ts';
+import { addKept, onBuyBack, soldRecord, type SellReason } from '../lib/sellCheck.ts';
+import { SWAP_MOVED, swapNote } from '../lib/swap.ts';
+import { NotFoundError } from '../lib/loadError.ts';
 import type { Api, PortfolioItem } from './types.ts';
 
 /** In-memory backend so the app is explorable before a server is connected. */
 const state = {
   report: structuredClone(demoReport) as Report,
+  /** Other undecided picks with full research. */
+  others: [demoQuil] as Report[],
   history: structuredClone(demoHistory),
   portfolio: structuredClone(demoPortfolio) as PortfolioItem[],
-  focus: null as null | { reportId: string; ticker: string; day: number },
   settings: { ...DEFAULT_RESEARCH_SETTINGS } as ResearchSettings,
+  course: {} as CourseProgress,
+  plan: null as MoneyPlan | null,
+  practice: null as PracticeProgress | null,
+  words: null as WordsProgress | null,
+  tips: demoTips(),
+  lookBack: { reviews: {} } as LookBackLog,
+  morning: DEFAULT_MORNING_CHOICE as MorningChoice,
+  lookFor: null as LookFor | null,
+  /** Reports whose deep dive is the newest research (after "skip to tomorrow"): a day with a dive has no new pick. */
+  diveIds: [] as string[],
+  talks: {} as Record<string, { ticker: string; askedAt?: string; talks: Record<string, Talk> }>,
 };
+
+/** Demo only, for tools/smoke.mjs: sessionStorage `hb.demo.pile` adds two more picks waiting on your call ("others": two that weren't picked for you). */
+try {
+  const pile = sessionStorage.getItem('hb.demo.pile');
+  if (pile) {
+    const { summaries, report } = demoPile(pile !== 'others');
+    state.others.push(report);
+    state.history.push(...summaries);
+  }
+} catch { /* no session storage: just the normal demo */ }
+
+/** Every company with full research here. TIDE starts in your 10; sell it and you can buy it back. */
+const fullReports = () => [state.report, ...state.others, demoTide];
+const pickById = (id: string) => fullReports().find((r) => r.id === id);
+
+/** A holding leaves your 10 (sold or swapped out) for the watchlist, with its history. */
+function takeOut(slot: number, note?: string, reason?: string, swappedFor?: string) {
+  const h = state.portfolio.find((p) => p.slot === slot);
+  if (!h) return;
+  state.portfolio = state.portfolio.filter((p) => p.slot !== slot);
+  const call = {
+    status: 'watchlist' as const, decisionNote: note?.trim() || undefined, decidedAt: new Date().toISOString(),
+    sold: reason ? soldRecord(reason as SellReason, h, { why: note, swappedFor }) ?? undefined : undefined,
+  };
+  const summary = state.history.find((x) => x.id === h.reportId);
+  // Demo holdings without their own research still show up in History once sold.
+  if (summary) Object.assign(summary, call);
+  else state.history.unshift({ id: h.reportId, createdAt: h.addedAt, ticker: h.ticker, name: h.name, oneLiner: h.oneLiner, fitScore: h.fitScore ?? 5, days: 1, ...call });
+  const full = pickById(h.reportId);
+  if (full) Object.assign(full, call);
+}
 
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
 
+const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/** Demo only, for tools/smoke.mjs: sessionStorage `hb.demo.day` = "quiet" (nothing new since yesterday) or "new" (a new account). */
+function demoDay(): string | null {
+  try { return sessionStorage.getItem('hb.demo.day'); } catch { return null; }
+}
+
+/**
+ * Demo only: pretend tomorrow's research answered your waiting tips. The demo never looks a company up, so the
+ * answer says so plainly instead of inventing facts about a name you typed. How many it answered.
+ */
+export function demoAnswerTips(): number {
+  const now = new Date();
+  let n = 0;
+  state.tips = state.tips.map((t) => {
+    if (t.answer) return t;
+    n++;
+    return {
+      ...t,
+      answeredAt: now.toISOString(),
+      answer: {
+        verdict: 'not-found', date: localDay(now),
+        answer: `This is the demo, so Claude didn’t really look into ${t.query}. In the app, the next daily research answers with full research or a short, plain reason why not.`,
+      },
+    };
+  });
+  return n;
+}
+
+/**
+ * Demo only: pretend tomorrow's research ran — the stock you're researching gets its next deep dive, aimed at
+ * your question (or the first angle not covered yet), the same way the daily run answers it. True if one was added.
+ */
+export function demoAnswerTomorrow(id: string): boolean {
+  const r = state.report;
+  if (id !== r.id || r.status !== 'researching') return false;
+  const seen = new Set(r.chapters.flatMap(chapterAngles));
+  const goal = goalIndex(r.question);
+  const angle = isDigAngle(r.question) ? r.question : DIG_ANGLES.find((a) => !seen.has(a)) ?? 'news';
+  const dive = (goal !== undefined ? nwndGoalDives[goal] : undefined) ?? nwndDives[angle];
+  const now = new Date();
+  r.chapters = [...r.chapters, { ...dive, day: r.chapters.length + 1, date: localDay(now), addedAt: now.toISOString() }];
+  r.fitScore = Math.round(Math.min(10, Math.max(0, r.fitScore + dive.scoreChange)) * 10) / 10;
+  state.diveIds = [id];
+  const summary = state.history.find((h) => h.id === id);
+  if (summary) { summary.fitScore = r.fitScore; summary.days = r.chapters.length; }
+  return true;
+}
+
 export const demoApi: Api = {
-  today: () => wait({
-    report: state.report,
-    deepDives: state.focus ? [state.report] : [],
-    portfolioCount: state.portfolio.length,
-  }),
-  reports: () => wait(state.history),
+  today: () => {
+    const day = demoDay();
+    if (day === 'new') return wait({ report: null, deepDives: [], portfolioCount: 0, date: null, diveIds: [] });
+    const diveIds = state.diveIds;
+    return wait({
+      report: diveIds.length ? null : state.report,
+      deepDives: fullReports().filter((r) => r.status === 'researching' || diveIds.includes(r.id)),
+      portfolioCount: state.portfolio.length,
+      date: localDay(new Date(Date.now() - (day === 'quiet' ? 864e5 : 0))),
+      diveIds,
+    });
+  },
+  reports: () => wait(demoDay() === 'new' ? [] : state.history),
   report: (id) =>
-    id === state.report.id ? wait(state.report)
-    : id === demoTide.id ? wait(demoTide)
-    : Promise.reject(new Error('Demo: only NWND and TIDE have full research')),
+    pickById(id) ? wait(pickById(id)!)
+    : Promise.reject(new NotFoundError('In the demo, only NWND, TIDE and QUIL have full research')),
   async decide(id, d) {
-    const r = state.report;
-    if (id !== r.id) return;
     const summary = state.history.find((h) => h.id === id);
+    const r = pickById(id);
+    if (!r) {
+      // No full research in the demo: watching or passing still works.
+      if (summary && (d.action === 'watchlist' || d.action === 'pass')) {
+        Object.assign(summary, { status: d.action === 'pass' ? 'passed' : 'watchlist', decisionNote: d.note?.trim() || undefined, decidedAt: new Date().toISOString() });
+      }
+      return wait(undefined);
+    }
     if (d.action === 'keep-researching') {
       r.status = 'researching';
-      state.focus = { reportId: id, ticker: r.ticker, day: r.chapters.length + 1 };
+      r.question = d.question;
     } else if (d.action === 'add') {
-      if (d.replaceSlot) state.portfolio = state.portfolio.filter((p) => p.slot !== d.replaceSlot);
+      if (d.replace) {
+        const { slot: from, reportId, reason } = d.replace;
+        if (state.portfolio.find((p) => p.slot === from)?.reportId !== reportId) throw new Error(SWAP_MOVED);
+        const why = swapNote(r.ticker, reason ?? null);
+        takeOut(from, why, reason ?? 'better-idea', r.ticker);
+      }
       const used = new Set(state.portfolio.map((p) => p.slot));
-      const slot = d.replaceSlot ?? [...Array(10).keys()].map((i) => i + 1).find((n) => !used.has(n))!;
+      const slot = d.replace?.slot ?? [...Array(10).keys()].map((i) => i + 1).find((n) => !used.has(n))!;
       state.portfolio.push({ slot, ticker: r.ticker, name: r.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', fitScore: r.fitScore, oneLiner: r.oneLiner, sector: r.sector });
       state.portfolio.sort((a, b) => a.slot - b.slot);
       r.status = 'added';
-      state.focus = null;
+      Object.assign(r, onBuyBack(r));
     } else {
       r.status = d.action === 'pass' ? 'passed' : 'watchlist';
-      state.focus = null;
     }
+    if (d.action !== 'keep-researching') r.question = undefined;
     r.decisionNote = d.action === 'watchlist' || d.action === 'pass' ? d.note?.trim() || undefined : undefined;
     r.decidedAt = new Date().toISOString();
-    if (summary) { summary.status = r.status; summary.decisionNote = r.decisionNote; summary.decidedAt = r.decidedAt; }
+    if (summary) { summary.status = r.status; summary.decisionNote = r.decisionNote; summary.decidedAt = r.decidedAt; summary.sold = r.sold; summary.earlier = r.earlier; }
     await wait(null);
   },
-  portfolio: () => wait(state.portfolio),
-  async removeHolding(slot) {
-    state.portfolio = state.portfolio.filter((p) => p.slot !== slot);
+  portfolio: () => wait(demoDay() === 'new' ? [] : state.portfolio),
+  async removeHolding(slot, opts) {
+    takeOut(slot, opts?.note, opts?.reason);
+    await wait(null);
+  },
+  async recordKept(slot, reason, opts) {
+    const m = { at: new Date().toISOString(), reason, ...(opts?.part ? { part: true } : {}) };
+    state.portfolio = state.portfolio.map((p) => (p.slot === slot ? { ...p, kept: addKept(p.kept, m) } : p));
     await wait(null);
   },
   async updateHoldingNote(slot, note) {
@@ -66,4 +190,50 @@ export const demoApi: Api = {
   savePushSubscription: () => wait(undefined),
   removePushSubscription: () => wait(undefined),
   testPush: () => wait(undefined),
+  morningChoice: () => wait(state.morning),
+  saveMorningChoice: async (c) => { state.morning = c; await wait(null); },
+  courseProgress: () => wait({ ...state.course }),
+  saveCourseProgress: async (p) => { state.course = { ...state.course, ...p }; await wait(null); },
+  // The demo keeps its plan on the device (separately from yours); this is here so the Api is complete.
+  moneyPlan: () => wait(state.plan),
+  saveMoneyPlan: async (p) => { state.plan = p; await wait(null); },
+  // Practice progress isn't synced in the demo (it stays on the device); here so the Api is complete.
+  practiceProgress: () => wait(state.practice),
+  savePracticeProgress: async (p) => { state.practice = p; await wait(null); },
+  // Looked-up words aren't synced in the demo either (they stay on the device).
+  wordsProgress: () => wait(state.words),
+  saveWordsProgress: async (p) => { state.words = p; await wait(null); },
+  lookFor: () => wait(state.lookFor),
+  saveLookFor: async (v) => { state.lookFor = v; await wait(null); },
+  talks: () => wait(structuredClone(state.talks)),
+  async setTalkAsked(id, ticker, at) {
+    state.talks[id] = { talks: {}, ...state.talks[id], ticker, askedAt: at ?? undefined };
+    await wait(null, 60);
+  },
+  async saveTalk(id, ticker, talk) {
+    state.talks[id] = { ticker, talks: { ...state.talks[id]?.talks, [talk.id]: talk } };
+    await wait(null, 120);
+  },
+  async removeTalk(id, talkId) {
+    delete state.talks[id]?.talks[talkId];
+    await wait(null, 60);
+  },
+  tips: () => wait(state.tips.map((t) => ({ ...t }))),
+  async askTip({ query, source, hooks }) {
+    const key = tipKey(query);
+    if (!key) throw new Error('Type a company name or ticker');
+    const tip: TipRequest = { key, query: query.trim().slice(0, 40), source, hooks: hooks ?? [], askedAt: new Date().toISOString() };
+    state.tips = [tip, ...state.tips.filter((t) => t.key !== key)];
+    await wait(null);
+  },
+  async markTipSeen(key) {
+    const at = new Date().toISOString();
+    state.tips = state.tips.map((t) => (t.key === key && t.answer && !t.seenAt ? { ...t, seenAt: at } : t));
+    await wait(null, 60);
+  },
+  lookBack: () => wait(structuredClone(state.lookBack)),
+  async saveLookBack(log) {
+    state.lookBack = mergeLookBack(state.lookBack, cleanLookBack(log));
+    await wait(null, 120);
+  },
 };

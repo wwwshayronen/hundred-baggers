@@ -34,10 +34,10 @@ describe('how to buy a stock', () => {
   it('fills the steps with the company and links to words that exist', () => {
     const steps = buySteps({ ticker: 'PDEX', name: 'Pro-Dex', exchange: 'NASDAQ' });
     expect(steps.map((s) => s.id)).toEqual(['find', 'amount', 'limit', 'after']);
-    expect(steps[0].title).toContain('PDEX');
-    expect(steps[0].detail).toContain('Pro-Dex');
-    expect(steps[0].detail).toContain('NASDAQ');
-    expect(buySteps({ ticker: 'X', name: 'X Co', exchange: 'DEMO' })[0].detail).not.toContain('market says');
+    expect(steps[0]!.title).toContain('PDEX');
+    expect(steps[0]!.detail).toContain('Pro-Dex');
+    expect(steps[0]!.detail).toContain('NASDAQ');
+    expect(buySteps({ ticker: 'X', name: 'X Co', exchange: 'DEMO' })[0]!.detail).not.toContain('market says');
     for (const s of steps) if (s.learn) expect(findTerm(s.learn.id), s.learn.id).toBeDefined();
     expect(findTerm('otc')).toBeDefined();
     expect(findTerm('spread')).toBeDefined();

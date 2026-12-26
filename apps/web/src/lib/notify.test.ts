@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { localNotifyTime, notifyInstant, notifyStatus, platformOf, previewMessage } from './notify.ts';
+import { localNotifyTime, notifyInstant, notifyStatus, platformOf, previewMessage, weekFromApp, whenLine } from './notify.ts';
 
 describe('morning notification help', () => {
   it('finds 9:00 Israel time in winter and summer', () => {
@@ -48,8 +48,66 @@ describe('morning notification help', () => {
   });
 
   it('previews the same words the server sends', () => {
-    expect(previewMessage({ ticker: 'NWND', fitScore: 7.4, oneLiner: 'Route software.' }))
-      .toEqual({ title: 'Today’s pick: NWND · fit 7.4/10', body: 'Route software.' });
-    expect(previewMessage(null).title).toMatch(/^Today’s pick:/);
+    const pick = { id: 'n', ticker: 'NWND', fitScore: 7.4, oneLiner: 'Route software.' };
+    expect(previewMessage({ report: pick, deepDives: [] }))
+      .toEqual({ title: 'Today’s pick: NWND · fit 7.4/10', body: 'Route software.', kind: 'pick' });
+    expect(previewMessage(null).kind).toBe('example');
+  });
+
+  it('previews your own note first: an answered question, then an unread tip answer', () => {
+    const pick = { id: 'k', ticker: 'KITS', fitScore: 7, oneLiner: 'Glasses.' };
+    const dive = {
+      id: 'nwnd', ticker: 'NWND', question: 'moat' as const,
+      chapters: [
+        { day: 1, date: '2026-12-01', title: 'Pick', body: '', findings: [], scoreChange: 0 },
+        { day: 2, date: '2026-12-02', title: 'Moat', body: '', findings: [], scoreChange: 0, angle: 'moat' as const, answer: 'Hard to copy.' },
+      ],
+    };
+    const tip = { key: 'acme', query: 'Acme', answer: { verdict: 'not-a-fit' as const, answer: 'No.', name: 'Acme Co', date: '2026-12-02' } };
+    const q = previewMessage({ report: pick, deepDives: [dive] }, [tip]);
+    expect(q.title).toBe('Claude answered your question on NWND');
+    expect(q.body).toContain('Also: a tip answer on Acme Co.');
+    expect(q.body).not.toContain('KITS'); // no new pick while you're researching a stock — like the server
+    expect(previewMessage({ report: pick, deepDives: [] }, [tip]).kind).toBe('tip');
+    expect(previewMessage({ report: pick, deepDives: [] }, [{ ...tip, seenAt: '2026-12-02T10:00:00Z' }]).kind).toBe('pick');
+  });
+
+  it('previews your choice: only what’s yours stays quiet on a pick-only morning, weekly waits for Sunday', () => {
+    const pick = { id: 'k', ticker: 'KITS', fitScore: 7, oneLiner: 'Glasses.' };
+    const tip = { key: 'acme', query: 'Acme', answer: { verdict: 'not-a-fit' as const, answer: 'No.', name: 'Acme Co', date: '2026-12-02' } };
+    const quiet = previewMessage({ report: pick, deepDives: [] }, [], 'mine', 1);
+    expect(quiet.kind).toBe('example');
+    expect(quiet.quiet).toMatch(/Only today’s pick \(KITS\) is new, so no notification/);
+    expect(previewMessage(null, [], 'mine', 1).quiet).toMatch(/Nothing of yours is new/);
+    const yours = previewMessage({ report: pick, deepDives: [] }, [tip], 'mine', 1);
+    expect(yours.kind).toBe('tip');
+    expect(yours.quiet).toBeUndefined();
+    expect(yours.body).toContain('today’s pick, KITS'); // the pick may still ride along
+    const week = weekFromApp({
+      tips: [{ ...tip, answeredAt: '2026-12-12T06:00:00Z' }],
+      reports: [{ id: 'k', ticker: 'KITS', createdAt: '2026-12-13T06:00:00Z' }],
+      now: new Date('2026-12-14T08:00:00Z'),
+    });
+    const midweek = previewMessage({ report: pick, deepDives: [] }, [tip], 'weekly', 3, week);
+    expect(midweek.kind).toBe('week');
+    expect(midweek.title).toBe('Your week: Claude looked into Acme Co');
+    expect(midweek.quiet).toMatch(/one note a week.*Sunday’s would say/);
+    const sunday = previewMessage({ report: pick, deepDives: [] }, [tip], 'weekly', 0, week);
+    expect(sunday.quiet).toBeUndefined();
+    expect(sunday.body).toBe('Also: a new pick, KITS.');
+    const empty = previewMessage(null, [], 'weekly', 0, weekFromApp({}));
+    expect(empty.kind).toBe('example');
+    expect(empty.quiet).toMatch(/Nothing new this week/);
+    expect(previewMessage(null, [], 'weekly', 2).quiet).toMatch(/Sunday at 9:00 when there’s something new/);
+  });
+
+  it('says Sundays for a weekly choice', () => {
+    const same = { time: '9:00', dayShift: 0, same: true, line: 'Every morning at 9:00, when the day’s research is ready.' };
+    expect(whenLine(same, 'all')).toBe(same.line);
+    expect(whenLine(same, 'weekly')).toBe('Sundays at 9:00, with your week.');
+    const ny = { time: '2:00', dayShift: 0, same: false, line: 'Every day at 9:00 Israel time — that’s 2:00 where you are.' };
+    expect(whenLine(ny, 'weekly')).toBe('Sundays at 9:00 Israel time — that’s 2:00 where you are.');
+    const la = { time: '23:00', dayShift: -1, same: false, line: 'Every day at 9:00 Israel time — that’s 23:00 the evening before where you are.' };
+    expect(whenLine(la, 'weekly')).toBe('Sundays at 9:00 Israel time — that’s 23:00 on Saturday evening where you are.');
   });
 });
