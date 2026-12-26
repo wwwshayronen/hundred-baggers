@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { Metric, MetricKey, Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import { href, navigate } from '../../app/router.ts';
-import { compareReports, type CompareCell, type Side } from '../../lib/compare.ts';
+import { compareReports, type CompareCell, type CompareRow, type Side } from '../../lib/compare.ts';
 import { GLOSSARY } from '../../lib/glossary.ts';
 import { gradeLabel } from '../../lib/format.ts';
 import { Icon } from '../../ui/Icon.tsx';
@@ -100,24 +100,16 @@ function Comparison({ A, B, head, picker }: { A: Report; B: Report; head: ReactN
         <div className="spread faint" style={{ fontSize: 12 }}>
           <span>{A.ticker} stronger · {c.tally.a}</span><span>Even · {c.tally.even}</span><span>{B.ticker} stronger · {c.tally.b}</span>
         </div>
-        <p className="muted" style={{ fontSize: 13 }}>
-          100-bagger checklist: {A.ticker} gets a clear “yes” on {c.checks.a.pass} of {c.checks.a.total}, {B.ticker} on {c.checks.b.pass} of {c.checks.b.total}.
-        </p>
+        {c.twist && <p style={{ fontSize: 14 }}>{c.twist}</p>}
       </section>
 
-      <FitCompare A={A} B={B} />
-
-      {c.groups.map((g) => (
-        <section key={g.id} className="card" style={{ paddingTop: 14, paddingBottom: 6 }}>
-          <h2 className="title-m" style={{ marginBottom: 4 }}>{g.title}</h2>
-          {g.rows.map((row) => (
+      {c.apart.length > 0 && (
+        <section className="card cmp-apart" aria-labelledby="cmp-apart">
+          <h2 id="cmp-apart" className="title-m">What sets them apart</h2>
+          {c.apart.map((row) => (
             <div key={row.key} className="cmp-row">
-              <span className="filter-label">
-                {row.label}
-                <button className="info-btn" onClick={() => setInfo(row.key)} aria-label={`What does “${row.label}” mean?`}>
-                  <Icon name="info" size={16} />
-                </button>
-              </span>
+              <RowLabel row={row} onInfo={setInfo} />
+              <p className="cmp-means">{row.meaning}</p>
               <div className="cmp-cells">
                 <Cell cell={row.a} ticker={A.ticker} won={row.winner === 'a'} />
                 <Cell cell={row.b} ticker={B.ticker} won={row.winner === 'b'} />
@@ -125,14 +117,18 @@ function Comparison({ A, B, head, picker }: { A: Report; B: Report; head: ReactN
             </div>
           ))}
         </section>
-      ))}
+      )}
+
+      <FitCompare A={A} B={B} checks={c.checks} />
+
+      <EvenNumbers even={c.even} missing={c.missing} tickers={tickers} startOpen={!c.apart.length} onInfo={setInfo} />
 
       <div className="row">
         <a className="btn" style={{ flex: 1 }} href={href({ name: 'report', id: A.id })}>{A.ticker} research</a>
         <a className="btn" style={{ flex: 1 }} href={href({ name: 'report', id: B.id })}>{B.ticker} research</a>
       </div>
       <p className="faint" style={{ fontSize: 12 }}>
-        “Stronger” means a better rule-of-thumb grade (Strong / Okay / Weak), not a bigger number. Numbers are only part of the story —
+        “Stronger” means a better rule-of-thumb grade (Strong / Okay / Weak), not a bigger number. Numbers are only part of the story:
         read each company’s risks before you decide. Not financial advice.
       </p>
 
@@ -142,13 +138,68 @@ function Comparison({ A, B, head, picker }: { A: Report; B: Report; head: ReactN
   );
 }
 
+function RowLabel({ row, onInfo }: { row: CompareRow; onInfo: (k: MetricKey) => void }) {
+  return (
+    <span className="filter-label cmp-label">
+      {row.label}
+      <button className="info-btn" onClick={() => onInfo(row.key)} aria-label={`What does “${row.label}” mean?`}>
+        <Icon name="info" size={16} />
+      </button>
+    </span>
+  );
+}
+
+/** The numbers that don't tell the two apart: named in one line, with the values a tap away. */
+function EvenNumbers({ even, missing, tickers, startOpen, onInfo }: {
+  even: CompareRow[]; missing: CompareRow[]; tickers: Record<Side, string>; startOpen: boolean; onInfo: (k: MetricKey) => void;
+}) {
+  const [open, setOpen] = useState(startOpen);
+  const rows = [...even, ...missing];
+  if (!rows.length) return null;
+  const title = [even.length && `Even on ${even.length} number${even.length === 1 ? '' : 's'}`, missing.length && `${missing.length} can’t be compared`].filter(Boolean).join(' · ');
+  return (
+    <section className="card cmp-even">
+      <h2 className="cmp-even-h">
+        <button className="cmp-even-toggle" aria-expanded={open} aria-controls="cmp-even-body" onClick={() => setOpen((o) => !o)}>
+          <span className="cmp-even-text">
+            <b>{title}</b>
+            <span className="muted">{open ? 'Same grade, or too close to call.' : rows.map((r) => r.label).join(', ')}</span>
+          </span>
+          <Icon name="chevron" size={16} />
+        </button>
+      </h2>
+      <div id="cmp-even-body" hidden={!open}>
+        <div className="cmp-even-row cmp-even-cols" aria-hidden="true"><span /><span>{tickers.a}</span><span>{tickers.b}</span></div>
+        {rows.map((row) => (
+          <div key={row.key} className="cmp-even-row">
+            <span className="cmp-even-name">
+              <RowLabel row={row} onInfo={onInfo} />
+              <EvenNote row={row} tickers={tickers} />
+            </span>
+            {(['a', 'b'] as const).map((side) => (
+              <span key={side} className="num cmp-even-value"><span className="sr-only">{tickers[side]}: </span>{row[side].grade ? row[side].text : 'No data'}</span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function EvenNote({ row, tickers }: { row: CompareRow; tickers: Record<Side, string> }) {
+  if (row.close) return <span className="cmp-grade">Too close to call</span>;
+  if (row.a.grade && row.b.grade) return <span className={`cmp-grade ${row.a.grade}`}><span className="dot" />Both {gradeLabel[row.a.grade].toLowerCase()}</span>;
+  const none = (['a', 'b'] as const).filter((side) => !row[side].grade).map((side) => tickers[side]);
+  return <span className="cmp-grade">No figure for {none.join(' or ')}</span>;
+}
+
 function Cell({ cell, ticker, won }: { cell: CompareCell; ticker: string; won: boolean }) {
   const grade = cell.grade ? gradeLabel[cell.grade] : 'No data';
   return (
-    <div className={`cmp-cell${won ? ' won' : ''}`} aria-label={`${ticker}: ${cell.text}, ${grade}${won ? ', stronger' : ''}`}>
+    <div className={`cmp-cell${won ? ' won' : ''}`}>
+      <span className="cmp-cell-top"><b>{ticker}</b><span className={`cmp-grade ${cell.grade ?? ''}`}><span className="dot" />{grade}</span></span>
       <span className="num cmp-value">{cell.text}</span>
-      <span className={`cmp-grade ${cell.grade ?? ''}`}><span className="dot" />{grade}</span>
-      {won && <span className="cmp-won"><Icon name="check" size={12} strokeWidth={3} /></span>}
+      {won && <span className="sr-only">Stronger</span>}
     </div>
   );
 }

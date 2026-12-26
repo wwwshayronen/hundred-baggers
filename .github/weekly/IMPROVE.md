@@ -86,8 +86,12 @@ Scores are my reading of the screens and code; there is no usage data behind the
   control; the count and Save follow you while you change it. The notification choice is folded. Page 2,216px. The count is a feel, not the whole market
   (most were found with the standard filters), and the sheet says so; markets Claude hasn't looked in get no verdict. *Better when:* what Claude looks for
   and how strict it is show without scrolling at 390×664 (checked in smoke, + 11 tests).
-- [ ] **Compare: the differences first.** *Weak:* on the demo pair 6 of 10 numbers are even and take as much room as the 4 that differ (2,820px).
-  *Instead:* what differs on top with what it means, the even ones in one folded line. *Better when:* every difference fits in two phone screens.
+- [x] **Compare: the differences first.** *Weak:* on the demo pair 6 of 10 numbers were even and took as much room as the 4 that differ (2,820px), and
+  the numbers never said what a gap means. *Now:* what differs comes first, widest gap first, each with a sentence in years, dollars or your slice; the
+  even ones wait in one line. A hair apart (49.9% against 51%) counts as even, not a win; a missing number is named instead of left as a dash. If the
+  numbers favour one and the 100× fit the other, it says so. *Better when:* every difference fits in two phone screens on the demo pair (numbers end at
+  1,228px, checklist lines at 1,675px of 1,688; page 2,211px; checked in smoke, + 4 tests). Pairs that differ on more run longer: the 26 researched companies
+  differ on about 4 numbers per pair, 8 at most.
 - [ ] **Today: the pick higher up.** *Weak:* with a full *Since your last visit* the pick starts at 517px of an 844px screen, under the news about it.
   *Instead:* the list shows its two most useful rows and folds the rest. *Better when:* the pick's name, score and what it does show without scrolling.
 
@@ -119,5 +123,6 @@ Seven days of web logs show one real visit (Dec 20), so these are my readings, n
 - 2026-12-25 — found that picks reached nobody since Dec 8; default picks are delivered again, and only your own wait on you — next: check the log after merge, then audit again.
 - 2026-12-25 — second audit; the app opens in 3.1 s instead of 9.2 s on a slow phone, works offline after one visit, survives a release — next: Setup, how strict is all of it together.
 - 2026-12-25 — Setup says what the filters add up to and how strict they are together, tried on the researched companies; unsaved changes survive — next: Compare, the differences first.
+- 2026-12-26 — Compare leads with what differs and what it means; even numbers in one line; near-ties no longer count as wins — next: Today, the pick higher up.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

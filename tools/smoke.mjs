@@ -286,6 +286,29 @@ await page.getByRole('button', { name: /TIDE/ }).first().click();
 await page.getByRole('heading', { name: 'NWND vs TIDE' }).waitFor();
 await page.waitForTimeout(700);
 await page.screenshot({ path: `${out}/compare.png`, fullPage: true });
+{
+  // The differences come first, each with what it means; the even numbers wait in one line
+  const apart = page.locator('section[aria-labelledby="cmp-apart"] .cmp-row');
+  if ((await apart.count()) !== 4) errors.push(`compare: ${await apart.count()} differing numbers, expected 4`);
+  if ((await apart.locator('.cmp-means').count()) !== (await apart.count())) errors.push('compare: a difference does not say what it means');
+  const end = await page.locator('section[aria-labelledby="fit-cmp"] .fit-cmp-row').last().evaluate((el) => Math.round(el.getBoundingClientRect().bottom + scrollY));
+  const last = await apart.last().evaluate((el) => Math.round(el.getBoundingClientRect().bottom + scrollY));
+  const page1 = await page.evaluate(() => document.documentElement.scrollHeight);
+  console.log(`  compare: numbers that differ end at ${last}px, fit lines at ${end}px, page ${page1}px, screen 844px`);
+  if (end > 2 * 844) errors.push(`compare: differences end at ${end}px, more than two screens`);
+  const even = page.getByRole('button', { name: /^Even on 6/ });
+  if ((await even.getAttribute('aria-expanded')) !== 'false') errors.push('compare: even numbers are not folded');
+  if (await page.locator('.cmp-even-value').first().isVisible()) errors.push('compare: even values show before you ask');
+  await even.click();
+  if (!(await page.locator('.cmp-even-value').first().isVisible())) errors.push('compare: even values do not open');
+  if ((await page.locator('.cmp-even-value').count()) !== 12) errors.push('compare: an even number is missing a company');
+  await page.waitForTimeout(250);
+  await page.locator('.cmp-even').screenshot({ path: `${out}/compare-even.png` });
+  await page.setViewportSize({ width: 320, height: 700 });
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push('compare: scrolls sideways at 320px');
+  await page.screenshot({ path: `${out}/compare-320.png`, fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+}
 await page.goto(`${url}/#/compare/demo-nwnd`);
 await page.waitForTimeout(1000);
 await page.screenshot({ path: `${out}/compare-pick.png` });

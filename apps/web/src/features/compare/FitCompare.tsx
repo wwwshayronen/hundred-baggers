@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Report } from '@hb/shared';
+import type { Comparison } from '../../lib/compare.ts';
 import { fitDiff, type FitSide } from '../../lib/fitExplain.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { FitSheet } from '../report/FitSheet.tsx';
@@ -11,7 +12,7 @@ const PREVIEW = 4;
  * "Why one fits better": the two 100× fit scores side by side, and the checklist lines and section grades where
  * the research reads differently — so a gap like 8.2 vs 5.6 has reasons you can see, not just a bigger number.
  */
-export function FitCompare({ A, B }: { A: Report; B: Report }) {
+export function FitCompare({ A, B, checks }: { A: Report; B: Report; checks: Comparison['checks'] }) {
   const d = useMemo(() => fitDiff(A, B), [A, B]);
   const [all, setAll] = useState(false);
   const [sheet, setSheet] = useState<FitSide | null>(null);
@@ -65,6 +66,7 @@ export function FitCompare({ A, B }: { A: Report; B: Report }) {
         ))}
       </div>
       <p className="faint" style={{ fontSize: 12 }}>
+        {A.ticker} gets a clear “yes” on {checks.a.pass} of the {checks.a.total} checklist lines, {B.ticker} on {checks.b.pass} of {checks.b.total}.
         The score is Claude’s overall call, so it isn’t a count of these lines — a higher score means a closer fit to the
         profile, not a better buy.
       </p>
