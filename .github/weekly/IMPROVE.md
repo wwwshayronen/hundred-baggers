@@ -92,8 +92,12 @@ Scores are my reading of the screens and code; there is no usage data behind the
   numbers favour one and the 100× fit the other, it says so. *Better when:* every difference fits in two phone screens on the demo pair (numbers end at
   1,228px, checklist lines at 1,675px of 1,688; page 2,211px; checked in smoke, + 4 tests). Pairs that differ on more run longer: the 26 researched companies
   differ on about 4 numbers per pair, 8 at most.
-- [ ] **Today: the pick higher up.** *Weak:* with a full *Since your last visit* the pick starts at 517px of an 844px screen, under the news about it.
-  *Instead:* the list shows its two most useful rows and folds the rest. *Better when:* the pick's name, score and what it does show without scrolling.
+- [x] **Today: the pick higher up.** *Weak:* with a full *Since your last visit* the pick started at 517px of an 844px screen, under the news about it;
+  the strip could also arrive after the pick and push it down while you read. *Now:* the strip shows its two most personal rows with the answer first
+  (*Zephyr Hydrogen: not a fit*) and names the rest in one line that opens. If it isn't ready 0.4 s after the pick, it goes below it. The pick starts at
+  347px. *Better when:* its name, score and what it does show without scrolling (score ends at 466px, what they do at 616px, tab bar at 772px; checked in
+  smoke, also with a slow list). On a 664px tall screen (demo data) the last line of *What they do* can still sit behind the tab bar.
+- [ ] **Audit again.** Everything else on this list is done. Walk the features with real research (not only the demo companies) and pick the next weakest.
 
 ## Audit — 2026-12-25
 Same method, plus the production logs and a slowed-down phone. Only what moved or is weak is listed; the rest kept its earlier score.
@@ -124,5 +128,6 @@ Seven days of web logs show one real visit (Dec 20), so these are my readings, n
 - 2026-12-25 — second audit; the app opens in 3.1 s instead of 9.2 s on a slow phone, works offline after one visit, survives a release — next: Setup, how strict is all of it together.
 - 2026-12-25 — Setup says what the filters add up to and how strict they are together, tried on the researched companies; unsaved changes survive — next: Compare, the differences first.
 - 2026-12-26 — Compare leads with what differs and what it means; even numbers in one line; near-ties no longer count as wins — next: Today, the pick higher up.
+- 2026-12-26 — Today's pick starts 170px higher: two rows of news with the answer first, the rest in one line; a late list never pushes the pick down — next: audit again, with real research.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

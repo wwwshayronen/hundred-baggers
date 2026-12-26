@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { WeekInput } from '@hb/shared';
 import { weekFromApp } from './notify.ts';
 import {
-  SINCE_MAX_DAYS, cleanMark, markSeen, newlyDue, recordVisit, sinceLine, sinceRows, sinceStart, visibleRows, whenText,
+  SINCE_MAX_DAYS, cleanMark, foldedLine, markSeen, newlyDue, recordVisit, sinceLine, sinceRows, sinceStart, visibleRows, whenText,
 } from './sinceVisit.ts';
 
 const now = new Date('2026-12-15T09:10:00');
@@ -30,7 +30,7 @@ describe('visit mark', () => {
     const s = sinceStart({ last: ago(1), prev: ago(24 * 90) }, now)!;
     expect(s.capped).toBe(true);
     expect(now.getTime() - s.start.getTime()).toBe(SINCE_MAX_DAYS * 864e5);
-    expect(sinceLine(s, now)).toMatch(/last 30 days/);
+    expect(sinceLine(s, 2, now)).toBe('2 updates in the last 30 days');
   });
 
   it('mark as seen empties the window; broken stored values count as no visit', () => {
@@ -46,9 +46,10 @@ describe('whenText', () => {
   it('speaks in days the viewer knows', () => {
     expect(whenText(new Date('2026-12-15T07:00:00'), now)).toBe('earlier today');
     expect(whenText(new Date('2026-12-14T22:00:00'), now)).toBe('yesterday');
-    expect(whenText(new Date('2026-12-11T10:00:00'), now)).toBe('on Friday');
-    expect(whenText(new Date('2026-12-05T10:00:00'), now)).toBe('a week ago');
-    expect(whenText(new Date('2026-11-20T10:00:00'), now)).toBe('3 weeks ago');
+    expect(whenText(new Date('2026-12-11T10:00:00'), now)).toBe('Friday');
+    expect(whenText(new Date('2026-12-05T10:00:00'), now)).toBe('Dec 5');
+    expect(whenText(new Date('2026-11-20T10:00:00'), now)).toBe('Nov 20');
+    expect(sinceLine({ start: new Date('2026-12-11T10:00:00'), capped: false }, 1, now)).toBe('1 update since Friday');
   });
 });
 
@@ -64,8 +65,8 @@ describe('sinceRows', () => {
   it('puts your question and your tip first, then look-backs, dives and earlier picks', () => {
     const rows = sinceRows(w, 'today');
     expect(rows.map((r) => r.key)).toEqual(['q-nwnd', 't-z', 'lookback', 'dives', 'picks']);
-    expect(rows[0]).toMatchObject({ title: 'Your question on NWND was answered', yours: true, to: { name: 'report', id: 'nwnd', tab: 'dives' } });
-    expect(rows[1]).toMatchObject({ title: 'Claude looked into Zephyr Hydrogen', sub: 'Your tip · Not a fit', to: { name: 'tips', key: 'z' } });
+    expect(rows[0]).toMatchObject({ title: 'Your NWND question, answered', yours: true, to: { name: 'report', id: 'nwnd', tab: 'dives' } });
+    expect(rows[1]).toMatchObject({ title: 'Zephyr Hydrogen: not a fit', sub: 'Claude looked into your tip', to: { name: 'tips', key: 'z' } });
     expect(rows[2]!.title).toBe('2 calls ready to look back on');
     expect(rows[3]!.title).toBe('New deep dives on TIDE and KORA');
     expect(rows[4]).toMatchObject({ title: 'An earlier pick: KITS', to: { name: 'report', id: 'p1' } });
@@ -83,12 +84,20 @@ describe('sinceRows', () => {
     expect(text).not.toMatch(/\b(buy|sell|should|must|hurry|don.t miss)\b/);
   });
 
-  it('shows up to 5 rows and keeps the rest behind "Show n more"', () => {
-    const rows = sinceRows({ ...w, answered: [...w.answered, { reportId: 'x', ticker: 'X' }] }, 'today');
-    expect(rows).toHaveLength(6);
-    expect(visibleRows(rows)).toMatchObject({ more: 2 });
-    expect(visibleRows(rows).shown).toHaveLength(4);
-    expect(visibleRows(rows.slice(0, 5)).more).toBe(0);
+  it('shows the two most personal rows and names the rest in one line; a single leftover is just shown', () => {
+    const rows = sinceRows(w, 'today');
+    const { shown, folded } = visibleRows(rows);
+    expect(shown.map((r) => r.key)).toEqual(['q-nwnd', 't-z']);
+    expect(foldedLine(folded)).toBe('Also: 2 look-backs, 2 deep dives, an earlier pick');
+    expect(visibleRows(rows.slice(0, 3))).toMatchObject({ folded: [] });
+    expect(visibleRows(rows.slice(0, 3)).shown).toHaveLength(3);
+  });
+
+  it('keeps the line short when a lot is folded, and says how much more there is', () => {
+    const tips = ['a', 'b', 'c'].map((k) => ({ key: k, query: k, name: k.toUpperCase(), verdict: 'researched' as const }));
+    const { folded } = visibleRows(sinceRows({ ...w, tips }, 'today'));
+    expect(folded).toHaveLength(5);
+    expect(foldedLine(folded)).toBe('Also: your B tip, your C tip and 3 more');
   });
 });
 

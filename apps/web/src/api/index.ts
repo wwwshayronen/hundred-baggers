@@ -30,10 +30,11 @@ const YOUR_SAVES = new Set<keyof Api>([
   'askTip', 'saveTalk', 'removeTalk', 'saveLookBack',
 ]);
 
-/** Demo only, for tools/smoke.mjs: names listed in sessionStorage `hb.demo.fail` ("today,portfolio") can't load. */
-function demoFails(key: string): boolean {
-  try { return (sessionStorage.getItem('hb.demo.fail') ?? '').split(',').includes(key); } catch { return false; }
+/** Demo only, for tools/smoke.mjs: names listed in sessionStorage `hb.demo.fail` ("today,portfolio") can't load; in `hb.demo.slow` they take 1.5 s. */
+function demoLists(list: 'fail' | 'slow', key: string): boolean {
+  try { return (sessionStorage.getItem(`hb.demo.${list}`) ?? '').split(',').includes(key); } catch { return false; }
 }
+const slowly = () => new Promise((r) => setTimeout(r, 1500));
 
 /** The fictional companies are a file of their own: most people never open the demo. */
 const source = async (): Promise<Api> => (demo ? (await import('./demoApi.ts')).demoApi : firestoreApi);
@@ -41,8 +42,8 @@ const source = async (): Promise<Api> => (demo ? (await import('./demoApi.ts')).
 export const api: Api = new Proxy({} as Api, {
   get(_, key: keyof Api) {
     return (...args: unknown[]) => YOUR_SAVES.has(key) && !isOnline() ? Promise.reject(new OfflineError(OFFLINE_SAVE))
-      : demo && demoFails(key) ? Promise.reject(new Error('demo: made to fail'))
-      : source().then((s) => (s[key] as (...a: unknown[]) => unknown)(...args));
+      : demo && demoLists('fail', key) ? Promise.reject(new Error('demo: made to fail'))
+      : (demo && demoLists('slow', key) ? slowly().then(source) : source()).then((s) => (s[key] as (...a: unknown[]) => unknown)(...args));
   },
 });
 

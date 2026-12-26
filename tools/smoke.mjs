@@ -1891,7 +1891,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (await page.getByText('Claude is looking into').count()) errors.push('tips: answered tip still listed as waiting');
   await page.evaluate(() => { location.hash = '#/today'; });
   // The new answer arrived after this visit's starting point, so it's listed once — in "Since your last visit"
-  await page.locator('section.since a.since-row', { hasText: 'Claude looked into Lumen Bio' }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: Today does not show the next unread answer'));
+  await page.locator('section.since a.since-row', { hasText: /Lumen Bio: couldn’t find it/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: Today does not show the next unread answer'));
   if (await page.getByRole('heading', { name: 'Claude answered your tip on Lumen Bio' }).count()) errors.push('tips: Lumen Bio answer shown twice on Today');
   // Tip check M4: a name Claude couldn't find suggests the ticker before you ask again with the same words
   await page.evaluate(() => { location.hash = '#/tip/Lumen%20Bio'; });
@@ -2122,17 +2122,41 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await since.waitFor({ timeout: 5000 }).catch(() => errors.push('since: no "Since your last visit" strip after a 3-day gap'));
   const titles = await since.locator('.since-row b').allInnerTexts().catch(() => []);
   if (!titles.length) errors.push('since: strip has no rows');
-  if (!/You were last here (on \w+day|yesterday)/.test(await since.locator('.since-when').innerText().catch(() => ''))) errors.push('since: "You were last here …" line missing');
+  if (!/^\d+ updates? since (\w+day|yesterday)$/.test(await since.locator('.since-when').innerText().catch(() => ''))) errors.push('since: "4 updates since Wednesday" line missing');
   const pick = await page.locator('.card.hero .title-l').first().innerText().catch(() => '');
   if (pick && titles.some((t) => t.includes(`pick: ${pick}`))) errors.push("since: today's pick repeated in the strip");
   if (titles.some((t) => /\b(buy|sell|should)\b/i.test(t))) errors.push(`since: advice-like row (${titles.join(' | ')})`);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/since-visit.png` });
-  const more = since.getByRole('button', { name: /^Show \d+ more$/ });
-  if (await more.count()) {
-    const extra = Number((await more.innerText()).match(/\d+/)?.[0] ?? 0);
+  // The point of Today is the pick: its name, score and what it does show without scrolling, above the tab bar
+  const does = page.locator('.card.hero').getByText('What they do').locator('..');
+  const end = (l) => l.evaluate((el) => Math.round(el.getBoundingClientRect().bottom + scrollY));
+  const bar = await page.locator('.tabbar').evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  const [stripEnd, scoreEnd, doesEnd] = [await end(since), await end(page.locator('.pick-fit')), await end(does)];
+  console.log(`  today: strip ends at ${stripEnd}px, score at ${scoreEnd}px, what they do at ${doesEnd}px, tab bar at ${bar}px of 844`);
+  if (doesEnd > bar) errors.push(`since: "What they do" ends at ${doesEnd}px, under the tab bar (${bar}px)`);
+  if (scoreEnd > bar - 180) errors.push(`since: the pick's score ends at ${scoreEnd}px, out of sight on a 664px tall screen`);
+  const more = since.getByRole('button', { name: /^Also: / });
+  if (titles.length !== 2 || !(await more.count())) errors.push(`since: want 2 rows and one line naming the rest (rows: ${titles.join(' | ')})`);
+  else {
+    if (!/^Also: a look-back, an earlier pick$/.test((await more.innerText()).trim())) errors.push(`since: folded line reads "${await more.innerText()}"`);
+    for (const b of [more, since.getByRole('button', { name: 'Mark as seen' })]) {
+      const box = await b.boundingBox();
+      if (!box || box.height < 44) errors.push(`since: button only ${box?.height}px tall`);
+    }
     await more.click();
-    if ((await since.locator('.since-row').count()) !== titles.length + extra) errors.push('since: Show more did not reveal the rest');
+    await page.waitForTimeout(250);
+    if ((await since.locator('.since-row').count()) !== 4) errors.push('since: opening the line did not reveal the rest');
+    if (!(await since.locator('.since-row').nth(2).evaluate((el) => el === document.activeElement))) errors.push('since: focus not on the first revealed row');
+    await page.screenshot({ path: `${out}/since-visit-open.png` });
+    // Read one of the folded ones and come back: still open; then fold it again
+    await since.locator('.since-row').nth(3).click();
+    await page.waitForTimeout(600);
+    await page.goBack();
+    await since.waitFor({ timeout: 5000 }).catch(() => {});
+    if ((await since.locator('.since-row').count()) !== 4) errors.push('since: folded itself after reading one of the rows');
+    await since.getByRole('button', { name: 'Show less' }).click().catch(() => errors.push('since: no Show less'));
+    if ((await since.locator('.since-row').count()) !== 2) errors.push('since: Show less did not fold the rows');
   }
   // Following a row and coming back (same visit) keeps the strip
   const first = since.locator('.since-row').first();
@@ -2149,6 +2173,22 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (overflow) errors.push('since: horizontal overflow at 320px');
   await since.screenshot({ path: `${out}/since-visit-320.png` }).catch(() => {});
   await page.setViewportSize({ width: 390, height: 844 });
+  // A slow connection: the strip arrives after the pick, so it goes below it — the pick never moves under your thumb
+  await page.evaluate(() => sessionStorage.setItem('hb.demo.slow', 'reports'));
+  await page.reload();
+  const card = page.locator('a.card.hero');
+  await card.waitFor({ timeout: 5000 });
+  await page.waitForTimeout(400);
+  if (await since.count()) errors.push('since (slow): the list was not late, so this checks nothing');
+  const topOf = (l) => l.evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+  const before = await topOf(card);
+  await since.waitFor({ timeout: 5000 }).catch(() => errors.push('since (slow): the strip never arrived'));
+  await page.waitForTimeout(400);
+  if ((await topOf(card)) !== before) errors.push(`since (slow): the pick moved from ${before}px to ${await topOf(card)}px`);
+  if ((await topOf(since)) < before) errors.push('since (slow): the strip pushed in above the pick');
+  await page.evaluate(() => sessionStorage.removeItem('hb.demo.slow'));
+  await page.reload();
+  await since.waitFor({ timeout: 5000 }).catch(() => {});
   // Mark as seen: a calm confirmation, and the strip stays gone
   await since.getByRole('button', { name: 'Mark as seen' }).click().catch(() => errors.push('since: no Mark as seen'));
   await page.getByText('All caught up').waitFor({ timeout: 3000 }).catch(() => errors.push('since: no "All caught up" after Mark as seen'));

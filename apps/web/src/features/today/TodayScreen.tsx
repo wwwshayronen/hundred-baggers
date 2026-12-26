@@ -126,7 +126,7 @@ export function TodayScreen() {
   const day = useDay(data);
   const since = useSinceVisit(data?.report?.id, day?.leadIds);
 
-  if (loading) return <main className="screen"><div className="skeleton" style={{ height: 60 }} /><div className="skeleton" style={{ height: 420 }} /></main>;
+  if (loading || (data && !since.place)) return <main className="screen"><div className="skeleton" style={{ height: 60 }} /><div className="skeleton" style={{ height: 420 }} /></main>;
 
   // Couldn't load is not "no research yet": say so, and don't offer anything built on missing data.
   if (!data || !day) return (
@@ -145,6 +145,9 @@ export function TodayScreen() {
   const only = leads.length === 1 ? leads[0]! : null; // one stock leads: your call on it fits right here
   const passes = report?.checklist.filter((c) => c.status === 'pass').length ?? 0;
 
+  // Not ready in time: it goes under what you're reading instead of pushing it down.
+  const late = since.place === 'below' && <SinceVisit state={since} />;
+
   return (
     <main className="screen">
       <header className="screen-head">
@@ -156,7 +159,7 @@ export function TodayScreen() {
       </header>
       {day.note && <p className="day-note">{day.note}</p>}
 
-      <SinceVisit state={since} />
+      {since.place === 'above' && <SinceVisit state={since} />}
 
       {day.lead === 'first' && (
         <section className="card hero stack" style={{ alignItems: 'flex-start' }}>
@@ -176,6 +179,7 @@ export function TodayScreen() {
 
       {leads.map((d) => <DeepDiveCard key={d.id} report={d} next={day.next} lead={!!only} />)}
       {only && <YourCall report={only} filled={portfolioCount} title={`Your call on ${only.ticker}`} answerAbove={answeredQuestion(only)?.chapter === only.chapters.at(-1)} />}
+      {!report && late}
 
       {report && (
         <>
@@ -218,6 +222,8 @@ export function TodayScreen() {
           </a>
           <FitButton report={report} className="pick-fit rise" />
           </div>
+
+          {late}
 
           <Listen report={report} />
 
