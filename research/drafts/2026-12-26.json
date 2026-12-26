@@ -1,0 +1,312 @@
+{
+  "date": "2026-12-26",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "ticker": "KEYS",
+        "name": "Keystone Law Group plc",
+        "exchange": "LSE AIM",
+        "sector": "Legal services",
+        "why": "A founder-built UK law firm with a very unusual design: its 500 lawyers work for themselves and keep most of what they bill, so the firm needs almost no money to grow and earns roughly 75% a year on the money it does use. Sales rose 22.5% in the half to July 2026 and management expects to beat forecasts 'comfortably', yet the shares sit at about 19× profit with cash in the bank and no debt. Founder James Knight still owns about 28%, but he has been a steady seller.",
+        "whatTheyDo": "Experienced lawyers join Keystone instead of a normal law firm. They find their own clients and do the work from home or anywhere, and Keystone keeps about a quarter of the fees in return for its name, insurance, computers, rule-checking and back office.",
+        "oneLiner": "A founder-run British law firm where 500 self-employed lawyers keep 75% of what they bill, so it grows with almost no money and pays most of its profit out as dividends.",
+        "story": "Keystone Law was started in 2002 by James Knight. Instead of hiring lawyers on salaries and filling an expensive City office, it signs up senior lawyers as self-employed 'principals'. They work for their own clients under the Keystone name. If a lawyer brings in a client and does the work, the lawyer keeps 75% of the fee; Keystone keeps 25% and pays for insurance (£60 million of cover), IT, AI tools, compliance checks, billing, marketing and meeting rooms at 48 Chancery Lane in London.\n\nWhy do lawyers and clients like it? A senior lawyer at a traditional firm often sees a much smaller share of the fees they bring in; at Keystone they keep most of it and set their own hours. Clients get experienced lawyers, often cheaper than at a big firm. By 31 July 2026 Keystone had 682 fee earners, including 501 principals, and about 30% of its fees come from lawyers passing work to each other inside the firm.\n\nThe money side is the magic. Keystone barely owns anything: in the year to January 2026 it spent only about £0.1 million on equipment, while turning £115 million of sales into about £12.9 million of operating profit and £13.5 million of cash from operations. It has no debt and about £10.5 million of cash, and it hands most of its profit back: since listing it has paid out about £54 million in dividends, including a 15p special dividend this autumn. Sales grew from about £70 million in FY2022 to £115 million in FY2026, and grew another 22.5% in the half to July 2026, with each principal billing 14.5% more.\n\nWhy the market may be missing it: it is a £240 million company on London's junior AIM market, it looks like a 'boring law firm', and the founder has sold shares several times since the company listed. Many investors also fear AI will squeeze legal fees.\n\nThe biggest worries: growth depends on recruiting enough good lawyers (applicants fell to 148 in the latest half from 164), the UK government could change the rules on self-employment, AI may make some legal work cheaper, and copycat 'platform' firms such as gunnercooke, Setfords and Taylor Rose compete for the same lawyers. It is also almost entirely a UK business, so becoming 100 times bigger would need far more than steady UK growth.",
+        "fitScore": 5.5,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About £240M (~$309M) at roughly 762–768p in late December 2026."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "Our rough math: about 75% after tax on the money tied up in the business in FY2026, because lawyers bring their own skills and Keystone needs almost no equipment."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "Platform law firms are still a small slice of UK legal work, but Keystone is UK-only and grows only as fast as it can sign up good lawyers."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Founder James Knight owns about 27.9% and insiders about 29%, though he sold 100,000 shares at 800p in November 2026 and has sold several times before."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 19× last year's profit and 23× spare cash for a debt-free business growing about 20% a year; fair, not a bargain."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "The idea has been copied by several rivals; Keystone's edge is its size, brand, referral network and 20+ years of running it well."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "pass",
+            "note": "Steady, cash-rich and run conservatively; the main long-term risks are AI changing how legal work is priced and changes to self-employment rules."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "verdict": "Sales rose from about £70M to £115M in four years and grew another 22.5% in the half to July 2026.",
+            "grade": "good"
+          },
+          {
+            "id": "profitability",
+            "verdict": "Keeps only about £11 of every £100 of sales as operating profit, but needs so little money that its return on capital is very high.",
+            "grade": "good"
+          },
+          {
+            "id": "safety",
+            "verdict": "No debt and about £10.5M of cash; the main balance-sheet item is money clients owe, which it collects well.",
+            "grade": "good"
+          },
+          {
+            "id": "price",
+            "verdict": "About 19× profit and 23× spare cash: a fair price for its quality, not a bargain.",
+            "grade": "ok"
+          },
+          {
+            "id": "owners",
+            "verdict": "The founder still owns about 28%, but he has been selling shares for years.",
+            "grade": "ok"
+          }
+        ],
+        "metrics": [
+          {
+            "key": "revenueGrowth",
+            "value": 17.9,
+            "explain": "Sales grew 17.9% to £115.2M in the year to January 2026, and 22.5% in the half to July 2026. Bars are yearly sales from S&P Global data via StockAnalysis, converted at about $1.30 per pound (the rate implied by Simply Wall St on 24 December 2026).",
+            "series": [
+              {
+                "label": "FY2022",
+                "value": 90506000
+              },
+              {
+                "label": "FY2023",
+                "value": 100451000
+              },
+              {
+                "label": "FY2024",
+                "value": 115726000
+              },
+              {
+                "label": "FY2025",
+                "value": 128401000
+              },
+              {
+                "label": "FY2026",
+                "value": 151372000
+              }
+            ]
+          },
+          {
+            "key": "freeCashFlow",
+            "value": 13338000,
+            "explain": "About £10.3M (~$13.3M) of spare cash in the 12 months to July 2026, roughly £8 of every £100 of sales. It is almost all profit turned into cash, because Keystone spends almost nothing on equipment.",
+            "series": [
+              {
+                "label": "FY2022",
+                "value": 10751000
+              },
+              {
+                "label": "FY2023",
+                "value": 9321000
+              },
+              {
+                "label": "FY2024",
+                "value": 9698000
+              },
+              {
+                "label": "FY2025",
+                "value": 7111000
+              },
+              {
+                "label": "FY2026",
+                "value": 11609000
+              }
+            ]
+          },
+          {
+            "key": "roic",
+            "value": 75.0,
+            "explain": "Our own rough math, not a reported figure: FY2026 operating profit of £12.9M after 25% UK tax, divided by equity minus cash plus leases (about £12.6M). Roughly $75 a year for every $100 tied up, because the lawyers, not the company, bring the skills.",
+            "series": [
+              {
+                "label": "FY2026",
+                "value": 75.0
+              }
+            ]
+          },
+          {
+            "key": "grossMargin",
+            "value": 25.5,
+            "explain": "Keystone keeps about £25.50 of every £100 billed after paying its lawyers their share (company figure for FY2026 and H1 2027). It is low by design: most fees go to the lawyers. Bars are StockAnalysis figures, which differ slightly from the company's.",
+            "series": [
+              {
+                "label": "FY2022",
+                "value": 26.4
+              },
+              {
+                "label": "FY2023",
+                "value": 26.8
+              },
+              {
+                "label": "FY2024",
+                "value": 26.9
+              },
+              {
+                "label": "FY2025",
+                "value": 26.9
+              },
+              {
+                "label": "FY2026",
+                "value": 26.3
+              }
+            ]
+          },
+          {
+            "key": "netCash",
+            "value": 13601000,
+            "explain": "About £10.5M (~$13.6M) of cash and no bank debt at 31 July 2026. Earlier bars are StockAnalysis figures that subtract office leases, so they are a little lower than the company's own.",
+            "series": [
+              {
+                "label": "FY2022",
+                "value": 12181000
+              },
+              {
+                "label": "FY2023",
+                "value": 11050000
+              },
+              {
+                "label": "FY2024",
+                "value": 7787000
+              },
+              {
+                "label": "FY2025",
+                "value": 9789000
+              },
+              {
+                "label": "FY2026",
+                "value": 12667000
+              }
+            ]
+          },
+          {
+            "key": "shareCount",
+            "value": null,
+            "explain": "We could not find a clean yearly series. About 32.3 million diluted shares in FY2026, and the founder's 8.8 million shares were about 28% of the company in 2021 too, so the count has barely moved; Keystone buys shares for staff awards rather than printing many new ones.",
+            "series": [
+              {
+                "label": "FY2026",
+                "value": 32.29
+              }
+            ]
+          },
+          {
+            "key": "insiderOwnership",
+            "value": 29.15,
+            "explain": "Founder James Knight owns about 27.9% and other insiders a little more, about 29% in total (Simply Wall St, 24 December 2026). He sold 100,000 shares at 800p on 17 November 2026."
+          },
+          {
+            "key": "marketCap",
+            "value": 308900000,
+            "explain": "The whole company is valued at about £240M (~$309M) at around 762p a share on 24 December 2026."
+          },
+          {
+            "key": "priceToFcf",
+            "value": 23.4,
+            "explain": "You pay about £23 for every £1 of spare cash from the 12 months to July 2026 (£240M value, £10.3M spare cash)."
+          },
+          {
+            "key": "peRatio",
+            "value": 19.3,
+            "explain": "You pay about £19 for every £1 of profit from the last 12 months, according to MarketBeat data on 24 December 2026."
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 15,
+          "multipleNow": 19,
+          "multipleFair": 20,
+          "explain": "Rough math: if profit grew 15% a year for 15 years (about 8×) and the price stayed near 19–20× profit, the shares would rise about 8–9×, plus a dividend of around 3% a year. Reaching 100× would need Keystone to become many times bigger, for example by taking its model abroad, which it has not tried."
+        },
+        "bull": [
+          "Needs almost no money to grow, so nearly all profit becomes cash, and most of it is paid out as dividends.",
+          "Growth sped up in 2026: sales +22.5% and each principal billing 14.5% more in the half to July, with management expecting to beat forecasts 'comfortably'.",
+          "The founder still owns about 28%, and the firm has no debt and £10.5M of cash."
+        ],
+        "bear": [
+          "Growth depends on recruiting good lawyers, and applicants fell to 148 in the latest half from 164.",
+          "AI could make some legal work faster and cheaper, which could shrink fees per job.",
+          "The founder has sold shares many times, including 100,000 at 800p in November 2026, and the model is UK-only and copied by rivals."
+        ],
+        "mustGoRight": [
+          "Keep attracting and keeping senior lawyers faster than rivals like gunnercooke and Setfords.",
+          "Use AI to make its lawyers more productive rather than letting it shrink their fees."
+        ],
+        "killSwitches": [
+          "Number of principals stops growing or starts falling for a year or more.",
+          "UK tax or employment rules change so its lawyers must be treated as employees.",
+          "Revenue per principal falls for several halves in a row."
+        ],
+        "sources": [
+          {
+            "title": "Keystone Law: interim results for the six months to 31 July 2026 (RNS, 14 Sep 2026)",
+            "url": "https://www.lse.co.uk/rns/KEYS/half-year-report-h4rpvfmqawka2p7.html"
+          },
+          {
+            "title": "Keystone Law: final results for the year to 31 January 2026 (RNS, 29 Apr 2026)",
+            "url": "https://www.lse.co.uk/rns/KEYS/final-results-vtmk7ynv6h41ybu.html"
+          },
+          {
+            "title": "AJ Bell / Alliance News: Keystone Law stock rises on half-year earnings and dividend growth (14 Sep 2026)",
+            "url": "https://www.ajbell.co.uk/news/articles/keystone-law-stock-rises-half-year-earnings-and-dividend-growth"
+          },
+          {
+            "title": "HL / Sharecast: Keystone Law flags full-year results ahead of expectations (18 Feb 2026)",
+            "url": "https://www.hl.co.uk/shares/stock-market-news/aim-and-small-cap-news/aim-bulletin/keystone-law-flags-full-year-results-ahead-of-expectations"
+          },
+          {
+            "title": "StockAnalysis: Keystone Law financials (S&P Global data)",
+            "url": "https://stockanalysis.com/quote/aim/KEYS/financials/"
+          },
+          {
+            "title": "Simply Wall St: Keystone Law ownership (24 Dec 2026)",
+            "url": "https://simplywall.st/stocks/gb/commercial-services/aim-keys/keystone-law-group-shares/ownership"
+          },
+          {
+            "title": "MarketBeat via Daily Political: KEYS price, market cap and insider sale (24 Dec 2026)",
+            "url": "https://www.dailypolitical.com/2026/12/24/keystone-law-group-lonkeys-shares-cross-above-fifty-day-moving-average-should-you-sell.html"
+          },
+          {
+            "title": "Keystone Law: how lawyers are paid",
+            "url": "https://keystonelaw.com/join-us/remuneration/"
+          },
+          {
+            "title": "Interactive Investor (Richard Beddard): Keystone Law, speculative small-cap with a compelling model (15 Aug 2025)",
+            "url": "https://www.ii.co.uk/analysis-commentary/shares-future-speculative-small-cap-compelling-model-ii536226"
+          },
+          {
+            "title": "Legal Futures: consultancy law firms and rivals (23 Mar 2022)",
+            "url": "https://www.legalfutures.co.uk/latest-news/consultancy-law-firms-putting-pressure-on-talent-retention"
+          }
+        ]
+      }
+    }
+  ],
+  "deepDives": []
+}
