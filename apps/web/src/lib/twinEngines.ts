@@ -77,6 +77,65 @@ export function times(v: number): string {
   return `×${v >= 9.95 ? Math.round(v) : v.toFixed(1)}`;
 }
 
+/** "about 9×", "about 3.5×": rough on purpose — whole numbers, halves only below 5. */
+export function roughly(total: number): string {
+  const v = total < 5 ? Math.round(total * 2) / 2 : Math.round(total);
+  return `about ${v}×`;
+}
+
+export interface EngineSum {
+  /** Times your money after `years`, on the research's own numbers (the same start as the dials). */
+  total: number;
+  years: number;
+  /** "reaches about 9× today’s price, not 100×" — says the shortfall, never "your money", so it can't read as a promise. */
+  outcome: string;
+  reaches: boolean;
+  /** What 100× would take next to what the research estimates, in one sentence. */
+  need: string;
+  /** How sure the parts are: a rare growth rate, or no price to count. */
+  caution: string | null;
+}
+
+/**
+ * What the research's own estimate adds up to — the plain answer to "so how far could it go?" next to the 100× fit.
+ * Null when the research has no growth number: the dials then start on a stand-in, which isn't an estimate.
+ */
+export function engineSum(r: Partial<Pick<Report, 'twinEngines'>>): EngineSum | null {
+  if (r.twinEngines?.earningsGrowthPct == null) return null;
+  const i = defaultInputs({ twinEngines: r.twinEngines });
+  const { total } = runEngines(i);
+  const reaches = total >= TARGET;
+  const years = yearsToTarget(i);
+  return {
+    total,
+    years: i.years,
+    outcome: total < 1 ? 'ends up below today’s price'
+      : `reaches ${roughly(total)} today’s price${reaches ? '' : ', not 100×'}`,
+    reaches,
+    need: reaches
+      ? `That takes profits growing ${i.growthPct}% a year, and it would pass 100× after about ${Math.max(1, Math.round(years ?? i.years))} years.`
+      : `Getting there would take profits growing ${Math.ceil(growthNeeded(i))}% a year, not ${i.growthPct}%.`,
+    caution: i.growthPct > RARE_GROWTH_PCT
+      ? `Even ${i.growthPct}% a year for that long is rare.`
+      : !i.multipleNow ? 'It counts growing profits only: the research has no price-to-profit number yet.' : null,
+  };
+}
+
+/** "None of the 28 companies Claude has researched adds up to 100×. The furthest gets to about 18×." Null under 4. */
+export function engineField(all: readonly Partial<Pick<Report, 'twinEngines'>>[]): string | null {
+  const totals = all.map(engineSum).filter((s) => s !== null).map((s) => s.total);
+  if (totals.length < 4) return null;
+  const n = totals.filter((t) => t >= TARGET).length;
+  if (n) return `${n} of the ${totals.length} companies Claude has researched ${n === 1 ? 'adds' : 'add'} up to 100× on ${n === 1 ? 'its' : 'their'} own estimate.`;
+  return `None of the ${totals.length} companies Claude has researched adds up to 100×. The furthest gets to ${roughly(Math.max(...totals))}.`;
+}
+
+/** The research's own text often counts 12 or 20 years; the dials start at 15. True when they'd seem to disagree. */
+export function countsOtherYears(explain: string, years = DEFAULT_YEARS): boolean {
+  const named = [...explain.matchAll(/(\d+)\+? years|two decades/g)].map((m) => (m[1] ? Number(m[1]) : 20));
+  return named.length > 0 && !named.includes(years);
+}
+
 export interface EngineVerdict {
   tone: 'good' | 'ok' | 'bad';
   headline: string;

@@ -490,6 +490,15 @@ body:has(.save-bar) .screen { padding-bottom: calc(var(--tabbar-h) + var(--safe-
 .engine-scale { display: flex; justify-content: space-between; font-size: 11px; }
 .engine-take summary { list-style: none; gap: 6px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted); min-height: 44px; display: flex; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .engine-fill { transition: none; } }
+/* What the estimate adds up to, next to the fit score: words on Today, a way to the dials on the report. */
+.sum-line { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 14px; line-height: 1.45; text-align: left; }
+p.sum-line { margin-top: 12px; }
+button.sum-line { min-height: 44px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); cursor: pointer; }
+button.sum-line:hover { background: var(--surface-2); }
+button.sum-line:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.sum-line > svg { flex: none; color: var(--muted); }
+.sum-text { flex: 1; min-width: 0; }
+.sum-text b { font-weight: 700; }
 .engine-take summary::-webkit-details-marker { display: none; }
 .engine-take[open] .learn-chevron { transform: rotate(90deg); color: var(--accent); }
 

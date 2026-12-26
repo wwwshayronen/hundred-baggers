@@ -30,6 +30,8 @@ export interface ReportSummary {
   earlier?: SoldRecord[];
   /** What "Find by what matters to you" reads: checklist statuses, section grades, where it trades. */
   facts?: TraitFacts;
+  /** The research's growth and price estimate, for "how far do the others get?". */
+  twinEngines?: Report['twinEngines'];
 }
 
 /** A holding plus what its research says (score, one-liner, sector — read from the report, not stored). */

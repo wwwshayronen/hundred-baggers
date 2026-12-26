@@ -11,6 +11,7 @@ import { matchPicks, rowSentence, traitFacts } from '../../lib/findTraits.ts';
 import { useLookFor } from '../../lib/lookFor.ts';
 import { TraitMarks } from '../find/TraitMarks.tsx';
 import { FitButton } from '../report/FitSheet.tsx';
+import { EngineSumLine } from '../report/EngineSum.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
 import { CopyOverviewButton } from '../report/CopyOverviewButton.tsx';
@@ -199,6 +200,7 @@ export function TodayScreen() {
               <span className="pick-fit-space" aria-hidden="true" />
             </div>
             {report.whatTheyDo && <div style={{ marginTop: 14 }}><WhatTheyDo text={report.whatTheyDo} /></div>}
+            <EngineSumLine report={report} />
             <p style={{ fontSize: 17, fontWeight: 500, margin: '14px 0 6px' }}>{report.oneLiner}</p>
             <PriceSpark report={report} />
             <PriceCaption report={report} />

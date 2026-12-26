@@ -16,6 +16,7 @@ import { ResearchTrust } from './ResearchTrust.tsx';
 import { RisksTab } from './RisksTab.tsx';
 import { StoryTab } from './StoryTab.tsx';
 import { FitButton } from './FitSheet.tsx';
+import { EngineSumLine } from './EngineSum.tsx';
 import { YourFile } from './YourFile.tsx';
 import { Listen } from '../listen/Listen.tsx';
 import { SecondOpinions } from '../share/SecondOpinions.tsx';
@@ -38,6 +39,10 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
     setShown((s) => ({ place, n: (s?.n ?? 0) + 1 }));
   }, []);
   useEffect(() => (shown ? spotlight([shown.place.spot], { focus: false, delay: 60 }) : undefined), [shown]);
+
+  const [engines, setEngines] = useState(0);
+  const showEngines = () => { setTab('story'); setEngines((n) => n + 1); };
+  useEffect(() => (engines ? spotlight(['engines'], { delay: 60 }) : undefined), [engines]);
 
   // Tapping a tab brings its content up: the tabs sit low on a phone, so its first lines would stay below the screen.
   const tabs = useRef<HTMLDivElement>(null);
@@ -78,6 +83,7 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
         <FitButton report={report} startOpen={!!focus?.includes('fit')} />
       </section>
       <WhatTheyDo text={report.whatTheyDo} spot="what-they-do" />
+      <EngineSumLine report={report} onOpen={showEngines} />
       <p style={{ fontSize: 17, fontWeight: 500 }} data-spot="one-liner">{report.oneLiner}</p>
       <Listen report={report} onShow={show} />
       <ResearchTrust report={report} />

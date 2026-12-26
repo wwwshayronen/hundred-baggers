@@ -166,7 +166,7 @@ export const firestoreApi: Api = {
     ]);
     return knownList(snap).map((d) => {
       const r = d.data() as Report;
-      return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id)?.status ?? 'new', decisionNote: mine.get(r.id)?.note, decidedAt: mine.get(r.id)?.at, sold: mine.get(r.id)?.sold, earlier: mine.get(r.id)?.earlier, days: r.chapters.length, yours: !forYou || forYou.has(r.id) || mine.has(r.id), facts: traitFacts(r) };
+      return { id: r.id, createdAt: r.createdAt, ticker: r.ticker, name: r.name, oneLiner: r.oneLiner, fitScore: r.fitScore, status: mine.get(r.id)?.status ?? 'new', decisionNote: mine.get(r.id)?.note, decidedAt: mine.get(r.id)?.at, sold: mine.get(r.id)?.sold, earlier: mine.get(r.id)?.earlier, days: r.chapters.length, yours: !forYou || forYou.has(r.id) || mine.has(r.id), facts: traitFacts(r), twinEngines: r.twinEngines };
     });
   },
 

@@ -2134,6 +2134,9 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   const bar = await page.locator('.tabbar').evaluate((el) => Math.round(el.getBoundingClientRect().top));
   const [stripEnd, scoreEnd, doesEnd] = [await end(since), await end(page.locator('.pick-fit')), await end(does)];
   console.log(`  today: strip ends at ${stripEnd}px, score at ${scoreEnd}px, what they do at ${doesEnd}px, tab bar at ${bar}px of 844`);
+  const sumEnd = await end(page.locator('.card.hero .sum-line'));
+  console.log(`  today: what the estimate adds up to ends at ${sumEnd}px`);
+  if (sumEnd > bar) errors.push(`since: the estimate line ends at ${sumEnd}px, under the tab bar (${bar}px)`);
   if (doesEnd > bar) errors.push(`since: "What they do" ends at ${doesEnd}px, under the tab bar (${bar}px)`);
   if (scoreEnd > bar - 180) errors.push(`since: the pick's score ends at ${scoreEnd}px, out of sight on a 664px tall screen`);
   const more = since.getByRole('button', { name: /^Also: / });
@@ -2668,6 +2671,34 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await wfile.screenshot({ path: `${out}/file-waiting.png` }).catch(() => {});
 }
 
+// What the research really expects, next to the score: in view on a small phone, and a tap leads to the dials
+{
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto(`${url}/#/report/demo-nwnd/numbers`);
+  const line = page.locator('button.sum-line');
+  await line.waitFor();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/sum-report.png` });
+  const text = (await line.innerText()).replace(/\s+/g, ' ');
+  if (!/holds for 15 years, the stock reaches about 67× today’s price, not 100×\. Getting there would take profits growing 34% a year, not 30%\. Even 30% a year for that long is rare\./.test(text)) errors.push(`sum: the report line reads "${text}"`);
+  const [bottom, bar] = [(await line.boundingBox()).y + (await line.boundingBox()).height, (await page.locator('.tabbar').boundingBox()).y];
+  console.log(`  report: what the estimate adds up to ends at ${Math.round(bottom)}px, tab bar at ${Math.round(bar)}px of 664`);
+  if (bottom > bar) errors.push(`sum: the report line ends at ${Math.round(bottom)}px, under the tab bar`);
+  await line.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(1200);
+  const top = await page.locator('#engines-title').evaluate((el) => el.getBoundingClientRect().top);
+  if (top < 0 || top > 500) errors.push(`sum: tapping the line left the dials at ${Math.round(top)}px`);
+  if (!(await page.locator('#engines-title').evaluate((el) => el === document.activeElement))) errors.push('sum: focus did not move to the dials');
+  await page.screenshot({ path: `${out}/sum-dials.png` });
+  await page.setViewportSize({ width: 320, height: 640 });
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('sum: the report scrolls sideways at 320px');
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sum-320.png` });
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
 // 100× fit explained: the ring on a report opens what the score means and what it rests on
 {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -2702,6 +2733,13 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await sheet.locator('#fit-bad').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/fit-sheet-drivers.png` });
+  // What its own numbers add up to: the same total the dials open on, next to the other companies
+  const sums = sheet.locator('section[aria-labelledby="fit-sum"]');
+  if (!/If Claude’s estimate holds for 15 years, the stock reaches about 10× today’s price, not 100×\. Getting there would take profits growing 38% a year, not 18%\./.test(await sums.innerText().catch(() => ''))) errors.push(`sum: fit sheet reads "${await sums.innerText().catch(() => '')}"`);
+  if (!(await sums.getByText(/None of the 7 companies Claude has researched adds up to 100×/).count())) errors.push('sum: fit sheet doesn’t say how far the other companies get');
+  await sums.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/sum-sheet.png` });
   // Escape gives focus back to the ring
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);

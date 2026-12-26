@@ -3,6 +3,8 @@ import type { Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { FIT_BANDS, changeSource, fitAsOf, fitBand, fitChanges, fitDrivers, fitLabel, fitMove, fitPct, fitRank, type FitChange, type FitDriver } from '../../lib/fitExplain.ts';
+import { engineField, engineSum } from '../../lib/twinEngines.ts';
+import { EngineSumBar } from './EngineSum.tsx';
 import { Icon } from '../../ui/Icon.tsx';
 import { ScoreRing } from '../../ui/ScoreRing.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -124,6 +126,8 @@ export function FitSheet({ report, open, onClose }: { report: Report; open: bool
   const changes = fitChanges(report);
   const score = report.fitScore.toFixed(1);
   const asOf = fitAsOf(report);
+  const sum = engineSum(report);
+  const field = sum && all ? engineField(all) : null;
 
   return (
     <Sheet open={open} onClose={onClose} title={`${report.ticker}’s 100× fit`}>
@@ -157,6 +161,20 @@ export function FitSheet({ report, open, onClose }: { report: Report; open: bool
               {rank && <span className="faint"> Faint dots are the others.</span>}
             </p>
           </section>
+
+          {sum && (
+            <section className="stack" style={{ gap: 8 }} aria-labelledby="fit-sum">
+              <h3 id="fit-sum" className="title-m">How far its own numbers go</h3>
+              <EngineSumBar sum={sum} />
+              <p className="body">If Claude’s estimate holds for {sum.years} years, the stock {sum.outcome}. {sum.need}{sum.caution && ` ${sum.caution}`}</p>
+              <p className="muted" style={{ fontSize: 14 }}>
+                The score asks if it looks like past winners. This asks where its growth and price lead.{field && ` ${field}`}
+              </p>
+              <a className="btn ghost small" style={{ alignSelf: 'flex-start', minHeight: 44 }} href={href({ name: 'report', id: report.id, tab: 'story', focus: ['engines'] })}>
+                Try other numbers <Icon name="chevron" size={14} />
+              </a>
+            </section>
+          )}
 
           <DriverList title="What lifts it" tone="good" items={drivers.lifts} reportId={report.id}
             empty="Nothing in the checklist or the numbers stands out as strong yet." />

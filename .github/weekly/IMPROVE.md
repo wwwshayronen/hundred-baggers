@@ -102,9 +102,13 @@ Scores are my reading of the screens and code; there is no usage data behind the
   *Now:* each paragraph has its heading (taken from its own opening where it has one) with its main point in view; a tap opens the rest, one button
   opens it all and is remembered. No sentence is rewritten; a story in another order shows as written. The demo story is now as long as a real one.
   *Better when:* all 27 real stories get five headings and lose no sentence (tests read the drops); the biggest worry shows without opening anything (smoke).
-- [ ] **What the research really expects, next to the score.** *Weak:* the research's own two-engine numbers come to 3–18× over 15 years (middle: about 6×)
-  on all 27 companies, none near 100×, but that sits at the bottom of Story, so *5.5* has no meaning. *Instead:* one plain line by the score (Today,
-  report, the score's sheet): what it adds up to if things go to plan, and the growth 100× would take. *Better when:* it shows without scrolling on the report.
+- [x] **What the research really expects, next to the score.** *Weak:* the research's own two-engine numbers come to 3–18× over 15 years (middle: about 6×)
+  on all 27 companies, none near 100×, but that sat at the bottom of Story, so *5.5* had no meaning.
+  *Now:* Today and the report say it under *What they do*: *If Claude's estimate holds for 15 years, the stock reaches about 9× today's price, not 100×.
+  Getting there would take profits growing 36% a year, not 15%.* On the report a tap leads to the dials, which open on the same total; the score's sheet adds
+  how far the other companies get (*None of the 27 … the furthest gets to about 18×*). No growth number in the research, no line.
+  *Better when:* it shows without scrolling on the report (ends at 504px of 664 on the demo; checked in smoke, + 7 tests that also read the real drops).
+  On Today a long *What they do* (KEYS: 8 lines, after days away) still pushes its last lines behind the tab bar.
 - [ ] **Pounds and euros beside dollars.** *Weak:* 11 of 27 companies report in another currency: the verdict says *£10.5M of cash* above a tile that says
   *$14M*, with no word on why. *Instead:* say once per report that tiles are in dollars and the text in the company's currency.
   *Better when:* no Numbers section shows two currencies without that line.
@@ -133,7 +137,7 @@ The app loaded with all 27 researched companies instead of the demo ones (a scra
 | Feature | Useful | Easy | Reliable | Deep | Evidence |
 |---|---|---|---|---|---|
 | Story | 4 | 2 | 4 | 5 | 302–404 words, five paragraphs up to 109 words, no headings. **Fixed this run** |
-| 100× fit score | 3 | 3 | 4 | 4 | Every score is between 4.4 and 6.2: 19 *Partial fit*, 8 *Weak fit*. KEYS is *Strong on 3 of 5* and passes 5 of 7 checks, yet scores 5.5; the reason (its own numbers reach about 8.6×) is at the bottom of Story |
+| 100× fit score | 3 | 3 | 4 | 4 | Every score is between 4.4 and 6.2: 19 *Partial fit*, 8 *Weak fit*. KEYS is *Strong on 3 of 5* and passes 5 of 7 checks, yet scores 5.5; the reason (its own numbers reach about 8.6×) was at the bottom of Story. **Fixed the same day** |
 | Numbers | 5 | 3 | 4 | 5 | 11 of 27 mix pounds, euros or złoty in the text with dollars in the tiles, unexplained |
 | History | 4 | 2 | 4 | 4 | 4,634px for 27 companies; a dozen rows look alike |
 | Deep dives | 2 | 3 | 3 | 2 | 0 dives in 27 reports (the research run doesn't read the queue, see above); the tab is mostly source links |
@@ -156,5 +160,6 @@ The app loaded with all 27 researched companies instead of the demo ones (a scra
 - 2026-12-26 — Compare leads with what differs and what it means; even numbers in one line; near-ties no longer count as wins — next: Today, the pick higher up.
 - 2026-12-26 — Today's pick starts 170px higher: two rows of news with the answer first, the rest in one line; a late list never pushes the pick down — next: audit again, with real research.
 - 2026-12-26 — third audit, on the 27 real reports; the story now comes in five headed parts, main points first — next: what the research really expects, next to the score.
+- 2026-12-26 — what the research's own numbers add up to now sits near the score on Today, the report and the score's sheet — next: pounds and euros beside dollars.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.
