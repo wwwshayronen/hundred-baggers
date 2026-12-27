@@ -461,3 +461,20 @@ export function demoTips(): TipRequest[] {
     },
   ];
 }
+
+/** Demo only, for tools/smoke.mjs (`hb.demo.pile` = "many"): a month of research, as long as a real History gets. Fictional. */
+export const demoMany = (): ReportSummary[] => ([
+  ['PLUM', 'Plumb Billing', 'Telecom billing software', 5.6], ['ORCH', 'Orchard Hill Grocers', 'Natural and organic grocery stores', 4.3],
+  ['VETA', 'Veta Surgical', 'Medical device manufacturing', 4.9], ['CASK', 'Cask & Vine', 'Online drinks retail', 5.1],
+  ['LEXA', 'Lexa Partners', 'Legal services', 5.5], ['GLOW', 'Glowline Lighting', 'Commercial and emergency lighting', 4.7],
+  ['MORT', 'Moorgate Home Loans', 'Mortgage and insurance advice network', 5.1], ['CHAT', 'Chatterbox', 'Customer chat software', 5.2],
+  ['BUSY', 'Busyline Systems', 'Public transport technology', 5.3], ['LABS', 'Labrook Instruments', 'Scientific instruments', 5],
+  ['SAVE', 'Savewell Asset Management', 'Investment management', 5.6], ['TUBS', 'Tubs & Taps', 'Online home-improvement retail', 5.1],
+  ['BLSH', 'Blush London', 'Budget cosmetics', 5.4], ['SLAB', 'Slabworks', 'Precast concrete products', 4.9],
+  ['CADX', 'Cadex Engineering Software', 'Engineering software', 5.3], ['MIDL', 'Middleway Software', 'Software distribution', 5],
+  ['SPEC', 'Specsavvy Eyewear', 'Online eyewear retail', 4.6], ['NURS', 'Bedside Colleges', 'Healthcare career schools', 5.3],
+  ['TRCE', 'Tracewell', 'Food-safety record keeping', 4.4], ['PUMP', 'Magna Pumps', 'Medical devices', 4.8],
+] as [string, string, string, number][]).map(([ticker, name, sector, fitScore], i) => ({
+  id: `m${i}`, createdAt: ago(i + 1.5), ticker, name, fitScore, status: 'new', days: 1, yours: i < 3 ? undefined : false,
+  oneLiner: 'Fictional demo company, here to make the list long.', facts: { exchange: i % 3 ? 'NASDAQ' : 'LSE AIM', sector },
+}));

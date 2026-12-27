@@ -1,17 +1,14 @@
-import { useMemo, useState } from 'react';
-import type { ReportStatus } from '@hb/shared';
-import { api, useResource } from '../../api/index.ts';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { api, onAccountChange, useResource } from '../../api/index.ts';
 import type { ReportSummary } from '../../api/types.ts';
-import { href } from '../../app/router.ts';
-import { relativeDay } from '../../lib/format.ts';
+import { href, placeKept } from '../../app/router.ts';
 import {
-  FILTER_HELP, HISTORY_FILTERS, countByFilter, fitBand, listOf, visibleReports,
-  type HistoryFilter, type HistorySort,
+  FILTER_HELP, HISTORY_FILTERS, arrange, countByFilter, shortName, visibleReports,
+  type HistoryFilter, type HistorySection, type HistorySort,
 } from '../../lib/history.ts';
 import { waitingPicks, walkMinutes } from '../../lib/undecided.ts';
-import { callReason, soldShort } from '../../lib/sellCheck.ts';
 import { findTip, isNewAnswer, tipName, tipsLine } from '../../lib/yourTips.ts';
-import { lookBackLine, lookedBackText, reviewFor, type LookReview } from '../../lib/lookBack.ts';
+import { lookBackLine, reviewFor, type LookReview } from '../../lib/lookBack.ts';
 import { useLookBack } from '../lookback/useLookBack.ts';
 import { fileCount } from '../../lib/stockFile.ts';
 import { FitGuideSheet } from '../report/FitGuide.tsx';
@@ -19,24 +16,30 @@ import { useTalks } from '../share/useTalks.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { LoadError } from '../../ui/LoadError.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
-
-const STATUS_CHIP: Record<ReportStatus, [string, string]> = {
-  new: ['Undecided', 'ok'], researching: ['Researching', 'ok'], added: ['Bought', 'good'], watchlist: ['Watchlist', ''], passed: ['Passed', ''],
-};
+import { FullRow, ShortRow } from './HistoryRows.tsx';
 
 const NO_REPORTS: ReportSummary[] = [];
 
-const researchedWhen = (iso: string) => {
-  const d = relativeDay(iso);
-  return d === 'Today' || d === 'Yesterday' ? d.toLowerCase() : `on ${d}`;
-};
+interface View { filter: HistoryFilter; sort: HistorySort; q: string; open: string[] }
+const FRESH: View = { filter: 'all', sort: 'newest', q: '', open: [] };
+/** How you were looking at the list, for when you come back from a report. Opening History from a link starts fresh. */
+let lastView: View = FRESH;
+onAccountChange(() => { lastView = FRESH; });
 
 export function HistoryScreen() {
   const { data: loaded, loading, error, reload } = useResource('reports', api.reports);
   const data = loaded ?? NO_REPORTS;
-  const [filter, setFilter] = useState<HistoryFilter>('all');
-  const [sort, setSort] = useState<HistorySort>('newest');
-  const [q, setQ] = useState('');
+  const [view, setView] = useState<View>(() => (placeKept() === null ? FRESH : lastView));
+  const { filter, sort, q, open } = view;
+  const change = (v: Partial<View>) => setView((was) => ({ ...was, ...v }));
+  useEffect(() => { lastView = view; }, [view]);
+  // After a call in the report the list loads again: go back to your place once it's there.
+  const returnTo = useRef(loaded ? null : placeKept());
+  useLayoutEffect(() => {
+    if (!loaded || returnTo.current === null) return;
+    window.scrollTo({ top: returnTo.current });
+    returnTo.current = null;
+  }, [loaded]);
   const [guide, setGuide] = useState(false);
   const counts = useMemo(() => countByFilter(data), [data]);
   const waiting = useMemo(() => waitingPicks(data).length, [data]);
@@ -49,6 +52,9 @@ export function HistoryScreen() {
     return m;
   }, [lookState]);
   const list = useMemo(() => visibleReports(data, filter, q, sort), [data, filter, q, sort]);
+  const searching = !!q.trim();
+  const sections = useMemo(() => arrange(list, { filter, sort, searching }), [list, filter, sort, searching]);
+  const filters = HISTORY_FILTERS.filter((f) => f.value === 'all' || f.value === filter || counts[f.value] > 0);
   const help = FILTER_HELP[filter];
   const { data: tips } = useResource('tips', api.tips);
   const talks = useTalks();
@@ -87,50 +93,53 @@ export function HistoryScreen() {
         </button>
       </header>
 
-      {(filter === 'all' || filter === 'new') && waiting > 0 && (
+      {/* First on the page, and the cards below step aside while you search: results must not start behind the keyboard. */}
+      <div className="field" style={{ position: 'relative' }}>
+        <label htmlFor="search" className="sr-only">Search</label>
+        <span style={{ position: 'absolute', left: 14, top: 14, color: 'var(--faint)' }}><Icon name="search" size={18} /></span>
+        <input id="search" type="search" className="input" style={{ paddingLeft: 42 }} placeholder="Search name, ticker or what they do" value={q} onChange={(e) => change({ q: e.target.value })} />
+      </div>
+      {(filter === 'all' || filter === 'new') && waiting > 0 && !searching && (
         <a className="card history-waiting" href={href({ name: 'undecided' })}>
           <span className="history-waiting-icon" aria-hidden><Icon name="bell" size={18} /></span>
           <span style={{ flex: 1 }}>
             <b>{waiting} earlier pick{waiting > 1 ? 's' : ''} still waiting on your call</b>
-            <span className="muted" style={{ display: 'block', fontSize: 13 }}>Go through {waiting > 1 ? 'them one by one' : 'it'} · {walkMinutes(waiting)}</span>
+            <span className="muted" style={{ display: 'block', fontSize: 13 }}>{waiting > 1 ? 'One by one' : 'Go through it'} · {walkMinutes(waiting)}</span>
           </span>
           <Icon name="chevron" size={16} />
         </a>
       )}
-
-      <div className="field" style={{ position: 'relative' }}>
-        <label htmlFor="search" className="sr-only">Search</label>
-        <span style={{ position: 'absolute', left: 14, top: 14, color: 'var(--faint)' }}><Icon name="search" size={18} /></span>
-        <input id="search" type="search" className="input" style={{ paddingLeft: 42 }} placeholder="Search name, ticker or what they do" value={q} onChange={(e) => setQ(e.target.value)} />
-      </div>
-      {data.length > 2 && (
+      {data.length > 2 && !searching && (
         <a className="sell-link history-find" href={href({ name: 'find' })}>
           <span className="tip-entry-icon" aria-hidden="true"><Icon name="sparkle" size={18} /></span>
-          <span style={{ flex: 1, minWidth: 0 }}><b>Find by what matters to you</b><span className="faint">Growing, hard to copy, easy to buy — pick yours</span></span>
+          <span style={{ flex: 1, minWidth: 0 }}><b>Find by what matters to you</b><span className="faint">Growing, hard to copy, easy to buy…</span></span>
           <Icon name="chevron" size={16} />
         </a>
       )}
-      <div className="row" style={{ flexWrap: 'wrap', gap: 8 }} role="group" aria-label="Show">
-        {HISTORY_FILTERS.filter((f) => f.value !== 'more' || counts.more > 0 || filter === 'more').map((f) => (
-          <button key={f.value} className="chip select" aria-pressed={filter === f.value} onClick={() => setFilter(f.value)}>
+      {(filters.length > 2 || filter !== 'all') && <div className="history-filters" role="group" aria-label="Show">
+        {filters.map((f) => (
+          <button key={f.value} className="chip select" aria-pressed={filter === f.value} onClick={() => change({ filter: f.value, open: [] })}>
             {f.label}<span className="chip-count num"><span className="sr-only">, </span>{counts[f.value]}</span>
           </button>
         ))}
-      </div>
+      </div>}
+      {filter !== 'all' && <p className="muted" style={{ fontSize: 13, margin: 0 }}>{help.help}</p>}
 
-      <div className="history-bar">
-        <p className="muted" style={{ fontSize: 13, margin: 0, flex: 1 }}>{help.help}</p>
-
-        <Segmented label="Sort by" value={sort} onChange={setSort} options={[
+      {data.length > 1 && <div className="history-sort">
+        <Segmented label="Sort by" value={sort} onChange={(v) => change({ sort: v, open: [] })} options={[
           { value: 'newest', label: 'Newest' },
           { value: 'fit', label: 'Best fit' },
+          { value: 'kind', label: 'What they do' },
         ]} />
-      </div>
+      </div>}
 
-      <section className="card" style={{ paddingTop: 4, paddingBottom: 4 }} aria-live="polite">
-        {loading && <div className="skeleton" style={{ height: 240, margin: '12px 0' }} />}
+      <div className="history-list">
+        {loading && <section className="card"><div className="skeleton" style={{ height: 240 }} /></section>}
+        <div role="status">
+          {!loading && q.trim() && list.length > 0 && <p className="muted history-found">{list.length} {list.length === 1 ? 'company matches' : 'companies match'} “{q.trim()}”{filter === 'all' ? '' : ` in ${HISTORY_FILTERS.find((f) => f.value === filter)!.label}`}</p>}
+        </div>
         {!loading && list.length === 0 && (
-          <div style={{ padding: '18px 0' }}>
+          <section className="card">
             <p className="muted">{q ? `No companies match “${q}”.` : help.empty}</p>
             {askedTip ? (
               <a className="history-tip-link" href={href({ name: 'tips', key: askedTip.key })}>
@@ -139,47 +148,13 @@ export function HistoryScreen() {
             ) : q.trim() && filter === 'all' && (
               <a className="history-tip-link" href={href({ name: 'tip', q: q.trim() })}>Heard about “{q.trim()}” somewhere? Check the tip <Icon name="chevron" size={14} /></a>
             )}
-          </div>
+          </section>
         )}
-        <div className="list">
-          {list.map((r) => {
-            const [label, tone] = listOf(r) === 'more' ? ['More ideas', '']
-              : r.status === 'new' && relativeDay(r.createdAt) === 'Today' ? ['New', 'good']
-              : r.sold && r.status !== 'added' ? ['Sold', 'sold'] : STATUS_CHIP[r.status];
-            const band = fitBand(r.fitScore);
-            const why = r.decisionNote && (r.status === 'watchlist' || r.status === 'passed') ? callReason(r) : null;
-            const dives = r.days > 1 ? ` · ${r.days - 1} deep dive${r.days > 2 ? 's' : ''}` : '';
-            return (
-              <a key={r.id} className="list-item history-item" href={href({ name: 'report', id: r.id })}>
-                <span className="avatar">{r.ticker.slice(0, 4)}</span>
-                <span className="history-body">
-                  <span className="history-top">
-                    <span style={{ flex: 1, minWidth: 0 }}>
-                      <span className="row" style={{ gap: 8 }}>
-                        <b>{r.ticker}</b>
-                        <span className={`chip ${tone}`} style={{ padding: '2px 8px', fontSize: 11 }}>{label}</span>
-                      </span>
-                      <span className="history-name">{r.name}</span>
-                    </span>
-                    <span className="history-fit" aria-label={`100× fit ${r.fitScore.toFixed(1)} out of 10, ${band.word.toLowerCase()}`}>
-                      <b className={`num ${band.tone}`}>{r.fitScore.toFixed(1)}</b>
-                      <span className="faint">{band.word}</span>
-                    </span>
-                  </span>
-                  {/* Once you've said why, your reason tells you more than the pitch: the pitch gets one line. */}
-                  {r.oneLiner && <span className={`history-line muted${why ? ' one' : ''}`}>{r.oneLiner}</span>}
-                  {why && <span className="history-reason"><span className="sr-only">{why.label}: </span>{why.text}</span>}
-                  {looked.has(r.id) && <span className={`history-looked tone-${looked.get(r.id)!.verdict}`}>{lookedBackText(looked.get(r.id)!)}</span>}
-                  <span className="faint history-meta">
-                    {r.sold && r.status !== 'added' ? `${soldShort(r.sold)} · researched ${researchedWhen(r.createdAt)}` : `${relativeDay(r.createdAt)}${dives}`}
-                    {files.has(r.id) && <> · <span className="history-file">{files.get(r.id)} moments in your file</span></>}
-                  </span>
-                </span>
-              </a>
-            );
-          })}
-        </div>
-      </section>
+        {sections.map((s) => (
+          <Section key={`${filter}/${sort}/${s.id}`} s={s} open={open.includes(s.id)} looked={looked} files={files}
+            onToggle={() => change({ open: open.includes(s.id) ? open.filter((x) => x !== s.id) : [...open, s.id] })} />
+        ))}
+      </div>
 
       <FitGuideSheet open={guide} onClose={() => setGuide(false)} scores={data.map((r) => r.fitScore)} />
 
@@ -205,5 +180,44 @@ export function HistoryScreen() {
         </a>
       )}
     </main>
+  );
+}
+
+/** One part of the list: its heading, then its rows. A folded one shows who's in it, so you know what to open. */
+function Section({ s, open, onToggle, looked, files }: {
+  s: HistorySection; open: boolean; onToggle: () => void; looked: Map<string, LookReview>; files: Map<string, number>;
+}) {
+  const rows = s.cap && !open ? s.rows.slice(0, s.cap) : s.rows;
+  const list = (
+    <div className="list">
+      {rows.map((r) => (s.style === 'full'
+        ? <FullRow key={r.id} r={r} looked={looked.get(r.id)} moments={files.get(r.id)} />
+        : <ShortRow key={r.id} r={r} />))}
+    </div>
+  );
+  if (s.folded) return (
+    <section className="card history-section">
+      <h2>
+        <button className="history-fold" aria-expanded={open} onClick={onToggle}>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span className="history-fold-top">{s.title}<span className="faint num"><span className="sr-only">, </span>{s.rows.length}</span></span>
+            {!open && <span className="history-names">{s.rows.map((r) => shortName(r.name)).join(', ')}</span>}
+          </span>
+          <span className="learn-chevron" aria-hidden="true"><Icon name="chevron" size={16} /></span>
+        </button>
+      </h2>
+      {open && list}
+    </section>
+  );
+  return (
+    <section className="history-part">
+      {s.title && <h2 className="history-title">{s.title}{s.note && <span className="faint num">{s.note}</span>}<span className="faint num history-count">{s.rows.length}<span className="sr-only"> {s.rows.length === 1 ? 'company' : 'companies'}</span></span></h2>}
+      <div className="card history-section">
+        {list}
+        {s.cap && (
+          <button className="history-all" aria-expanded={open} onClick={onToggle}>{open ? 'Show fewer' : `Show all ${s.rows.length} you chose`}</button>
+        )}
+      </div>
+    </section>
   );
 }

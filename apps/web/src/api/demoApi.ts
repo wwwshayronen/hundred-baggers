@@ -1,5 +1,5 @@
 import { DEFAULT_MORNING_CHOICE, DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, type MorningChoice, chapterAngles, goalIndex, isDigAngle, tipKey, type Report, type ResearchSettings, type TipRequest } from '@hb/shared';
-import { demoHistory, demoKora, demoPile, demoPortfolio, demoQuil, demoReport, demoTide, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
+import { demoHistory, demoKora, demoMany, demoPile, demoPortfolio, demoQuil, demoReport, demoTide, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
@@ -33,10 +33,11 @@ const state = {
   talks: {} as Record<string, { ticker: string; askedAt?: string; talks: Record<string, Talk> }>,
 };
 
-/** Demo only, for tools/smoke.mjs: sessionStorage `hb.demo.pile` adds two more picks waiting on your call ("others": two that weren't picked for you). */
+/** Demo only, for tools/smoke.mjs: sessionStorage `hb.demo.pile` adds two more picks waiting on your call ("others": two that weren't picked for you; "many": a month of research). */
 try {
   const pile = sessionStorage.getItem('hb.demo.pile');
-  if (pile) {
+  if (pile === 'many') state.history.push(...demoMany());
+  else if (pile) {
     const { summaries, report } = demoPile(pile !== 'others');
     state.others.push(report);
     state.history.push(...summaries);

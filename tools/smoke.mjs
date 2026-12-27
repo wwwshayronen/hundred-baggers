@@ -1044,8 +1044,8 @@ await page.waitForTimeout(300);
 await page.screenshot({ path: `${out}/history-undecided.png` });
 await page.getByRole('button', { name: /^All/ }).click();
 await page.getByRole('tab', { name: 'Best fit' }).click();
-const firstTicker = await page.locator('.history-item b').first().textContent();
-if (firstTicker !== 'TIDE') errors.push(`history: best fit should start with TIDE, got ${firstTicker}`);
+const bestFirst = await page.locator('.history-item b').first().textContent();
+if (bestFirst !== 'Tidewater Analytics') errors.push(`history: best fit should start with Tidewater, got ${bestFirst}`);
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${out}/history-best-fit.png` });
 await page.getByLabel('Search').fill('salon');
@@ -4103,6 +4103,88 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await ctx.close();
 }
 
+// A long History (27 companies): yours first, the rest short; by what they do; and Back returns to your place
+{
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const lp = await ctx.newPage();
+  lp.on('pageerror', (e) => errors.push(`long history: ${e.message}`));
+  await lp.goto(url);
+  await lp.evaluate(() => {
+    localStorage.setItem('hb.demo', 'true'); localStorage.setItem('hb.introSeen', 'true'); localStorage.setItem('hb.installDismissedAt', String(Date.now()));
+    sessionStorage.setItem('hb.demo.pile', 'many');
+  });
+  await lp.goto(`${url}/#/history`);
+  await lp.reload();
+  await lp.waitForTimeout(700);
+  if (await lp.locator('.intro').count()) { await lp.keyboard.press('Escape'); await lp.waitForTimeout(400); }
+  await lp.getByRole('heading', { name: /^The ones you chose/ }).waitFor();
+  if (await lp.locator('.history-item').count() !== 27) errors.push('long history: not every company is listed');
+  const bottom = (loc) => loc.evaluate((el) => Math.round(el.getBoundingClientRect().bottom + scrollY));
+  const page1 = await lp.evaluate(() => document.documentElement.scrollHeight);
+  const start = await lp.locator('.history-item').first().evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+  console.log(`  history, 27 companies: list from ${start}px to ${await bottom(lp.locator('.history-item').last())}px, page ${page1}px`);
+  await lp.screenshot({ path: `${out}/history-long.png`, fullPage: true });
+
+  // What they do: every group within one screen, a company two taps away
+  await lp.getByRole('tab', { name: 'What they do' }).click();
+  const folds = lp.locator('.history-fold');
+  const end = await bottom(folds.last());
+  console.log(`  history by what they do: ${await folds.count()} groups end at ${end}px of 844`);
+  if (end > 2 * 844) errors.push(`long history: the groups end at ${end}px, past two screens`);
+  if (await lp.locator('.history-item').count()) errors.push('long history: groups should start closed');
+  await lp.getByRole('button', { name: /^Money and payments/ }).click();
+  await lp.locator('.history-item', { hasText: 'Quill Payments' }).waitFor();
+  await lp.waitForTimeout(300);
+  await lp.screenshot({ path: `${out}/history-kinds.png` });
+
+  // Read one, come back: same view, same place
+  await lp.locator('.history-item', { hasText: 'Quill Payments' }).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await lp.waitForTimeout(100);
+  const was = await lp.evaluate(() => scrollY);
+  await lp.locator('.history-item', { hasText: 'Quill Payments' }).click();
+  await lp.getByRole('button', { name: 'Back' }).click();
+  await lp.locator('.history-item', { hasText: 'Quill Payments' }).waitFor({ timeout: 5000 }).catch(() => errors.push('long history: Back lost the open group'));
+  await lp.waitForTimeout(300);
+  const now = await lp.evaluate(() => scrollY);
+  if (!was || Math.abs(now - was) > 4) errors.push(`long history: Back landed at ${now}px, was at ${was}px`);
+  // The same after a call in the report, when the list has to load again
+  await lp.locator('.history-item', { hasText: 'Quill Payments' }).click();
+  await lp.getByRole('button', { name: 'Watchlist', exact: true }).click();
+  await lp.getByRole('button', { name: 'Save to watchlist' }).click();
+  await lp.getByText('On your watchlist today').waitFor();
+  await lp.getByRole('button', { name: 'Back' }).click();
+  await lp.locator('.history-item', { hasText: 'Quill Payments' }).getByText('Watchlist', { exact: true }).waitFor({ timeout: 5000 }).catch(() => errors.push('long history: after a call, Back lost the open group'));
+  await lp.waitForTimeout(300);
+  const after = await lp.evaluate(() => scrollY);
+  if (Math.abs(after - was) > 60) errors.push(`long history: after a call, Back landed at ${after}px, was at ${was}px`);
+  // The tab bar opens it fresh
+  await lp.getByRole('link', { name: 'Today', exact: true }).click();
+  await lp.getByRole('link', { name: 'History', exact: true }).click();
+  await lp.getByRole('tab', { name: 'Newest', selected: true }).waitFor({ timeout: 5000 }).catch(() => errors.push('long history: the tab bar should open it fresh'));
+  if (await lp.evaluate(() => scrollY)) errors.push('long history: the tab bar should open it at the top');
+
+  // Best fit has a heading per band; a search says how many it found
+  await lp.getByRole('tab', { name: 'Best fit' }).click();
+  await lp.getByRole('heading', { name: /^Partial fit/ }).waitFor();
+  await lp.waitForTimeout(200);
+  await lp.screenshot({ path: `${out}/history-bands.png` });
+  await lp.getByLabel('Search').fill('software');
+  await lp.getByText(/companies match “software”/).waitFor();
+  const hit = await lp.locator('.history-item').first().evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+  console.log(`  history search: first result at ${hit}px`);
+  if (hit > 480) errors.push(`long history: the first search result starts at ${hit}px, behind the keyboard`);
+  await lp.waitForTimeout(3000);
+  await lp.waitForTimeout(200);
+  await lp.screenshot({ path: `${out}/history-search.png` });
+  await lp.getByLabel('Search').fill('');
+  await lp.getByRole('tab', { name: 'Newest' }).click();
+  await lp.setViewportSize({ width: 320, height: 640 });
+  await lp.waitForTimeout(300);
+  if (await lp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('long history: scrolls sideways at 320px');
+  await lp.screenshot({ path: `${out}/history-long-320.png`, fullPage: true });
+  await ctx.close();
+}
+
 // Picks waiting on your call: one after another, with a reason if you like, the full report and back, and an honest end
 {
   const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, reducedMotion: 'reduce' });
@@ -4169,9 +4251,11 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await up.screenshot({ path: `${out}/undecided-done.png` });
   await up.getByRole('link', { name: 'Done', exact: true }).click();
   await up.getByRole('link', { name: /1 earlier pick still waiting on your call/ }).waitFor();
+  await up.getByRole('button', { name: /^Passed/ }).click();
   await up.locator('.history-item', { hasText: 'LUMA' }).getByText('Too risky for me.').waitFor();
   await up.waitForTimeout(300);
   await up.screenshot({ path: `${out}/undecided-history.png` });
+  await up.getByRole('button', { name: /^All/ }).click();
   // Offline, a call isn't lost quietly: the sheet stays with your words
   await up.getByRole('link', { name: /1 earlier pick/ }).click();
   await title('Fernway Garden Tools').waitFor();

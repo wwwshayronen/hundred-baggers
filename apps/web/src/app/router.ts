@@ -6,14 +6,37 @@ import { href, parse, type Route } from './routes.ts';
 export { href, parse };
 export type { ReportTab, Route } from './routes.ts';
 
+/**
+ * Back returns you to where you were in a long list. Each page you open gets a number in the browser's history; a page
+ * that already has one was reached with Back (or Forward), not with a link.
+ */
+const KEEPS_PLACE = new Set<Route['name']>(['history']);
+const places = new Map<number, number>();
+let entries = Date.now();
+const entryNo = (): number | undefined => (history.state as { hb?: number } | null)?.hb;
+function claimEntry(): number {
+  const n = ++entries;
+  history.replaceState({ ...(history.state as object | null), hb: n }, '');
+  return n;
+}
+let entry = entryNo() ?? claimEntry();
+let place: number | null = null;
+
+/** How far down this page was when you left it, if you came back to it. Null: opened fresh. */
+export const placeKept = (): number | null => place;
+
 let current = location.hash;
 const subs = new Set<() => void>();
 
 window.addEventListener('hashchange', () => {
+  if (KEEPS_PLACE.has(parse(current).name)) places.set(entry, window.scrollY);
+  const known = entryNo();
+  entry = known ?? claimEntry();
+  place = known !== undefined && KEEPS_PLACE.has(parse(location.hash).name) ? places.get(known) ?? null : null;
   const apply = () => {
     current = location.hash;
     flushSync(() => subs.forEach((s) => s()));
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: place ?? 0 });
   };
   type Transition = { ready?: Promise<unknown>; finished?: Promise<unknown> };
   const doc = document as Document & { startViewTransition?: (cb: () => void) => Transition | undefined };

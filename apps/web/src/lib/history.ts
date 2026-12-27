@@ -1,4 +1,6 @@
-import { fitBand as explainBand } from './fitExplain.ts';
+import { BUSINESS_KINDS, businessKind, type BusinessKind } from './businessKind.ts';
+import { FIT_BANDS, fitBand as explainBand } from './fitExplain.ts';
+import { listingFor } from './howToBuy.ts';
 import type { ReportStatus } from '@hb/shared';
 import type { ReportSummary } from '../api/types.ts';
 
@@ -7,7 +9,7 @@ import type { ReportSummary } from '../api/types.ts';
  * `more` = research that wasn't picked for you (from before you joined, or for other filters): nothing to decide.
  */
 export type HistoryFilter = 'all' | 'more' | ReportStatus;
-export type HistorySort = 'newest' | 'fit';
+export type HistorySort = 'newest' | 'fit' | 'kind';
 
 export const HISTORY_FILTERS: { value: HistoryFilter; label: string }[] = [
   { value: 'all', label: 'All' },
@@ -73,11 +75,11 @@ export function countByFilter(list: ReportSummary[]): Record<HistoryFilter, numb
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '');
 
-/** Search ticker, company name and the one-line idea ("trucking", "ports"…). */
+/** Search ticker, company name, what it does ("trucking", "ports"…) and the country it's listed in. */
 export function matchesQuery(r: ReportSummary, q: string): boolean {
   const words = norm(q).split(/\s+/).filter(Boolean);
   if (!words.length) return true;
-  const hay = norm(`${r.ticker} ${r.name} ${r.oneLiner}`);
+  const hay = norm(`${r.ticker} ${r.name} ${r.oneLiner} ${r.facts?.sector ?? ''} ${r.facts?.exchange ? listingFor(r.facts.exchange).country ?? '' : ''}`);
   return words.every((w) => hay.includes(w));
 }
 
@@ -88,4 +90,102 @@ export function sortReports(list: ReportSummary[], sort: HistorySort): ReportSum
 
 export function visibleReports(list: ReportSummary[], filter: HistoryFilter, q: string, sort: HistorySort): ReportSummary[] {
   return sortReports(list.filter((r) => (filter === 'all' || listOf(r) === filter) && matchesQuery(r, q)), sort);
+}
+
+/* ---------- a long list you can find your way in ---------- */
+
+/** Up to this many, every company gets its full row: there's nothing to get lost in. */
+export const FEW = 6;
+/** How many of the companies you chose show before "Show all". */
+export const CHOSEN_SHOWN = 3;
+
+export interface HistorySection {
+  id: string;
+  /** Missing: the list needs no heading. */
+  title?: string;
+  /** Small print next to the title ("5.0 to 6.9"). */
+  note?: string;
+  rows: ReportSummary[];
+  /** `full`: what they do, your reason, your file. `short`: name, what they do in a few words, score. */
+  style: 'full' | 'short';
+  /** Starts closed, with only its heading in view. */
+  folded?: boolean;
+  /** Show only this many until asked for the rest. */
+  cap?: number;
+}
+
+/** You bought it, watch it or asked for more research (also when you've sold it since): the ones you come back for. */
+const chosen = (r: ReportSummary) => r.status === 'added' || r.status === 'watchlist' || r.status === 'researching';
+const CHOSEN_RANK = (r: ReportSummary) => (r.status === 'researching' ? 0 : r.status === 'added' ? 1 : r.sold ? 3 : 2);
+
+const monthOf = (d: Date) => d.getFullYear() * 12 + d.getMonth();
+
+/** Newest-first rows under the headings you'd remember them by: the last 7 days, then by month. */
+function byTime(rows: ReportSummary[], now: Date): HistorySection[] {
+  const out: HistorySection[] = [];
+  for (const r of rows) {
+    const d = new Date(r.createdAt);
+    const recent = now.getTime() - d.getTime() < 7 * 864e5;
+    const id = recent ? 'recent' : `m${monthOf(d)}`;
+    let s = out.find((x) => x.id === id);
+    if (!s) {
+      const month = d.toLocaleDateString('en-US', { month: 'long', ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
+      s = { id, title: recent ? 'The last 7 days' : monthOf(d) === monthOf(now) ? `Earlier in ${month}` : month, rows: [], style: 'short' };
+      out.push(s);
+    }
+    s.rows.push(r);
+  }
+  return out;
+}
+
+function byBand(rows: ReportSummary[]): HistorySection[] {
+  return FIT_BANDS.map((b, i): HistorySection => {
+    const above = FIT_BANDS[i - 1];
+    const note = !above ? `${b.min} or more` : b.min ? `${b.min.toFixed(1)} to ${(above.min - 0.1).toFixed(1)}` : `under ${above.min}`;
+    return { id: `b${b.min}`, title: b.short, note, style: 'short', rows: rows.filter((r) => explainBand(r.fitScore) === b) };
+  }).filter((s) => s.rows.length);
+}
+
+function byKind(rows: ReportSummary[], folded: boolean): HistorySection[] {
+  const groups = new Map<BusinessKind, ReportSummary[]>();
+  for (const r of rows) {
+    const k = businessKind(r.facts?.sector);
+    groups.set(k, [...(groups.get(k) ?? []), r]);
+  }
+  // Biggest group first; "Everything else" always last.
+  return BUSINESS_KINDS.filter((k) => groups.has(k.id))
+    .map((k): HistorySection => ({ id: k.id, title: k.label, rows: groups.get(k.id)!, style: 'short', folded }))
+    .sort((a, b) => Number(a.id === 'other') - Number(b.id === 'other') || b.rows.length - a.rows.length);
+}
+
+/**
+ * The (already filtered and sorted) list in parts. Twenty-seven alike rows of five lines each were impossible to scan:
+ * now the ones you chose keep their full row, and the rest is short, under headings that say where you are.
+ */
+export function arrange(rows: ReportSummary[], view: { filter: HistoryFilter; sort: HistorySort; searching: boolean }, now = new Date()): HistorySection[] {
+  if (!rows.length) return [];
+  const few = rows.length <= FEW;
+  if (view.sort === 'kind') return byKind(rows, !few && !view.searching);
+  const yourCalls = view.filter !== 'all' && view.filter !== 'new' && view.filter !== 'more';
+  if (few || yourCalls) return [{ id: 'all', rows, style: 'full' }];
+  if (view.searching) return [{ id: 'all', rows, style: 'short' }];
+  if (view.sort === 'fit') return byBand(rows);
+  const mine = view.filter === 'all' ? rows.filter(chosen) : [];
+  const rest = rows.filter((r) => !mine.includes(r));
+  const top: HistorySection[] = mine.length ? [{
+    id: 'chosen', title: 'The ones you chose', style: 'full',
+    rows: mine.sort((a, b) => CHOSEN_RANK(a) - CHOSEN_RANK(b) || (b.decidedAt ?? b.createdAt).localeCompare(a.decidedAt ?? a.createdAt)),
+    // Never a button for just one more.
+    cap: mine.length > CHOSEN_SHOWN + 1 ? CHOSEN_SHOWN : undefined,
+  }] : [];
+  return [...top, ...byTime(rest, now)];
+}
+
+/** What a short row says a company does: the research's own few words, else its one-line idea. */
+export const shortWhat = (r: ReportSummary): string => r.facts?.sector || r.oneLiner;
+
+/** The name without its legal ending ("plc", ", Inc.") or brackets, for rows where every letter counts. */
+export function shortName(name: string): string {
+  const s = name.replace(/\s*\([^)]*\)/g, '').replace(/(,?\s+(plc|inc\.?|corp\.?|corporation|ltd\.?|limited|s\.a\.|se|ag))+$/i, '');
+  return s.trim() || name;
 }
