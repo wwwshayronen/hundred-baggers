@@ -1,4 +1,4 @@
-import type { CheckStatus, DigAngle, Grade, Report } from '@hb/shared';
+import { answers, type Chapter, type CheckStatus, type DigAngle, type DigQuestion, type Grade, type Report } from '@hb/shared';
 import { digOptions, type DigOption } from './digQuestion.ts';
 import { latestNumbersPeriod, prettyPeriod } from './freshness.ts';
 import type { ListenPlace } from './listen.ts';
@@ -23,7 +23,11 @@ export interface SoFar {
   more?: { label: string; place: ListenPlace };
 }
 
-export interface Ask extends DigOption { soFar: SoFar }
+/**
+ * `dive`: the newest deep dive on this question; then `soFar` is what it says instead of the first research.
+ * `answered`: it has a short answer (older dives only have findings).
+ */
+export interface Ask extends DigOption { soFar: SoFar; dive?: { day: number; date: string; answered: boolean } }
 
 const FROM_CHECK: Record<CheckStatus, { grade: Grade; word: string }> = {
   pass: { grade: 'good', word: 'Yes' }, unclear: { grade: 'ok', word: 'Unclear' }, fail: { grade: 'bad', word: 'No' },
@@ -70,12 +74,37 @@ export function soFar(r: Source, angle: DigAngle): SoFar {
 const RANK: Record<Grade, number> = { bad: 0, ok: 1, good: 3 };
 const order = (a: Ask) => (a.soFar.graded ? RANK[a.soFar.graded.grade] : 2);
 
-/** The questions any company has, with what's known; then this company's own plan, which only a deep dive can check. */
-export function askList(r: Source): { common: Ask[]; plan: DigOption[] } {
-  const options = digOptions(r.chapters, r.mustGoRight);
-  const common = options.filter((o) => o.group === 'general').map((o) => ({ ...o, soFar: soFar(r, o.key as DigAngle) }));
+/**
+ * The newest deep dive on a question. A dive that checked one goal reads the latest results too, but its answer
+ * ("behind, but catching up") is about that goal: it never stands in for "What's new in the latest results?".
+ */
+function diveOn(chapters: Chapter[], q: DigQuestion): Chapter | undefined {
+  return [...chapters].reverse().find((c) => answers(c, q) && (q !== 'news' || c.goal === undefined));
+}
+
+/** What a dive says, shortest first: its answer; older dives have none, so what it found (or its first paragraph). */
+function fromDive(c: Chapter): SoFar {
+  const texts = c.answer ? [c.answer] : c.findings.length ? c.findings.slice(0, 2) : [c.body.split(/\n\s*\n/)[0]!].filter((t) => t.trim());
+  return { texts, more: { label: 'Read the whole deep dive', place: { tab: 'dives', spot: `day-${c.day}` } } };
+}
+
+/**
+ * Every question about a company with what's known: the ones a deep dive looked at (newest dive first), the general
+ * ones it hasn't (least settled first), then this company's own plan, which only a deep dive can check.
+ */
+export function askList(r: Source): { answered: Ask[]; common: Ask[]; plan: DigOption[] } {
+  const options = digOptions(r.chapters, r.mustGoRight).filter((o) => o.group !== 'any');
+  const answered: Ask[] = [];
+  const open: DigOption[] = [];
+  for (const o of options) {
+    const c = diveOn(r.chapters, o.key as DigQuestion);
+    if (c) answered.push({ ...o, soFar: fromDive(c), dive: { day: c.day, date: c.date, answered: !!c.answer } });
+    else open.push(o);
+  }
+  const common = open.filter((o) => o.group === 'general').map((o) => ({ ...o, soFar: soFar(r, o.key as DigAngle) }));
   return {
+    answered: answered.sort((a, b) => b.dive!.day - a.dive!.day),
     common: common.map((a, i) => ({ a, i })).sort((x, y) => order(x.a) - order(y.a) || x.i - y.i).map((x) => x.a),
-    plan: options.filter((o) => o.group === 'company'),
+    plan: open.filter((o) => o.group === 'company'),
   };
 }

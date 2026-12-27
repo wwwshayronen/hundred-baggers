@@ -1,5 +1,5 @@
 import type { Report } from '@hb/shared';
-import { ANGLES, anglesCovered, changeWords, journeySummary, scoreJourney, shortDate } from '../../lib/deepDives.ts';
+import { changeWords, journeySummary, scoreJourney, shortDate } from '../../lib/deepDives.ts';
 import { answeredQuestion, questionText, readyReason } from '../../lib/digQuestion.ts';
 import type { ListenPlace } from '../../lib/listen.ts';
 import { Icon } from '../../ui/Icon.tsx';
@@ -9,21 +9,8 @@ import { DiveAnswer } from './DiveAnswer.tsx';
 import { ResearchTrust } from './ResearchTrust.tsx';
 import { Paragraphs } from './StoryTab.tsx';
 
-function AngleChips({ report }: { report: Report }) {
-  const { covered, open } = anglesCovered(report.chapters);
-  return (
-    <div className="dive-angles">
-      {covered.map((a) => (
-        <span key={a.key} className="chip good"><Icon name="check" size={13} strokeWidth={2.4} /> {a.label}</span>
-      ))}
-      {open.map((a) => <span key={a.key} className="chip">{a.label}</span>)}
-    </div>
-  );
-}
-
 function Journey({ report }: { report: Report }) {
   const steps = scoreJourney(report);
-  const covered = anglesCovered(report.chapters).covered.length;
   return (
     <section className="card rise" aria-labelledby="dive-journey-title">
       <h3 id="dive-journey-title" className="title-m" style={{ marginBottom: 2 }}>How the research has moved</h3>
@@ -40,8 +27,6 @@ function Journey({ report }: { report: Report }) {
           );
         })}
       </ol>
-      <h4 className="eyebrow" style={{ margin: '16px 0 8px' }}>Angles looked at · {covered} of {ANGLES.length}</h4>
-      <AngleChips report={report} />
     </section>
   );
 }
@@ -52,7 +37,7 @@ export function DeepDivesTab({ report, onShow }: { report: Report; onShow: (plac
   const answered = answeredQuestion(report);
   return (
     <>
-      {dives === 0 && <AskClaude report={report} onShow={onShow} />}
+      <AskClaude report={report} onShow={onShow} />
       {dives > 0 && <Journey report={report} />}
       {ready && (
         <section className="card tight dive-ready" aria-labelledby="dive-ready-title">

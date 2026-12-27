@@ -161,13 +161,30 @@ await page.getByRole('dialog', { name: 'Where this comes from' }).waitFor();
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${out}/report-sources.png` });
 
-// Deep dives: score journey, angles covered, and each dive's findings (TIDE has two dives in demo)
+// Deep dives: what the dives answered, what's still open, the score journey, and each dive's findings (TIDE has two in demo)
 await page.goto(`${url}/#/report/d4`);
 await page.waitForTimeout(800);
 await page.getByRole('tab', { name: 'Deep dives · 2' }).click();
 await page.getByRole('heading', { name: 'How the research has moved' }).waitFor();
 await page.getByText('Started at 7.8, now 8.2 after 2 deep dives — the case got stronger.').waitFor();
-await page.getByText('Angles looked at · 2 of 6').waitFor();
+{
+  const ask = page.locator('.ask');
+  await ask.getByText('Deep dives looked closer at 2 of 6 questions.').waitFor();
+  await page.waitForTimeout(700);
+  // The newest dive's answer is open, and in view after tapping the tab
+  const newest = await ask.getByText(/The worst case is growth stuck in the low teens/).boundingBox();
+  if (!newest || newest.y < 0 || newest.y + newest.height > 772) errors.push('deep dives: the newest answer is not in view after tapping the tab');
+  if (await page.getByText(/Moat & competitors$|unit economics/).count()) errors.push('deep dives: finance-word chips are back');
+  if (await ask.getByRole('button', { name: /Ask (Claude|again|this)/ }).count()) errors.push('deep dives: offers to dig into a stock you already own');
+  await page.screenshot({ path: `${out}/deep-dives-known.png` });
+  // The other questions keep what the first research says
+  await ask.getByRole('button', { name: /Is the price fair/ }).click();
+  await ask.getByText('Fair, not cheap.').waitFor();
+  // An answered one leads to its dive
+  await ask.getByRole('button', { name: /Could a bigger rival crush it\?/ }).click();
+  await ask.getByRole('button', { name: 'Read the whole deep dive' }).click();
+  await page.locator('[data-spot="day-2"].spotlight').waitFor();
+}
 await page.getByText('−0.2 · case a little weaker').waitFor();
 await page.getByRole('heading', { name: 'How the research has moved' }).evaluate((el) => { el.closest('section, li').scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); });
 await page.waitForTimeout(600);
@@ -1366,6 +1383,18 @@ if (notifyLabel === 'Blocked') {
   await dive.getByText('You asked').waitFor();
   await page.waitForTimeout(900);
   await page.screenshot({ path: `${out}/dig-answered-dive.png` });
+  // The list on top: your question first, marked, with the dive's answer; an open one is two taps from being asked
+  const ask = page.locator('.ask');
+  if (!/Could a bigger rival crush it\?\s*You asked/.test(await ask.locator('.ask-row').first().innerText())) errors.push('answered question: not first and marked on the Deep dives list');
+  if (await ask.locator('.ask-waiting').count()) errors.push('answered question: the list still promises a next dive');
+  await page.locator('.report-tabs').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: `${out}/deep-dives-answered.png` });
+  await ask.getByRole('button', { name: /Who runs it/ }).click();
+  await ask.getByRole('button', { name: 'Ask Claude to dig in' }).waitFor();
+  await ask.locator('.ask-group', { hasText: 'Only in the first research' }).evaluate((el) => { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/deep-dives-next.png` });
   await page.setViewportSize({ width: 320, height: 640 });
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (wide > 1) errors.push(`answered question: report scrolls sideways at 320px (${wide}px)`);

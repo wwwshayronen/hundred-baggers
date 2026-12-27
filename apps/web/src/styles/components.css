@@ -652,7 +652,7 @@ button.sum-line > svg { flex: none; color: var(--muted); }
 .howbuy-gap span { position: relative; padding: 0 6px; font-size: 11px; font-weight: 700; color: var(--ok); background: var(--surface-2); }
 .howbuy-spread-note { grid-column: 1 / -1; margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
 
-/* Deep dives: score journey + angles */
+/* Deep dives: score journey */
 .dive-journey { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; overflow-x: auto; }
 .dive-step { position: relative; flex: 1 0 64px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: var(--radius-s); background: var(--surface-2); }
 .dive-step + .dive-step::before { content: ''; position: absolute; left: -6px; top: 50%; width: 6px; height: 2px; background: var(--line-strong); }
@@ -662,8 +662,6 @@ button.sum-line > svg { flex: none; color: var(--muted); }
 .dive-step-change { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
 .dive-step-change.good { color: var(--good); }
 .dive-step-change.bad { color: var(--bad); }
-.dive-angles { display: flex; flex-wrap: wrap; gap: 6px; }
-.dive-angles .chip { gap: 4px; }
 .dive-ready { border-color: var(--accent-soft); background: linear-gradient(180deg, var(--accent-soft), transparent 70%), var(--surface); }
 
 /* Trend in words (metric tiles, ⓘ sheet, Numbers charts) */
@@ -1958,11 +1956,12 @@ button.story-head { cursor: pointer; }
 .story-all { margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .story-more { animation: none; } }
 
-/* Deep dives before the first dive: questions with what the research already says */
+/* Deep dives: questions with what a dive found, or what the first research says */
 .ask-intro { font-size: 14px; margin-top: 4px; }
 .ask-list { list-style: none; margin: 8px 0 -8px; padding: 0; }
 .ask-list li + li { border-top: 1px solid var(--line); }
 .ask-group { margin: 24px 0 0; }
+.ask-group.first { margin-top: 16px; }
 .ask-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 0; background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .ask-row .chip, .ask-row .learn-chevron { flex: none; }
 .ask-row[aria-expanded='true'] .learn-chevron { transform: rotate(90deg); color: var(--accent); }

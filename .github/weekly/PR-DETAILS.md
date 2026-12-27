@@ -120,3 +120,14 @@ Moved here from the PR description (GitHub's length limit).
 **On Today:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/course/today-next-lesson.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/course/today-next-lesson-progress.png?raw=true" width="260">
 
 **Finishing the course (M4):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/course/course-complete.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/course/course-cheatsheet.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/course/lesson-320.png?raw=true" width="200">
+
+## "One next step" — Today stops being a pile of cards
+- [x] M1 — shared, tested `todayFocus` order; Today's For you (lead card + *Also for you* rows); old `NextStepCard` retired; smoke covers one-full-card, row order and moving up after "Not now"
+- [x] M2 — no double billing with *Since your last visit*; "Not now" from a row's ⋯ (44px, Esc, focus kept); a faint "Up first · why" line
+- [x] M3 — polish: 180ms slide-up for the next one (none with reduced motion), focus + "Up next" announcement when the lead goes, rows as a real list, 320px reflow checked, calmer "Up first" copy
+
+**Before → after → after "Not now" (the next one moves up):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/one-next-step/before-today.png?raw=true" width="200"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/one-next-step/after-for-you.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/one-next-step/after-moves-up.png?raw=true" width="260">
+
+**M2 — the strip lists the tip answer and look-back once → For you leads with the plan, "Up first" says why, a row's ⋯ → Not now:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/one-next-step/m2-strip-once.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/one-next-step/m2-row-not-now.png?raw=true" width="260">
+
+**M3 — For you with the calmer "Up first" line and a row's ⋯ open → the plan invite's "Not now": the lesson slides up and takes focus:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/one-next-step/m3-for-you.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/one-next-step/m3-moved-up.png?raw=true" width="260">

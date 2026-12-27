@@ -1,22 +1,4 @@
-import { chapterAngles, type Chapter, type Report } from '@hb/shared';
-
-/** The angles a deep dive can take — same list as research/GUIDE.md step 4. */
-export const ANGLES = [
-  { key: 'management', label: 'Management & insiders' },
-  { key: 'moat', label: 'Moat & competitors' },
-  { key: 'bear', label: 'The bear case' },
-  { key: 'customers', label: 'Customers & unit economics' },
-  { key: 'valuation', label: 'Valuation for 10× and 100×' },
-  { key: 'news', label: 'Latest filings & news' },
-] as const;
-export type AngleKey = (typeof ANGLES)[number]['key'];
-
-/** Which angles the deep dives so far have looked at (their `angle`, or their titles for older dives). Day 1 is the original pick, not a dive. */
-export function anglesCovered(chapters: Chapter[]): { covered: typeof ANGLES[number][]; open: typeof ANGLES[number][] } {
-  const seen = new Set(chapters.flatMap(chapterAngles));
-  const covered = ANGLES.filter((a) => seen.has(a.key));
-  return { covered, open: ANGLES.filter((a) => !covered.includes(a)) };
-}
+import type { Report } from '@hb/shared';
 
 export interface JourneyStep { day: number; date: string; title: string; change: number; scoreAfter: number }
 

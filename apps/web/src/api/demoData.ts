@@ -117,7 +117,7 @@ export const demoTide: Report = {
   whatTheyDo: 'Sells software that shows ports and shipping companies where every container is and when it will arrive, for a yearly subscription.',
   oneLiner: 'Profitable data company for ports — steady growth and strong cash flow, but slower and a bit more indebted than it used to be.',
   story:
-    'Tidewater tracks containers across 400 ports and sells that view to the ports, shipping lines and freight forwarders that need it.\n\n' +
+    'Tidewater tracks containers across 41 ports and sells that view to the ports, shipping lines and freight forwarders that need it.\n\n' +
     'Its data gets better as more ports join, which makes it hard for a newcomer to catch up. In 2023 it borrowed to buy its closest rival.\n\n' +
     'Growth has slowed from 25% to about 18% a year. Reaching 100× would need both a return to faster growth and a much larger market.',
   fitScore: 8.2,

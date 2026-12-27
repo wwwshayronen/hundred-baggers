@@ -128,9 +128,12 @@ Scores are my reading of the screens and code; there is no usage data behind the
   enough, *Ask Claude to dig in* is right there with what it costs (new picks pause). The sources open in the sheet that already held them. A dive that
   hasn't come two days after you asked is called late, on the tab and at your call, instead of being promised every day.
   *Better when:* you can ask from the tab in two taps (smoke); every real company has a first answer to at least five of the six questions (test on the real drops).
-- [ ] **Deep dives after the first dive.** *Weak:* once a dive is in, the tab still lists *Moat & competitors* and *Customers & unit economics* as chips you can't
-  tap, and the first answers from the research are gone. *Instead:* the same question list, with dives' short answers in place of the first ones.
-  *Better when:* no finance-word chips on the tab, and any open question is two taps from being asked.
+- [x] **Deep dives after the first dive.** *Weak:* once a dive was in, the tab listed *Moat & competitors* and *Customers & unit economics* as chips you
+  couldn't tap, and the first answers from the research were gone. *Now:* one list of plain questions, the ones a deep dive looked at first (the newest
+  answer is already open, with a link to the whole dive), then the ones only the first research covers. A dive that checked one goal answers that goal,
+  not *What's new*. Once your question is answered it's marked, and the list no longer promises another dive.
+  *Better when:* no finance-word chips on the tab, and any open question is two taps from being asked (both checked in smoke, + 3 tests).
+  Not covered: with many dives the page below the list gets long, because every dive is shown in full.
 - [ ] **Audit again** once that is done (the 26 Dec table's open points are the price chart and the queue; both need Shay).
 
 ## Audit — 2026-12-25
@@ -180,5 +183,6 @@ The app loaded with all 27 researched companies instead of the demo ones (a scra
 - 2026-12-27 — companies that report in pounds, euros, złoty or Canadian dollars show both amounts, with one line on why — next: History, find your way in a long list.
 - 2026-12-27 — History: the ones you chose first, short rows by date, groups by what they do, and Back returns to your place — next: Deep dives before the first dive.
 - 2026-12-27 — Deep dives opens with your questions and what the research already says; asking takes two taps; a late dive says so — next: Deep dives after the first dive.
+- 2026-12-27 — after a dive, Deep dives is one list of questions with the newest answer open; the finance-word chips are gone — next: audit again.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.
