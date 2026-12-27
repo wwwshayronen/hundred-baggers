@@ -32,7 +32,7 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
   const { data: report, error, reload } = useResource(`report:${id}`, () => api.report(id));
   const [tab, setTab] = useState<Tab>(initialTab ?? 'story');
   useSpotlight(focus, !!report);
-  // "Show me" in the player: switch to the line's tab and point it out — the voice keeps reading.
+  // "Show me" in the player and "See the numbers" on Deep dives: switch to the tab and point the place out.
   const [shown, setShown] = useState<{ place: ListenPlace; n: number } | null>(null);
   const show = useCallback((place: ListenPlace) => {
     if (place.tab) setTab(place.tab);
@@ -98,7 +98,7 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
       {tab === 'story' && <StoryTab report={report} openAll={shown?.place.spot === 'story' ? shown.n : 0} />}
       {tab === 'numbers' && <NumbersTab report={report} />}
       {tab === 'risks' && <RisksTab report={report} />}
-      {tab === 'dives' && <DeepDivesTab report={report} />}
+      {tab === 'dives' && <DeepDivesTab report={report} onShow={show} />}
 
       <YourFile report={report} />
 

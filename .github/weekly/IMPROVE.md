@@ -70,6 +70,7 @@ Scores are my reading of the screens and code; there is no usage data behind the
   *Better when:* the ingest log shows at least 1 user feed the morning after this ships; a new account starts with no pile (tests + smoke).
 - [ ] **The research run reads the queue again.** (Needs Shay.) Until it does, people with their own filters get no picks, deep dives and tips you ask for
   aren't seen, and anyone keeping a stock researched gets nothing new. Likely cause: the app's address isn't allowed in that task's network settings.
+  Checked again Dec 27: no request to the queue since Dec 25, and NGVC reached 0 people.
 - [x] **Audit again** (table below, 2026-12-25).
 - [x] **The app opens fast, and opens at all.**
   *Weak:* the whole app was one 1.48 MB script, sent uncompressed: a black screen, then Today after 9.2 s on a slow phone (slow 4G, 4× slower
@@ -122,8 +123,15 @@ Scores are my reading of the screens and code; there is no usage data behind the
   *Better when:* any company is found within two screens or one filter (six groups, one tap each, end at 1,020px on an 844px screen; the first search
   result is at 386px; Back lands within 4px; checked in smoke with 27 demo companies, + 12 tests, some on the real drops).
   By *Newest* the 28 real companies still take about 2.5 screens (2,564px page).
-- [ ] **Deep dives before the first dive.** *Weak:* no real company has a dive yet, so the tab is a promise plus ten source links. *Instead:* lead with what
-  you could ask about this company, and give the sources a place of their own. *Better when:* you can ask a question from the tab in two taps.
+- [x] **Deep dives before the first dive.** *Weak:* no real company has a dive yet, so the tab was a promise in finance words plus ten source links.
+  *Now:* it opens with the questions a beginner would ask; each shows what the research already says, in its own words, with a link to the rest. If that isn't
+  enough, *Ask Claude to dig in* is right there with what it costs (new picks pause). The sources open in the sheet that already held them. A dive that
+  hasn't come two days after you asked is called late, on the tab and at your call, instead of being promised every day.
+  *Better when:* you can ask from the tab in two taps (smoke); every real company has a first answer to at least five of the six questions (test on the real drops).
+- [ ] **Deep dives after the first dive.** *Weak:* once a dive is in, the tab still lists *Moat & competitors* and *Customers & unit economics* as chips you can't
+  tap, and the first answers from the research are gone. *Instead:* the same question list, with dives' short answers in place of the first ones.
+  *Better when:* no finance-word chips on the tab, and any open question is two taps from being asked.
+- [ ] **Audit again** once that is done (the 26 Dec table's open points are the price chart and the queue; both need Shay).
 
 ## Audit — 2026-12-25
 Same method, plus the production logs and a slowed-down phone. Only what moved or is weak is listed; the rest kept its earlier score.
@@ -171,5 +179,6 @@ The app loaded with all 27 researched companies instead of the demo ones (a scra
 - 2026-12-26 — what the research's own numbers add up to now sits near the score on Today, the report and the score's sheet — next: pounds and euros beside dollars.
 - 2026-12-27 — companies that report in pounds, euros, złoty or Canadian dollars show both amounts, with one line on why — next: History, find your way in a long list.
 - 2026-12-27 — History: the ones you chose first, short rows by date, groups by what they do, and Back returns to your place — next: Deep dives before the first dive.
+- 2026-12-27 — Deep dives opens with your questions and what the research already says; asking takes two taps; a late dive says so — next: Deep dives after the first dive.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

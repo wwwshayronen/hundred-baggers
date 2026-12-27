@@ -4,8 +4,8 @@ import { describeFreshness, freshnessParts, sourceSite, type Freshness } from '.
 import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 
-/** The list of sources with the site each lives on — reused by the trust sheet and the Deep dives tab. */
-export function SourceList({ sources }: { sources: Report['sources'] }) {
+/** The list of sources with the site each lives on. */
+function SourceList({ sources }: { sources: Report['sources'] }) {
   if (!sources.length) return <p className="muted">No sources were listed for this report.</p>;
   return (
     <ul className="list" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
@@ -35,17 +35,20 @@ function howGathered(f: Freshness): string {
   return `${total - web} of ${total} key numbers come from the company’s filings through a data provider. Claude found the other ${web} on the web — tap any number on the Numbers tab to see where it came from.`;
 }
 
-export function ResearchTrust({ report }: { report: Report }) {
+/** The row under the company's name; `sourcesOnly` is the same sheet, offered as "the sources" on the Deep dives tab. */
+export function ResearchTrust({ report, sourcesOnly = false }: { report: Report; sourcesOnly?: boolean }) {
   const [open, setOpen] = useState(false);
   const f = describeFreshness(report);
   return (
     <>
-      <button className={`trust-row${f.stale ? ' stale' : ''}`} onClick={() => setOpen(true)} aria-haspopup="dialog">
+      <button className={`trust-row${f.stale && !sourcesOnly ? ' stale' : ''}`} onClick={() => setOpen(true)} aria-haspopup="dialog">
         <span className="trust-icon"><Icon name="shield" size={18} /></span>
         <span className="trust-text">
-          {freshnessParts(f).map((p, i) => (
-            <Fragment key={p}>{i > 0 && ' · '}<span className="nowrap">{p}</span></Fragment>
-          ))}
+          {sourcesOnly
+            ? (f.sourceCount ? `The ${f.sourceCount === 1 ? 'source' : `${f.sourceCount} sources`} behind this research` : 'How this was researched')
+            : freshnessParts(f).map((p, i) => (
+              <Fragment key={p}>{i > 0 && ' · '}<span className="nowrap">{p}</span></Fragment>
+            ))}
         </span>
         <Icon name="chevron" size={16} />
       </button>

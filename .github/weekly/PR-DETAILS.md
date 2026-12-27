@@ -94,3 +94,29 @@ Moved here from the PR description (GitHub's length limit).
 - [x] M2 — the same wherever the score shows: Today's pick, Compare (why one fits better), My 10's average, History; an Investing words entry
 - [x] M3 — what would change it (must-go-right / rethink-if as "could go up if… / down if…"), a practice question on reading the score
 - [x] M4 — polish (copy, a11y, motion, 200% zoom, final shots)
+
+## "Practice with real research" — learn to read the numbers by doing *(new · 4 of 4 milestones — feature complete)* — more screenshots
+**Practice on today's pick (M3):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/practice/practice-today-card.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/practice/practice-today-question.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/practice/practice-today-results.png?raw=true" width="260">
+
+**Smarter rounds (M2):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/practice/m2-checklist.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/practice/m2-engines.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/practice/m2-results-misses.png?raw=true" width="260">
+
+**First rounds (M1):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/practice/practice-answer.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/practice/practice-pair.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/practice/practice-results.png?raw=true" width="260">
+
+## "Your money plan" — ready? how much? your rules *(new · 4 of 4 milestones — feature complete)* — more screenshots
+**Polish (M4):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/money-plan/plan-amount.png?raw=true" width="260">
+
+**Follows you, checks in (M3):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/money-plan/today-plan-invite.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/money-plan/today-plan-recheck.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/money-plan/plan-recheck-questions.png?raw=true" width="260">
+
+**Where you decide (M2):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/money-plan/plan-add.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/money-plan/plan-howtobuy.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/money-plan/plan-simulate.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/money-plan/plan-sell-cushion.png?raw=true" width="260">
+
+## "Ask Claude" — deep dives that answer *your* question — more screenshots
+**Still on track? (M4):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/ask-claude/dig-plan-questions.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/ask-claude/dig-goal-answered.png?raw=true" width="260">
+
+**Your question, answered (M3):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/ask-claude/dig-answered-call.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/ask-claude/dig-answered-today.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/ask-claude/dig-answered-dive.png?raw=true" width="260">
+
+## The 100-bagger course — more screenshots
+**Lessons 4–6:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/course/lesson5-figure.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/course/lesson-try-numbers.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/course/lesson-try-road.png?raw=true" width="260">
+
+**On Today:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/course/today-next-lesson.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/course/today-next-lesson-progress.png?raw=true" width="260">
+
+**Finishing the course (M4):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/course/course-complete.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/course/course-cheatsheet.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/course/lesson-320.png?raw=true" width="200">

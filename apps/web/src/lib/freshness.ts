@@ -30,7 +30,7 @@ export function prettyPeriod(label: string): string {
 }
 
 /** The most recent period any metric history in the report covers, e.g. "Q3 2026". */
-export function latestNumbersPeriod(report: Report): string | null {
+export function latestNumbersPeriod(report: Pick<Report, 'sections'>): string | null {
   let best: { label: string; at: number } | null = null;
   for (const s of report.sections) {
     for (const m of s.metrics) {

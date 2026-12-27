@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { callEffect, callToast, pauseTerms, picksAfterCall, tickerList } from './digPause.ts';
+import { callEffect, callToast, lateSince, lateTerms, pauseTerms, picksAfterCall, tickerList } from './digPause.ts';
 
 describe('how long "keep researching" lasts', () => {
   it('names every way out', () => {
@@ -28,5 +28,27 @@ describe('after a call', () => {
     expect(picksAfterCall(undefined)).toBeNull();
     expect(callEffect('watchlist', undefined)).toBe('It stays in History under Watchlist.');
     expect(callToast('pass', undefined)).toBe('Passed');
+  });
+});
+
+describe('a deep dive that doesn’t come', () => {
+  const ch = (day: number, addedAt?: string) => ({ day, date: '2026-12-20', title: '', body: '', findings: [], scoreChange: 0, addedAt });
+  const asked = '2026-12-20T18:00:00Z';
+  const at = (iso: string) => new Date(iso);
+  it('is late two days after you asked, or after the last dive', () => {
+    const r = { status: 'researching' as const, decidedAt: asked, chapters: [ch(1)] };
+    expect(lateSince(r, at('2026-12-21T18:00:00Z'))).toBeNull();
+    expect(lateSince(r, at('2026-12-22T18:00:00Z'))).toBe(asked);
+    const dived = { ...r, chapters: [ch(1), ch(2, '2026-12-21T07:00:00Z')] };
+    expect(lateSince(dived, at('2026-12-22T18:00:00Z'))).toBeNull();
+    expect(lateSince(dived, at('2026-12-23T08:00:00Z'))).toBe('2026-12-21T07:00:00Z');
+  });
+  it('claims nothing once you decided, or without a date', () => {
+    expect(lateSince({ status: 'watchlist', decidedAt: asked, chapters: [] }, at('2027-01-01T00:00:00Z'))).toBeNull();
+    expect(lateSince({ status: 'researching', chapters: [] }, at('2027-01-01T00:00:00Z'))).toBeNull();
+  });
+  it('names the other stocks that keep picks paused', () => {
+    expect(lateTerms(asked, [])).toMatch(/^Nothing new since Dec 20\. New picks stay paused until you decide\./);
+    expect(lateTerms(asked, ['TIDE'])).toMatch(/until you decide on this and TIDE\./);
   });
 });

@@ -1957,3 +1957,26 @@ button.story-head { cursor: pointer; }
 .story-more:last-child { padding-bottom: 8px; }
 .story-all { margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .story-more { animation: none; } }
+
+/* Deep dives before the first dive: questions with what the research already says */
+.ask-intro { font-size: 14px; margin-top: 4px; }
+.ask-list { list-style: none; margin: 8px 0 -8px; padding: 0; }
+.ask-list li + li { border-top: 1px solid var(--line); }
+.ask-group { margin: 24px 0 0; }
+.ask-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 0; background: none; border: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ask-row .chip, .ask-row .learn-chevron { flex: none; }
+.ask-row[aria-expanded='true'] .learn-chevron { transform: rotate(90deg); color: var(--accent); }
+.ask-q { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.ask-body { display: flex; flex-direction: column; gap: 8px; padding: 2px 0 18px; }
+.ask-graded { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 15px; font-weight: 600; }
+.ask-known { font-size: 15px; line-height: 1.5; }
+.ask-more { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; background: none; border: 0; color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ask-next { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.ask-next b { color: var(--text); font-weight: 600; }
+.ask-terms { font-size: 13px; line-height: 1.45; }
+.ask-terms b { color: var(--muted); font-weight: 600; }
+.ask-waiting { display: flex; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+.ask-waiting svg { flex: none; margin-top: 1px; color: var(--accent); }
+.ask-waiting.late svg { color: var(--ok); }
+.ask-waiting p { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.ask-waiting b { display: block; color: var(--text); font-weight: 600; }

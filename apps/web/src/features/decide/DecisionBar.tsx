@@ -2,15 +2,16 @@ import { useState } from 'react';
 import type { DigQuestion, Report } from '@hb/shared';
 import { api, invalidate } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
-import { answeredQuestion, answeredWhen, digToast, pendingQuestion, questionText } from '../../lib/digQuestion.ts';
+import { answeredQuestion, answeredWhen, pendingQuestion, questionText } from '../../lib/digQuestion.ts';
 import { changeOptions, decidedLine, type SoftCall } from '../../lib/decisionNote.ts';
-import { callEffect, callToast, pauseTerms, tickerList } from '../../lib/digPause.ts';
+import { callEffect, callToast, lateSince, lateTerms, pauseTerms, tickerList } from '../../lib/digPause.ts';
 import { callReason, soldLine } from '../../lib/sellCheck.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { CallSheet } from './CallSheet.tsx';
 import { DecideSheet } from './DecideSheet.tsx';
 import { DigSheet } from './DigSheet.tsx';
+import { useAskClaude } from './useAskClaude.ts';
 import { useOtherDigs } from './useOtherDigs.ts';
 import { LookedBackNote } from '../lookback/LookedBackNote.tsx';
 
@@ -28,18 +29,8 @@ export function DecisionBar({ report, answerAbove = false }: {
 
   const refresh = () => invalidate('today', 'reports', `report:${report.id}`);
 
-  const keepResearching = async (question: DigQuestion | undefined) => {
-    // Replacing a question still waiting for its answer is a change; asking again after an answer is a new question.
-    const changed = report.status === 'researching' && !answeredQuestion(report);
-    try {
-      await api.decide(report.id, { action: 'keep-researching', question });
-      refresh();
-      setDigging(false);
-      toast(digToast(report.ticker, question, changed, report.mustGoRight));
-    } catch (e) {
-      toast((e as Error).message);
-    }
-  };
+  const ask = useAskClaude(report);
+  const keepResearching = async (question: DigQuestion | undefined) => { if (await ask(question)) setDigging(false); };
 
   const confirmCall = async (c: SoftCall, note: string) => {
     try {
@@ -135,6 +126,7 @@ export function DecisionBar({ report, answerAbove = false }: {
     );
   }
 
+  const late = lateSince(report);
   return (
     <div className="stack" style={{ gap: 10 }}>
       <button className="btn primary block" onClick={() => setAdding(true)}><Icon name="plus" /> Add to my 10</button>
@@ -155,7 +147,9 @@ export function DecisionBar({ report, answerAbove = false }: {
       {report.status === 'researching' && (
         <div className="dig-pause">
           <Icon name="pause" size={18} />
-          <p><b>New picks are paused</b> {pauseTerms(report.ticker, others)}</p>
+          {late
+            ? <p><b>This deep dive is late</b> {lateTerms(late, others)}</p>
+            : <p><b>New picks are paused</b> {pauseTerms(report.ticker, others)}</p>}
         </div>
       )}
       <div className="row">

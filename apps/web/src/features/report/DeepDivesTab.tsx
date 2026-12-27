@@ -1,10 +1,12 @@
 import type { Report } from '@hb/shared';
 import { ANGLES, anglesCovered, changeWords, journeySummary, scoreJourney, shortDate } from '../../lib/deepDives.ts';
 import { answeredQuestion, questionText, readyReason } from '../../lib/digQuestion.ts';
+import type { ListenPlace } from '../../lib/listen.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { ListenDive } from '../listen/Listen.tsx';
+import { AskClaude } from './AskClaude.tsx';
 import { DiveAnswer } from './DiveAnswer.tsx';
-import { SourceList } from './ResearchTrust.tsx';
+import { ResearchTrust } from './ResearchTrust.tsx';
 import { Paragraphs } from './StoryTab.tsx';
 
 function AngleChips({ report }: { report: Report }) {
@@ -44,21 +46,13 @@ function Journey({ report }: { report: Report }) {
   );
 }
 
-export function DeepDivesTab({ report }: { report: Report }) {
+export function DeepDivesTab({ report, onShow }: { report: Report; onShow: (place: ListenPlace) => void }) {
   const dives = report.chapters.length - 1;
   const ready = readyReason(report);
   const answered = answeredQuestion(report);
   return (
     <>
-      {dives === 0 && (
-        <section className="card tight">
-          <p className="muted" style={{ fontSize: 14, marginBottom: 10 }}>
-            Not sure yet? Tap <b style={{ color: 'var(--text)' }}>Not sure yet — keep researching</b> and Claude digs into a new angle of {report.ticker} every day, instead of picking new stocks, until you decide. Each deep dive can move the 100× fit score up or down.
-          </p>
-          <h4 className="eyebrow" style={{ marginBottom: 8 }}>Angles a deep dive can take</h4>
-          <AngleChips report={report} />
-        </section>
-      )}
+      {dives === 0 && <AskClaude report={report} onShow={onShow} />}
       {dives > 0 && <Journey report={report} />}
       {ready && (
         <section className="card tight dive-ready" aria-labelledby="dive-ready-title">
@@ -104,10 +98,7 @@ export function DeepDivesTab({ report }: { report: Report }) {
           );
         })}
       </ol>
-      <section className="card">
-        <h3 className="title-m" style={{ marginBottom: 2 }}>Sources · {report.sources.length}</h3>
-        <SourceList sources={report.sources} />
-      </section>
+      <ResearchTrust report={report} sourcesOnly />
     </>
   );
 }

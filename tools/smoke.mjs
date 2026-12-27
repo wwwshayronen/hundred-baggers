@@ -178,10 +178,58 @@ await page.screenshot({ path: `${out}/deep-dives-chapter.png` });
 await page.goto(`${url}/#/report/demo-nwnd`);
 await page.waitForTimeout(800);
 await page.getByRole('tab', { name: 'Deep dives' }).click();
-await page.getByText('Angles a deep dive can take').waitFor();
-await page.getByText('Angles a deep dive can take').evaluate((el) => { el.closest('section, li').scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); });
-await page.waitForTimeout(500);
-await page.screenshot({ path: `${out}/deep-dives-empty.png` });
+// Before the first dive: the questions, each with what the research already says; asking takes two taps, terms in view
+{
+  const ask = page.locator('.ask');
+  await ask.getByRole('heading', { name: 'What are you unsure about?' }).waitFor();
+  await page.waitForTimeout(700);
+  const first = await ask.locator('.ask-row').first().boundingBox();
+  if (!first || first.y + first.height > 664) errors.push('deep dives: no question in view after tapping the tab');
+  if (await page.getByRole('heading', { name: /^Sources ·/ }).count()) errors.push('deep dives: the source list is still on the tab');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: `${out}/deep-dives-empty.png` });
+  await ask.getByRole('button', { name: /Could a bigger rival crush it\?/ }).click();
+  await ask.getByText('High switching costs, but a big vendor could target small fleets.').waitFor();
+  if (!/New picks pause until you decide\./.test(await ask.locator('.ask-terms').innerText())) errors.push('deep dives: asking does not say new picks pause');
+  const btn = await ask.getByRole('button', { name: 'Ask Claude to dig in' }).boundingBox();
+  if (!btn || btn.y + btn.height > 772) errors.push('deep dives: the Ask button opens below the tab bar');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/deep-dives-ask.png` });
+  // "See the numbers" leads to the place itself
+  await ask.getByRole('button', { name: /Is the price fair/ }).click();
+  await ask.getByRole('button', { name: 'See the numbers' }).click();
+  await page.locator('[data-spot="section-price"].spotlight').waitFor();
+  await page.getByRole('tab', { name: 'Deep dives' }).click();
+  // The sources have their own sheet
+  await page.getByRole('button', { name: 'The 4 sources behind this research' }).click();
+  await page.getByRole('dialog', { name: 'Where this comes from' }).getByText('Sources · 4').waitFor();
+  await page.keyboard.press('Escape');
+  // Two taps to ask; the question then waits at the top, and at your call
+  await ask.getByRole('button', { name: /Could a bigger rival crush it\?/ }).click();
+  await ask.getByRole('button', { name: 'Ask Claude to dig in' }).click();
+  await ask.locator('.ask-waiting').getByText('Could a bigger rival crush it?').waitFor();
+  await ask.getByText('You asked').waitFor();
+  await page.locator('.dig-pending').getByText('Could a bigger rival crush it?').waitFor();
+  await page.waitForTimeout(3200);
+  await page.locator('.report-tabs').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/deep-dives-asked.png` });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await ask.getByRole('button', { name: /Fuel cards reach 20%/ }).click();
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (wide > 1) errors.push(`deep dives: questions scroll sideways at 320px (${wide}px)`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Three days on and still no dive: say so instead of promising it
+  await page.evaluate(() => { const Real = Date; const off = 3 * 864e5; globalThis.Date = class extends Real { constructor(...a) { a.length ? super(...a) : super(Real.now() + off); } static now() { return Real.now() + off; } }; });
+  await page.getByRole('tab', { name: 'Risks' }).click();
+  await page.getByRole('tab', { name: 'Deep dives' }).click();
+  await ask.getByText('This deep dive is late').waitFor();
+  await ask.getByText(/Nothing new since .* New picks stay paused until you decide\./).waitFor();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `${out}/deep-dives-late.png` });
+  await page.reload(); // the real clock and a fresh demo state
+  await page.waitForTimeout(500);
+}
 
 // Setup filter explainer (ⓘ next to each research filter)
 await page.goto(`${url}/#/setup`);
