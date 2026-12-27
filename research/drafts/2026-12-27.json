@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-27",
+  "picks": [
+    {
+      "groups": ["default"],
+      "pick": {
+        "ticker": "NGVC",
+        "name": "Natural Grocers by Vitamin Cottage, Inc.",
+        "exchange": "NYSE",
+        "sector": "Natural and organic grocery stores",
+        "why": "A family-controlled Colorado grocer with 175 small health-food stores in 22 states, 23 straight years of rising same-store sales, no bank debt, and a plan to open stores faster (4–5% more stores a year). The shares are about 14× profit after falling from $41 to under $29, because sales growth slowed to under 2% this year. It misses the 15% return-on-capital filter once store rents are counted (about 9%), so treat it as a steady, cheap compounder candidate rather than a likely 100-bagger.",
+        "whatTheyDo": "Runs small grocery stores that sell only natural and organic food, vitamins and body care, with strict rules on what can go on the shelf. Shoppers pay for their groceries; members of its free rewards club get extra discounts.",
+        "oneLiner": "A family-run chain of 175 small health-food grocery stores, debt-free apart from its leases, growing slowly but steadily and priced at about 14 times profit.",
+        "story": "Natural Grocers began in 1955 when Margaret and Philip Isely sold vitamins and bread door-to-door in Colorado. Today their children and grandchildren run a chain of 175 small stores in 22 states. Every product must pass strict rules: no artificial colors or preservatives, only organic produce, only pasture-raised dairy. It also gives free nutrition classes. Its own-brand products are about 9% of sales and growing.\n\nWhy do customers keep coming? It is a smaller, cheaper and more focused shop than Whole Foods or Sprouts, often in towns those chains skip. About 83% of sales go to members of its free rewards club. Same-store sales (sales at stores open more than a year) have risen for 23 years in a row, including +1.5% in the year to September 2026 and +2.5% in the last quarter.\n\nWhy it could get bigger: the family says it wants 4–5% more stores every year 'for the foreseeable future', with 7 to 9 new stores planned for fiscal 2027. Profit per share already rose from $0.91 in 2021 to $2.03 in 2026 as old stores got busier. It has no bank borrowings, $32 million of cash, and pays a 60-cent yearly dividend.\n\nWhy the market may be missing it: it is a $660 million grocer that few analysts cover, only about 9.5 million shares trade freely because the family owns most of it, and this year's flat profit and slow 1.8% sales growth pushed the stock down about 30% from its high.\n\nThe biggest worries: groceries are a low-margin business (about $4.60 of operating profit per $100 of sales), so small cost slips matter. Shoplifting and spoilage ate into margins this year. Sprouts, Whole Foods, Trader Joe's and big supermarkets all sell organic food. Its stores rent their buildings, so it owes about $274 million in future rent. And to grow 100-fold, a grocer this size would need to become a national giant — unlikely at 8 new stores a year.",
+        "fitScore": 4.3,
+        "checklist": [
+          { "key": "smallCap", "label": "Small company (under $1B)", "status": "pass", "note": "About $662M at $28.65 on 24 December 2026 (Yahoo Finance)." },
+          { "key": "highRoic", "label": "Earns a lot on its money", "status": "fail", "note": "About 9% return on capital once store leases are counted (StockAnalysis), below the 15% filter; return on shareholders' money is higher, about 22%." },
+          { "key": "runway", "label": "Long runway to grow", "status": "unclear", "note": "175 stores in 22 states leaves room, and the goal is 4–5% more stores a year, but that is slow growth for a 100-bagger." },
+          { "key": "ownerOperator", "label": "Founders/insiders own a lot", "status": "pass", "note": "The founding Isely family owns about 58% and still runs the company as co-presidents (January 2026 proxy)." },
+          { "key": "valuation", "label": "Reasonable price", "status": "pass", "note": "About 14× last year's profit and 19× spare cash; cheap for a steady business, though growth is slow." },
+          { "key": "moat", "label": "Hard to copy", "status": "unclear", "note": "Strict product rules, a loyal rewards club and 70 years of trust help, but organic food is sold everywhere now." },
+          { "key": "coffeeCan", "label": "Could you hold it 10+ years?", "status": "pass", "note": "23 years of rising same-store sales, family control and no bank debt make it a calm long-term holding, if not a fast one." }
+        ],
+        "sections": [
+          { "id": "growth", "verdict": "Sales grew from about $1.06B in 2021 to $1.36B in 2026, but only 1.8% in the latest year.", "grade": "ok" },
+          { "id": "profitability", "verdict": "Thin grocery margins (about $4.60 operating profit per $100 of sales) and about 9% return on capital including leases.", "grade": "ok" },
+          { "id": "safety", "verdict": "No bank borrowings and $32M of cash, but about $274M of future store rent.", "grade": "ok" },
+          { "id": "price", "verdict": "About 14× profit and 19× spare cash: cheap for a business that has grown profits every year since 2022.", "grade": "good" },
+          { "id": "owners", "verdict": "The founding family owns about 58% and runs the business day to day.", "grade": "good" }
+        ],
+        "metrics": [
+          { "key": "revenueGrowth", "value": 1.8, "explain": "Sales grew only 1.8% to $1.355B in the year to September 2026, after 7.2% the year before. Bars are yearly sales (StockAnalysis for 2021–2024; company releases for 2025–2026).",
+            "series": [ { "label": "FY2021", "value": 1056000000 }, { "label": "FY2022", "value": 1090000000 }, { "label": "FY2023", "value": 1141000000 }, { "label": "FY2024", "value": 1242000000 }, { "label": "FY2025", "value": 1330800000 }, { "label": "FY2026", "value": 1355200000 } ] },
+          { "key": "freeCashFlow", "value": 34400000, "explain": "Our own math from the company's release: $87.4M of cash from operations minus $53.0M spent on stores and equipment. That is about $2.50 of spare cash per $100 of sales; new-store spending eats most of the rest.",
+            "series": [ { "label": "FY2021", "value": 27530000 }, { "label": "FY2022", "value": 11660000 }, { "label": "FY2023", "value": 28040000 }, { "label": "FY2024", "value": 36220000 }, { "label": "FY2025", "value": 24100000 }, { "label": "FY2026", "value": 34400000 } ] },
+          { "key": "roic", "value": 8.9, "explain": "About $9 a year for every $100 tied up in the business, counting store leases as debt (StockAnalysis, 12 months to June 2026). Without leases it looks much higher, but a grocer's rent is a real, fixed cost. Earlier years were not available to us.",
+            "series": [ { "label": "TTM Jun 2026", "value": 8.9 } ] },
+          { "key": "grossMargin", "value": 29.6, "explain": "Keeps about $29.60 of every $100 of sales after paying for the food and its store buildings (company's own definition, which counts rent as a cost). It slipped from 29.9% because more goods were stolen or spoiled.",
+            "series": [ { "label": "FY2025", "value": 29.9 }, { "label": "FY2026", "value": 29.6 } ] },
+          { "key": "netCash", "value": -288200000, "explain": "No bank borrowings and $32.1M of cash at 30 September 2026, but $44.7M of finance leases, $1.5M of other debt and $274.1M of future store rent. Counting all of it, it owes about $288M more than it holds. Bars are StockAnalysis figures (which also count leases) and our FY2026 math.",
+            "series": [ { "label": "FY2021", "value": -377840000 }, { "label": "FY2022", "value": -381340000 }, { "label": "FY2023", "value": -351840000 }, { "label": "FY2024", "value": -337640000 }, { "label": "FY2025", "value": -314900000 }, { "label": "FY2026", "value": -288200000 } ] },
+          { "key": "shareCount", "value": 0.0, "explain": "Diluted shares were flat at about 23.25 million in fiscal 2026 (company release): no dilution, but no buybacks either. Earlier years were not available to us.",
+            "series": [ { "label": "FY2025", "value": 23.26 }, { "label": "FY2026", "value": 23.25 } ] },
+          { "key": "insiderOwnership", "value": 58.3, "explain": "Directors and officers, almost all from the founding Isely family, owned 58.3% in January 2026 (proxy). Data sites that count differently show about 39–43%." },
+          { "key": "marketCap", "value": 662220000, "explain": "The whole company is valued at about $662M at $28.65 a share (24 December 2026 close, Yahoo Finance)." },
+          { "key": "priceToFcf", "value": 19.3, "explain": "Our math: $662M market value divided by $34.4M of fiscal 2026 spare cash. You pay about $19 for each $1 of yearly spare cash." },
+          { "key": "peRatio", "value": 14.1, "explain": "$28.65 share price divided by $2.03 of fiscal 2026 profit per share: about 14 years of current profit." }
+        ],
+        "twinEngines": { "earningsGrowthPct": 8, "multipleNow": 14, "multipleFair": 18,
+          "explain": "Rough math: if profit per share grows about 8% a year (4–5% more stores plus small same-store gains) and the price rises from 14× to 18× profit, the stock could roughly triple in 10 years and grow about 6× in 20, plus dividends. Reaching 100× would need far faster growth than the company plans." },
+        "bull": [
+          "23 straight years of rising same-store sales show customers keep coming back.",
+          "The family owns about 58% and runs the business conservatively, with no bank debt.",
+          "Store openings are speeding up (7 in 2026, 7–9 planned in 2027) toward a 4–5% yearly target.",
+          "About 14× profit with a 2% dividend is a cheap price for a business that has grown profit per share from $0.91 to $2.03 since 2021."
+        ],
+        "bear": [
+          "Sales grew only 1.8% in fiscal 2026 and profit is guided to $2.03–$2.10 a share in 2027, almost flat.",
+          "Thin grocery margins: shoplifting, spoilage or higher wages can quickly wipe out profit growth.",
+          "Organic food is now sold by Sprouts, Whole Foods, Trader Joe's, Costco and ordinary supermarkets.",
+          "Counting $274M of future store rent, return on capital is only about 9%.",
+          "Few freely traded shares (about 9.5M) and family control mean outside shareholders have little say."
+        ],
+        "mustGoRight": [
+          "New stores must reach the sales of older ones so faster openings lift profit, not just costs.",
+          "Same-store sales must keep rising at least 2–3% a year.",
+          "Shrink (stolen and spoiled goods) must come back down so margins recover."
+        ],
+        "killSwitches": [
+          "Same-store sales turn negative, ending the 23-year streak.",
+          "New-store openings fall well short of the 4–5% target, or new stores are closed early.",
+          "The company starts borrowing on its credit line to fund growth or dividends.",
+          "The family sells large blocks of stock or takes the company private at a low price."
+        ],
+        "sources": [
+          { "title": "Fiscal 2026 fourth quarter and full year results (SEC Exhibit 99.1, 19 Nov 2026)", "url": "https://www.sec.gov/Archives/edgar/data/0001547459/000143774926037715/ex_1047600.htm" },
+          { "title": "The Shelby Report: Natural Grocers Q4 comps rise (20 Nov 2026)", "url": "https://theshelbyreport.com/2026/11/20/natural-grocers-q4-comps-rise-boulder-remodel-celebration-set-for-dec-3/" },
+          { "title": "Supermarket News: Natural Grocers maintains accelerated growth plans", "url": "https://www.supermarketnews.com/finance/natural-grocers-maintains-accelerated-growth-plans" },
+          { "title": "StockAnalysis: NGVC financials", "url": "https://stockanalysis.com/stocks/ngvc/financials/" },
+          { "title": "StockAnalysis: NGVC statistics", "url": "https://stockanalysis.com/stocks/ngvc/statistics/" },
+          { "title": "Yahoo Finance: NGVC key statistics", "url": "https://finance.yahoo.com/quote/NGVC/key-statistics/" },
+          { "title": "2026 proxy statement (DEF 14A) via Stock Titan", "url": "https://www.stocktitan.net/sec-filings/NGVC/def-14a-natural-grocers-by-vitamin-cottage-inc-definitive-proxy-state-bc33c04975f0.html" },
+          { "title": "Motley Fool: Q1 FY2026 earnings call transcript", "url": "https://www.fool.com/earnings/call-transcripts/2026/02/05/natural-grocers-ngvc-q1-2026-earnings-transcript" },
+          { "title": "WholeFoods Magazine: 2026 retail universe for natural and organic", "url": "https://www.wholefoodsmagazine.com/articles/17901-retail-insights-2026-retail-universe-for-us-premium-natural-organic-foods-supplements-and-personal-care" }
+        ]
+      }
+    }
+  ],
+  "deepDives": []
+}
