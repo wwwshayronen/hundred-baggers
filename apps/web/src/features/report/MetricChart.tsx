@@ -3,6 +3,9 @@ import { BarChart } from '../../charts/BarChart.tsx';
 import { LineChart } from '../../charts/LineChart.tsx';
 import { money, pct } from '../../lib/format.ts';
 
+/** Charts whose bars are amounts of money (always US dollars). */
+export const MONEY_CHARTS: Metric['key'][] = ['revenueGrowth', 'freeCashFlow', 'netCash'];
+
 /** Picks the right chart type and number format for a metric's history. */
 export function MetricChart({ metric }: { metric: Metric }) {
   const series = metric.series ?? [];

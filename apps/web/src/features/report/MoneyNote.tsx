@@ -1,0 +1,24 @@
+import type { Report } from '@hb/shared';
+import { localMoney, moneyLine, yardstick } from '../../lib/localMoney.ts';
+
+/** Numbers tab, companies that don't report in dollars: why the page has two currencies, and what one is in the other. */
+export function MoneyNote({ report }: { report: Report }) {
+  const m = localMoney(report);
+  if (!m) return null;
+  const y = yardstick(m);
+  return (
+    <section className="card tight money-note" aria-labelledby="money-note" data-spot="money-note">
+      <h2 id="money-note">Why you see both $ and {m.symbol}</h2>
+      <p>
+        {report.ticker} reports in {m.name}, so Claude’s sentences use {m.symbol}. The big numbers and charts are in US dollars, so you can compare companies.
+        {y && <> <b>{y}</b> at the rate Claude used.</>}
+      </p>
+    </section>
+  );
+}
+
+/** Tabs that are only text: what the company's money is worth, once, above the first amount. */
+export function MoneyLine({ report, texts }: { report: Report; texts: string[] }) {
+  const line = moneyLine(texts, localMoney(report));
+  return line && <p className="money-line">{line}</p>;
+}

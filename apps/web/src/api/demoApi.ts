@@ -1,5 +1,5 @@
 import { DEFAULT_MORNING_CHOICE, DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, type MorningChoice, chapterAngles, goalIndex, isDigAngle, tipKey, type Report, type ResearchSettings, type TipRequest } from '@hb/shared';
-import { demoHistory, demoPile, demoPortfolio, demoQuil, demoReport, demoTide, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
+import { demoHistory, demoKora, demoPile, demoPortfolio, demoQuil, demoReport, demoTide, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
@@ -16,7 +16,7 @@ import type { Api, PortfolioItem } from './types.ts';
 const state = {
   report: structuredClone(demoReport) as Report,
   /** Other undecided picks with full research. */
-  others: [demoQuil] as Report[],
+  others: [demoQuil, demoKora] as Report[],
   history: structuredClone(demoHistory),
   portfolio: structuredClone(demoPortfolio) as PortfolioItem[],
   settings: { ...DEFAULT_RESEARCH_SETTINGS } as ResearchSettings,
@@ -131,7 +131,7 @@ export const demoApi: Api = {
   reports: () => wait(demoDay() === 'new' ? [] : state.history),
   report: (id) =>
     pickById(id) ? wait(pickById(id)!)
-    : Promise.reject(new NotFoundError('In the demo, only NWND, TIDE and QUIL have full research')),
+    : Promise.reject(new NotFoundError('In the demo, only NWND, TIDE, QUIL and KORA have full research')),
   async decide(id, d) {
     const summary = state.history.find((h) => h.id === id);
     const r = pickById(id);

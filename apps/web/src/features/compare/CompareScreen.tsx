@@ -4,7 +4,8 @@ import { api, useResource } from '../../api/index.ts';
 import { href, navigate } from '../../app/router.ts';
 import { compareReports, type CompareCell, type CompareRow, type Side } from '../../lib/compare.ts';
 import { GLOSSARY } from '../../lib/glossary.ts';
-import { gradeLabel } from '../../lib/format.ts';
+import { localMoney, localValue } from '../../lib/localMoney.ts';
+import { formatValue, gradeLabel } from '../../lib/format.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { LoadError } from '../../ui/LoadError.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -61,6 +62,7 @@ function Comparison({ A, B, head, picker }: { A: Report; B: Report; head: ReactN
   const c = useMemo(() => compareReports(A, B), [A, B]);
   const [info, setInfo] = useState<MetricKey | null>(null);
   const tickers: Record<Side, string> = { a: A.ticker, b: B.ticker };
+  const foreign = [A, B].flatMap((r) => { const m = localMoney(r); return m ? [`${r.ticker} reports in ${m.name}`] : []; });
 
   return (
     <main className="screen">
@@ -130,6 +132,7 @@ function Comparison({ A, B, head, picker }: { A: Report; B: Report; head: ReactN
       <p className="faint" style={{ fontSize: 12 }}>
         “Stronger” means a better rule-of-thumb grade (Strong / Okay / Weak), not a bigger number. Numbers are only part of the story:
         read each company’s risks before you decide. Not financial advice.
+        {foreign.length > 0 && ` All amounts here are in US dollars; ${foreign.join(' and ')}.`}
       </p>
 
       <MetricInfo metricKey={info} reports={[A, B]} tickers={tickers} onClose={() => setInfo(null)} />
@@ -218,9 +221,11 @@ function MetricInfo({ metricKey, reports, tickers, onClose }: { metricKey: Metri
           <div><div className="title-m">What good looks like</div><p className="body">{g.good}</p></div>
           {reports.map((r, i) => {
             const m = find(r);
+            const own = m && localValue(m, localMoney(r));
             return m?.explain ? (
               <div key={r.id} className="card tight" style={{ background: 'var(--accent-soft)', borderColor: 'transparent' }}>
                 <div className="eyebrow" style={{ color: 'var(--accent)', marginBottom: 4 }}>For {tickers[i === 0 ? 'a' : 'b']}</div>
+                {own && <p className="num" style={{ fontWeight: 600, marginBottom: 4 }}>{formatValue(m.value, m.unit)} ≈ {own}</p>}
                 <p>{m.explain}</p>
               </div>
             ) : null;

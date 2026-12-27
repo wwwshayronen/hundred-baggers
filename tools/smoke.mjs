@@ -941,6 +941,39 @@ await page.screenshot({ path: `${out}/benchmark-tiles.png` });
   await page.screenshot({ path: `${out}/numbers-answers-320.png` });
   await page.setViewportSize({ width: 390, height: 844 });
 }
+// A company that reports in pounds: the page says why there are two currencies, and each dollar tile has its pounds
+{
+  await page.goto(`${url}/#/report/d3/numbers`);
+  await page.getByRole('heading', { name: 'Why you see both $ and £' }).waitFor({ timeout: 5000 }).catch(() => errors.push('money: no note on a company that reports in pounds'));
+  if (!(await page.locator('.money-note').getByText('£10M is about $13M').count())) errors.push('money: the note has no yardstick');
+  const own = await page.locator('.metric-own').allInnerTexts();
+  if (own.join() !== '≈ £3.6M,≈ £8.5M,≈ £148M') errors.push(`money: tiles say ${own.join()}`);
+  await page.locator('.money-note').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.evaluate(() => window.scrollBy(0, -40));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/money-note.png` });
+  await page.locator('[data-spot="section-profitability"]').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/money-tiles.png` });
+  await page.getByRole('button', { name: /^Free cash flow: \$4\.6M, about £3\.6M/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Free cash flow' });
+  await sheet.getByText('≈ £3.6M').waitFor({ timeout: 4000 }).catch(() => errors.push('money: the sheet has no pounds'));
+  if (!(await sheet.getByText('Bars are in US dollars.').count())) errors.push('money: the sheet’s chart has no currency');
+  await page.keyboard.press('Escape');
+  await sheet.waitFor({ state: 'hidden' });
+  await page.setViewportSize({ width: 320, height: 640 });
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push('money: spills out at 320px');
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [tab, want] of [['story', /£10M is about \$13M\. An amount like 212p is in pence/], ['risks', /£10M is about \$13M/]]) {
+    await page.goto(`${url}/#/report/d3/${tab}`);
+    await page.locator('.money-line').getByText(want).waitFor({ timeout: 4000 }).catch(() => errors.push(`money: no line on ${tab}`));
+  }
+  await page.goto(`${url}/#/compare/demo-nwnd/d3`);
+  await page.getByText(/All amounts here are in US dollars; KORA reports in British pounds\./).waitFor({ timeout: 4000 }).catch(() => errors.push('money: compare does not say its currency'));
+  await page.goto(`${url}/#/report/demo-nwnd/numbers`);
+  await page.locator('section.answers').waitFor();
+  if (await page.locator('.money-note, .metric-own, .money-line').count()) errors.push('money: a dollar company got a currency note');
+}
 // Trend in words: tiles say which way each number is heading; the ⓘ sheet explains it; charts get a sentence
 {
   await page.getByText('Turned positive in 2021').first().waitFor();

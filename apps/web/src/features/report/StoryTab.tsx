@@ -4,6 +4,7 @@ import { LineChart } from '../../charts/LineChart.tsx';
 import { StatusIcon } from '../../ui/GradeChip.tsx';
 import { TwoEngines } from './TwoEngines.tsx';
 import { LikeThis } from './LikeThis.tsx';
+import { MoneyLine } from './MoneyNote.tsx';
 import { StoryCard } from './StoryCard.tsx';
 import { WordedParagraphs, Worded, useMarked } from '../../ui/PlainWords.tsx';
 
@@ -19,6 +20,7 @@ export function StoryTab({ report, openAll }: { report: Report; openAll?: number
 
   return (
     <>
+      <MoneyLine report={report} texts={[report.story, ...report.checklist.map((c) => c.note)]} />
       <StoryCard key={report.id} story={report.story} openAll={openAll} />
 
       <section className="card rise">

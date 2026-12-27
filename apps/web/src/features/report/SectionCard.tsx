@@ -1,6 +1,7 @@
 import type { Metric, Section } from '@hb/shared';
 import { BENCHMARKS } from '../../lib/benchmark.ts';
 import { formatValue } from '../../lib/format.ts';
+import { localValue, type LocalMoney } from '../../lib/localMoney.ts';
 import { describeTrend } from '../../lib/trend.ts';
 import { GradeChip } from '../../ui/GradeChip.tsx';
 import { Icon } from '../../ui/Icon.tsx';
@@ -9,7 +10,7 @@ import { TrendTag } from './Trend.tsx';
 import { Worded, useMarked } from '../../ui/PlainWords.tsx';
 
 /** One question ("Is it growing?") with its verdict and metric tiles. */
-export function SectionCard({ section, ticker, onInfo }: { section: Section; ticker: string; onInfo: (m: Metric) => void }) {
+export function SectionCard({ section, ticker, local, onInfo }: { section: Section; ticker: string; local: LocalMoney | null; onInfo: (m: Metric) => void }) {
   const [verdict] = useMarked([section.verdict]) ?? [];
   return (
     <section className="card rise" data-spot={`section-${section.id}`}>
@@ -21,13 +22,14 @@ export function SectionCard({ section, ticker, onInfo }: { section: Section; tic
       <div className="metric-grid">
         {section.metrics.map((m) => {
           const trend = describeTrend(m);
+          const own = localValue(m, local);
           return (
-          <button key={m.key} className="metric" data-spot={m.key} onClick={() => onInfo(m)} aria-label={`${m.label}: ${formatValue(m.value, m.unit)}${trend ? `, ${trend.short.toLowerCase()}` : ''} (${BENCHMARKS[m.key].short.toLowerCase()}). What does this mean?`}>
+          <button key={m.key} className="metric" data-spot={m.key} onClick={() => onInfo(m)} aria-label={`${m.label}: ${formatValue(m.value, m.unit)}${own ? `, about ${own}` : ''}${trend ? `, ${trend.short.toLowerCase()}` : ''} (${BENCHMARKS[m.key].short.toLowerCase()}). What does this mean?`}>
             <span className="metric-label">
               {m.label}
               <span style={{ color: 'var(--faint)' }}><Icon name="info" size={16} /></span>
             </span>
-            <span className={`metric-value num ${m.grade}`}>{formatValue(m.value, m.unit)}</span>
+            <span className={`metric-value num ${m.grade}`}>{formatValue(m.value, m.unit)}{own && <small className="metric-own">≈ {own}</small>}</span>
             {m.series && m.series.length > 1 && <Spark values={m.series.map((p) => p.value)} grade={m.grade} />}
             {trend && <TrendTag trend={trend} />}
             <span className="metric-bench">{BENCHMARKS[m.key].short}</span>
@@ -35,7 +37,7 @@ export function SectionCard({ section, ticker, onInfo }: { section: Section; tic
           );
         })}
       </div>
-      <SectionCharts metrics={section.metrics} ticker={ticker} />
+      <SectionCharts metrics={section.metrics} ticker={ticker} inDollars={!!local} />
     </section>
   );
 }

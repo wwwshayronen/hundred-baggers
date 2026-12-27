@@ -215,6 +215,68 @@ export const demoQuil: Report = {
   status: 'new',
 };
 
+const koraMetrics: Metric[] = [
+  m('revenueGrowth', 26.4, 'good', 'Sales reached £62.5M last year, up from £15.6M in 2020. Bars are yearly sales converted at about $1.28 per £.', [10e6, 14e6, 20e6, 27e6, 36e6, 48e6, 63.3e6, 80e6], 'web-research'),
+  m('freeCashFlow', 4.6e6, 'ok', 'It kept about £3.6M of spare cash last year, about £6 of every £100 of sales. Converted at about $1.28 per £.', [-2e6, -1.5e6, -1e6, 0.4e6, 1.2e6, 2.3e6, 3.6e6, 4.6e6], 'web-research'),
+  m('roic', 16, 'good', 'For every £100 tied up in the business it earns about £16 a year.', undefined, 'web-research'),
+  m('grossMargin', 31, 'bad', 'Keeps about £31 of every £100 of sales after ingredients and packing. Snack bars are easy to copy, so it can’t charge much more.', undefined, 'web-research'),
+  m('netCash', 10.9e6, 'good', 'About £8.5M more cash than debt, enough for more than two bad years. Converted at about $1.28 per £.', undefined, 'web-research'),
+  m('insiderOwnership', 31, 'good', 'The two founders still own 31% and run the company.', undefined, 'web-research'),
+  m('marketCap', 190e6, 'good', 'The whole company is valued at about £148M (about $190M) at 212p a share.', undefined, 'web-research'),
+  m('priceToFcf', 41.3, 'bad', 'You pay about £41 for every £1 of yearly spare cash. That already expects years of fast growth.', undefined, 'web-research'),
+];
+const koraVerdicts: Record<SectionId, [string, Metric['grade']]> = {
+  growth: ['Yes — sales went from £15.6M to £62.5M in five years.', 'good'],
+  profitability: ['A little: about £6 of every £100 of sales is left as spare cash.', 'ok'],
+  safety: ['Yes — £8.5M more cash than debt.', 'good'],
+  price: ['Expensive for a snack maker.', 'bad'],
+  owners: ['The founders own 31% and run it.', 'good'],
+};
+
+/** A fictional company that reports in pounds, like many of the real picks: text in £, big numbers in dollars. */
+export const demoKora: Report = {
+  ...demoReport,
+  id: 'd3',
+  createdAt: new Date(Date.now() - 74 * 864e5).toISOString(),
+  ticker: 'KORA',
+  name: 'Kora Biofoods',
+  exchange: 'LSE AIM',
+  sector: 'Packaged foods',
+  whatTheyDo: 'Makes high-protein snack bars and sells them to gyms and grocery chains in Britain.',
+  oneLiner: 'Makes high-protein snacks for gyms and grocery chains — popular brand, thin margins, founder-run.',
+  story:
+    'Kora makes protein bars that sell in 2,100 British gyms and four grocery chains. Sales were £62.5M last year.\n\n' +
+    'Gym-goers ask for it by name, and the founders have opened one new chain a year without borrowing.\n\n' +
+    'The worry is price: at 212p a share you pay a lot for a snack maker that keeps only about £6 of every £100 it sells.',
+  fitScore: 6.1,
+  twinEngines: { earningsGrowthPct: 15, multipleNow: 28, multipleFair: 22, explain: 'If spare cash grows 15% a year for 15 years it becomes ~8× bigger. If the market pays 22× instead of 28×, that takes away ~20%. Together ≈ 6×.' },
+  priceHistory: [],
+  checklist: [
+    { key: 'smallCap', label: 'Small company (under $1B)', status: 'pass', note: 'About £148M (about $190M) at 212p a share.' },
+    { key: 'highRoic', label: 'Earns a lot on its money', status: 'unclear', note: 'About 16% a year, but only for the last two years.' },
+    { key: 'runway', label: 'Long runway to grow', status: 'pass', note: 'In four of Britain’s ten big grocery chains so far.' },
+    { key: 'ownerOperator', label: 'Founders run it and own a lot', status: 'pass', note: 'Founders own 31%.' },
+    { key: 'valuation', label: 'Reasonable price', status: 'fail', note: 'About 41× spare cash.' },
+    { key: 'moat', label: 'Hard to copy', status: 'unclear', note: 'A liked brand, but the bars are easy to copy.' },
+    { key: 'coffeeCan', label: 'Could you hold it 10+ years?', status: 'unclear', note: 'Food fashions change.' },
+  ],
+  sections: (Object.keys(SECTION_TITLES) as SectionId[]).map((id) => ({
+    id, title: SECTION_TITLES[id], verdict: koraVerdicts[id][0], grade: koraVerdicts[id][1],
+    metrics: koraMetrics.filter((x) => METRIC_META[x.key].section === id),
+  })),
+  bull: ['Gyms ask for the brand by name', 'Founders own 31% and have never sold a share', 'No debt and £8.5M of cash to open new chains'],
+  bear: ['Thin margins: about £6 of every £100 of sales is left', 'Big snack makers could copy the bars', 'The price already expects years of fast growth'],
+  mustGoRight: ['Two new grocery chains a year', 'Margins rise as it grows', 'The founders stay'],
+  killSwitches: ['A big grocery chain drops it', 'Sales grow less than 10% for a year', 'It borrows to keep growing'],
+  sources: [{ title: 'Demo data — Kora Biofoods is a fictional company', url: 'https://example.com' }],
+  chapters: [
+    { day: 1, date: new Date(Date.now() - 74 * 864e5).toISOString().slice(0, 10), title: 'Why Claude picked it', body: 'Small, founder-run and growing fast without debt.', findings: [], scoreChange: 0 },
+  ],
+  status: 'watchlist',
+  decidedAt: new Date(Date.now() - 72 * 864e5).toISOString(),
+  decisionNote: 'Good business, but the price feels high. Wait for next results.',
+};
+
 /** Demo only, for tools/smoke.mjs (`hb.demo.pile`): two more waiting picks, one of them without its full research.
  * `yours: false` = the same two, but picked for people with other filters. */
 export const demoPile = (yours = true): { summaries: ReportSummary[]; report: Report } => {

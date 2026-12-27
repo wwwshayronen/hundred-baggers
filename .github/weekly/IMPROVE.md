@@ -109,9 +109,12 @@ Scores are my reading of the screens and code; there is no usage data behind the
   how far the other companies get (*None of the 27 … the furthest gets to about 18×*). No growth number in the research, no line.
   *Better when:* it shows without scrolling on the report (ends at 504px of 664 on the demo; checked in smoke, + 7 tests that also read the real drops).
   On Today a long *What they do* (KEYS: 8 lines, after days away) still pushes its last lines behind the tab bar.
-- [ ] **Pounds and euros beside dollars.** *Weak:* 11 of 27 companies report in another currency: the verdict says *£10.5M of cash* above a tile that says
-  *$14M*, with no word on why. *Instead:* say once per report that tiles are in dollars and the text in the company's currency.
-  *Better when:* no Numbers section shows two currencies without that line.
+- [x] **Pounds and euros beside dollars.** *Weak:* 12 of 27 companies report in another currency: the verdict said *£10.5M of cash* above a tile that said
+  *$14M*, with no word on why. *Now:* the Numbers tab says once why there are two currencies and what £10M is in dollars; each dollar tile and its sheet
+  show the same amount in the company's money (*$14M ≈ £10.5M*); money charts say *in US dollars*; Story and Risks explain £, € or zł (and pence) above the
+  text; Compare and the copied brief say it too. The rate is the one the research states; without one there's a note but no converted amount.
+  *Better when:* no Numbers section shows two currencies without that note (tests on the 12 real companies, + smoke on a new demo company in pounds).
+  Not covered yet: Today, the listening player and deep dives.
 - [ ] **History: find your way in a long list.** *Weak:* 27 real companies make a 4,634px list, and 19 of them read *Partial fit*. *Instead:* show the
   ones that need you or that you chose first, the rest shorter. *Better when:* any company is found within two screens or one filter.
 - [ ] **Deep dives before the first dive.** *Weak:* no real company has a dive yet, so the tab is a promise plus ten source links. *Instead:* lead with what
@@ -161,5 +164,6 @@ The app loaded with all 27 researched companies instead of the demo ones (a scra
 - 2026-12-26 — Today's pick starts 170px higher: two rows of news with the answer first, the rest in one line; a late list never pushes the pick down — next: audit again, with real research.
 - 2026-12-26 — third audit, on the 27 real reports; the story now comes in five headed parts, main points first — next: what the research really expects, next to the score.
 - 2026-12-26 — what the research's own numbers add up to now sits near the score on Today, the report and the score's sheet — next: pounds and euros beside dollars.
+- 2026-12-27 — companies that report in pounds, euros, złoty or Canadian dollars show both amounts, with one line on why — next: History, find your way in a long list.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

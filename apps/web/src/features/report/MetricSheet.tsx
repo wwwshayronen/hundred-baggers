@@ -6,13 +6,15 @@ import { GLOSSARY } from '../../lib/glossary.ts';
 import { GradeChip } from '../../ui/GradeChip.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { Benchmark } from './Benchmark.tsx';
-import { MetricChart } from './MetricChart.tsx';
+import { MetricChart, MONEY_CHARTS } from './MetricChart.tsx';
 import { TrendCard } from './Trend.tsx';
+import { localValue, type LocalMoney } from '../../lib/localMoney.ts';
 import { describeTrend } from '../../lib/trend.ts';
 
 /** The ⓘ explanation: what it means in general, then what it means for this company. */
-export function MetricSheet({ metric, ticker, onClose }: { metric: Metric | null; ticker: string; onClose: () => void }) {
+export function MetricSheet({ metric, ticker, local, onClose }: { metric: Metric | null; ticker: string; local: LocalMoney | null; onClose: () => void }) {
   const g = metric ? GLOSSARY[metric.key] : null;
+  const own = metric && localValue(metric, local);
   return (
     <Sheet open={!!metric} onClose={onClose} title={metric?.label ?? ''}>
       {metric && g && (
@@ -20,6 +22,7 @@ export function MetricSheet({ metric, ticker, onClose }: { metric: Metric | null
           <div className="spread">
             <div>
               <div className="num" style={{ fontSize: 34, fontWeight: 800, letterSpacing: '-0.03em' }}>{formatValue(metric.value, metric.unit)}</div>
+              {own && <div className="muted num" style={{ fontSize: 15, marginBottom: 2 }}>≈ {own}</div>}
               <div className="faint" style={{ fontSize: 12 }}>Pros call it: {g.term}</div>
             </div>
             <GradeChip grade={metric.grade} />
@@ -36,6 +39,7 @@ export function MetricSheet({ metric, ticker, onClose }: { metric: Metric | null
 
           {(() => { const t = describeTrend(metric); return t && <TrendCard trend={t} />; })()}
           <MetricChart metric={metric} />
+          {local && MONEY_CHARTS.includes(metric.key) && (metric.series?.length ?? 0) > 1 && <p className="chart-tip">Bars are in US dollars.</p>}
 
           <div className="stack" style={{ gap: 14 }}>
             <div><div className="title-m">What it means</div><p className="body">{g.what}</p></div>
