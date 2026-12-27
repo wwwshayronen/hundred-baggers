@@ -115,8 +115,13 @@ Scores are my reading of the screens and code; there is no usage data behind the
   text; Compare and the copied brief say it too. The rate is the one the research states; without one there's a note but no converted amount.
   *Better when:* no Numbers section shows two currencies without that note (tests on the 12 real companies, + smoke on a new demo company in pounds).
   Not covered yet: Today, the listening player and deep dives.
-- [ ] **History: find your way in a long list.** *Weak:* 27 real companies make a 4,634px list, and 19 of them read *Partial fit*. *Instead:* show the
-  ones that need you or that you chose first, the rest shorter. *Better when:* any company is found within two screens or one filter.
+- [x] **History: find your way in a long list.** *Weak:* 28 real companies made a 4,717px list of alike rows (many pitches start *A founder-run…*, most
+  scores read *Partial fit*); Back from a report lost your filter, search and place; search results started behind the keyboard.
+  *Now:* the ones you chose come first in full; the rest are short rows saying what each does, by when it was researched. *What they do* sorts them in
+  a few plain groups that open with a tap; search also knows the sector and the country and shows results near the top; Back returns to your place.
+  *Better when:* any company is found within two screens or one filter (six groups, one tap each, end at 1,020px on an 844px screen; the first search
+  result is at 386px; Back lands within 4px; checked in smoke with 27 demo companies, + 12 tests, some on the real drops).
+  By *Newest* the 28 real companies still take about 2.5 screens (2,564px page).
 - [ ] **Deep dives before the first dive.** *Weak:* no real company has a dive yet, so the tab is a promise plus ten source links. *Instead:* lead with what
   you could ask about this company, and give the sources a place of their own. *Better when:* you can ask a question from the tab in two taps.
 
@@ -165,5 +170,6 @@ The app loaded with all 27 researched companies instead of the demo ones (a scra
 - 2026-12-26 — third audit, on the 27 real reports; the story now comes in five headed parts, main points first — next: what the research really expects, next to the score.
 - 2026-12-26 — what the research's own numbers add up to now sits near the score on Today, the report and the score's sheet — next: pounds and euros beside dollars.
 - 2026-12-27 — companies that report in pounds, euros, złoty or Canadian dollars show both amounts, with one line on why — next: History, find your way in a long list.
+- 2026-12-27 — History: the ones you chose first, short rows by date, groups by what they do, and Back returns to your place — next: Deep dives before the first dive.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

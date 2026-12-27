@@ -88,3 +88,9 @@ Moved here from the PR description (GitHub's length limit).
 **M3 — the save offer on Find's results → Yours on Find's start → Today's pick says how it matches:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/find-by-traits/m3-save.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/find-by-traits/m3-yours.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/find-by-traits/m3-today.png?raw=true" width="200">
 
 **M2 — on a report: all of what you look for + companies like this → a partial match (TIDE) → finishing the course leads to Find:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/find-by-traits/find-report-like.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/find-by-traits/find-report-partial.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/find-by-traits/find-course-entry.png?raw=true" width="200">
+
+## "What does 7.8 mean?" (moved from the PR description, 27 Dec)
+- [x] M1 — shared `fitExplain` logic + 16 tests, the ring button and sheet on the report, smoke
+- [x] M2 — the same wherever the score shows: Today's pick, Compare (why one fits better), My 10's average, History; an Investing words entry
+- [x] M3 — what would change it (must-go-right / rethink-if as "could go up if… / down if…"), a practice question on reading the score
+- [x] M4 — polish (copy, a11y, motion, 200% zoom, final shots)
