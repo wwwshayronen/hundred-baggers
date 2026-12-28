@@ -134,7 +134,22 @@ Scores are my reading of the screens and code; there is no usage data behind the
   not *What's new*. Once your question is answered it's marked, and the list no longer promises another dive.
   *Better when:* no finance-word chips on the tab, and any open question is two taps from being asked (both checked in smoke, + 3 tests).
   Not covered: with many dives the page below the list gets long, because every dive is shown in full.
-- [ ] **Audit again** once that is done (the 26 Dec table's open points are the price chart and the queue; both need Shay).
+- [x] **Audit again** (table below, 2026-12-28).
+- [x] **Risks: what kind, where you'd see it, what you said last time.** *Weak:* four flat lists with the good news first; *Decide now what would make you
+  sell* had nothing to decide with, and the check-up you do on these same points in My 10 was never mentioned. *Now:* what could go wrong comes first, each under a
+  plain heading (*Competition*, *The people in charge*) that opens what that kind of risk does in any company and what to look for. *What to watch* says
+  where you'd see each sell signal (results, insider trades, news) and how to look; if you own it, your last answers sit beside each point, with the
+  check-up one tap away. No sentence of the research is changed; one we can't place reads *Another risk* instead of getting a guess.
+  *Better when:* most real risks get a heading (100 of 107, all read by hand; the other 7 say *Another risk*), and an owned stock's check-up is one tap from its risks
+  (smoke, + 8 tests, some on the real drops). The headings come from word rules, so a new wording can miss or land under a neighbouring one.
+- [ ] **Story check-up: where do I look?** *Weak:* the check-up in My 10 asks up to nine questions (*Still true? Hasn't happened?*) without saying where to find
+  the answers; a beginner will tap *Not sure*. *Instead:* the same where-you'd-see-it line under each point (`signalPlaces`), last time's answer in view while
+  you answer, and only what changed asked twice. *Better when:* every sell signal in the check-up says where to look, and a repeat check-up starts from last time's answers.
+- [ ] **Tips: say when an answer is late.** *Weak:* asking promises *usually ready by morning*, and an old request says *Still in the queue* forever, though no run
+  has read the queue since at least Dec 18. *Instead:* late after two days, like deep dives, with what you can check yourself meanwhile. *Better when:* no request
+  older than two days is described as on its way.
+- [ ] **Find: see the results while you pick.** *Weak:* on the demo the result starts at about 830px, below all the traits, so a tap changes nothing you can see.
+  *Instead:* the count follows you, and the traits fold once you have results. *Better when:* the first company shows without scrolling after the second pick.
 
 ## Audit — 2026-12-25
 Same method, plus the production logs and a slowed-down phone. Only what moved or is weak is listed; the rest kept its earlier score.
@@ -162,6 +177,18 @@ The app loaded with all 27 researched companies instead of the demo ones (a scra
 | Deep dives | 2 | 3 | 3 | 2 | 0 dives in 27 reports (the research run doesn't read the queue, see above); the tab is mostly source links |
 | Share price chart | – | – | – | – | 26 of 27 reports have no price history, so the chart almost never shows. The guide calls it optional; changing that is a pipeline choice for Shay |
 
+## Audit — 2026-12-28
+The features earlier audits skipped, from this run's screenshots and the code, plus the production logs. Only what is weak is listed.
+
+| Feature | Useful | Easy | Reliable | Deep | Evidence |
+|---|---|---|---|---|---|
+| Risks tab | 3 | 3 | 4 | 2 | Four lists of plain sentences, good news first, no link to the check-up on the same points. **Fixed this run** |
+| Story check-up (My 10) | 5 | 2 | 4 | 3 | Up to nine questions, no word on where to find an answer |
+| Heard about a stock? | 4 | 4 | 1 | 4 | Promises *usually ready by morning*; the queue isn't read, and an old request never says it's late |
+| Find by what matters | 4 | 2 | 4 | 4 | Results start below every trait (about 830px of 844) |
+| Daily delivery (live) | 5 | – | 1 | – | Dec 26 and 27: *0 user feed(s)*, *sent to 0 device(s)*; no request to the queue. Waits for the merge and for Shay |
+| Look back, Sell check, Money plan | 4 | 4 | 4 | 4 | Clear steps, one question at a time; nothing that needs a run now |
+
 ## Log
 - 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
 - 2026-12-22 — audit written; bad connections fixed on Today, My 10, History, reports, Compare, sell check, Add, Setup and app start — next: Today tells the truth about the day.
@@ -184,5 +211,6 @@ The app loaded with all 27 researched companies instead of the demo ones (a scra
 - 2026-12-27 — History: the ones you chose first, short rows by date, groups by what they do, and Back returns to your place — next: Deep dives before the first dive.
 - 2026-12-27 — Deep dives opens with your questions and what the research already says; asking takes two taps; a late dive says so — next: Deep dives after the first dive.
 - 2026-12-27 — after a dive, Deep dives is one list of questions with the newest answer open; the finance-word chips are gone — next: audit again.
+- 2026-12-28 — fourth audit; Risks: what could go wrong first and what kind it is, where you'd see each sell signal, your last check-up beside it — next: Story check-up, where do I look?
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

@@ -4347,6 +4347,58 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await ctx.close();
 }
 
+// Risks: what could go wrong first and what kind each is, where you'd see a sell signal, and your own last check
+{
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const rp = await ctx.newPage();
+  rp.on('pageerror', (e) => errors.push(`risks: ${e.message}`));
+  await rp.goto(url);
+  await rp.evaluate(() => { localStorage.setItem('hb.demo', 'true'); localStorage.setItem('hb.introSeen', 'true'); localStorage.setItem('hb.installDismissedAt', String(Date.now())); });
+  await rp.goto(`${url}/#/report/demo-nwnd/risks`);
+  await rp.reload();
+  await rp.getByRole('heading', { name: 'What to watch' }).waitFor();
+  if (await rp.locator('.intro').count()) { await rp.keyboard.press('Escape'); await rp.waitForTimeout(400); }
+  const tops = await rp.evaluate(() => ['bear', 'must', 'kill', 'bull'].map((s) => document.querySelector(`[data-spot="${s}"]`).getBoundingClientRect().top));
+  if (tops.some((t, i) => i && t < tops[i - 1])) errors.push('risks: what could go wrong does not come first');
+  await rp.getByText('If you add NWND to your 10, the app asks you about these every 3 months.').waitFor();
+  const kind = rp.getByRole('button', { name: 'Competition' });
+  if (((await kind.boundingBox())?.height ?? 0) < 44) errors.push('risks: a heading is under 44px');
+  await kind.click();
+  await rp.getByText(/This kind of risk, in any company:/).waitFor();
+  await rp.locator('[data-spot="kill-1"]').getByText('You’d see it when insiders trade').waitFor();
+  await rp.getByText('How do I check these?').click();
+  await rp.getByText(/must report when they buy or sell/).waitFor();
+  await rp.locator('.report-tabs').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await rp.waitForTimeout(400);
+  await rp.screenshot({ path: `${out}/risks-kind.png` });
+  await rp.locator('[data-spot="kill"]').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await rp.waitForTimeout(200);
+  await rp.screenshot({ path: `${out}/risks-signals.png` });
+  await rp.setViewportSize({ width: 320, height: 640 });
+  if (await rp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('risks: scrolls sideways at 320px');
+  await rp.setViewportSize({ width: 390, height: 844 });
+  // One you own: straight to its check-up, and your answers show next to each point afterwards
+  await rp.goto(`${url}/#/report/d4/risks`);
+  await rp.getByRole('link', { name: /You own this\. You haven’t checked these yet\. The first is due now\./ }).click();
+  const check = rp.getByRole('dialog');
+  await check.getByRole('radio', { name: 'Not sure' }).first().click();
+  for (const name of ['Still true', 'Hasn’t happened']) {
+    const all = check.getByRole('radio', { name });
+    for (let i = name === 'Still true' ? 1 : 0; i < await all.count(); i++) await all.nth(i).click();
+  }
+  await check.getByRole('button', { name: 'Save check-up' }).click();
+  await check.getByText('Story mostly holds').waitFor();
+  await rp.goto(`${url}/#/report/d4/risks`);
+  await rp.getByRole('link', { name: /Last checked today: 1 of 6 to find out\. Next check in 3 months\./ }).waitFor();
+  await rp.locator('[data-spot="must-0"]').getByText('Not sure').waitFor();
+  await rp.locator('[data-spot="kill-0"]').getByText('Hasn’t happened').waitFor();
+  await rp.waitForTimeout(3500); // the toast goes
+  await rp.locator('#watch-title').evaluate((el) => el.closest('section').scrollIntoView({ block: 'start' }));
+  await rp.waitForTimeout(300);
+  await rp.screenshot({ path: `${out}/risks-owned.png` });
+  await ctx.close();
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);
