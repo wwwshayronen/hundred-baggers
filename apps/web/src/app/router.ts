@@ -10,7 +10,7 @@ export type { ReportTab, Route } from './routes.ts';
  * Back returns you to where you were in a long list. Each page you open gets a number in the browser's history; a page
  * that already has one was reached with Back (or Forward), not with a link.
  */
-const KEEPS_PLACE = new Set<Route['name']>(['history']);
+const KEEPS_PLACE = new Set<Route['name']>(['history', 'find']);
 const places = new Map<number, number>();
 let entries = Date.now();
 const entryNo = (): number | undefined => (history.state as { hb?: number } | null)?.hb;

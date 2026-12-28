@@ -153,8 +153,12 @@ Scores are my reading of the screens and code; there is no usage data behind the
   two days a tip is *late* everywhere (list, its own page, the tip check, History, the stock's file), with the four things Claude checks first and a search for
   each. An update keeps the old answer until the new one comes. *Better when:* no request older than two days is described as on its way (test over 40 days +
   smoke). Answers erased by an earlier update can't be recovered. The cause (the queue isn't read) still needs Shay, see above.
-- [ ] **Find: see the results while you pick.** *Weak:* on the demo the result starts at about 830px, below all the traits, so a tap changes nothing you can see.
-  *Instead:* the count follows you, and the traits fold once you have results. *Better when:* the first company shows without scrolling after the second pick.
+- [x] **Find: see the results while you pick.** *Weak:* on the demo the result started at about 830px, below all the traits, so a tap changed nothing you could see.
+  With the real research a near-miss list could be 22 companies of three pills each. *Now:* a bar in view says who's left after every tap (*2 of 7 have both · NWND and
+  QUIL*); each number says how many a tap would leave; no chip moves. *See them* folds the traits into your picks, first company at 480px of 844. Matches say what
+  the company does, near misses only what they miss (5, then *Show all*). When nobody matches, it names the pick to let go of. *Better when:* the first company
+  shows without scrolling once you've picked (smoke, 3 picks), and every number is what you then get (tests).
+- [ ] **Audit again.** Everything above that doesn't need Shay is done.
 
 ## Audit — 2026-12-25
 Same method, plus the production logs and a slowed-down phone. Only what moved or is weak is listed; the rest kept its earlier score.
@@ -190,7 +194,7 @@ The features earlier audits skipped, from this run's screenshots and the code, p
 | Risks tab | 3 | 3 | 4 | 2 | Four lists of plain sentences, good news first, no link to the check-up on the same points. **Fixed this run** |
 | Story check-up (My 10) | 5 | 2 | 4 | 3 | Up to nine questions, no word on where to find an answer. **Fixed the same day** |
 | Heard about a stock? | 4 | 4 | 1 | 4 | Promises *usually ready by morning*; the queue isn't read, and an old request never says it's late. **Wording fixed the same day**; the queue waits for Shay |
-| Find by what matters | 4 | 2 | 4 | 4 | Results start below every trait (about 830px of 844) |
+| Find by what matters | 4 | 2 | 4 | 4 | Results start below every trait (about 830px of 844). **Fixed the same day** |
 | Daily delivery (live) | 5 | – | 1 | – | Dec 26 and 27: *0 user feed(s)*, *sent to 0 device(s)*; no request to the queue. Waits for the merge and for Shay |
 | Look back, Sell check, Money plan | 4 | 4 | 4 | 4 | Clear steps, one question at a time; nothing that needs a run now |
 
@@ -219,5 +223,6 @@ The features earlier audits skipped, from this run's screenshots and the code, p
 - 2026-12-28 — fourth audit; Risks: what could go wrong first and what kind it is, where you'd see each sell signal, your last check-up beside it — next: Story check-up, where do I look?
 - 2026-12-28 — Story check-up: one place to look at a time, last time's answers to compare with, half-done answers kept — next: Tips, say when an answer is late.
 - 2026-12-28 — late tips say so and show what to check yourself; an update keeps the old answer; one flaky smoke step steadied — next: Find, see the results while you pick.
+- 2026-12-28 — Find: a bar says who's left after every tap, your picks fold with the companies right under them, a way out when nobody matches — next: audit again.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

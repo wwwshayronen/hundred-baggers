@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReportStatus } from '@hb/shared';
 import { api, useDemo, useResource } from '../../api/index.ts';
 import type { ReportSummary } from '../../api/types.ts';
-import { href, navigate } from '../../app/router.ts';
+import { href, navigate, placeKept } from '../../app/router.ts';
 import { fitBand } from '../../lib/history.ts';
 import {
-  MARK_LEGEND, TRAITS, TRAIT_GROUPS, TRAIT_PRESETS, findByTraits, presetCount, resultHeadline, rowSentence, traitById, traitCounts,
+  MARK_LEGEND, TRAITS, TRAIT_GROUPS, TRAIT_PRESETS, countsIfAdded, findByTraits, pickToDrop, pickingLine, presetCount, resultHeadline, rowSentence, traitById,
   type TraitId, type TraitRow,
 } from '../../lib/findTraits.ts';
 import { lookForLine, sameTraits, saveLookFor, useLookFor } from '../../lib/lookFor.ts';
@@ -18,7 +18,14 @@ const factsOf = (r: ReportSummary) => r.facts;
 
 const STATUS: Partial<Record<ReportStatus, string>> = { added: 'In your 10', watchlist: 'Watchlist', passed: 'Passed', researching: 'Researching' };
 
-/** "Find by what matters to you" (#/find/<traits>) — pick traits, see which researched companies have them. */
+/** How many near misses show before "Show all": with real research one trait short can be 20 companies. */
+const CLOSE_SHOWN = 5;
+
+/**
+ * "Find by what matters to you" (#/find/<traits>) — pick traits, see which researched companies have them.
+ * While you pick, a bar at the bottom says who's left after every tap; nothing above it moves. "See them" folds
+ * the traits into the few you picked, with the companies right under them.
+ */
 export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
   const { data, error, reload } = useResource('reports', api.reports);
   const [picked, setPicked] = useState<TraitId[]>(initial ?? []);
@@ -26,7 +33,10 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
   const mine = useLookFor().traits;
   const [justSaved, setJustSaved] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const resultsRef = useRef<HTMLElement>(null);
+  // start: starting points and every trait · change: every trait, back from the results · results: your picks and who has them
+  const [view, setView] = useState<'start' | 'change' | 'results'>(initial?.length ? 'results' : 'start');
+  // Back from a report: the whole list, so your place in it is still there.
+  const [allClose, setAllClose] = useState(placeKept() !== null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') goBack(); };
@@ -34,39 +44,39 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   useEffect(() => { headingRef.current?.focus({ preventScroll: true }); }, []);
-  // The "See the 2 companies" button only while the results are out of sight.
-  const [resultsSeen, setResultsSeen] = useState(false);
-  const hasData = !!data;
-  useEffect(() => {
-    const el = resultsRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([e]) => setResultsSeen(!!e?.isIntersecting), { rootMargin: '0px 0px -120px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [hasData]);
-
   // The picks live in the address (#/find/runway,highRoic), so Back from a report lands on the same list.
   // replaceState: no history entry per tap and no jump to the top.
   const setTraits = (next: TraitId[]) => {
     const ordered = TRAITS.filter((t) => next.includes(t.id)).map((t) => t.id);
     setPicked(ordered);
     setJustSaved(false);
+    setAllClose(false);
     history.replaceState(history.state, '', href(ordered.length ? { name: 'find', traits: ordered } : { name: 'find' }));
   };
   const toggle = (id: TraitId) => setTraits(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
 
   const withFacts = useMemo(() => (data ?? []).filter((r) => r.facts), [data]);
-  const counts = useMemo(() => traitCounts(withFacts, factsOf), [withFacts]);
+  const counts = useMemo(() => countsIfAdded(withFacts, picked, factsOf), [withFacts, picked]);
   const result = useMemo(() => findByTraits(withFacts, picked, factsOf), [withFacts, picked]);
+  const drop = useMemo(() => (result.all.length ? null : pickToDrop(withFacts, picked, factsOf)), [withFacts, picked, result]);
+  const line = pickingLine(result, picked.length);
+  const picking = view !== 'results';
 
-  // Show what was found, without a glide for people who prefer less motion.
-  const scrollToResults = () => requestAnimationFrame(() => {
-    resultsRef.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    resultsRef.current?.querySelector<HTMLElement>('#find-results-title')?.focus({ preventScroll: true });
-  });
-  const usePreset = (traits: TraitId[]) => {
-    setTraits(traits);
-    scrollToResults();
+  /** Swap what's on the page, from the top, and put the keyboard and screen reader where the new part starts. */
+  const show = (next: typeof view, focus: string) => {
+    setView(next);
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0 });
+      document.getElementById(focus)?.focus({ preventScroll: true });
+    });
+  };
+  const seeResults = () => show('results', 'find-results-title');
+  const usePreset = (traits: TraitId[]) => { setTraits(traits); seeResults(); };
+  const clear = () => { setTraits([]); show('start', 'find-title'); };
+  const remove = (id: TraitId) => {
+    if (picked.length === 1) return clear();
+    toggle(id);
+    document.getElementById('find-results-title')?.focus({ preventScroll: true });
   };
 
   return (
@@ -78,10 +88,10 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
 
       <div className="lesson-page">
         <div>
-          <h1 ref={headingRef} tabIndex={-1} className="lesson-title" style={{ marginTop: 0 }}>Find by what matters to you</h1>
-          <p className="muted find-lead">
+          <h1 ref={headingRef} id="find-title" tabIndex={-1} className="lesson-title" style={{ marginTop: 0 }}>Find by what matters to you</h1>
+          {view === 'start' && <p className="muted find-lead">
             Pick the traits you care about. See which companies Claude researched have them — read straight from each report.
-          </p>
+          </p>}
         </div>
 
         {!data && !error && <div className="stack" aria-busy="true" aria-label="Loading the research">
@@ -104,14 +114,14 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
         )}
 
         {data && withFacts.length > 0 && <>
-          {picked.length === 0 && mine.length > 0 && (
+          {view === 'start' && mine.length > 0 && (
             <section aria-labelledby="find-mine">
               <h2 id="find-mine" className="eyebrow find-group-title">Yours</h2>
               <MineButton traits={mine} count={findByTraits(withFacts, mine, factsOf).all.length} onPick={() => usePreset(mine)} />
             </section>
           )}
 
-          {picked.length === 0 && (
+          {view === 'start' && (
             <section aria-labelledby="find-start">
               <h2 id="find-start" className="eyebrow find-group-title">Not sure where to start?</h2>
               <div className="find-presets">
@@ -132,41 +142,72 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
             </section>
           )}
 
-          <section aria-labelledby="find-traits" className="find-traits">
+          {picking && <section aria-labelledby="find-traits" className="find-traits">
             <div className="find-traits-head">
-              <h2 id="find-traits" className="title-m">{picked.length ? `What matters to you · ${picked.length}` : 'Or pick your own'}</h2>
+              <h2 id="find-traits" className="title-m" tabIndex={-1}>{view === 'start' ? 'Or pick your own' : 'What matters to you'}</h2>
               <button className="find-help-btn" onClick={() => setHelp(true)} aria-haspopup="dialog">
                 <Icon name="info" size={16} /> What these mean
               </button>
             </div>
+            <p className="muted find-hint">
+              {picked.length ? 'The number: how many are left if you add it.' : `The number: how many of the ${withFacts.length} have it.`}
+            </p>
             {TRAIT_GROUPS.map((g) => (
               <div key={g.id} role="group" aria-labelledby={`find-g-${g.id}`} className="find-group">
                 <h3 id={`find-g-${g.id}`} className="eyebrow find-group-title">{g.label}</h3>
                 <div className="find-chips">
-                  {TRAITS.filter((t) => t.group === g.id).map((t) => (
-                    <button key={t.id} className="chip select find-chip" aria-pressed={picked.includes(t.id)} onClick={() => toggle(t.id)}>
-                      {picked.includes(t.id) && <Icon name="check" size={14} />}
-                      {t.label}
-                      <span className="chip-count num"><span className="sr-only">, {counts[t.id]} {counts[t.id] === 1 ? 'company' : 'companies'}</span><span aria-hidden="true">{counts[t.id]}</span></span>
-                    </button>
-                  ))}
+                  {TRAITS.filter((t) => t.group === g.id).map((t) => {
+                    const on = picked.includes(t.id);
+                    return (
+                      <button key={t.id} className={`chip select find-chip${!on && !counts[t.id] ? ' is-none' : ''}`} aria-pressed={on} onClick={() => toggle(t.id)}>
+                        {t.label}
+                        {/* The tick takes the number's place, so no chip changes size and nothing moves under your finger. */}
+                        <span className="chip-count num">
+                          {on ? <Icon name="check" size={14} /> : <>
+                            <span className="sr-only">, {counts[t.id]} {counts[t.id] === 1 ? 'company' : 'companies'}{picked.length ? ' left' : ''}</span>
+                            <span aria-hidden="true">{counts[t.id]}</span>
+                          </>}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             ))}
-          </section>
+          </section>}
 
           <p className="sr-only" role="status">{picked.length ? resultHeadline(result, picked.length) : ''}</p>
-          <section ref={resultsRef} className="find-results" aria-labelledby="find-results-title">
-            {picked.length === 0 ? (
-              <p className="muted find-hint" id="find-results-title">The number on each trait is how many of the {withFacts.length} companies have it. Rare ones narrow things down fast.</p>
-            ) : <>
+
+          {view === 'results' && <>
+            <section aria-labelledby="find-picked" className="find-picked">
+              <h2 id="find-picked" className="sr-only">What matters to you</h2>
+              {picked.map((id) => (
+                <button key={id} className="chip select find-pick" onClick={() => remove(id)} aria-label={`Remove ${traitById(id)?.label}`}>
+                  {traitById(id)?.label}<Icon name="close" size={14} />
+                </button>
+              ))}
+              <button className="chip select find-change" onClick={() => show('change', 'find-traits')}>
+                <Icon name="plus" size={14} />Add or change
+              </button>
+            </section>
+
+            <section className="find-results" aria-labelledby="find-results-title">
               <div className="find-results-head">
                 <h2 id="find-results-title" className="title-l" tabIndex={-1}>{resultHeadline(result, picked.length)}</h2>
-                <button className="btn small ghost" onClick={() => setTraits([])}>Clear</button>
+                <button className="btn small ghost" onClick={clear}>Clear</button>
               </div>
-              <SaveBar picked={picked} mine={mine} justSaved={justSaved}
+              {drop && (
+                <button className="find-preset find-drop" onClick={() => remove(drop.trait.id)}>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <b>Let go of “{drop.trait.label}”</b>
+                    <span className="faint">{drop.left === 1 ? '1 company has' : `${drop.left} companies have`} the rest</span>
+                  </span>
+                  <Icon name="chevron" size={16} />
+                </button>
+              )}
+              {result.all.length > 0 && <SaveBar picked={picked} mine={mine} justSaved={justSaved}
                 onSave={() => { saveLookFor(picked); setJustSaved(true); }}
-                onRemove={() => { saveLookFor([]); setJustSaved(false); }} />
+                onRemove={() => { saveLookFor([]); setJustSaved(false); }} />}
               {result.all.length > 0 && <ul className="list find-list">{result.all.map((row) => <FindRow key={row.item.id} row={row} />)}</ul>}
               {result.all.length === 0 && picked.length === 1 && (
                 <p className="muted">Try another trait — or check back: Claude researches a new company every morning.</p>
@@ -175,13 +216,21 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
                 <h3 className="eyebrow find-group-title find-close-title">
                   {result.all.length ? 'Close — missing one' : 'Closest — each misses one'}
                 </h3>
-                <ul className="list find-list">{result.close.map((row) => <FindRow key={row.item.id} row={row} />)}</ul>
+                <ul className="list find-list">
+                  {(allClose ? result.close : result.close.slice(0, CLOSE_SHOWN)).map((row) => <FindRow key={row.item.id} row={row} />)}
+                </ul>
+                {!allClose && result.close.length > CLOSE_SHOWN && (
+                  <button className="btn block ghost" onClick={() => setAllClose(true)}>Show all {result.close.length} that miss one</button>
+                )}
               </>}
               {result.all.length === 0 && result.close.length === 0 && picked.length > 1 && (
                 <p className="muted">None comes close either. Try fewer traits.</p>
               )}
-            </>}
-          </section>
+              {result.all.length === 0 && <SaveBar picked={picked} mine={mine} justSaved={justSaved}
+                onSave={() => { saveLookFor(picked); setJustSaved(true); }}
+                onRemove={() => { saveLookFor([]); setJustSaved(false); }} />}
+            </section>
+          </>}
 
           <p className="sell-note">
             <Icon name="info" size={14} />
@@ -190,13 +239,13 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
         </>}
       </div>
 
-      {data && picked.length > 0 && !resultsSeen && (
-        <footer className="lesson-foot find-foot">
-          <button className="btn block primary" onClick={() => scrollToResults()}>
-            {result.all.length
-              ? `See the ${result.all.length === 1 ? 'company' : `${result.all.length} companies`}`
-              : result.close.length ? `See the closest ${result.close.length === 1 ? 'one' : result.close.length}` : 'See what’s missing'}
-          </button>
+      {data && withFacts.length > 0 && picking && picked.length > 0 && (
+        <footer className="find-tray">
+          <p className="find-tray-text">
+            <b>{line.head}</b>
+            <span className="muted">{line.sub}</span>
+          </p>
+          {line.button && <button className="btn primary" onClick={seeResults}>{line.button}</button>}
         </footer>
       )}
 
@@ -280,6 +329,7 @@ function SaveBar({ picked, mine, justSaved, onSave, onRemove }: {
 function FindRow({ row }: { row: TraitRow<ReportSummary> }) {
   const r = row.item;
   const band = fitBand(r.fitScore);
+  const misses = row.has.filter((h) => h.has !== 'yes');
   const status = r.sold && r.status !== 'added' ? 'Sold' : STATUS[r.status];
   return (
     <li>
@@ -294,7 +344,9 @@ function FindRow({ row }: { row: TraitRow<ReportSummary> }) {
             </span>
           </span>
           <span className="history-name">{r.name}</span>
-          <TraitMarks has={row.has} />
+          {/* Full matches have every pick by definition: say what the company does instead. A near miss says what it misses. */}
+          {r.oneLiner && <span className={`history-line muted${misses.length ? ' one' : ''}`}>{r.oneLiner}</span>}
+          {misses.length > 0 && <TraitMarks has={misses} />}
           <span className="sr-only" id={`find-why-${r.id}`}>{rowSentence(row)}</span>
         </span>
         <Icon name="chevron" size={16} />

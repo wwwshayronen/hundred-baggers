@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Report } from '@hb/shared';
 import { type TraitId,
-  presetCount, MARK_LEGEND,
+  countsIfAdded, pickToDrop, pickingLine, presetCount, MARK_LEGEND,
   COURSE_TRAITS, TRAITS, TRAIT_PRESETS, cleanTraits, companiesLike, likeSearch, matchPicks, sharedLine, traitsHad, findByTraits, missLine, resultHeadline, rowSentence, traitCounts, traitFacts, type TraitFacts,
 } from './findTraits.ts';
 
@@ -151,5 +151,30 @@ describe('Find polish', () => {
     expect(MARK_LEGEND.map((m) => m.has)).toEqual(['yes', 'maybe', 'no']);
     const all = [...MARK_LEGEND.map((m) => m.line), ...TRAITS.map((t) => t.why)].join(' ');
     expect(all).not.toMatch(/\b(buy now|should buy|will rise|price target|guaranteed|sure thing)\b/i);
+  });
+});
+
+describe('while you pick', () => {
+  const f = (i: Item) => i.facts;
+  it('says how many each trait would leave, and that is what you get', () => {
+    expect(countsIfAdded(items, [], f)).toEqual(traitCounts(items, f));
+    const picked: TraitId[] = ['highRoic', 'owners'];
+    const counts = countsIfAdded(items, picked, f);
+    for (const t of TRAITS) expect(counts[t.id]).toBe(findByTraits(items, [...new Set([...picked, t.id])], f).all.length);
+  });
+  it('offers the pick to let go of that brings back the most, with a true count', () => {
+    const picked: TraitId[] = ['moat', 'coffeeCan', 'highRoic'];
+    expect(findByTraits(items, picked, f).all).toHaveLength(0);
+    expect(pickToDrop(items, picked, f)).toMatchObject({ trait: { id: 'coffeeCan' }, left: 2 });
+    expect(findByTraits(items, ['moat', 'highRoic'], f).all).toHaveLength(2);
+    expect(pickToDrop(items, ['moat'], f)).toBeNull();
+    expect(pickToDrop(items.slice(3), ['moat', 'coffeeCan'], f)).toBeNull();
+  });
+  it('keeps one plain line on who is left', () => {
+    const named = items.map((i) => ({ ...i, ticker: i.id.toUpperCase() }));
+    const say = (p: TraitId[], from = named) => pickingLine(findByTraits(from, p, (i) => i.facts), p.length);
+    expect(say(['highRoic'])).toEqual({ head: '3 of 5 companies have it', sub: 'B, A and C', button: 'See them' });
+    expect(say(['coffeeCan'], named.slice(3))).toEqual({ head: 'No company has it yet', sub: 'Try another trait.', button: null });
+    expect(say(['moat', 'coffeeCan'])).toMatchObject({ head: 'No company has both yet', button: 'See closest' });
   });
 });

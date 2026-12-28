@@ -3158,10 +3158,12 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   }
   // A starting point picks its traits, lists matches best fit first, and keeps them in the address
   await page.getByRole('button', { name: /^What the course says matters most/ }).click();
-  await page.waitForTimeout(1000); // the results scroll into view first
+  await page.waitForTimeout(400);
   if (!/#\/find\/highRoic,runway,owners$/.test(page.url())) errors.push(`find: address is ${page.url()}`);
-  const pressed = await page.locator('.find-chip[aria-pressed="true"]').count();
-  if (pressed !== 3) errors.push(`find: the starting point pressed ${pressed} chips, not 3`);
+  const pressed = await page.locator('.find-pick').count();
+  if (pressed !== 3) errors.push(`find: the starting point shows ${pressed} picks, not 3`);
+  if (await chips.count()) errors.push('find: every trait still shows above the results');
+  { const b = await page.locator('.find-row').first().boundingBox(); if (!b || b.y + b.height > 844) errors.push(`find: the first company ends at ${Math.round(b?.y + b?.height)}px of 844`); else console.log(`  find: first company at ${Math.round(b.y)}–${Math.round(b.y + b.height)}px of 844`); }
   const head = await page.locator('#find-results-title').innerText();
   if (head !== '2 of 7 companies have all 3') errors.push(`find: headline reads "${head}"`);
   const lists = page.locator('.find-list');
@@ -3172,32 +3174,49 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (!(await close.getByText('· Not proven yet').count())) errors.push('find: a near miss does not say what it misses');
   const rowName = await page.locator('.find-row').first().evaluate((el) => document.getElementById(el.getAttribute('aria-describedby') ?? '')?.textContent ?? '');
   if (!/^Has .+ and .+\.$/.test(rowName)) errors.push(`find: a row reads "${rowName}" to a screen reader`);
-  // Results in view → no sticky button; scrolled up to the chips → "See the 2 companies" takes you back down
-  if (await page.locator('.find-foot').count()) errors.push('find: the sticky button shows while the results are in view');
-  await page.evaluate(() => scrollTo(0, 0));
-  const see = page.locator('.find-foot .btn');
-  await see.waitFor({ timeout: 3000 }).catch(() => errors.push('find: no sticky button when the results are out of sight'));
-  if ((await see.innerText().catch(() => '')) !== 'See the 2 companies') errors.push('find: the sticky button does not say how many');
-  await see.click().catch(() => {});
-  await page.waitForTimeout(900);
-  if (!(await page.locator('#find-results-title').evaluate((el) => el === document.activeElement))) errors.push('find: See the companies does not move focus to the results');
+  if (!(await page.locator('#find-results-title').evaluate((el) => el === document.activeElement))) errors.push('find: a starting point does not move focus to the results');
+  if (await page.locator('.find-tray').count()) errors.push('find: the picking bar shows on the results');
   const foot = await page.locator('.find .sell-note').innerText();
   if (!/not a reason to buy/.test(foot)) errors.push('find: no never-advice footnote');
   if (await page.locator('main').evaluate((el) => /\b(buy now|will rise|price target|guaranteed)\b/i.test(el.textContent ?? ''))) errors.push('find: advice-like words');
   await page.screenshot({ path: `${out}/find-results.png`, fullPage: true });
-  // A toggle updates the list without a jump to the top; a row opens its report, and Back returns to the same picks
-  const founders = page.locator('.find-chip', { hasText: 'Founders own a lot' });
-  await founders.scrollIntoViewIfNeeded();
-  const y0 = await page.evaluate(() => scrollY);
-  await founders.click();
-  await page.waitForTimeout(300);
-  if (Math.abs((await page.evaluate(() => scrollY)) - y0) > 4) errors.push('find: toggling a trait jumped the page');
-  if (!/#\/find\/highRoic,runway$/.test(page.url())) errors.push(`find: after a toggle the address is ${page.url()}`);
+  // Taking a pick off updates the list and the address; a row opens its report, and Back returns to the same picks
+  await page.getByRole('button', { name: 'Remove Founders own a lot' }).click();
+  if (!/#\/find\/highRoic,runway$/.test(page.url())) errors.push(`find: after taking one off the address is ${page.url()}`);
   await page.locator('.find-row').first().click();
   await page.waitForURL(/#\/report\//, { timeout: 4000 }).catch(() => errors.push('find: a row does not open its report'));
   await page.goBack();
-  await page.locator('.find-chip').first().waitFor();
-  if ((await page.locator('.find-chip[aria-pressed="true"]').count()) !== 2) errors.push('find: Back from a report lost your picks');
+  await page.locator('.find-pick').first().waitFor();
+  if ((await page.locator('.find-pick').count()) !== 2) errors.push('find: Back from a report lost your picks');
+  // Picking by hand: after every tap a bar in view says who's left, no chip moves, and numbers say what a tap would leave
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await page.waitForTimeout(200);
+  await page.locator('#find-traits').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  const tray = page.locator('.find-tray');
+  if (await tray.count()) errors.push('find: the picking bar shows before the first pick');
+  const chip = (t) => page.locator('.find-chip', { hasText: t });
+  const spots = () => chips.evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(); }).join(' '));
+  const spots0 = await spots();
+  await chip('Earns a lot on its money').click();
+  await chip('Long runway to grow').click();
+  await page.waitForTimeout(300);
+  if ((await spots()) !== spots0) errors.push('find: chips moved while picking');
+  const two = await tray.innerText().catch(() => '');
+  if (!/^2 of 7 companies have both\s+NWND and QUIL/.test(two)) errors.push(`find: after two picks the bar reads "${two}"`);
+  { const b = await tray.boundingBox(); if (!b || b.y + b.height > 845) errors.push('find: the bar is out of sight while picking'); }
+  { const b = await tray.getByRole('button').boundingBox(); if (!b || b.height < 44) errors.push('find: See them is shorter than 44px'); }
+  if ((await chip('Founders own a lot').locator('.chip-count [aria-hidden]').innerText()) !== '2') errors.push('find: a trait does not say how many it would leave');
+  if ((await chip('Hard to copy').locator('.chip-count [aria-hidden]').innerText()) !== '0') errors.push('find: a dead end is not shown as 0');
+  await page.screenshot({ path: `${out}/find-picking.png` });
+  await tray.getByRole('button', { name: 'See them' }).click();
+  await page.waitForTimeout(300);
+  if (!(await page.locator('#find-results-title').evaluate((el) => el === document.activeElement))) errors.push('find: See them does not move focus to the results');
+  if (await page.evaluate(() => scrollY)) errors.push('find: See them does not start at the top');
+  await page.screenshot({ path: `${out}/find-after-picking.png` });
+  // Add or change: all the traits again, with yours pressed
+  await page.getByRole('button', { name: 'Add or change' }).click();
+  await page.waitForTimeout(200);
+  if ((await page.locator('.find-chip[aria-pressed="true"]').count()) !== 2) errors.push('find: Add or change lost your picks');
   // What these mean: a real dialog with every trait
   await page.getByRole('button', { name: 'What these mean' }).click();
   const help = page.getByRole('dialog', { name: 'What these mean' });
@@ -3208,17 +3227,26 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.keyboard.press('Escape');
   // Nothing matches: say so plainly, show the closest
   await page.goto(`${url}/#/find/moat,coffeeCan,easyBuy`);
-  await page.locator('.find-chip[aria-pressed="true"]', { hasText: 'Hard to copy' }).waitFor({ timeout: 4000 }).catch(() => errors.push('find: opening #/find/<traits> did not press them'));
+  await page.getByRole('button', { name: 'Remove Hard to copy' }).waitFor({ timeout: 4000 }).catch(() => errors.push('find: opening #/find/<traits> did not pick them'));
   const none = await page.locator('#find-results-title').innerText();
   if (none !== 'No company has all 3 yet') errors.push(`find: no-match headline reads "${none}" at ${page.url()}`);
   if (!(await page.getByRole('heading', { name: 'Closest — each misses one' }).count())) errors.push('find: no-match does not show the closest');
+  // …and which one to let go of, with a real count behind it
+  const drop = page.locator('.find-drop');
+  const dropText = await drop.innerText().catch(() => '');
+  if (!/^Let go of “.+”\s+\d+ compan(y has|ies have) the rest$/.test(dropText)) errors.push(`find: the way out of a dead end reads "${dropText}"`);
+  await page.waitForTimeout(500); // let the page transition finish
+  await page.screenshot({ path: `${out}/find-none.png` });
+  await drop.click().catch(() => {});
+  await page.waitForTimeout(200);
+  { const want = /(\d+) compan/.exec(dropText)?.[1]; const got = await page.locator('#find-results-title').innerText(); if (!got.startsWith(`${want} of 7`)) errors.push(`find: letting go promised ${want}, gave "${got}"`); }
   // Clear returns to the starting points; Escape closes the screen
   await page.getByRole('button', { name: 'Clear' }).click();
   if (!(await page.getByRole('heading', { name: 'Not sure where to start?' }).count())) errors.push('find: Clear does not bring back the starting points');
   // 320px: nothing spills sideways
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(`${url}/#/find/highRoic,runway,owners,easyBuy`);
-  await page.locator('.find-chip').first().waitFor();
+  await page.locator('.find-pick').first().waitFor();
   await page.waitForTimeout(400);
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('find: scrolls sideways at 320px');
   const tall = await page.locator('.find-mark').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height > 44).length);
@@ -3227,7 +3255,15 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   // M4 polish: 200% zoom on a 390px phone ≈ a 195px-wide layout — nothing spills sideways
   await page.setViewportSize({ width: 195, height: 422 });
   await page.waitForTimeout(300);
-  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('find M4: scrolls sideways at 200% zoom');
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push(`find M4: scrolls sideways at 200% zoom (${await page.evaluate(() => [...document.querySelectorAll('.find *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4).map((e) => e.className || e.tagName).join(', '))})`);
+  await page.getByRole('button', { name: 'Add or change' }).click();
+  await page.waitForTimeout(300);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('find: picking scrolls sideways at 200% zoom');
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.waitForTimeout(300);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('find: picking scrolls sideways at 320px');
+  await page.screenshot({ path: `${out}/find-picking-320.png` });
+  await page.locator('.find-tray').getByRole('button').click();
   await page.setViewportSize({ width: 390, height: 844 });
   // Only the headline is announced on a change (not the whole list)
   if (await page.locator('.find-results[aria-live]').count()) errors.push('find M4: the whole results list is a live region');
@@ -3311,8 +3347,8 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await card.locator('.like-row').first().click();
   await page.waitForURL(/#\/report\/demo-nwnd/, { timeout: 4000 }).catch(() => errors.push(`find M2: a like row does not open its report (${page.url()})`));
   await card.getByRole('link', { name: 'Find more like this' }).click();
-  await page.locator('.find-chip').first().waitFor({ timeout: 4000 }).catch(() => errors.push('find M2: Find more like this does not open Find'));
-  if ((await page.locator('.find-chip[aria-pressed="true"]').count()) !== 3) errors.push('find M2: Find more like this did not press its 3 traits');
+  await page.locator('.find-pick').first().waitFor({ timeout: 4000 }).catch(() => errors.push('find M2: Find more like this does not open Find'));
+  if ((await page.locator('.find-pick').count()) !== 3) errors.push('find M2: Find more like this did not press its 3 traits');
   // 320px: the card fits
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(`${url}/#/report/demo-nwnd`);

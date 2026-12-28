@@ -170,6 +170,39 @@ export function traitCounts<R>(items: readonly R[], facts: (r: R) => TraitFacts 
   return out;
 }
 
+/**
+ * How many companies would be left if you added each trait to your picks, so a tap never surprises you.
+ * With nothing picked that is simply how many have it. A picked trait keeps today's count.
+ */
+export function countsIfAdded<R extends Scored>(items: readonly R[], picked: readonly TraitId[], facts: (r: R) => TraitFacts | undefined): Record<TraitId, number> {
+  if (!picked.length) return traitCounts(items, facts);
+  return traitCounts(findByTraits(items, picked, facts).all.map((r) => r.item), facts);
+}
+
+/** When nothing has every pick: the one to let go of that brings back the most companies. Null if none does. */
+export function pickToDrop<R extends Scored>(items: readonly R[], picked: readonly TraitId[], facts: (r: R) => TraitFacts | undefined): { trait: Trait; left: number } | null {
+  if (picked.length < 2) return null;
+  let best: { trait: Trait; left: number } | null = null;
+  for (const id of picked) {
+    const trait = BY_ID.get(id);
+    const left = findByTraits(items, picked.filter((x) => x !== id), facts).all.length;
+    if (trait && left > (best?.left ?? 0)) best = { trait, left };
+  }
+  return best;
+}
+
+/** The line that stays at the bottom while you pick: who's left right now, and the button to see them. */
+export function pickingLine(r: TraitResult<{ ticker: string }>, picked: number): { head: string; sub: string; button: string | null } {
+  const names = (rows: TraitRow<{ ticker: string }>[]) => {
+    const t = rows.slice(0, 3).map((x) => x.item.ticker);
+    return rows.length > 3 ? `${t.join(', ')} and ${rows.length - 3} more` : t.length < 2 ? t.join('') : `${t.slice(0, -1).join(', ')} and ${t.at(-1)}`;
+  };
+  const head = r.all.length || picked > 1 ? resultHeadline(r, picked) : 'No company has it yet';
+  if (r.all.length) return { head, sub: names(r.all), button: r.all.length === 1 ? 'See it' : 'See them' };
+  if (r.close.length) return { head, sub: `${r.close.length === 1 ? 'Closest' : `${r.close.length} miss just one`}: ${names(r.close)}`, button: 'See closest' };
+  return { head, sub: picked > 1 ? 'None comes close. Try fewer traits.' : 'Try another trait.', button: null };
+}
+
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** A starting point's count, said plainly: "3" / "None yet", with a full sentence for screen readers. */
