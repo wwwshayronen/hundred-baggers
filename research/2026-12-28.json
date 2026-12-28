@@ -1,0 +1,374 @@
+{
+  "date": "2026-12-28",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-12-28-MEDI",
+        "createdAt": "2026-12-28T06:00:00.000Z",
+        "ticker": "MEDI",
+        "name": "Medistim ASA",
+        "exchange": "Oslo Børs",
+        "sector": "Surgical measuring equipment",
+        "whatTheyDo": "Makes small probes and screens that let a heart surgeon check, before closing the chest, that blood is really flowing through the new bypass. Hospitals buy the machine and then keep buying or renting the probes, which wear out after about 50 uses.",
+        "oneLiner": "A chairman-controlled Norwegian company whose tools check heart-bypass surgery in real time, highly profitable and growing fast in the US, but already priced like a star.",
+        "story": "Medistim makes two kinds of tools for surgeons. One measures how much blood flows through a new bypass vessel, using sound waves. The other is a tiny ultrasound camera that lets the surgeon see inside the vessel. Both plug into its MiraQ machines. About 3,700 machines are installed, and most of the money comes from the probes and per-surgery fees that follow each machine, about 70% of sales in 2024.\n\nWhy hospitals pay: in one study (REQUEST), surgeons changed their plan in about one in four bypass operations, mostly because of what these tools showed, for example redoing a graft before the patient left the table. A failed graft can mean another heart attack or a second operation, so the check is cheap insurance. European heart-surgery guidelines already recommend it, and about 90% of bypass operations in Japan and about 80% in Central Europe and the Nordics use it.\n\nWhy it could get bigger: in the US only about 40% of bypass operations use it, and US guidelines do not yet recommend it. Medistim is paying toward a 1,242-patient randomized trial led by Weill Cornell to prove it prevents graft failure; a clear win could push US use toward European levels. Leg-artery surgery, where about 95% of operations still use no measurement at all, is a second, untested market with its own 450-patient study. Management's mid-term goal is NOK 1 billion in sales, against about NOK 796 million over the last 12 months.\n\nWhy the market may be missing it: it is a $640M company on the Oslo exchange that few US investors look at, and it grew slowly for years (sales in dollars barely moved from 2021 to 2024). Growth only re-started in 2025, helped by its imaging tool in the US and a direct sales office in Japan.\n\nThe biggest worry is the price, about 36 times profit and 32 times spare cash, which leaves little room for a stumble. Bypass surgery is also a slow-growing niche, because most blocked heart arteries are now fixed with stents instead (about 80% of procedures). A 15% US tariff, a big US share of growth, and paying out over 80% of profit as dividends (little left to reinvest) all cap how big this can get.",
+        "fitScore": 5.3,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About $644M (NOK 6.4 billion) at NOK 350 on 23 December 2026."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "About 60% return on the money tied up in the business over the last 12 months (StockAnalysis), far above the 15% filter."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "Only about 40% of US bypass operations use it and leg surgery is mostly untouched, but bypass surgery itself is a slow-growing niche."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Chairman Øyvin Brøymer controls about 2.25 million shares (about 12%) through his companies and bought more in March 2026."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "fail",
+            "note": "About 36× profit and 32× spare cash: priced for strong growth to continue."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "pass",
+            "note": "Supports about 40% of the world's 700,000+ bypass operations, is written into European guidelines, and surgeons train on its machines."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "pass",
+            "note": "No real debt, steady repeat sales and 40 years in business make it a calm holding, though the high price could mean years of flat returns."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Sales grew 24% in 2025 and about 26% in the latest quarter, after years of slow growth.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 19.1,
+                "grade": "ok",
+                "explain": "Sales over the 12 months to September 2026 were NOK 796M, 19% more than a year earlier (StockAnalysis). Bars are yearly sales in US dollars as first reported (companiesmarketcap); the 2024 dip is partly the weaker Norwegian krone.",
+                "series": [
+                  {
+                    "label": "2016",
+                    "value": 31050000
+                  },
+                  {
+                    "label": "2017",
+                    "value": 36080000
+                  },
+                  {
+                    "label": "2018",
+                    "value": 37090000
+                  },
+                  {
+                    "label": "2019",
+                    "value": 41250000
+                  },
+                  {
+                    "label": "2020",
+                    "value": 41750000
+                  },
+                  {
+                    "label": "2021",
+                    "value": 48540000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 49770000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 51790000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 49660000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 69620000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Keeps about $82 of every $100 of sales after making the product and earns about 60% a year on its capital.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 20326193,
+                "grade": "good",
+                "explain": "About NOK 202M (~$20M) of spare cash over the 12 months to September 2026: about $25 of every $100 of sales (StockAnalysis). NOK converted to USD at about 0.1006 USD per NOK (the rate implied by market-value figures on 23 December 2026), so older years are shown at today's rate.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 12064183
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 10482374
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 10337568
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 13780742
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 18260690
+                  },
+                  {
+                    "label": "TTM Sep 2026",
+                    "value": 20326193
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 60.1,
+                "grade": "good",
+                "explain": "About $60 of yearly profit for every $100 tied up in the business (StockAnalysis, last 12 months). It needs little factory space and few machines to grow. Earlier years were not available to us.",
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 81.7,
+                "grade": "good",
+                "explain": "Keeps about $82 of every $100 of sales after the cost of making the products, up from about $77 in 2021 (StockAnalysis).",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 76.8
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 78.1
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 78.5
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 79.8
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 81.7
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "About $15M more cash than debt and steady repeat sales.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": 15022658,
+                "grade": "good",
+                "explain": "NOK 175.6M of cash minus NOK 26.2M of debt (mostly leases) leaves about NOK 149M (~$15M) more cash than debt (StockAnalysis, latest balance sheet). NOK converted to USD at about 0.1006 USD per NOK (the rate implied by market-value figures on 23 December 2026), so older years are shown at today's rate. Earlier years were not available to us.",
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": 0,
+                "grade": "good",
+                "explain": "About 18.3 million shares, unchanged for years (StockAnalysis shows about 18 million every year since 2021): no dilution, but no buybacks either, since most profit goes out as dividends.",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "About 36× profit and 32× spare cash: expensive.",
+            "grade": "bad",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 643600000,
+                "grade": "good",
+                "explain": "The whole company is valued at about NOK 6.4 billion, about $644M, at NOK 350 a share (23 December 2026; StockAnalysis and Simply Wall St).",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 31.7,
+                "grade": "ok",
+                "explain": "You pay about NOK 32 for each NOK 1 of yearly spare cash (StockAnalysis): a full price.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 35.9,
+                "grade": "ok",
+                "explain": "NOK 350 share price against NOK 9.75 of profit per share over the last 12 months: about 36 years of current profit (StockAnalysis).",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "The chairman controls about 12% and has been buying; insiders hold about 20% by one data site's count.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 12.3,
+                "grade": "ok",
+                "explain": "Chairman Øyvin Brøymer controls 2,250,001 shares through Intertrade Shipping and its subsidiary Fløtemarken (March 2026 trade notice); our math puts that at about 12.3%. Simply Wall St counts all insiders at about 19.9%.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 12,
+          "multipleNow": 36,
+          "multipleFair": 25,
+          "explain": "Rough math: if profit per share grows about 12% a year (US adoption, Japan, leg surgery) it would be about 10× bigger in 20 years. But if the price falls from 36× to a more normal 25× profit, the stock would rise only about 7× in 20 years, plus dividends. 100× would need much faster growth for much longer than a bypass-surgery niche seems to allow."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Very high returns: about 60% a year on the money in the business and about $82 gross profit per $100 of sales.",
+          "Most sales repeat: probes wear out and US hospitals often pay per surgery, so each installed machine keeps earning.",
+          "A 1,242-patient randomized trial could win US guideline support, where only about 40% of bypass operations use it today.",
+          "The chairman controls about 12% and bought more shares in 2025 and 2026."
+        ],
+        "bear": [
+          "About 36× profit: a slowdown could cut the share price hard even if the business stays fine.",
+          "Bypass surgery is a slow-growing niche; about 80% of blocked heart arteries are treated with stents instead.",
+          "The US drives growth and a 15% tariff hits margins; management already expects US growth to cool.",
+          "Over 80% of profit is paid out as dividends, so there is little reinvestment to compound at those high returns."
+        ],
+        "mustGoRight": [
+          "US use of its flow checks must keep rising toward European levels, ideally helped by a positive SMARTFLOW trial.",
+          "New areas (leg-artery surgery, direct sales in Japan) must turn into real sales, not just studies."
+        ],
+        "killSwitches": [
+          "The SMARTFLOW trial shows no clear benefit, removing the main path to US guidelines.",
+          "Own-product sales growth falls back to low single digits for several quarters.",
+          "A rival or a big device maker bundles a similar check into its surgical equipment and wins US hospitals."
+        ],
+        "sources": [
+          {
+            "title": "StockAnalysis: Medistim key statistics",
+            "url": "https://stockanalysis.com/quote/osl/MEDI/statistics/"
+          },
+          {
+            "title": "StockAnalysis: Medistim income statement",
+            "url": "https://stockanalysis.com/quote/osl/MEDI/financials/income-statement/"
+          },
+          {
+            "title": "Quartr: Medistim Q3 2026 earnings summary",
+            "url": "https://quartr.com/events/medistim-medi-q3-2026_3eJvUfzP"
+          },
+          {
+            "title": "Quartr: Medistim Q4 2025 earnings summary",
+            "url": "https://quartr.com/events/medistim-medi-q4-2025_3eJvUZ7V"
+          },
+          {
+            "title": "Medistim: sponsors RCT comparing TTFM use vs non-use in CABG (24 Feb 2026)",
+            "url": "https://www.inderes.dk/en/releases/medi-medistim-sponsors-rct-trial-comparing-the-use-of-ttfm-with-non-use-in-cabg"
+          },
+          {
+            "title": "Medistim: Intertrade Shipping AS purchases Medistim shares (13 Mar 2026)",
+            "url": "https://www.inderes.dk/en/releases/medi-intertrade-shipping-as-purchases-medistim-shares"
+          },
+          {
+            "title": "Medistim: notification of trade (4 Mar 2025)",
+            "url": "https://inderes.dk/releases/medi-notification-of-trade-in-medistim-asa-2"
+          },
+          {
+            "title": "Simply Wall St: Medistim ownership",
+            "url": "https://simplywall.st/stocks/no/healthcare/ob-medi/medistim-shares/ownership"
+          },
+          {
+            "title": "companiesmarketcap: Medistim revenue history",
+            "url": "https://companiesmarketcap.com/medistim/revenue/"
+          },
+          {
+            "title": "Nordic Edge: Medistim, a heart surgeon's best friend",
+            "url": "https://nordicedge.substack.com/p/medistim-medi-a-heart-surgeons-best"
+          },
+          {
+            "title": "Simply Wall St via Webull: What Medistim shareholders got right (Q3 2026)",
+            "url": "https://www.webull.com/news/15853197807084544"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-28",
+            "title": "Why Claude picked it",
+            "body": "A Norwegian maker of tools that check heart-bypass grafts during surgery, with very high returns on its money, no real debt and a chairman who controls about 12% and bought more this year. Sales grew about 26% last quarter as US hospitals finally adopt it. The catch is the price: about 36 times profit, so a lot of good news is already paid for.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
