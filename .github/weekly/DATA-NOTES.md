@@ -9,3 +9,5 @@ Moved here from the PR description (GitHub's length limit).
 **Simulator (23 Dec):** `hb.sim` (this device only) is now written when you change something, not on every visit. New `hb.sim.keep-old` remembers *Keep mine*. No Firestore change.
 
 **Buying back (24 Dec):** `users/{uid}/decisions/{id}` gains optional `earlier: SoldRecord[]`. Adding a stock you once sold moves `sold` there in the same batch (it used to be erased). Inside the existing rules; nothing is migrated.
+
+**Tip updates (28 Dec):** `users/{uid}/tips/{key}` gains optional `previous` (the answer you had when you asked for an update; it used to be erased). Inside the existing rules; the server ignores it.

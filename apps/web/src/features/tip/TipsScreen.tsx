@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import type { TipRequest } from '@hb/shared';
+import type { TipAnswer, TipRequest } from '@hb/shared';
 import { api, invalidate, useDemo, useResource } from '../../api/index.ts';
 import { href, navigate } from '../../app/router.ts';
-import { TIP_HOOKS, TIP_SOURCES, VERDICT_LABEL, tipNotes, type TipHook, type TipSource } from '../../lib/tipCheck.ts';
+import { CLAUDE_CHECKS, TIP_HOOKS, TIP_SOURCES, VERDICT_LABEL, checkSearchUrl, tipNotes, type TipHook, type TipSource } from '../../lib/tipCheck.ts';
 import {
-  VERDICT_SHORT, VERDICT_TONE, answeredText, daysBetween, isNewAnswer, needsUpdate, orderTips, researchDateLine, tipName, tipTitle,
+  ASK_TERMS, VERDICT_SHORT, VERDICT_TONE, answeredText, daysBetween, isLateTip, isNewAnswer, lateTipText, needsUpdate, orderTips, researchDateLine, tipName, tipTitle,
   waitingText,
 } from '../../lib/yourTips.ts';
 import { Icon } from '../../ui/Icon.tsx';
@@ -86,7 +86,8 @@ function TipList({ tips, headingRef }: { tips: TipRequest[]; headingRef: React.R
   const demo = useDemo();
   const ordered = orderTips(tips);
   const fresh = ordered.filter(isNewAnswer);
-  const waiting = ordered.filter((t) => !t.answer);
+  const late = ordered.filter((t) => isLateTip(t));
+  const waiting = ordered.filter((t) => !t.answer && !isLateTip(t));
   const read = ordered.filter((t) => t.answer && !isNewAnswer(t));
 
   if (!tips.length) {
@@ -94,7 +95,7 @@ function TipList({ tips, headingRef }: { tips: TipRequest[]; headingRef: React.R
       <div className="tips-empty">
         <span className="tip-entry-icon tips-empty-icon" aria-hidden="true"><Icon name="question" size={22} /></span>
         <h1 ref={headingRef} tabIndex={-1} className="title-l">No tips yet</h1>
-        <p className="muted">When someone mentions a stock, check the tip here and ask Claude to look into the company. Its answer shows up in this list — usually by the next morning.</p>
+        <p className="muted">When someone mentions a stock, check the tip here and ask Claude to look into the company. Its answer shows up in this list.</p>
       </div>
     );
   }
@@ -105,35 +106,44 @@ function TipList({ tips, headingRef }: { tips: TipRequest[]; headingRef: React.R
     <>
       <div className="eyebrow lesson-eyebrow">Heard about a stock?</div>
       <h1 ref={headingRef} tabIndex={-1} className="lesson-title">Your tips</h1>
-      <p className="muted plan-lead">Companies you asked Claude to look into. Answers come with the daily research — only you see this list.</p>
+      <p className="muted plan-lead">Companies you asked Claude to look into. Only you see this list.</p>
 
       {fresh.length > 0 && <Group title={fresh.length > 1 ? 'New answers' : 'New answer'} tips={fresh} />}
-      {waiting.length > 0 && (
-        <section className="tips-group" aria-labelledby="tips-waiting">
-          <h2 id="tips-waiting" className="label-s">Claude is looking into</h2>
-          <ul className="tips-list">
-            {waiting.map((t) => {
-              const w = waitingText(t);
-              return (
-                <li key={t.key} className="tips-row is-waiting">
-                  <span className="tips-row-icon" aria-hidden="true"><span className="tips-pulse" /></span>
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <b>{t.query}</b>
-                    <span className="faint">{w.status} · {w.detail}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          {demo && (
-            <button className="btn ghost small demo-skip" onClick={skip}>
-              <Icon name="calendar" size={16} /> Demo: skip to tomorrow’s research
-            </button>
-          )}
-        </section>
+      {late.length > 0 && <WaitingGroup id="tips-late" title={late.length > 1 ? 'Late answers' : 'Late answer'} tips={late} late />}
+      {waiting.length > 0 && <WaitingGroup id="tips-waiting" title="Claude is looking into" tips={waiting} />}
+      {demo && late.length + waiting.length > 0 && (
+        <button className="btn ghost small demo-skip" onClick={skip}>
+          <Icon name="calendar" size={16} /> Demo: skip to tomorrow’s research
+        </button>
       )}
       {read.length > 0 && <Group title="Answered" tips={read} />}
     </>
+  );
+}
+
+/** Tips without an answer: on time, or late. Each opens its own page, with what you can look up meanwhile. */
+function WaitingGroup({ id, title, tips, late }: { id: string; title: string; tips: TipRequest[]; late?: boolean }) {
+  return (
+    <section className="tips-group" aria-labelledby={id}>
+      <h2 id={id} className="label-s">{title}</h2>
+      <ul className="tips-list">
+        {tips.map((t) => {
+          const w = waitingText(t);
+          return (
+            <li key={t.key}>
+              <a className={`sell-link tips-row ${late ? 'is-late' : 'is-waiting'}`} href={href({ name: 'tips', key: t.key })}>
+                <span className={`tips-row-icon${late ? ' tone-ok' : ''}`} aria-hidden="true">{late ? <Icon name="pause" size={14} /> : <span className="tips-pulse" />}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <b>{t.query}</b>
+                  <span className="faint">{w.status} · {w.detail}</span>
+                </span>
+                <Icon name="chevron" size={16} />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -186,12 +196,19 @@ function TipDetail({ tip, headingRef }: { tip: TipRequest; headingRef: React.Ref
   const warnings = tipNotes((tip.source ?? null) as TipSource | null, (tip.hooks ?? []) as TipHook[]).filter((n) => n.tone === 'bad');
 
   if (!a) {
-    const w = waitingText(tip);
+    const late = isLateTip(tip);
     return (
       <>
-        <div className="eyebrow lesson-eyebrow">Your tip · {w.status.toLowerCase()}</div>
-        <h1 ref={headingRef} tabIndex={-1} className="lesson-title">Claude is looking into {tip.query}</h1>
-        <p className="muted plan-lead">{w.detail} Full research if it could be a 100-bagger, or a short answer why not.</p>
+        <div className="eyebrow lesson-eyebrow">Your tip · {waitingText(tip).status.toLowerCase()}</div>
+        <h1 ref={headingRef} tabIndex={-1} className="lesson-title">{late ? `The answer on ${tip.query} is late` : `Claude is looking into ${tip.query}`}</h1>
+        <p className="muted plan-lead">{late ? lateTipText(tip) : `It’s on the list for the next daily research. ${ASK_TERMS}`}</p>
+        {tip.previous && <PreviousAnswer answer={tip.previous} />}
+        <CheckYourself query={tip.previous?.name ?? tip.query} />
+        <Heard warnings={warnings} source={source} hooks={hooks} />
+        <p className="sell-note">
+          <Icon name="info" size={16} />
+          <span>This is research, not advice — the app never trades.</span>
+        </p>
       </>
     );
   }
@@ -203,10 +220,70 @@ function TipDetail({ tip, headingRef }: { tip: TipRequest; headingRef: React.Ref
   );
 }
 
+interface HeardProps { warnings: ReturnType<typeof tipNotes>; source: (typeof TIP_SOURCES)[number] | undefined; hooks: typeof TIP_HOOKS }
+
+/** How the tip reached you, and what the tip check flagged about it. */
+function Heard({ warnings, source, hooks }: HeardProps) {
+  if (!source && !hooks.length) return null;
+  return (
+    <section className="sell-changed" aria-labelledby="tips-heard">
+      <h2 id="tips-heard" className="title-s">How the tip reached you</h2>
+      <dl className="tips-heard">
+        {source && <><dt>Heard from</dt><dd>{source.label}</dd></>}
+        {hooks.length > 0 && <><dt>Caught your eye</dt><dd>{hooks.map((h) => h.label).join(' · ')}</dd></>}
+      </dl>
+      {warnings.length > 0 && (
+        <p className="tips-warn">
+          <span className="tip-note-icon tone-bad" aria-hidden="true"><Icon name="x" size={14} strokeWidth={2.6} /></span>
+          <span>The tip check flagged {warnings.length > 1 ? `${warnings.length} warning signs` : 'a warning sign'}: {warnings.map((w) => w.title.toLowerCase()).join('; ')}.</span>
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** The answer you had before asking for an update — kept until the new one comes. */
+function PreviousAnswer({ answer: a }: { answer: TipAnswer }) {
+  return (
+    <section className="sell-changed tips-previous" aria-labelledby="tips-previous">
+      <h2 id="tips-previous" className="title-s">What Claude said last time</h2>
+      <p><b className={`tips-verdict tone-${VERDICT_TONE[a.verdict]}`}>{VERDICT_LABEL[a.verdict]}.</b> {a.answer}</p>
+      <p className="faint">{researchDateLine({ answer: a })}</p>
+      {a.reportId && <a className="tips-link" href={href({ name: 'report', id: a.reportId })}>Read the research <Icon name="chevron" size={14} /></a>}
+    </section>
+  );
+}
+
+/** While there's no answer: the four things Claude checks first, each with a search for this company. */
+function CheckYourself({ query }: { query: string }) {
+  return (
+    <section aria-labelledby="tips-self">
+      <h2 id="tips-self" className="title-s">What you can check yourself</h2>
+      <p className="muted tips-self-lead">The four things Claude looks at first. One weak answer is a reason to look closer, not a final no.</p>
+      <ol className="tip-checks tips-self">
+        {CLAUDE_CHECKS.map((c, i) => (
+          <li key={c.term}>
+            <span className="tip-check-n num" aria-hidden="true">{i + 1}</span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <b>{c.title}</b>
+              <span className="muted">{c.body}</span>
+              <span className="tips-self-links">
+                <a className="tip-learn" href={checkSearchUrl(query, c)} target="_blank" rel="noopener noreferrer">
+                  Look it up<span className="sr-only">: {c.word} (opens in a new tab)</span> <Icon name="external" size={14} />
+                </a>
+                <a className="tip-learn is-quiet" href={href({ name: 'learn', term: c.term })}>What does that mean?<span className="sr-only"> ({c.word})</span></a>
+              </span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function TipAnswered({ tip, headingRef, warnings, source, hooks }: {
   tip: TipRequest; headingRef: React.RefObject<HTMLHeadingElement | null>;
-  warnings: ReturnType<typeof tipNotes>; source: (typeof TIP_SOURCES)[number] | undefined; hooks: typeof TIP_HOOKS;
-}) {
+} & HeardProps) {
   const a = tip.answer!;
   const reasons = a.reasons ?? [];
   // The answer and its "Why not" read as one piece: each money word is underlined the first time only.
@@ -244,21 +321,7 @@ function TipAnswered({ tip, headingRef, warnings, source, hooks }: {
         </a>
       )}
 
-      {(source || hooks.length > 0) && (
-        <section className="sell-changed" aria-labelledby="tips-heard">
-          <h2 id="tips-heard" className="title-s">How the tip reached you</h2>
-          <dl className="tips-heard">
-            {source && <><dt>Heard from</dt><dd>{source.label}</dd></>}
-            {hooks.length > 0 && <><dt>Caught your eye</dt><dd>{hooks.map((h) => h.label).join(' · ')}</dd></>}
-          </dl>
-          {warnings.length > 0 && (
-            <p className="tips-warn">
-              <span className="tip-note-icon tone-bad" aria-hidden="true"><Icon name="x" size={14} strokeWidth={2.6} /></span>
-              <span>The tip check flagged {warnings.length > 1 ? `${warnings.length} warning signs` : 'a warning sign'}: {warnings.map((w) => w.title.toLowerCase()).join('; ')}.</span>
-            </p>
-          )}
-        </section>
-      )}
+      <Heard warnings={warnings} source={source} hooks={hooks} />
 
       {a.sources && a.sources.length > 0 && (
         <section aria-labelledby="tips-sources">
@@ -288,8 +351,8 @@ function TipAnswered({ tip, headingRef, warnings, source, hooks }: {
 }
 
 /**
- * An answer older than a month: companies change, so offer to have the next daily research look again.
- * Asking keeps how the tip reached you; the answer turns into "Claude is looking into…" until the update lands.
+ * An answer older than a month: companies change, so offer to have the daily research look again.
+ * Asking keeps how the tip reached you and the old answer; the page turns into "Claude is looking into…" until the update lands.
  */
 export function AskUpdate({ tip, onAsked }: { tip: TipRequest; onAsked?: () => void }) {
   const [sending, setSending] = useState(false);
@@ -313,7 +376,7 @@ export function AskUpdate({ tip, onAsked }: { tip: TipRequest; onAsked?: () => v
       <span className="tips-update-icon" aria-hidden="true"><Icon name="calendar" size={18} /></span>
       <div className="tips-update-body">
         <h2 id={`tips-update-${tip.key}`} className="title-s">This answer is {days} days old</h2>
-        <p className="muted">Companies change. Claude can look at {tipName(tip)} again in the next daily research.</p>
+        <p className="muted">Companies change. Ask Claude to look at {tipName(tip)} again. You keep this answer until the new one comes.</p>
         <button type="button" className="btn block" onClick={ask} disabled={sending}>{sending ? 'Asking…' : 'Ask Claude for an update'}</button>
         {failed && <p className="plan-error" role="alert">Couldn’t send that — check your connection and try again.</p>}
       </div>

@@ -1,5 +1,5 @@
 import { DEFAULT_MORNING_CHOICE, DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, type MorningChoice, chapterAngles, goalIndex, isDigAngle, tipKey, type Report, type ResearchSettings, type TipRequest } from '@hb/shared';
-import { demoHistory, demoKora, demoMany, demoPile, demoPortfolio, demoQuil, demoReport, demoTide, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
+import { demoHistory, demoKora, demoMany, demoPile, demoPortfolio, demoQuil, demoReport, demoTide, demoLateTips, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
@@ -42,6 +42,8 @@ try {
     state.others.push(report);
     state.history.push(...summaries);
   }
+  // `hb.demo.tips` = "late": two tips whose answers never came (one of them an update of an old answer).
+  if (sessionStorage.getItem('hb.demo.tips') === 'late') state.tips = demoLateTips();
 } catch { /* no session storage: just the normal demo */ }
 
 /** Every company with full research here. TIDE starts in your 10; sell it and you can buy it back. */
@@ -223,7 +225,9 @@ export const demoApi: Api = {
   async askTip({ query, source, hooks }) {
     const key = tipKey(query);
     if (!key) throw new Error('Type a company name or ticker');
-    const tip: TipRequest = { key, query: query.trim().slice(0, 40), source, hooks: hooks ?? [], askedAt: new Date().toISOString() };
+    const before = state.tips.find((t) => t.key === key);
+    const previous = before?.answer ?? before?.previous;
+    const tip: TipRequest = { key, query: query.trim().slice(0, 40), source, hooks: hooks ?? [], askedAt: new Date().toISOString(), ...(previous ? { previous } : {}) };
     state.tips = [tip, ...state.tips.filter((t) => t.key !== key)];
     await wait(null);
   },

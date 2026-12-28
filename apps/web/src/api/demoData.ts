@@ -462,6 +462,14 @@ export function demoTips(): TipRequest[] {
   ];
 }
 
+/** Demo only, for tools/smoke.mjs (`hb.demo.tips` = "late"): a tip nobody answered, and an update that never came. Fictional. */
+export function demoLateTips(): TipRequest[] {
+  const tips = demoTips().map((t): TipRequest => (t.key === 'kestrel-mining'
+    ? { key: t.key, query: t.query, source: t.source, hooks: t.hooks, askedAt: ago(3), previous: t.answer }
+    : t));
+  return [{ key: 'brightwater-foods', query: 'Brightwater Foods', source: 'social', hooks: ['price-up', 'story'], askedAt: ago(5) }, ...tips];
+}
+
 /** Demo only, for tools/smoke.mjs (`hb.demo.pile` = "many"): a month of research, as long as a real History gets. Fictional. */
 export const demoMany = (): ReportSummary[] => ([
   ['PLUM', 'Plumb Billing', 'Telecom billing software', 5.6], ['ORCH', 'Orchard Hill Grocers', 'Natural and organic grocery stores', 4.3],

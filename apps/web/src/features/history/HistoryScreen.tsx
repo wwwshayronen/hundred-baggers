@@ -7,7 +7,7 @@ import {
   type HistoryFilter, type HistorySection, type HistorySort,
 } from '../../lib/history.ts';
 import { waitingPicks, walkMinutes } from '../../lib/undecided.ts';
-import { findTip, isNewAnswer, tipName, tipsLine } from '../../lib/yourTips.ts';
+import { findTip, isLateTip, isNewAnswer, tipName, tipsLine } from '../../lib/yourTips.ts';
 import { lookBackLine, reviewFor, type LookReview } from '../../lib/lookBack.ts';
 import { useLookBack } from '../lookback/useLookBack.ts';
 import { fileCount } from '../../lib/stockFile.ts';
@@ -143,7 +143,7 @@ export function HistoryScreen() {
             <p className="muted">{q ? `No companies match “${q}”.` : help.empty}</p>
             {askedTip ? (
               <a className="history-tip-link" href={href({ name: 'tips', key: askedTip.key })}>
-                {askedTip.answer ? `You asked Claude about ${tipName(askedTip)} — see the answer` : `Claude is looking into ${askedTip.query} — see your tips`} <Icon name="chevron" size={14} />
+                {askedTip.answer ? `You asked Claude about ${tipName(askedTip)} — see the answer` : isLateTip(askedTip) ? `The answer on ${askedTip.query} is late — see what you can check` : `Claude is looking into ${askedTip.query} — see your tips`} <Icon name="chevron" size={14} />
               </a>
             ) : q.trim() && filter === 'all' && (
               <a className="history-tip-link" href={href({ name: 'tip', q: q.trim() })}>Heard about “{q.trim()}” somewhere? Check the tip <Icon name="chevron" size={14} /></a>

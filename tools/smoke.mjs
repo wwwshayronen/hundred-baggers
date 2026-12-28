@@ -1614,6 +1614,11 @@ async function makeWayOnToday(page, { restLookBack = true } = {}) {
     await page.locator('.hero').first().waitFor();
     await page.waitForTimeout(800);
   }
+  // A rest saved after Today was drawn only counts the next time Today opens (above, that already happened if there was a tip)
+  await page.evaluate(() => { location.hash = '#/history'; });
+  await page.getByLabel('Search', { exact: true }).waitFor();
+  await page.evaluate(() => { location.hash = '#/today'; });
+  await page.locator('.hero').first().waitFor();
 }
 const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb.lookback.snooze.demo'));
 
@@ -1987,7 +1992,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   const groups = await page.locator('.tips-group h2').allInnerTexts();
   if (groups.map((g) => g.toLowerCase()).join('|') !== 'new answer|claude is looking into|answered') errors.push(`tips: groups out of order (${groups.join(' | ')})`);
   if ((await page.locator('.tips-row.is-new').count()) !== 1) errors.push('tips: the unread answer is not marked new');
-  if (!(await page.getByText(/Asked today · In the next daily research/).count())) errors.push('tips: waiting row does not say when it was asked');
+  if (!(await page.getByText(/Asked today · On the list for the next daily research/).count())) errors.push('tips: waiting row does not say when it was asked');
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/tips-list.png`, fullPage: true });
   await page.getByRole('link', { name: /ZPHR · Zephyr Hydrogen/ }).click();
@@ -2032,6 +2037,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.screenshot({ path: `${out}/tips-update.png`, fullPage: true });
   await update.click().catch(() => {});
   await page.getByRole('heading', { name: 'Claude is looking into Kestrel Mining', level: 1 }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: asking for an update does not put the tip back in the queue'));
+  if (!(await page.locator('.tips-previous').getByText(/Kestrel sells one metal/).count())) errors.push('tips: asking for an update lost the answer you had');
   await page.waitForTimeout(100);
   if (!(await page.evaluate(() => document.activeElement?.tagName === 'H1'))) errors.push('tips: focus lost after asking for an update');
   await page.evaluate(() => { location.hash = '#/tips/tidewater'; });
@@ -2044,6 +2050,50 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.getByRole('link', { name: /You asked Claude about Zephyr Hydrogen — see the answer/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: History search does not find a tip you asked about'));
   await page.getByLabel('Search').fill('');
   await page.getByRole('link', { name: /^Your tips/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('tips: History has no Your tips row'));
+}
+
+// Tips that are late: said in the list, on the tip's page, in the tip check and in History — never as on their way
+{
+  const lp = await page.context().newPage();
+  await lp.setViewportSize({ width: 390, height: 844 });
+  await lp.goto(`${url}/#/tips`);
+  await lp.evaluate(() => sessionStorage.setItem('hb.demo.tips', 'late'));
+  await lp.reload();
+  await lp.getByRole('heading', { name: 'Late answers' }).waitFor();
+  if ((await lp.locator('.tips-row.is-late').count()) !== 2) errors.push('late tips: the list does not show both late tips');
+  if ((await lp.locator('.tips-row.is-waiting').count()) !== 1) errors.push('late tips: the tip asked today is not listed as on time');
+  await lp.waitForTimeout(400);
+  await lp.screenshot({ path: `${out}/tips-late-list.png`, fullPage: true });
+  await lp.getByRole('link', { name: /Brightwater Foods/ }).click();
+  await lp.getByRole('heading', { name: 'The answer on Brightwater Foods is late', level: 1 }).waitFor();
+  if (await lp.getByText(/looking into|by morning|next daily research/).count()) errors.push('late tips: a late tip is still described as on its way');
+  const finds = await lp.locator('.tips-self a[target="_blank"]').evaluateAll((as) => as.map((a) => `${new URL(a.href).searchParams.get('q')}|${a.rel}`));
+  if (finds.length !== 4 || !finds.every((f) => /^Brightwater Foods stock .+\|noopener noreferrer$/.test(f))) errors.push(`late tips: searches wrong (${finds.join(' / ')})`);
+  for (const h of await lp.locator('.tips-self a').evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height))) if (h < 44) errors.push(`late tips: a link is ${h}px tall`);
+  await lp.waitForTimeout(400);
+  await lp.screenshot({ path: `${out}/tips-late.png`, fullPage: true });
+  await lp.setViewportSize({ width: 320, height: 640 });
+  if ((await lp.evaluate(() => document.documentElement.scrollWidth)) > 321) errors.push('late tips: page wider than 320px');
+  await lp.setViewportSize({ width: 390, height: 844 });
+  await lp.evaluate(() => { location.hash = '#/tips/kestrel-mining'; });
+  await lp.getByRole('heading', { name: 'What Claude said last time' }).waitFor({ timeout: 5000 }).catch(() => errors.push('late tips: a late update hides the answer you had'));
+  await lp.waitForTimeout(400);
+  await lp.screenshot({ path: `${out}/tips-late-update.png`, fullPage: true });
+  // The tip check, asked about the same company again
+  await lp.evaluate(() => { location.hash = '#/tip/Brightwater%20Foods'; });
+  await lp.getByRole('button', { name: 'Continue' }).click();
+  await lp.getByRole('radio', { name: 'I came across it myself' }).click();
+  await lp.getByRole('button', { name: 'Check this tip' }).click();
+  const card = lp.locator('.tip-ask');
+  await card.getByRole('heading', { name: 'The answer on Brightwater Foods is late' }).waitFor({ timeout: 5000 }).catch(() => errors.push('late tips: the tip check does not say the answer is late'));
+  await card.scrollIntoViewIfNeeded();
+  await lp.waitForTimeout(400);
+  await lp.screenshot({ path: `${out}/tip-late-check.png` });
+  await lp.evaluate(() => { location.hash = '#/history'; });
+  await lp.getByRole('link', { name: /^Your tips.*2 late/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('late tips: History does not count them'));
+  await lp.getByLabel('Search', { exact: true }).fill('Brightwater');
+  await lp.getByRole('link', { name: /The answer on Brightwater Foods is late/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('late tips: History search says it is on its way'));
+  await lp.close();
 }
 
 // "Look back on your calls" (feature 7 M1): History entry → intro → three calls, one at a time → summary → next round

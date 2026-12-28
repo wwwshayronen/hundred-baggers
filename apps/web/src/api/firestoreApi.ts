@@ -396,9 +396,12 @@ export const firestoreApi: Api = {
     const { db, uid } = await ctx();
     const key = tipKey(text);
     if (!key) throw new Error('Type a company name or ticker');
-    // Whole document: asking again clears an earlier answer, so the next run looks at it fresh.
-    await setDoc(doc(db, `users/${uid}/tips/${key}`), {
-      key, query: text.trim().slice(0, 40), hooks: hooks ?? [], askedAt: serverTimestamp(), ...(source ? { source } : {}),
+    const ref = doc(db, `users/${uid}/tips/${key}`);
+    // Whole document: without `answer` the next run looks at it fresh. The answer you had is kept as `previous`.
+    const before = await getDoc(ref);
+    const previous = before.get('answer') ?? before.get('previous');
+    await setDoc(ref, {
+      key, query: text.trim().slice(0, 40), hooks: hooks ?? [], askedAt: serverTimestamp(), ...(source ? { source } : {}), ...(previous ? { previous } : {}),
     });
   },
 
@@ -430,6 +433,7 @@ const isoOf = (v: unknown) => (v as { toDate?: () => Date } | undefined)?.toDate
 
 function readTip(d: DocumentSnapshot): TipRequest {
   const answer = d.get('answer') as TipAnswer | undefined;
+  const previous = d.get('previous') as TipAnswer | undefined;
   return {
     key: d.id,
     query: (d.get('query') as string | undefined) ?? d.id,
@@ -438,6 +442,7 @@ function readTip(d: DocumentSnapshot): TipRequest {
     // A request saved a moment ago has no server time yet.
     askedAt: isoOf(d.get('askedAt')) ?? new Date().toISOString(),
     ...(answer?.verdict ? { answer, answeredAt: isoOf(d.get('answeredAt')), seenAt: isoOf(d.get('seenAt')) } : {}),
+    ...(previous?.verdict ? { previous } : {}),
   };
 }
 

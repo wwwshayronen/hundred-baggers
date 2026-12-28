@@ -196,3 +196,17 @@ export const VERDICT_LABEL: Record<TipVerdict, string> = {
   'not-a-fit': 'Not a 100-bagger candidate',
   'not-found': 'Couldn’t find it',
 };
+
+/* ---------- The four things Claude checks first — and how to look each one up yourself ---------- */
+
+export interface CompanyCheck { title: string; body: string; term: string; word: string; /** Added to the company's name in a web search. */ search: string }
+export const CLAUDE_CHECKS: readonly CompanyCheck[] = [
+  { title: 'Is it still small?', body: 'Usually under $1 billion in market value. A $500 billion giant would need to become worth $50 trillion to grow 100×.', term: 'marketCap', word: 'market value', search: 'market cap' },
+  { title: 'Does it earn a lot on the money it puts back in?', body: 'Return on capital (ROIC) of 15% or more lets growth pay for itself.', term: 'roic', word: 'return on capital', search: 'ROIC return on capital' },
+  { title: 'Do the founders or bosses own a big piece?', body: 'Bosses with a lot of their own money in it tend to think in decades, not quarters.', term: 'insiderOwnership', word: 'insider ownership', search: 'insider ownership' },
+  { title: 'Is the price sensible for the profits?', body: 'Even a great company can be a poor buy at too high a price.', term: 'peRatio', word: 'price compared with profits', search: 'P/E ratio' },
+];
+
+/** A web search for one check. "stock" keeps a common word ("Apple", "Target") on the company. */
+export const checkSearchUrl = (query: string, c: Pick<CompanyCheck, 'search'>) =>
+  `https://www.google.com/search?q=${encodeURIComponent(`${cleanQuery(query)} stock ${c.search}`)}`;

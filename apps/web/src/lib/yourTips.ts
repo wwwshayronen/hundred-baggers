@@ -3,6 +3,8 @@
  * Pure helpers for the list (#/tips), one answer (#/tips/<key>), Today's "Claude answered your tip" card and History.
  */
 import { tipAnswerFresh, type TipRequest, type TipVerdict } from '@hb/shared';
+import { shortDate } from './deepDives.ts';
+import { isLate } from './late.ts';
 import type { Tone } from './tipCheck.ts';
 
 type Tip = Pick<TipRequest, 'key' | 'query' | 'askedAt' | 'answer' | 'answeredAt' | 'seenAt'>;
@@ -13,20 +15,25 @@ export const isNewAnswer = (t: Pick<TipRequest, 'answer' | 'seenAt'>) => !!t.ans
 /** When the answer came: the server's time if we have it, else the research day. */
 export const answeredOn = (t: Pick<TipRequest, 'answer' | 'answeredAt'>) => t.answeredAt ?? (t.answer ? `${t.answer.date}T09:00:00` : '');
 
-/** New answers first, then the ones still waiting, then answers you've read — newest first in each group. */
-export function orderTips<T extends Tip>(tips: readonly T[]): T[] {
-  const group = (t: T) => (isNewAnswer(t) ? 0 : t.answer ? 2 : 1);
+/** You asked, two days went by, and no answer came. */
+export const isLateTip = (t: Pick<TipRequest, 'answer' | 'askedAt'>, now = new Date()) => !t.answer && isLate(t.askedAt, now);
+
+/** New answers first, then late ones, then the ones still on time, then answers you've read — newest first in each group. */
+export function orderTips<T extends Tip>(tips: readonly T[], now = new Date()): T[] {
+  const group = (t: T) => (isNewAnswer(t) ? 0 : t.answer ? 3 : isLateTip(t, now) ? 1 : 2);
   const when = (t: T) => (t.answer ? answeredOn(t) : t.askedAt);
   return [...tips].sort((a, b) => group(a) - group(b) || when(b).localeCompare(when(a)));
 }
 
-/** "1 new answer · 2 waiting", "3 answered", "1 waiting" — or '' when you haven't asked about anything. */
-export function tipsLine(tips: readonly Tip[]): string {
+/** "1 new answer · 2 waiting", "3 answered", "1 late" — or '' when you haven't asked about anything. */
+export function tipsLine(tips: readonly Tip[], now = new Date()): string {
   const fresh = tips.filter(isNewAnswer).length;
-  const waiting = tips.filter((t) => !t.answer).length;
-  const read = tips.length - fresh - waiting;
+  const late = tips.filter((t) => isLateTip(t, now)).length;
+  const waiting = tips.filter((t) => !t.answer).length - late;
+  const read = tips.length - fresh - waiting - late;
   const parts: string[] = [];
   if (fresh) parts.push(`${fresh} new answer${fresh > 1 ? 's' : ''}`);
+  if (late) parts.push(`${late} late`);
   if (waiting) parts.push(`${waiting} waiting`);
   if (read && !fresh) parts.push(`${read} answered`);
   return parts.join(' · ');
@@ -43,18 +50,28 @@ export function daysBetween(fromIso: string, now = new Date()): number {
 const ago = (days: number) => (days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`);
 
 /**
- * Where a waiting request stands, in plain words. The daily run answers up to 4 tips, most-asked first,
- * so a request can wait more than one night — say so honestly instead of promising "tomorrow".
+ * What happens after you ask — said before and right after asking. No promise of a time: the daily run answers up to
+ * 4 tips, most-asked first, and can miss a day.
  */
+export const ASK_TERMS = 'You get full research if it could be a 100-bagger, or a short answer why not. If nothing comes within two days, the app tells you it’s late.';
+
+/** Where a waiting request stands, in plain words. Once it's late it is never described as on its way. */
 export function waitingText(t: Pick<TipRequest, 'askedAt'>, now = new Date()): { status: string; detail: string } {
   const days = daysBetween(t.askedAt, now);
-  if (days === 0) return { status: 'Asked today', detail: 'In the next daily research — usually ready by morning.' };
-  if (days === 1) return { status: 'Asked yesterday', detail: 'Should be in the next daily research.' };
-  return {
-    status: `Asked ${ago(days)}`,
-    detail: 'Still in the queue — each day’s research answers a few tips, the most-asked first.',
-  };
+  if (days === 0) return { status: 'Asked today', detail: 'On the list for the next daily research.' };
+  const status = `Asked ${ago(days)}`;
+  return isLate(t.askedAt, now)
+    ? { status, detail: 'No answer yet. See what you can check yourself.' }
+    : { status, detail: 'On the list for the next daily research.' };
 }
+
+/** Said on a late tip: what's known, and that nothing is lost by not waiting. */
+export const lateTipText = (t: Pick<TipRequest, 'askedAt'>) =>
+  `You asked on ${shortDate(localIso(t.askedAt))} and the daily research hasn’t answered. It’s still on the list, so there’s no need to ask again. If an answer comes, it shows up on Today.`;
+const localIso = (iso: string) => {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 /** "Answered today", "Answered yesterday", "Answered 3 days ago". */
 export const answeredText = (t: Pick<TipRequest, 'answer' | 'answeredAt'>, now = new Date()) => `Answered ${ago(daysBetween(answeredOn(t), now))}`;
@@ -89,12 +106,12 @@ export function todayTipAnswer<T extends Tip>(tips: readonly T[]): { tip: T; mor
  * A tip you asked about that matches a search ("zephyr", "ZPHR", "$zphr") — so a History search that finds no
  * research can point at the answer you already have. Needs 2+ characters; ticker exact, or a word of the name.
  */
-export function findTip<T extends Pick<TipRequest, 'key' | 'query' | 'answer'>>(search: string, tips: readonly T[]): T | undefined {
+export function findTip<T extends Pick<TipRequest, 'key' | 'query' | 'answer' | 'previous'>>(search: string, tips: readonly T[]): T | undefined {
   const q = search.trim().replace(/^\$+/, '').toLowerCase();
   if (q.length < 2) return undefined;
   const words = (s: string | undefined) => (s ?? '').toLowerCase();
-  return tips.find((t) => words(t.answer?.ticker) === q || words(t.key) === q)
-    ?? (q.length < 3 ? undefined : tips.find((t) => [t.query, t.answer?.name].some((n) => {
+  return tips.find((t) => words((t.answer ?? t.previous)?.ticker) === q || words(t.key) === q)
+    ?? (q.length < 3 ? undefined : tips.find((t) => [t.query, (t.answer ?? t.previous)?.name].some((n) => {
       const name = words(n);
       return name.startsWith(q) || name.includes(` ${q}`);
     })));

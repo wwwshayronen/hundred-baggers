@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { TipAnswer, TipRequest } from '@hb/shared';
 import { tipAnswerProblems } from '@hb/shared/research';
-import { demoTips } from '../api/demoData.ts';
-import { answeredText, daysBetween, findTip, isNewAnswer, needsUpdate, notFoundBefore, researchDateLine, orderTips, tipName, tipTitle, tipsLine, todayTipAnswer, waitingText } from './yourTips.ts';
+import { demoLateTips, demoTips } from '../api/demoData.ts';
+import { CLAUDE_CHECKS, checkSearchUrl } from './tipCheck.ts';
+import { ASK_TERMS, answeredText, daysBetween, findTip, isLateTip, isNewAnswer, lateTipText, needsUpdate, notFoundBefore, researchDateLine, orderTips, tipName, tipTitle, tipsLine, todayTipAnswer, waitingText } from './yourTips.ts';
 
 const now = new Date(2026, 11, 10, 20, 0);
 const at = (daysAgo: number, hour = 10) => new Date(2026, 11, 10 - daysAgo, hour).toISOString();
@@ -16,16 +17,16 @@ describe('your tips', () => {
   const read = tip('read', { answer: answer(), answeredAt: at(0, 8), seenAt: at(0, 12) });
 
   it('puts new answers first, then waiting, then answers you read', () => {
-    expect(orderTips([read, waiting, older, fresh]).map((t) => t.key)).toEqual(['fresh', 'older', 'wait', 'read']);
+    expect(orderTips([read, waiting, older, fresh], now).map((t) => t.key)).toEqual(['fresh', 'older', 'wait', 'read']);
     expect(isNewAnswer(read)).toBe(false);
     expect(isNewAnswer(waiting)).toBe(false);
   });
 
   it('sums them up in one line', () => {
     expect(tipsLine([])).toBe('');
-    expect(tipsLine([waiting])).toBe('1 waiting');
-    expect(tipsLine([fresh, older, waiting, read])).toBe('2 new answers · 1 waiting');
-    expect(tipsLine([read, waiting])).toBe('1 waiting · 1 answered');
+    expect(tipsLine([waiting], now)).toBe('1 waiting');
+    expect(tipsLine([fresh, older, waiting, read], now)).toBe('2 new answers · 1 waiting');
+    expect(tipsLine([read, waiting], now)).toBe('1 waiting · 1 answered');
   });
 
   it('is honest about how long a request has waited', () => {
@@ -33,8 +34,37 @@ describe('your tips', () => {
     expect(waitingText({ askedAt: at(1) }, now).status).toBe('Asked yesterday');
     const long = waitingText({ askedAt: at(4) }, now);
     expect(long.status).toBe('Asked 4 days ago');
-    expect(long.detail).toMatch(/most-asked first/);
+    expect(long.detail).toMatch(/^No answer yet/);
     expect(daysBetween('not a date', now)).toBe(0);
+  });
+
+  it('calls an answer late after two full days, and never describes it as on its way', () => {
+    const late = tip('late', { askedAt: at(4) });
+    expect(isLateTip({ askedAt: at(2, 21) }, now)).toBe(false); // 47 hours
+    expect(isLateTip({ askedAt: at(2, 20) }, now)).toBe(true);
+    expect(isLateTip(tip('old', { askedAt: at(9), answer: answer() }), now)).toBe(false);
+    expect(isLateTip({ askedAt: 'not a date' }, now)).toBe(false);
+    for (let d = 0; d < 40; d++) {
+      const t = { askedAt: at(d) };
+      expect(/next daily research/.test(waitingText(t, now).detail)).toBe(!isLateTip(t, now));
+    }
+    expect(orderTips([read, waiting, late, fresh], now).map((t) => t.key)).toEqual(['fresh', 'late', 'wait', 'read']);
+    expect(tipsLine([late, waiting, read], now)).toBe('1 late · 1 waiting · 1 answered');
+    expect(lateTipText(late)).toMatch(/^You asked on Dec 6 /);
+    expect(ASK_TERMS).not.toMatch(/morning|tomorrow/);
+  });
+
+  it('still finds a company by its old answer while an update is on its way', () => {
+    const k = demoLateTips().find((t) => t.previous)!;
+    expect(k.answer).toBeUndefined();
+    expect(findTip('KSTL', demoLateTips())?.key).toBe('kestrel-mining');
+  });
+
+  it('gives a search for each check, with what you typed kept in one piece', () => {
+    expect(CLAUDE_CHECKS).toHaveLength(4);
+    const u = new URL(checkSearchUrl('$AT&T  #1', CLAUDE_CHECKS[0]!));
+    expect(u.searchParams.get('q')).toBe('AT&T #1 stock market cap');
+    expect(u.hash).toBe('');
   });
 
   it('says when it was answered, falling back to the research day', () => {

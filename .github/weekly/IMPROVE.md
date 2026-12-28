@@ -148,9 +148,11 @@ Scores are my reading of the screens and code; there is no usage data behind the
   point, and one tap per place says nothing changed (never for a point you weren't sure of). Half-done answers stay on the device while you look things up.
   *Better when:* every point says where to look (test on all real drops) and a repeat shows last time's answers without answering for you (both in smoke, + 10 tests).
   The place comes from word rules, read by hand on all 28 companies. The links are web searches, so they can't promise the right page comes first.
-- [ ] **Tips: say when an answer is late.** *Weak:* asking promises *usually ready by morning*, and an old request says *Still in the queue* forever, though no run
-  has read the queue since at least Dec 18. *Instead:* late after two days, like deep dives, with what you can check yourself meanwhile. *Better when:* no request
-  older than two days is described as on its way.
+- [x] **Tips: say when an answer is late.** *Weak:* asking promised *usually ready by morning*, and an old request said *Still in the queue* forever, though no
+  run has read the queue since at least Dec 18. Asking for an update also erased the answer you had, with nothing coming back. *Now:* no promise of a time; after
+  two days a tip is *late* everywhere (list, its own page, the tip check, History, the stock's file), with the four things Claude checks first and a search for
+  each. An update keeps the old answer until the new one comes. *Better when:* no request older than two days is described as on its way (test over 40 days +
+  smoke). Answers erased by an earlier update can't be recovered. The cause (the queue isn't read) still needs Shay, see above.
 - [ ] **Find: see the results while you pick.** *Weak:* on the demo the result starts at about 830px, below all the traits, so a tap changes nothing you can see.
   *Instead:* the count follows you, and the traits fold once you have results. *Better when:* the first company shows without scrolling after the second pick.
 
@@ -187,7 +189,7 @@ The features earlier audits skipped, from this run's screenshots and the code, p
 |---|---|---|---|---|---|
 | Risks tab | 3 | 3 | 4 | 2 | Four lists of plain sentences, good news first, no link to the check-up on the same points. **Fixed this run** |
 | Story check-up (My 10) | 5 | 2 | 4 | 3 | Up to nine questions, no word on where to find an answer. **Fixed the same day** |
-| Heard about a stock? | 4 | 4 | 1 | 4 | Promises *usually ready by morning*; the queue isn't read, and an old request never says it's late |
+| Heard about a stock? | 4 | 4 | 1 | 4 | Promises *usually ready by morning*; the queue isn't read, and an old request never says it's late. **Wording fixed the same day**; the queue waits for Shay |
 | Find by what matters | 4 | 2 | 4 | 4 | Results start below every trait (about 830px of 844) |
 | Daily delivery (live) | 5 | – | 1 | – | Dec 26 and 27: *0 user feed(s)*, *sent to 0 device(s)*; no request to the queue. Waits for the merge and for Shay |
 | Look back, Sell check, Money plan | 4 | 4 | 4 | 4 | Clear steps, one question at a time; nothing that needs a run now |
@@ -216,5 +218,6 @@ The features earlier audits skipped, from this run's screenshots and the code, p
 - 2026-12-27 — after a dive, Deep dives is one list of questions with the newest answer open; the finance-word chips are gone — next: audit again.
 - 2026-12-28 — fourth audit; Risks: what could go wrong first and what kind it is, where you'd see each sell signal, your last check-up beside it — next: Story check-up, where do I look?
 - 2026-12-28 — Story check-up: one place to look at a time, last time's answers to compare with, half-done answers kept — next: Tips, say when an answer is late.
+- 2026-12-28 — late tips say so and show what to check yourself; an update keeps the old answer; one flaky smoke step steadied — next: Find, see the results while you pick.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

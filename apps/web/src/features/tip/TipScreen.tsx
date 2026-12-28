@@ -3,26 +3,18 @@ import { api, useResource } from '../../api/index.ts';
 import { href, navigate, type Route } from '../../app/router.ts';
 import { relativeDay } from '../../lib/format.ts';
 import {
-  TIP_HOOKS, TIP_SOURCES, TIP_STEPS, TIP_STEP_NAME, VERDICT_LABEL, askState, cleanQuery, findResearched, queryIssue, tipNotes, tipSummary,
+  CLAUDE_CHECKS, TIP_HOOKS, TIP_SOURCES, TIP_STEPS, TIP_STEP_NAME, VERDICT_LABEL, askState, cleanQuery, findResearched, queryIssue, tipNotes, tipSummary,
   type TipHook, type TipLearn, type TipNote, type TipSource,
 } from '../../lib/tipCheck.ts';
 import { tipKey, type TipRequest } from '@hb/shared';
 import type { ReportSummary } from '../../api/types.ts';
-import { isNewAnswer, needsUpdate, notFoundBefore, researchDateLine, tipsLine } from '../../lib/yourTips.ts';
+import { ASK_TERMS, isLateTip, isNewAnswer, lateTipText, needsUpdate, notFoundBefore, researchDateLine, tipsLine } from '../../lib/yourTips.ts';
 import { AskUpdate } from './TipsScreen.tsx';
 import { Icon } from '../../ui/Icon.tsx';
 import { PlainWordsProvider, Worded, useMarked } from '../../ui/PlainWords.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'today' }));
-
-/** The four questions Claude asks of every company — ones anyone can ask of a tip. */
-const CLAUDE_CHECKS: { title: string; body: string; term: string; word: string }[] = [
-  { title: 'Is it still small?', body: 'Usually under $1 billion in market value. A $500 billion giant would need to become worth $50 trillion to grow 100×.', term: 'marketCap', word: 'market value' },
-  { title: 'Does it earn a lot on the money it puts back in?', body: 'Return on capital (ROIC) of 15% or more lets growth pay for itself.', term: 'roic', word: 'return on capital' },
-  { title: 'Do the founders or bosses own a big piece?', body: 'Bosses with a lot of their own money in it tend to think in decades, not quarters.', term: 'insiderOwnership', word: 'insider ownership' },
-  { title: 'Is the price sensible for the profits?', body: 'Even a great company can be a poor buy at too high a price.', term: 'peRatio', word: 'price compared with profits' },
-];
 
 const learnRoute = (l: TipLearn): Route => ('lesson' in l ? { name: 'lesson', id: l.lesson } : { name: 'learn', term: l.term });
 
@@ -289,21 +281,23 @@ function AskClaude({ text, name, source, hooks, reports }: {
   if (state.kind === 'answered') return <TipAnswerCard tip={state.tip} onAsked={() => setJustAsked(true)} />;
 
   const waiting = state.kind === 'waiting';
+  const late = state.kind === 'waiting' && isLateTip(state.tip);
   return (
     <section className={`card tip-ask${waiting ? ' is-waiting' : ''}`} aria-labelledby="tip-ask-head">
       <div aria-live="polite">
         {waiting ? (
           <>
-            <div className="tip-ask-status"><span className="tip-ask-dot" aria-hidden="true"><Icon name="check" size={14} strokeWidth={2.6} /></span>
+            <div className={`tip-ask-status${late ? ' is-late' : ''}`}><span className="tip-ask-dot" aria-hidden="true"><Icon name={late ? 'pause' : 'check'} size={14} strokeWidth={2.6} /></span>
               {justAsked ? 'Asked' : `You asked ${relativeDay(state.tip.askedAt) === 'Today' ? 'today' : relativeDay(state.tip.askedAt) === 'Yesterday' ? 'yesterday' : `on ${relativeDay(state.tip.askedAt)}`}`}
             </div>
-            <h2 id="tip-ask-head" ref={headRef} tabIndex={-1} className="title-s">Claude will look into {state.tip.query}</h2>
-            <p className="muted">In the next daily research, usually ready by morning: full research if it could be a 100-bagger, or a short answer why not.</p>
+            <h2 id="tip-ask-head" ref={headRef} tabIndex={-1} className="title-s">{late ? `The answer on ${state.tip.query} is late` : `Claude will look into ${state.tip.query}`}</h2>
+            <p className="muted">{late ? lateTipText(state.tip) : `It’s on the list for the next daily research. ${ASK_TERMS}`}</p>
+            <a className="tips-link" href={href({ name: 'tips', key: state.tip.key })}>Look it up yourself meanwhile <Icon name="chevron" size={14} /></a>
           </>
         ) : (
           <>
             <h2 id="tip-ask-head" className="title-s">Want Claude to look into {name}?</h2>
-            <p className="muted">It goes into the next daily research, usually ready by morning: full research if it could be a 100-bagger, or a short answer why not.</p>
+            <p className="muted">It goes on the list for the next daily research. {ASK_TERMS}</p>
             <button type="button" className="btn primary block" onClick={ask} disabled={sending} aria-describedby="tip-ask-private">
               {sending ? 'Asking…' : 'Ask Claude to research it'}
             </button>

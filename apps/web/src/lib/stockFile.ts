@@ -5,7 +5,7 @@ import { agoText, verdictLabel, type LookReview } from './lookBack.ts';
 import { pastSales, reasonWords, saleWhy } from './sellCheck.ts';
 import { verdict as storyVerdict } from './storyCheck.ts';
 import { talkSentence, whoText, leanOf, type Talk } from './talks.ts';
-import { answeredOn, VERDICT_SHORT } from './yourTips.ts';
+import { answeredOn, isLateTip, VERDICT_SHORT } from './yourTips.ts';
 
 /**
  * "Your file on a stock" — everything that happened between you and one company, in one timeline: Claude's research
@@ -146,8 +146,8 @@ export function thenNow(report: Pick<Report, 'fitScore' | 'chapters'>, call: Fil
 /** The tip you asked about this stock — matched by the report it led to, or by its ticker. */
 export function tipFor(report: Pick<Report, 'id' | 'ticker'>, tips: readonly TipRequest[] = []): TipRequest | undefined {
   const t = report.ticker.toLowerCase();
-  return tips.find((x) => x.answer?.reportId === report.id)
-    ?? tips.find((x) => x.answer?.ticker?.toLowerCase() === t || x.key === t);
+  return tips.find((x) => (x.answer ?? x.previous)?.reportId === report.id)
+    ?? tips.find((x) => (x.answer ?? x.previous)?.ticker?.toLowerCase() === t || x.key === t);
 }
 
 /** The sale and its call are saved together, but stamped by two clocks (this phone, the server). */
@@ -193,7 +193,7 @@ export function yourMoments(input: YourInput, now = new Date()): Moment[] {
   // The tip that brought it to you.
   const tip = tipFor(r, input.tips);
   if (tip && isIso(tip.askedAt)) {
-    const answered = tip.answer ? `Claude answered ${agoText(answeredOn(tip), now)}: ${VERDICT_SHORT[tip.answer.verdict].toLowerCase()}` : 'Waiting for Claude’s answer';
+    const answered = tip.answer ? `Claude answered ${agoText(answeredOn(tip), now)}: ${VERDICT_SHORT[tip.answer.verdict].toLowerCase()}` : isLateTip(tip, now) ? 'No answer yet — it’s late' : 'Waiting for Claude’s answer';
     moments.push({ kind: 'tip', at: tip.askedAt, title: 'You asked Claude to check a tip about it', detail: answered, tone: 'neutral', mine: true });
   }
 
