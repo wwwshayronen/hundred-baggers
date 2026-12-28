@@ -404,12 +404,25 @@ await page.getByText(/Return on capital ~19%\./).waitFor();
   const story = page.locator('section[aria-labelledby="story-head"]');
   await story.getByText('Not checked since you bought it · due now').waitFor();
   await story.getByRole('button', { name: 'Answer all 6 to save · 0 done' }).waitFor();
+  // One place to look at a time, each with a way to get there
+  const heads = await story.locator('.check-stop h4').allInnerTexts();
+  if (heads[0] !== 'In its results' || heads.length < 2) errors.push(`story check: places are ${heads.join(', ')}`);
+  for (const s of await story.locator('.check-stop').all()) {
+    const l = s.locator('a.check-look');
+    if (!/^https:\/\/www\.google\.com\/search\?q=Tidewater/.test(await l.getAttribute('href') ?? '')) errors.push('story check: a place has no search for this company');
+    if (((await l.boundingBox())?.height ?? 0) < 44) errors.push('story check: a search link is under 44px');
+  }
   const pick = (item, answer) => story.getByRole('radiogroup', { name: item }).getByRole('radio', { name: answer }).click();
   await pick('Growth climbs back above 20% a year', 'Not sure');
   await pick('Pays down the acquisition debt by 2028', 'Still true');
   await story.getByRole('heading', { name: 'Is the story still true?' }).evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await page.waitForTimeout(3000); // let the "reasons saved" toast go
   await page.screenshot({ path: `${out}/story-check.png` });
+  // Leaving to look something up (or closing the sheet) keeps the answers so far
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: /TIDE/ }).first().click();
+  await story.getByText('Your answers from before are still here.').waitFor();
+  await story.getByRole('button', { name: 'Answer all 6 to save · 2 done' }).waitFor();
   await pick('Wins airports and rail yards, not just ports', 'Still true');
   await pick('Growth stays under 15% for two years', 'Hasn’t happened');
   await pick('Takes on new debt for another big purchase', 'Hasn’t happened');
@@ -418,11 +431,13 @@ await page.getByText(/Return on capital ~19%\./).waitFor();
   await story.getByRole('button', { name: 'Save check-up' }).click();
   await story.getByText(/Checked .* · next check in 3 months/).waitFor();
   await story.getByText('Not sure', { exact: true }).waitFor(); // saved answers shown as chips
-  await story.getByRole('button', { name: 'Check again now' }).evaluate((el) => el.scrollIntoView({ block: 'end' }));
+  if (await story.locator('a.check-look').count() !== 1) errors.push('story check: after saving, only the place with something to find out keeps its link');
+  await story.getByRole('button', { name: 'Change an answer' }).evaluate((el) => el.scrollIntoView({ block: 'end' }));
   await page.waitForTimeout(3000); // let the toast go
   await page.screenshot({ path: `${out}/story-check-saved.png` });
-  await story.getByRole('button', { name: 'Check again now' }).click();
-  await story.getByRole('radio', { name: 'Not sure', checked: true }).waitFor(); // answers carried over
+  await story.getByRole('button', { name: 'Change an answer' }).click();
+  await story.getByRole('radio', { name: 'Not sure', checked: true }).waitFor(); // fixing a fresh check-up: answers carried over
+  await story.getByRole('button', { name: 'Cancel' }).click();
 }
 // Empty note → prompt to write reasons
 await page.getByRole('button', { name: 'Close' }).click();
@@ -4396,6 +4411,30 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await rp.locator('#watch-title').evaluate((el) => el.closest('section').scrollIntoView({ block: 'start' }));
   await rp.waitForTimeout(300);
   await rp.screenshot({ path: `${out}/risks-owned.png` });
+  // Three months later: due again, blank, with last time's answers to compare with and one tap when nothing changed
+  await rp.getByRole('link', { name: /You own this/ }).waitFor();
+  await rp.clock.setFixedTime(Date.now() + 95 * 864e5);
+  await rp.goto(`${url}/#/portfolio`);
+  await rp.getByRole('button', { name: /TIDE.*Story check due/ }).click();
+  const story = rp.locator('section[aria-labelledby="story-head"]');
+  await story.getByText(/Last checked .* · due now/).waitFor();
+  if (await story.getByRole('radio', { checked: true }).count()) errors.push('story check: a repeat starts already answered');
+  if (await story.getByText(/^Last time:/).count() !== 6) errors.push('story check: a repeat does not show all of last time’s answers');
+  await story.getByRole('heading', { name: 'Is the story still true?' }).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await rp.waitForTimeout(300);
+  await rp.screenshot({ path: `${out}/story-check-again.png` });
+  const sameButton = story.locator('[data-place="results"]').getByRole('button', { name: /^I looked: the other \d are the same as last time$/ });
+  await sameButton.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await rp.waitForTimeout(200);
+  await rp.screenshot({ path: `${out}/story-check-same.png` });
+  await sameButton.click();
+  if (await story.getByRole('radiogroup', { name: 'Growth climbs back above 20% a year' }).getByRole('radio', { checked: true }).count()) errors.push('story check: "same as last time" answered a point you were not sure of');
+  await rp.setViewportSize({ width: 320, height: 640 });
+  if (await rp.getByRole('dialog').evaluate((el) => el.scrollWidth > el.clientWidth + 1)) errors.push('story check: scrolls sideways at 320px');
+  await rp.waitForTimeout(200);
+  await rp.screenshot({ path: `${out}/story-check-320.png` });
+  await rp.setViewportSize({ width: 390, height: 844 });
+  await story.getByRole('button', { name: 'Cancel' }).click();
   await ctx.close();
 }
 

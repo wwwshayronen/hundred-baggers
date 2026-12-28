@@ -611,9 +611,9 @@ button.sum-line > svg { flex: none; color: var(--muted); }
 .story-status.due { color: var(--ok); font-weight: 600; }
 .story-item { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .story-item:last-child { border-bottom: 0; }
-.story-answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.story-answers { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 0.95fr) minmax(0, 1.15fr); gap: 6px; margin-top: 10px; }
 .story-answer {
-  min-height: 44px; padding: 6px 6px; border-radius: 12px; border: 1px solid var(--line-strong);
+  min-height: 44px; padding: 6px 4px; border-radius: 12px; border: 1px solid var(--line-strong);
   background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
@@ -621,6 +621,17 @@ button.sum-line > svg { flex: none; color: var(--muted); }
 .story-answer.on-good { background: var(--good-soft); color: var(--good); border-color: transparent; }
 .story-answer.on-unsure { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
 .story-answer.on-bad { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.check-stop { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-strong); }
+.check-stop-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13px; }
+.check-stop-head h4 { margin: 0; font-size: 16px; font-weight: 700; }
+.check-how { margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.check-look { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.check-kind { margin-top: 10px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.check-note { margin-top: 4px; font-size: 13px; color: var(--muted); }
+.check-note b { font-weight: 600; }
+.btn.small.check-same { width: 100%; min-height: 44px; margin-top: 4px; }
+.check-resumed { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding-left: 12px; border-radius: 12px; background: var(--surface-2); font-size: 13px; }
+.check-resumed button { flex: none; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; }
 .story-verdict { margin-top: 12px; padding: 12px 14px; border-radius: 12px; }
 .story-verdict b { display: block; font-size: 15px; }
 .story-verdict p { margin-top: 4px; font-size: 13px; color: var(--text); opacity: 0.85; }

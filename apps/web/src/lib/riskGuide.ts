@@ -128,7 +128,7 @@ export const SIGNAL_PLACES: Record<SignalPlace, { label: string; how: string }> 
 };
 
 const SELLS = /\b(sell(s|ing|er)?|sale of|sold)\b/;
-const OWNERS = /\b(insiders?|founders?|famil(y|ies)|chairman|directors?|stake|blocks?|his shares|mr\.)/;
+const OWNERS = /\b(insiders?|founders?|famil(y|ies)|chairman|directors?|stake|blocks?|his shares|mr\.|sells? (more |some |most )?(of )?(his |her |their )?(shares|stock)\b)/;
 /** Something that's announced on the day, even when the sentence also names a number. */
 const ANNOUNCED = /\b(acquisition paid|deal funded|accounting)\b/;
 const MEASURED = /\b(margins?|growth|grows?|sales (fall|falling|grow|stay|keep)|same-store|revenue|profits?|earnings|guidance|backlog|order growth|new orders|share count|new shares|shares? sales|diluted|debt|borrow\w*|cash|dividend|buybacks?|return on|subscriber|flows|fees? per|per principal|principals|numbers?|falling|shrinking|store openings|marketing climbs|recurring|\d+(\.\d+)?%)/;
@@ -137,11 +137,23 @@ const MEASURED = /\b(margins?|growth|grows?|sales (fall|falling|grow|stay|keep)|
 export function signalPlaces(text: string): SignalPlace[] {
   const t = text.toLowerCase().replace(/’/g, "'");
   const out: SignalPlace[] = [];
-  for (const clause of t.split(/,? or |, and |; /)) {
+  // "25% or more" is one amount, not two events.
+  for (const clause of t.split(/,? or (?!(?:more|less|better|above|below|higher|lower|two|three)\b)|, and |; /)) {
     const p: SignalPlace = SELLS.test(clause) && OWNERS.test(clause) ? 'dealings' : !ANNOUNCED.test(clause) && MEASURED.test(clause) ? 'results' : 'news';
     if (!out.includes(p)) out.push(p);
   }
   return out;
+}
+
+/** Things that are decided or announced on a day, rather than reported on every quarter. */
+const DECIDED = /\b(approv\w+|rule|rules|deadline|trial|successor|replacement|stays? in charge|team stay|must open|gets? permission)\b/;
+
+/**
+ * Where you'd see that something which must keep going right still does. Unlike a sell signal it's slow progress, which
+ * a company describes in its results, so that's the answer unless it is something decided on a day.
+ */
+export function goalPlace(text: string): SignalPlace {
+  return DECIDED.test(text.toLowerCase()) ? 'news' : 'results';
 }
 
 /** Your own check-ups on these points, if you own the stock. */

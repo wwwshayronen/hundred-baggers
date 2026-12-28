@@ -142,9 +142,12 @@ Scores are my reading of the screens and code; there is no usage data behind the
   check-up one tap away. No sentence of the research is changed; one we can't place reads *Another risk* instead of getting a guess.
   *Better when:* most real risks get a heading (100 of 107, all read by hand; the other 7 say *Another risk*), and an owned stock's check-up is one tap from its risks
   (smoke, + 8 tests, some on the real drops). The headings come from word rules, so a new wording can miss or land under a neighbouring one.
-- [ ] **Story check-up: where do I look?** *Weak:* the check-up in My 10 asks up to nine questions (*Still true? Hasn't happened?*) without saying where to find
-  the answers; a beginner will tap *Not sure*. *Instead:* the same where-you'd-see-it line under each point (`signalPlaces`), last time's answer in view while
-  you answer, and only what changed asked twice. *Better when:* every sell signal in the check-up says where to look, and a repeat check-up starts from last time's answers.
+- [x] **Story check-up: where do I look?** *Weak:* the check-up in My 10 asked up to nine questions without saying where to find the answers, and a repeat
+  check-up came already filled in, so you could save it without looking. *Now:* the questions are grouped by the place that answers them (*In its results*,
+  *When insiders trade*, *In the news*), each with one line on how and a search for that company. A repeat starts blank with *Last time: Still true* under each
+  point, and one tap per place says nothing changed (never for a point you weren't sure of). Half-done answers stay on the device while you look things up.
+  *Better when:* every point says where to look (test on all real drops) and a repeat shows last time's answers without answering for you (both in smoke, + 10 tests).
+  The place comes from word rules, read by hand on all 28 companies. The links are web searches, so they can't promise the right page comes first.
 - [ ] **Tips: say when an answer is late.** *Weak:* asking promises *usually ready by morning*, and an old request says *Still in the queue* forever, though no run
   has read the queue since at least Dec 18. *Instead:* late after two days, like deep dives, with what you can check yourself meanwhile. *Better when:* no request
   older than two days is described as on its way.
@@ -183,7 +186,7 @@ The features earlier audits skipped, from this run's screenshots and the code, p
 | Feature | Useful | Easy | Reliable | Deep | Evidence |
 |---|---|---|---|---|---|
 | Risks tab | 3 | 3 | 4 | 2 | Four lists of plain sentences, good news first, no link to the check-up on the same points. **Fixed this run** |
-| Story check-up (My 10) | 5 | 2 | 4 | 3 | Up to nine questions, no word on where to find an answer |
+| Story check-up (My 10) | 5 | 2 | 4 | 3 | Up to nine questions, no word on where to find an answer. **Fixed the same day** |
 | Heard about a stock? | 4 | 4 | 1 | 4 | Promises *usually ready by morning*; the queue isn't read, and an old request never says it's late |
 | Find by what matters | 4 | 2 | 4 | 4 | Results start below every trait (about 830px of 844) |
 | Daily delivery (live) | 5 | – | 1 | – | Dec 26 and 27: *0 user feed(s)*, *sent to 0 device(s)*; no request to the queue. Waits for the merge and for Shay |
@@ -212,5 +215,6 @@ The features earlier audits skipped, from this run's screenshots and the code, p
 - 2026-12-27 — Deep dives opens with your questions and what the research already says; asking takes two taps; a late dive says so — next: Deep dives after the first dive.
 - 2026-12-27 — after a dive, Deep dives is one list of questions with the newest answer open; the finance-word chips are gone — next: audit again.
 - 2026-12-28 — fourth audit; Risks: what could go wrong first and what kind it is, where you'd see each sell signal, your last check-up beside it — next: Story check-up, where do I look?
+- 2026-12-28 — Story check-up: one place to look at a time, last time's answers to compare with, half-done answers kept — next: Tips, say when an answer is late.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.
