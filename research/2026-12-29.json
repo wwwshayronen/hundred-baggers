@@ -1,0 +1,398 @@
+{
+  "date": "2026-12-29",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-12-29-FNX",
+        "createdAt": "2026-12-29T06:00:00.000Z",
+        "ticker": "FNX",
+        "name": "Fonix plc",
+        "exchange": "London AIM",
+        "sector": "Mobile payments and messaging",
+        "whatTheyDo": "When you text to vote on a TV show, enter a radio competition or give £5 to a charity appeal, the money is added to your phone bill. Fonix connects the TV channel or charity to the phone networks, collects the money, and keeps a small cut of every payment.",
+        "oneLiner": "A founder-owned London company that quietly runs the text-to-vote and text-to-donate payments for ITV and big radio stations, extremely profitable and cheap, but small and slow-growing.",
+        "story": "Fonix sits between the big UK phone networks (EE, Vodafone, O2 and Three) and the companies that want to charge people through their phone bill. Its biggest customers are broadcasters: ITV (Love Island, Britain's Got Talent, Good Morning Britain) has used it for ten years, and Global (Heart, Capital, Radio X) just signed for three more. Charity telethons like Comic Relief and Children in Need use it for text donations. In the year to June 2026 it handled £303M of payments.\n\nWhy customers pay: a TV show that runs a phone vote or a paid competition needs it to work perfectly during a live broadcast, when millions of people text at once. Fonix reported 100% uptime and its top clients have stayed for many years. Once it is wired into a broadcaster's shows and into each phone network, switching is a hassle for a small saving.\n\nWhy it could get bigger: it is copying the UK playbook in Europe. Portugal and Switzerland are live, France is being set up and a sixth country is connected, with launch planned for late in this financial year. Overseas markets are already about 13% of gross profit. It is also adding new products: PayFlex for regular payments, CompsPortal (launched with Channel 5) and richer business text messages. The business needs almost no money to grow, so most profit comes back to shareholders as dividends (at least 75% of earnings) and buybacks.\n\nWhy the market may be missing it: it is a £181M company on London's junior market, the reported 'revenue' looks low-margin because it includes money passed on to the phone networks, and 'paying by phone bill' sounds old-fashioned. The share price fell from about 225p in 2024 to about 185p even as profit kept rising.\n\nThe biggest worry is size and concentration. Three customers each bring more than a tenth of gross profit, and a lost broadcaster contract would hurt badly. Profit grows only about 7–8% a year, rules on premium phone payments can tighten, and Apple Pay or app-based voting could slowly replace texting. This looks more like a steady cash machine than a future 100-bagger.",
+        "fitScore": 5.2,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About £181M (~$231M) at 185p on 24 December 2026."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "The company reports a 128% adjusted return on capital for the year to June 2026, because it needs almost no buildings, machines or stock."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "unclear",
+            "note": "New European countries and products give some room, but UK phone-bill payments are a small, mature niche."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Founder Will Neale holds 19.4% and CEO Rob Weisz 6.2% (company website, November 2026), though both sold some shares in 2024."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 15× profit with a dividend yield above 5% and no debt."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Long contracts with ITV and Global and direct links to all four UK networks help, but rivals like Boku and Bango exist and three customers carry a lot of the profit."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "Debt-free and cash-rich, but losing a major broadcaster or a shift away from paying by text could shrink it."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Sales grew 14% and gross profit 13% in the year to June 2026, after a dip the year before; profit per share grew about 7%.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 14.4,
+                "grade": "ok",
+                "explain": "Sales in the year to June 2026 were £83.3M, 14% more than a year earlier (company results). Most of that 'sales' figure is passed on to phone networks; gross profit, the part Fonix keeps, grew 13% to £21.0M. Bars are yearly sales in US dollars. Pounds converted to US dollars at about $1.276 per £ (the rate implied by MarketScreener's market-value figures, December 2026), so older years are shown at today's rate.",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 68457400
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 82837920
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 97090840
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 92867280
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 106354600
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Reports a 128% return on capital and turns most of its profit into cash.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 24078120,
+                "grade": "good",
+                "explain": "About £18.9M (~$24M) of spare cash in the year to June 2026 (StockAnalysis), but the company says much of the jump was timing: phone networks paid money owed to clients just before year end. The year before was only £7.5M for the opposite reason; averaging the two years gives about £13M. Pounds converted to US dollars at about $1.276 per £ (the rate implied by MarketScreener's market-value figures, December 2026), so older years are shown at today's rate.",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 7541160
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 15095080
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 19522800
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 9595520
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 24078120
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 128,
+                "grade": "good",
+                "explain": "The company reports earning £128 of yearly profit for every £100 tied up in the business (adjusted return on capital, year to June 2026; 125% the year before). It needs almost no equipment and holds clients' money only briefly. Earlier years were not available to us.",
+                "series": [
+                  {
+                    "label": "FY2025",
+                    "value": 125
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 128
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 25.2,
+                "grade": "bad",
+                "explain": "Keeps about $25 of every $100 of reported sales, because most of each payment goes back to the phone networks and the client (StockAnalysis). That looks low, but it is normal for a payment middleman; what matters is that the share Fonix keeps is very profitable.",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 24.66
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 23.22
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 23.51
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 25.6
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 25.23
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "No debt and about £9.4M of its own cash (more sits in the bank but is owed to clients).",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": 11972708,
+                "grade": "good",
+                "explain": "The bank balance was £28.6M at June 2026, but most of that belongs to clients. The company's own 'underlying cash' was £9.4M (£9.9M a year earlier), with almost no debt. Pounds converted to US dollars at about $1.276 per £ (the rate implied by MarketScreener's market-value figures, December 2026), so older years are shown at today's rate. Earlier years on the same basis were not available to us.",
+                "series": [
+                  {
+                    "label": "FY2025",
+                    "value": 12411652
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 11972708
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": -0.36,
+                "grade": "good",
+                "explain": "Diluted shares fell about 0.4% last year as it bought back £2.4M of stock, including 1.2M shares from a large investor in May 2026 (StockAnalysis, company results). Bars are diluted shares in millions.",
+                "series": [
+                  {
+                    "label": "FY2022",
+                    "value": 101
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 101
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 100
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 100
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 99
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "About 15× profit and a dividend yield above 5%: cheap for this quality.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 230600000,
+                "grade": "good",
+                "explain": "97.7 million shares at 185p on 24 December 2026 is about £181M, or about $231M.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 13.7,
+                "grade": "good",
+                "explain": "Market value of about £181M divided by about £13.2M, the average spare cash of the last two years (£7.5M and £18.9M). We averaged because client-money timing swings single years; StockAnalysis shows 9.4× using only the latest year.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 15.4,
+                "grade": "good",
+                "explain": "185p share price divided by 12.0p of profit per share for the year to June 2026: you pay about £15 for every £1 of yearly profit.",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "The founder owns about 19% and the CEO about 6%; the board has been buying a little in 2026.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 25.6,
+                "grade": "good",
+                "explain": "Founder Will Neale owns 19.37% (through Ganton Ltd) and CEO Rob Weisz 6.22% (Fonix investor page, updated 16 November 2026), so management sits beside you as a large owner.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 8,
+          "multipleNow": 15,
+          "multipleFair": 18,
+          "explain": "Profit per share grew about 7% last year and the one analyst covering it expects 12.1p then 13.4p in the next two years. At 8% a year, profit roughly doubles in 9 years; if the price-to-profit multiple rose from about 15 to 18, the share might be worth about 2.4× today, plus a 5% yearly dividend. Reaching 100× would need Europe and new products to turn it into a much bigger business, which today's evidence does not show."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Reports a 128% return on capital and needs almost no money to grow, so most profit can be paid out or reinvested in new countries.",
+          "Long-standing clients: ITV for ten years, Global just renewed for three, top clients staying many years.",
+          "Founder owns 19% and CEO 6%; no debt; pays at least 75% of earnings as dividends and buys back shares.",
+          "Europe is starting to work: Portugal and Switzerland live, France and a sixth market coming, already 13% of gross profit."
+        ],
+        "bear": [
+          "Three customers each bring more than 10% of gross profit; losing ITV or Global would hurt badly.",
+          "Profit per share grows only about 7–8% a year, far from what a 100-bagger needs.",
+          "Paying through the phone bill is a niche that rules can tighten and that Apple Pay or apps could slowly replace.",
+          "The founder and CEO sold about £15M of shares in 2024, and only one of five directors is counted as independent by one data site."
+        ],
+        "mustGoRight": [
+          "ITV, Global and the big charity appeals keep renewing.",
+          "At least two European countries grow into meaningful profit within a few years.",
+          "New products like PayFlex and CompsPortal add a real second engine of growth."
+        ],
+        "killSwitches": [
+          "A major broadcaster or radio group moves to a rival or stops phone voting.",
+          "Gross profit falls for two years in a row.",
+          "UK regulators sharply limit premium phone-bill payments.",
+          "The founder or CEO sells most of their remaining shares."
+        ],
+        "sources": [
+          {
+            "title": "Fonix FY2026 final results (RNS, 22 Sep 2026)",
+            "url": "https://shareprices.com/rns/final-results-0glsfyakfm7zl76/"
+          },
+          {
+            "title": "Fonix AGM statement (18 Nov 2026)",
+            "url": "https://shareprices.com/rns/agm-statement-sjc5x00sqrgmf1c/"
+          },
+          {
+            "title": "Fonix investors page (board and significant shareholders)",
+            "url": "https://www.fonix.com/investors/"
+          },
+          {
+            "title": "AJ Bell / Alliance News: Fonix shares rise as profit and revenue climb",
+            "url": "https://www.ajbell.co.uk/news/articles/fonix-shares-rise-profit-and-revenue-climb-confident-outlook"
+          },
+          {
+            "title": "StockAnalysis: Fonix financials",
+            "url": "https://stockanalysis.com/quote/aim/FNX/financials/"
+          },
+          {
+            "title": "StockAnalysis: Fonix income statement",
+            "url": "https://stockanalysis.com/quote/aim/FNX/financials/income-statement/"
+          },
+          {
+            "title": "MarketScreener: Fonix quote and finances",
+            "url": "https://ca.marketscreener.com/quote/stock/FONIX-PLC-113582624/finances/"
+          },
+          {
+            "title": "Holding(s) in Company: Starnevesse Ltd (27 May 2026)",
+            "url": "https://www.stockopedia.com/share-prices/fonix-LON:FNX/news/reg-fonix-plc-holding-s-in-company-urn:newsml:reuters.com:20260527:nRSa9348Fa/"
+          },
+          {
+            "title": "Morningstar / Alliance News: Fonix concert party sells £15M of shares (Apr 2024)",
+            "url": "https://www.morningstar.co.uk/uk/news/AN_1713509747795875000/in-brief-fonix-mobile-concert-party-sells-gbp15-million-in-shares.aspx"
+          },
+          {
+            "title": "Simply Wall St: Fonix ownership",
+            "url": "https://simplywall.st/stocks/gb/diversified-financials/aim-fnx/fonix-shares/ownership"
+          },
+          {
+            "title": "Edison: Fonix in-line FY25 trading update",
+            "url": "https://www.edisongroup.com/spark/fonix-aim-fnx-in-line-fy25-trading-update/"
+          },
+          {
+            "title": "Wonder Stocks: Fonix Mobile",
+            "url": "https://wonderstcks.substack.com/p/118-fonix-mobile"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-29",
+            "title": "Why Claude picked it",
+            "body": "A tiny London company that processes the text-message votes, competition entries and charity donations behind shows like Love Island, earning about $128 a year for every $100 tied up in the business. The founder still owns about 19% and the CEO about 6%, it has no debt, and it trades at about 15 times profit with a yield above 5%. The catch: growth is modest, a few TV and radio clients matter a lot, and the whole niche is small.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
