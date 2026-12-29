@@ -35,7 +35,11 @@ export interface ReportSummary {
 }
 
 /** A holding plus what its research says (score, one-liner, sector — read from the report, not stored). */
-export type PortfolioItem = Holding & { fitScore: number | null; oneLiner: string; sector: string };
+export type PortfolioItem = Holding & {
+  fitScore: number | null; oneLiner: string; sector: string;
+  /** The growth estimate from its research, read with it (never saved on the holding). */
+  twinEngines?: Report['twinEngines'] | null;
+};
 
 export interface TodayData {
   /** Today's new pick (shared by everyone). */

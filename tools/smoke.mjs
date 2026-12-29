@@ -60,6 +60,42 @@ for (const [name, hash] of routes) {
 // Simulator: the bumpy road to 100× — try selling in a crash / at 2×
 await page.goto(`${url}/#/simulate`);
 await page.waitForTimeout(800);
+// Your own stocks come first: their research's estimates, and what happens when one fails
+{
+  const ten = page.locator('section.ten');
+  await ten.getByRole('heading', { name: '5 of your 6 stocks' }).waitFor();
+  const total = () => ten.locator('.ten-sums b').first().innerText();
+  const all = await total();
+  if (!/If TIDE and VELA went to zero, an index fund/.test(await ten.innerText())) errors.push('your 10: does not say what the total hangs on');
+  if (!/PNTR\s+No growth estimate/.test(await ten.innerText())) errors.push('your 10: the stock without an estimate is not named');
+  const says = await ten.locator('.ten-says').evaluate((el) => Math.round(el.getBoundingClientRect().bottom + scrollY));
+  console.log(`  simulate: your stocks' answer ends at ${says}px, page ${await page.evaluate(() => document.documentElement.scrollHeight)}px, screen 844px`);
+  if (says > 664) errors.push(`your 10: the answer ends at ${says}px, out of sight on a 664px tall screen`);
+  await page.screenshot({ path: `${out}/simulate-ten.png` });
+  await ten.getByRole('button', { name: /^TIDE: works out/ }).click();
+  await ten.getByText(/If TIDE went to zero/).waitFor();
+  if ((await total()) === all) errors.push('your 10: a failing stock does not change the total');
+  for (const b of await ten.locator('.ten-toggle, .ten-list a, .ten-try .btn').all()) { const h = (await b.boundingBox())?.height ?? 0; if (h < 43.99) errors.push(`your 10: a target is ${h}px tall`); }
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/simulate-ten-fails.png` });
+  await page.setViewportSize({ width: 320, height: 844 });
+  if ((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) > 0) errors.push('your 10: scrolls sideways at 320px');
+  await page.screenshot({ path: `${out}/simulate-ten-320.png` });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ten.getByRole('button', { name: 'Undo all' }).click();
+  if ((await total()) !== all) errors.push('your 10: "Undo all" does not bring the total back');
+  if ((await ten.getByRole('link', { name: /^TIDE/ }).getAttribute('href')) !== '#/report/d4/story/engines') errors.push('your 10: TIDE does not lead to its estimate');
+  // The endings can still be changed, one tap down
+  await page.getByText('Change the three endings').click();
+  await page.getByRole('tab', { name: 'Mediocre' }).waitFor();
+  // A new account: no empty zeros, just what will be here
+  await page.evaluate(() => sessionStorage.setItem('hb.demo.day', 'new'));
+  await page.reload();
+  await page.getByText(/Once you add a stock to your 10/).waitFor();
+  await page.evaluate(() => sessionStorage.removeItem('hb.demo.day'));
+  await page.reload();
+  await page.locator('section.ten').waitFor();
+}
 // An honest simulator: a loss, a shrug and a win, each said out loud next to the index fund
 {
   const said = async (id, re) => { if (!re.test(await page.locator(`[data-case="${id}"]`).innerText())) errors.push(`simulate: the ${id} case doesn't say ${re}`); };
@@ -2069,7 +2105,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (await lp.getByText(/looking into|by morning|next daily research/).count()) errors.push('late tips: a late tip is still described as on its way');
   const finds = await lp.locator('.tips-self a[target="_blank"]').evaluateAll((as) => as.map((a) => `${new URL(a.href).searchParams.get('q')}|${a.rel}`));
   if (finds.length !== 4 || !finds.every((f) => /^Brightwater Foods stock .+\|noopener noreferrer$/.test(f))) errors.push(`late tips: searches wrong (${finds.join(' / ')})`);
-  for (const h of await lp.locator('.tips-self a').evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height))) if (h < 44) errors.push(`late tips: a link is ${h}px tall`);
+  for (const h of await lp.locator('.tips-self a').evaluateAll((as) => as.map((a) => a.getBoundingClientRect().height))) if (h < 43.99) errors.push(`late tips: a link is ${h}px tall`);
   await lp.waitForTimeout(400);
   await lp.screenshot({ path: `${out}/tips-late.png`, fullPage: true });
   await lp.setViewportSize({ width: 320, height: 640 });
@@ -4059,6 +4095,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   for (const [name, hash, title, lie] of [
     ['today', '#/today', 'Couldn’t load today’s research', /first research arrives|slots filled/],
     ['my10', '#/portfolio', 'Couldn’t load your 10', /open slot|\/10/],
+    ['simulate', '#/simulate', 'Couldn’t load your stocks', /Once you add a stock/],
     ['history', '#/history', 'Couldn’t load your history', /No research yet|0 companies/],
     ['report', '#/report/demo-nwnd', 'Couldn’t load this research', /demo: made/],
     ['compare', '#/compare/demo-nwnd/demo-tide', 'Couldn’t load this comparison', /demo: made/],

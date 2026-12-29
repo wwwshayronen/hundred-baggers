@@ -11,3 +11,5 @@ Moved here from the PR description (GitHub's length limit).
 **Buying back (24 Dec):** `users/{uid}/decisions/{id}` gains optional `earlier: SoldRecord[]`. Adding a stock you once sold moves `sold` there in the same batch (it used to be erased). Inside the existing rules; nothing is migrated.
 
 **Tip updates (28 Dec):** `users/{uid}/tips/{key}` gains optional `previous` (the answer you had when you asked for an update; it used to be erased). Inside the existing rules; the server ignores it.
+
+**Simulate (29 Dec):** My 10 now also reads `twinEngines` from each holding's report (already loaded for its score). Nothing new is saved; which stocks you set to fail is forgotten when you leave.

@@ -157,7 +157,7 @@ export const demoApi: Api = {
       }
       const used = new Set(state.portfolio.map((p) => p.slot));
       const slot = d.replace?.slot ?? [...Array(10).keys()].map((i) => i + 1).find((n) => !used.has(n))!;
-      state.portfolio.push({ slot, ticker: r.ticker, name: r.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', fitScore: r.fitScore, oneLiner: r.oneLiner, sector: r.sector });
+      state.portfolio.push({ slot, ticker: r.ticker, name: r.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', fitScore: r.fitScore, oneLiner: r.oneLiner, sector: r.sector, twinEngines: r.twinEngines });
       state.portfolio.sort((a, b) => a.slot - b.slot);
       r.status = 'added';
       Object.assign(r, onBuyBack(r));

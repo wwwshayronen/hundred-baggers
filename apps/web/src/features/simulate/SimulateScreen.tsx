@@ -12,6 +12,7 @@ import { Segmented } from '../../ui/Segmented.tsx';
 import { useSpotlight } from '../../ui/spotlight.ts';
 import { BumpyRoad } from './BumpyRoad.tsx';
 import { ScenarioEditor } from './ScenarioEditor.tsx';
+import { YourTen } from './YourTen.tsx';
 import { href } from '../../app/router.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { simFromPlan, simMatchesPlan } from '../../lib/moneyPlan.ts';
@@ -53,9 +54,11 @@ export function SimulateScreen({ focus }: { focus?: string[] } = {}) {
     storage.set('hb.sim', next);
   };
   const [keptOld, setKeptOld] = useState(() => storage.get('hb.sim.keep-old', false));
+  const [shapeOpen, setShapeOpen] = useState(() => !hasDefaultScenarios(inputs.scenarios) && !hasOldDefaults(inputs.scenarios));
   const offerNew = !keptOld && hasOldDefaults(inputs.scenarios);
 
   const { results, benchmark } = useMemo(() => runSimulation(inputs), [inputs]);
+  const stake = inputs.start >= 100 ? inputs.start / 10 : 1000;
   const years = Number(horizon);
   const labels = Array.from({ length: years + 1 }, (_, i) => (i === 0 ? 'Now' : `Yr ${i}`));
   const contributed = benchmark.contributed[years]!;
@@ -81,6 +84,13 @@ export function SimulateScreen({ focus }: { focus?: string[] } = {}) {
         </div>
       </header>
 
+      <YourTen stake={stake} indexPct={inputs.benchmarkPct} />
+
+      <header className="ten-next">
+        <h2 className="title-m">Three made-up endings</h2>
+        <p className="muted">Not your stocks: ten invented ones, to show how a whole portfolio can turn out.</p>
+      </header>
+
       <Segmented label="Time horizon" value={horizon} onChange={setHorizon} options={[
         { value: '10', label: 'In 10 years' },
         { value: '20', label: 'In 20 years' },
@@ -102,7 +112,7 @@ export function SimulateScreen({ focus }: { focus?: string[] } = {}) {
       <div className="stack" style={{ gap: 10 }}>
         {contributed > 0 ? (
           <p className="muted" style={{ fontSize: 14 }}>
-            You put in <b style={{ color: 'var(--text)' }} className="num">{money(contributed)}</b> over {years} years. Three made-up endings, next to simply buying an index fund:
+            You put in <b style={{ color: 'var(--text)' }} className="num">{money(contributed)}</b> over {years} years. Here is what it could become, next to simply buying an index fund:
           </p>
         ) : (
           <p className="card tight muted" style={{ fontSize: 14 }}>Add a starting or monthly amount under <b style={{ color: 'var(--text)' }}>Your money</b> to see what could happen to it.</p>
@@ -197,8 +207,13 @@ export function SimulateScreen({ focus }: { focus?: string[] } = {}) {
         <Slider id="bench" label="Index fund comparison" value={inputs.benchmarkPct} min={0} max={15} step={0.5} format={(v) => `${v}% / yr`} onChange={(benchmarkPct) => set({ benchmarkPct })} />
       </section>
 
-      <section className="card stack" style={{ gap: 14 }}>
-        <h2 className="title-m">Shape each scenario</h2>
+      {/* Folded: most people read the endings; the ones who changed them find it open. */}
+      <details className="card sim-shape" open={shapeOpen} onToggle={(e) => setShapeOpen(e.currentTarget.open)}>
+        <summary>
+          <span><b className="title-m">Change the three endings</b><span className="faint">How many of the ten fail, and how many win</span></span>
+          <Icon name="chevron" size={16} />
+        </summary>
+        <div className="stack" style={{ gap: 14, marginTop: 12 }}>
         <Segmented label="Scenario to edit" value={editing} onChange={setEditing}
           options={inputs.scenarios.map((s) => ({ value: s.id, label: s.name.replace(' case', '') }))} />
         <ScenarioEditor scenario={scenario} perStock={inputs.start / 10} years={years} benchmarkPct={inputs.benchmarkPct}
@@ -210,9 +225,10 @@ export function SimulateScreen({ focus }: { focus?: string[] } = {}) {
         {!hasDefaultScenarios(inputs.scenarios) && (
           <button className="btn ghost small" onClick={() => { set({ scenarios: DEFAULT_INPUTS.scenarios }); toast('Back to the example scenarios. Your amounts didn’t change.'); }}>Back to the example scenarios</button>
         )}
-      </section>
+        </div>
+      </details>
 
-      <BumpyRoad stake={inputs.start >= 100 ? inputs.start / 10 : 1000} />
+      <BumpyRoad stake={stake} />
 
       <section className="card tight">
         <p className="muted" style={{ fontSize: 13 }}>

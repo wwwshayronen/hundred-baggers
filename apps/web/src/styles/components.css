@@ -1097,6 +1097,36 @@ button.sum-line > svg { flex: none; color: var(--muted); }
 .sim-verdict.good { color: var(--good); }
 .sim-index { background: transparent; border: 1px dashed var(--line); }
 .sim-score { font-size: 14px; font-weight: 600; line-height: 1.5; margin-top: 8px; }
+.sim-shape summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; }
+.sim-shape summary::-webkit-details-marker { display: none; }
+.sim-shape summary .faint { display: block; font-size: 13px; margin-top: 2px; }
+.sim-shape summary svg { flex: none; transition: transform 160ms ease-out; }
+.sim-shape[open] summary svg { transform: rotate(90deg); }
+
+/* Simulate: your own stocks, and what the total hangs on */
+.ten-empty h2 { font-size: 16px; font-weight: 600; }
+.ten-empty p, .ten-intro { font-size: 14px; line-height: 1.5; margin-top: 4px; }
+.ten-intro b { color: var(--text); font-weight: 600; }
+.ten-sums { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; align-items: end; margin-top: 14px; }
+.ten-sums span { display: block; font-size: 12px; }
+.ten-sums b { font-size: 18px; line-height: 1.3; }
+.ten-sums div:first-child b { font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; }
+.ten-says { font-size: 14px; line-height: 1.5; font-weight: 600; margin-top: 12px; }
+.ten-try { gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; }
+.ten-try .btn { min-height: 44px; flex: none; }
+.ten-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.ten-list li { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--line); }
+.ten-list li:last-child { border-bottom: 0; }
+.ten-list a { flex: 1; min-width: 0; min-height: 44px; padding: 6px 0; color: var(--text); text-decoration: none; }
+.ten-list a span { display: block; font-size: 13px; }
+.ten-list .is-out a b { color: var(--muted); text-decoration: line-through; }
+.ten-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-width: 108px; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ten-toggle svg { color: var(--accent); }
+.ten-toggle.bad { background: var(--bad-soft); border-color: transparent; color: var(--bad); }
+.ten-toggle.bad svg { color: inherit; }
+.ten-foot { font-size: 12px; line-height: 1.5; margin-top: 8px; }
+.ten-next { margin-top: 8px; }
+.ten-next p { font-size: 14px; margin-top: 2px; }
 @media (hover: hover) { .plan-line:hover { background: var(--surface-3); } .plan-preset:hover { border-color: var(--accent); } }
 .plan-sub-2 { margin-top: 0; }
 .plan-each.plan-error { color: var(--ok); }

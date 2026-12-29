@@ -146,3 +146,15 @@ Finished. Milestone detail: `.github/weekly/PR-DETAILS.md`.
 **M1 — tap the ring → the sheet (band, what it is, where it sits) → what lifts it / holds it back and how it moved:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/fit-explained/fit-sheet.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/fit-explained/fit-sheet-drivers.png?raw=true" width="260">
 
 **M2 — Today's ring → Compare's "Why one fits better" → My 10's average → History's bands:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/fit-explained/fit-today.png?raw=true" width="200"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/fit-explained/fit-compare.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/fit-explained/fit-my10.png?raw=true" width="200"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/fit-explained/fit-history-guide.png?raw=true" width="200">
+
+## Today tells the truth about the day *(23 Dec)* — full entry (moved from the PR description, 29 Dec)
+
+**What was weak:** on a day with only a deep dive, Today said *Your first research arrives at 9:00*, as if your account were new. If nothing new had come, an older pick still sat under *Today’s pick*. **What's better now:** the heading names what you're looking at (*Today’s deep dive*, *Yesterday’s pick*, *Pick from Dec 4*), and one line says why there's no new pick or when the next research comes, in your own time zone. On deep-dive days the dive and *Your call* sit together, and the dive stays there after you decide. An app left open overnight looks for new research by itself.
+
+**A deep-dive day after you decide, before → after:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/today-truth/dive-day-before-after.png?raw=true" width="400">
+
+**No new research yet, before → after:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/today-truth/no-research-before-after.png?raw=true" width="400">
+
+**The deep dive with your call under it:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/today-truth/dive-day-card.png?raw=true" width="220">
+
+**Worth a look when reviewing:** this changes how Today reads your account data (`firestoreApi.ts`, read-only). It was checked in demo mode, not against the real database, and the full typecheck couldn't run here (no package access). No `firestore.rules` change.

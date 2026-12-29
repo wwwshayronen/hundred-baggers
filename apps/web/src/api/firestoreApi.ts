@@ -231,7 +231,7 @@ export const firestoreApi: Api = {
     const holdings = knownList(await getDocs(collection(db, `users/${uid}/holdings`))).map((x) => x.data() as Holding);
     const reports = await Promise.all(holdings.map((h) => reportIfReachable(db, h.reportId)));
     return holdings
-      .map((h, i): PortfolioItem => ({ ...h, fitScore: reports[i]?.fitScore ?? null, oneLiner: reports[i]?.oneLiner ?? '', sector: reports[i]?.sector ?? '' }))
+      .map((h, i): PortfolioItem => ({ ...h, fitScore: reports[i]?.fitScore ?? null, oneLiner: reports[i]?.oneLiner ?? '', sector: reports[i]?.sector ?? '', twinEngines: reports[i]?.twinEngines ?? null }))
       .sort((a, b) => a.slot - b.slot);
   },
 

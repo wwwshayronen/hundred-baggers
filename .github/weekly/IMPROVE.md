@@ -158,7 +158,19 @@ Scores are my reading of the screens and code; there is no usage data behind the
   QUIL*); each number says how many a tap would leave; no chip moves. *See them* folds the traits into your picks, first company at 480px of 844. Matches say what
   the company does, near misses only what they miss (5, then *Show all*). When nobody matches, it names the pick to let go of. *Better when:* the first company
   shows without scrolling once you've picked (smoke, 3 picks), and every number is what you then get (tests).
-- [ ] **Audit again.** Everything above that doesn't need Shay is done.
+- [x] **Audit again** (table below, 2026-12-29).
+- [x] **Simulate: start with your own stocks.** *Weak:* the tab asks *What could my 10 become?* and answered with ten invented stocks; the stocks you own, and the
+  estimate in each one's research, were never mentioned. *Now:* it opens with your stocks: what they add up to after 15 years if every estimate comes true, next to an
+  index fund, and what that hangs on (*If TIDE and VELA went to zero, an index fund would have done better*). Tap *Works out* to make one fail and see the total. A stock
+  without an estimate is named and left out, never guessed. The invented endings follow, labelled as invented; their editor is folded. *Better when:* the answer shows
+  without scrolling at 390×664 (ends at 350px) and one tap changes it (both in smoke, + 5 tests). On ten of the real companies in a row, the total is $56K–$86K for
+  $10,000 put in (index fund: $32K), and losing the 4 or 5 biggest is enough for the index fund to win.
+- [ ] **Practice, Listen and Today: one currency, or say why two.** *Weak:* Practice asks about *$11M more cash than debt* and then explains it with *£8.5M*; the Numbers
+  tab explains this since 27 Dec, but Practice, Today, the listening player and deep dives don't. *Should:* carry the same short note or both amounts.
+  *Better when:* no question, spoken part or Today card shows two currencies without a word on why (test on the real drops).
+- [ ] **My 10 check-up: one visit, not five errands.** *Weak:* the demo's six stocks give five separate to-dos, and TIDE appears in two of them (story check, look-back), each on its
+  own screen. *Should:* go stock by stock, everything that stock needs in one go. *Better when:* no stock is named in two to-dos, and one path clears them all.
+- [ ] **Audit again** once the two above are done.
 
 ## Audit — 2026-12-25
 Same method, plus the production logs and a slowed-down phone. Only what moved or is weak is listed; the rest kept its earlier score.
@@ -198,6 +210,18 @@ The features earlier audits skipped, from this run's screenshots and the code, p
 | Daily delivery (live) | 5 | – | 1 | – | Dec 26 and 27: *0 user feed(s)*, *sent to 0 device(s)*; no request to the queue. Waits for the merge and for Shay |
 | Look back, Sell check, Money plan | 4 | 4 | 4 | 4 | Clear steps, one question at a time; nothing that needs a run now |
 
+## Audit — 2026-12-29
+The features no audit had looked at closely (Simulate since its rework, Learn, Practice, Words, Listen, the first-visit tour), plus My 10 again, from this run's screenshots and the
+code, and the production logs. Only what is weak is listed.
+
+| Feature | Useful | Easy | Reliable | Deep | Evidence |
+|---|---|---|---|---|---|
+| Simulate | 2 | 4 | 4 | 2 | A main tab about *my 10* that never reads your 10. **Fixed this run** |
+| Practice | 4 | 4 | 3 | 4 | KORA: the question says $11M, the answer £8.5M, with no word on why |
+| My 10 check-up | 4 | 3 | 4 | 4 | Five to-dos for six stocks, TIDE in two of them |
+| Daily delivery (live) | 5 | – | 1 | – | Dec 28: *MEDI, 0 user feed(s)*, *sent to 0 device(s)*; no request to the queue since. Waits for the merge and for Shay |
+| Learn, Words, Listen, first-visit tour | 4 | 4 | 4 | 4 | Clear, short steps; nothing that needs a run now |
+
 ## Log
 - 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
 - 2026-12-22 — audit written; bad connections fixed on Today, My 10, History, reports, Compare, sell check, Add, Setup and app start — next: Today tells the truth about the day.
@@ -224,5 +248,6 @@ The features earlier audits skipped, from this run's screenshots and the code, p
 - 2026-12-28 — Story check-up: one place to look at a time, last time's answers to compare with, half-done answers kept — next: Tips, say when an answer is late.
 - 2026-12-28 — late tips say so and show what to check yourself; an update keeps the old answer; one flaky smoke step steadied — next: Find, see the results while you pick.
 - 2026-12-28 — Find: a bar says who's left after every tap, your picks fold with the companies right under them, a way out when nobody matches — next: audit again.
+- 2026-12-29 — fifth audit; Simulate opens with your own stocks, what they hang on, and a tap to make one fail; a rounding error in one smoke check fixed — next: Practice, Listen and Today, one currency or say why two.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

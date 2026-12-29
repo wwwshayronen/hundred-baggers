@@ -327,6 +327,8 @@ export const demoPortfolio: PortfolioItem[] = [
   slot: i + 1, ticker: ticker as string, name: name as string, reportId: i === 0 ? 'd4' : `p${i}`,
   // (the newest holding is a day past the 30-day look-back mark, so it doesn’t turn "newly due" on every reload)
   addedAt: ago(i === 5 ? 31 : 30 * (6 - i)), note: i === 0 ? 'Every new port makes its data better, so rivals can’t catch up. Strong cash flow. I’d hold through a 50% drop.' : '', fitScore: fit as number, oneLiner: 'Fictional demo company.',
+  // (PNTR's research has no growth number, as some small companies' won't)
+  twinEngines: [demoTide.twinEngines, engines(15, 28, 24), engines(12, 22, 20), engines(8, 17, 16), engines(18, 45, 30), null][i],
   // TIDE (bought 6 months ago) has never had a story check, so it's due; the rest were checked recently.
   ...(i === 0 ? {} : { storyCheck: { at: ago(8 * i + 5), keep: [], rethink: [] } }),
   // TIDE: you went through "Thinking of selling?" in a drop three weeks ago and kept it.
