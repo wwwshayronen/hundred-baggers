@@ -28,6 +28,8 @@ export type Route =
   | { name: 'tips'; key?: string }
   /** "Look back on your calls": your month-old buys, waits, passes and sells, looked at again. */
   | { name: 'lookback' }
+  /** The check-up of your 10: stock by stock, everything each one needs in one go. */
+  | { name: 'checkup' }
   /** "Do you remember?": a short round on the money words you looked up in the research. */
   | { name: 'words' }
   /** Earlier picks still waiting on your call, one after another. */
@@ -67,6 +69,7 @@ export function parse(hash: string): Route {
     case 'portfolio': { const slot = Number(id); return Number.isInteger(slot) && slot > 0 ? { name: 'portfolio', slot } : { name: 'portfolio' }; }
     case 'find': { const traits = cleanTraits(list(id) ?? []); return traits.length ? { name: 'find', traits } : { name: 'find' }; }
     case 'lookback':
+    case 'checkup':
     case 'words':
     case 'undecided':
     case 'history':

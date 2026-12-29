@@ -25,6 +25,7 @@ describe('routes', () => {
       { name: 'plan', step: 'ready' },
       { name: 'words' },
       { name: 'undecided' },
+      { name: 'checkup' },
       { name: 'find' },
       { name: 'find', traits: ['highRoic', 'runway'] },
     ];

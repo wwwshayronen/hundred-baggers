@@ -56,10 +56,8 @@ describe('story check-ups', () => {
     expect(dueHoldings(hs, now).map((h) => h.ticker)).toEqual(['B', 'A']);
   });
 
-  it('shows up in "How your 10 look"', () => {
-    const row = portfolioHealth(demoPortfolio).find((r) => r.id === 'story')!;
-    expect(row.title).toBe('TIDE is due a story check');
-    expect(row.action).toBe('Check the story of TIDE');
+  it('is called up to date in "How your 10 look" only when none is due', () => {
+    expect(portfolioHealth(demoPortfolio).some((r) => r.id === 'story')).toBe(false); // TIDE is due: that's in the check-up
     const allChecked = demoPortfolio.map((h) => ({ ...h, storyCheck: { at: new Date().toISOString(), keep: [], rethink: [] } }));
     expect(portfolioHealth(allChecked).find((r) => r.id === 'story')!.tone).toBe('good');
   });

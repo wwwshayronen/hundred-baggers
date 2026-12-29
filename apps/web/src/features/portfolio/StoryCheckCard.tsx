@@ -1,5 +1,5 @@
-import { Fragment, useMemo, useState } from 'react';
-import type { Report, StoryAnswer } from '@hb/shared';
+import { Fragment, useEffect, useMemo, useState } from 'react';
+import type { Report, StoryAnswer, StoryCheck } from '@hb/shared';
 import { api, invalidate } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import {
@@ -19,13 +19,18 @@ const LABELS = { keep: KEEP_LABELS, rethink: RETHINK_LABELS };
 const LIST_TITLE = { keep: 'Needs to keep happening', rethink: 'Rethink if this happens' };
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
 const draftKey = (slot: number) => `hb:check:${slot}`;
+/** Saved: the half-done copy on this device isn't needed any more. */
+export const forgetCheckDraft = (slot: number) => storage.set(draftKey(slot), null);
 
 /**
  * "Is the story still true?" — the research's two lists as a short quarterly check-up. You look in one place at a time
  * (results, insider trades, news) and answer what it covers; next time, last time's answers are there to compare with.
  * Half-done answers stay on this device, because looking things up takes you out of the app.
+ * With `onAnswers` it's one part of a longer page that does the saving: it hands over the answers once all are in (else null).
  */
-export function StoryCheckCard({ holding: h, report }: { holding: PortfolioItem; report: Report }) {
+export function StoryCheckCard({ holding: h, report, onAnswers }: {
+  holding: PortfolioItem; report: Report; onAnswers?: (a: Pick<StoryCheck, 'keep' | 'rethink'> | null) => void;
+}) {
   const timing = checkTiming(h);
   const stops = useMemo(() => checkStops(report), [report]);
   const last: Answers = startingAnswers(h.storyCheck, report.mustGoRight.length, report.killSwitches.length);
@@ -47,6 +52,11 @@ export function StoryCheckCard({ holding: h, report }: { holding: PortfolioItem;
   const answered = flat.filter((a) => a !== null).length;
   const complete = answered === total;
   const result = complete ? verdict({ keep: shown.keep as StoryAnswer[], rethink: shown.rethink as StoryAnswer[] }) : null;
+
+  useEffect(() => {
+    onAnswers?.(complete && editing ? { keep: answers.keep as StoryAnswer[], rethink: answers.rethink as StoryAnswer[] } : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answers, complete, editing]);
 
   const status = timing.lastAt
     ? timing.due ? `Last checked ${shortDate(timing.lastAt)} · due now` : `Checked ${shortDate(timing.lastAt)} · next check ${inWords(timing.dueInDays)}`
@@ -105,7 +115,7 @@ export function StoryCheckCard({ holding: h, report }: { holding: PortfolioItem;
         </div>
       )}
 
-      {editing ? (
+      {onAnswers ? (!complete && <p className="check-left">{answered} of {total} answered</p>) : editing ? (
         <div className="stack" style={{ gap: 8, marginTop: 12 }}>
           <button className="btn primary block" onClick={save} disabled={!complete || busy}>
             {complete ? 'Save check-up' : `Answer all ${total} to save · ${answered} done`}

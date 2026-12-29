@@ -20,12 +20,12 @@ describe('portfolio health', () => {
     expect(concentration([h(1, 'A', 'Ports'), h(2, 'B', 'Port cranes'), h(3, 'C', 'Port data')])?.word).toBe('ports');
   });
 
-  it('builds plain-words rows for the demo portfolio', () => {
+  it('says what is true of the whole group, and leaves what one stock needs to the check-up', () => {
     const rows = portfolioHealth(demoPortfolio);
-    expect(rows.map((r) => r.id)).toEqual(['spread', 'reasons', 'story', 'weakest']);
+    expect(rows.map((r) => r.id)).toEqual(['spread', 'weakest']);
     expect(rows[0]!.title).toBe('3 of 6 are tied to software');
-    expect(rows[1]).toMatchObject({ title: 'Reasons written for 1 of 6', tone: 'bad', slot: 2 });
-    expect(rows[3]).toMatchObject({ title: 'PNTR is your weakest fit (4.7)', slot: 6 });
+    expect(rows[1]!.title).toBe('PNTR is your weakest fit (4.7)');
+    expect(portfolioHealth(demoPortfolio, [6]).map((r) => r.id)).toEqual(['spread']); // said in the check-up while PNTR is in it
   });
 
   it('says so when everything looks good', () => {
@@ -37,9 +37,9 @@ describe('portfolio health', () => {
 
   it('puts what needs you first and keeps the fine rows apart', () => {
     const { look, fine } = splitHealth(portfolioHealth([...demoPortfolio.slice(1), { ...demoPortfolio[0]!, addedAt: new Date().toISOString() }]));
-    expect(look.map((r) => r.tone)).toEqual([...look.map((r) => r.tone)].sort((a, b) => (a === b ? 0 : a === 'bad' ? -1 : 1)));
-    expect(look[0]!.tone).toBe('bad');
-    expect(fine.every((r) => r.tone === 'good')).toBe(true);
+    expect(look.map((r) => r.id)).toEqual(['spread', 'weakest']);
+    expect(fine.map((r) => r.id)).toEqual(['story']);
+    expect(splitHealth([{ tone: 'ok' as const, n: 1 }, { tone: 'bad' as const, n: 2 }]).look.map((r) => r.n)).toEqual([2, 1]);
     expect(splitHealth([])).toEqual({ look: [], fine: [] });
   });
 

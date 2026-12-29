@@ -4,13 +4,13 @@ import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import { href, navigate, type Route } from '../../app/router.ts';
 import {
-  LESSON_MAX, LOOK_AFTER_DAYS, LOOK_VERDICTS, ROUND_SIZE, agoText, callSentence, cleanLookBack, dateText, dueCalls, followUp, nextDue,
-  pastCalls, review, roundSummary, sameCallQuestion, sinceCall, verdictLabel, withReview,
+  LOOK_AFTER_DAYS, ROUND_SIZE, agoText, callSentence, cleanLookBack, dateText, dueCalls, nextDue,
+  pastCalls, review, roundSummary, sinceCall, withReview,
   type LookReview, type LookVerdict, type PastCall,
 } from '../../lib/lookBack.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { fileHref } from '../report/YourFile.tsx';
-import { onRadioKeys, tabStop } from '../../ui/radio.ts';
+import { SameCall, SinceThen } from './LookParts.tsx';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'history' }));
 
@@ -176,11 +176,6 @@ function Empty({ next, anyCalls }: { next: ReturnType<typeof nextDue>; anyCalls:
   );
 }
 
-const nextRoute = (to: 'sell' | 'report' | 'story', c: PastCall): Route =>
-  to === 'sell' && c.slot ? { name: 'sell', slot: c.slot }
-  : to === 'story' && c.slot ? { name: 'portfolio', slot: c.slot }
-  : { name: 'report', id: c.id };
-
 function CallStep({ call, index, total, holding, headingRef, onSaved }: {
   call: PastCall; index: number; total: number; holding: PortfolioItem | null;
   headingRef: React.RefObject<HTMLHeadingElement | null>; onSaved: (r: LookReview) => void;
@@ -193,7 +188,6 @@ function CallStep({ call, index, total, holding, headingRef, onSaved }: {
   const [lesson, setLesson] = useState('');
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const follow = verdict ? followUp(call, verdict) : null;
   const last = index === total - 1;
 
   /** Saves the answer; then either moves to the next call or, when following the one next step, goes there. */
@@ -227,68 +221,9 @@ function CallStep({ call, index, total, holding, headingRef, onSaved }: {
             : <p className="muted lookback-noreason">You didn’t write one down. Try to remember what made you decide — next time, one line helps a lot.</p>}
         </section>
 
-        <section className="lookback-since" aria-labelledby="lb-since" aria-busy={!sinceReady}>
-          <h2 id="lb-since" className="label-s">Since then</h2>
-          {!sinceReady ? <div className="skeleton" style={{ height: 56 }} /> : (
-            <ul className="lookback-events">
-              {since.map((s, i) => (
-                <li key={i} className={`is-${s.kind}`}>
-                  <span className="lookback-dot" aria-hidden="true" />
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    {s.day
-                      ? <a href={href({ name: 'report', id: call.id, tab: 'dives' })}>{s.text}</a>
-                      : <span>{s.text}</span>}
-                    {s.detail && <span className="faint lookback-detail">{s.detail}</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <section className="lookback-ask" aria-labelledby="lb-ask">
-          <h2 id="lb-ask" className="title-s">{sameCallQuestion(call)}</h2>
-          <div className="lesson-options" role="radiogroup" aria-labelledby="lb-ask" onKeyDown={onRadioKeys}>
-            {LOOK_VERDICTS.map((v, i) => (
-              <button key={v} type="button" role="radio" aria-checked={verdict === v} tabIndex={tabStop(verdict, v, i === 0)}
-                className={`lesson-option sell-option${verdict === v ? ' on' : ''}`} onClick={() => setVerdict(v)}>
-                <span className="sell-radio" aria-hidden="true" />
-                <span style={{ flex: 1, minWidth: 0 }}><b>{verdictLabel(v, call.kind)}</b></span>
-              </button>
-            ))}
-          </div>
-          <div aria-live="polite">
-            {follow && (
-              <div className={`story-verdict tone-${follow.tone} lookback-follow`}>
-                <b>{follow.title}</b>
-                <p>{follow.body}</p>
-                {follow.next && (
-                  <>
-                    <a className="lookback-next" href={href(nextRoute(follow.next.to, call))} aria-describedby="lb-next-hint"
-                      onClick={(e) => {
-                        // Following the next step keeps your answer: save it first, then go.
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-                        e.preventDefault();
-                        void save(nextRoute(follow.next!.to, call));
-                      }}>
-                      {follow.next.label} <Icon name="chevron" size={14} />
-                    </a>
-                    <span id="lb-next-hint" className="faint lookback-next-hint">Your answer is saved first.</span>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        </section>
-
-        {verdict && (
-          <div className="field lookback-lesson">
-            <label htmlFor="lb-lesson" className="title-s plan-label">A line for future you <span className="faint">(optional)</span></label>
-            <input id="lb-lesson" className="input" maxLength={LESSON_MAX} autoComplete="off"
-              placeholder={verdict === 'different' ? 'e.g. I bought on excitement, not numbers' : 'e.g. Wait for a second year of results'}
-              value={lesson} onChange={(e) => setLesson(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void save(); }} />
-          </div>
-        )}
+        <SinceThen since={since} ready={sinceReady} reportId={call.id} />
+        <SameCall call={call} verdict={verdict} lesson={lesson} onVerdict={setVerdict} onLesson={setLesson}
+          onNext={(to) => void save(to)} onEnter={() => void save()} />
         {failed && <p className="plan-each plan-error" role="alert">Couldn’t save that — check your connection and try again.</p>}
       </div>
 

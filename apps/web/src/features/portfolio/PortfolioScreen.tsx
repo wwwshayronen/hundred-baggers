@@ -123,9 +123,9 @@ export function PortfolioScreen({ slot }: { slot?: number } = {}) {
 
       <AvgFitSheet open={fitOpen} onClose={() => setFitOpen(false)} items={items} />
 
-      {!loading && reports && <WatchBench reports={reports} openSlots={PORTFOLIO_SIZE - items.length} />}
+      {!loading && <PortfolioHealth items={items} />}
 
-      {!loading && <PortfolioHealth items={items} onOpen={setOpen} />}
+      {!loading && reports && <WatchBench reports={reports} openSlots={PORTFOLIO_SIZE - items.length} />}
 
       <HoldingSheet holding={openItem} onClose={() => setOpen(null)} />
     </main>

@@ -476,7 +476,10 @@ body:has(.save-bar) .screen { padding-bottom: calc(var(--tabbar-h) + var(--safe-
 .tone-good { background: var(--good-soft); color: var(--good); }
 .tone-ok { background: var(--ok-soft); color: var(--ok); }
 .tone-bad { background: var(--bad-soft); color: var(--bad); }
-.health-action { min-height: 44px; margin-top: 10px; gap: 4px; }
+.health-visit { margin-top: 10px; padding: 14px; border-radius: 14px; background: var(--surface-2); }
+.health-visit .muted { margin-top: 4px; font-size: 14px; line-height: 1.45; }
+.health-visit .btn { margin-top: 12px; }
+.health-visit-meta { margin-top: 8px; font-size: 13px; text-align: center; }
 
 /* Investing words (Learn) */
 .learn-term { border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--safe-t) + 72px); }
@@ -1352,6 +1355,19 @@ button.sum-line > svg { flex: none; color: var(--muted); }
 .lookback-lessons .faint { display: block; font-style: normal; font-size: 13px; margin-top: 2px; }
 .lookback-nextline { font-size: 13px; }
 .lookback .lesson-actions .btn.block { flex: 1; }
+/* The check-up of your 10: one stock per page */
+.checkup .lesson-page { gap: 22px; }
+.checkup-list li { display: block; padding: 0; }
+.checkup-list li > a, .checkup-list li > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 0; border: 0; background: none; font: inherit; text-align: left; color: var(--text); }
+.checkup-list li > * > svg { color: var(--faint); flex: none; }
+.checkup-list .checkup-min { flex: none; margin: 0; }
+.checkup-list .checkup-found { display: flex; gap: 8px; line-height: 1.4; }
+.checkup-found .bench-dot { flex: none; margin-top: 5px; }
+.checkup-weak { padding: 12px 14px; border-radius: 14px; background: var(--ok-soft); font-size: 14px; line-height: 1.5; }
+.checkup-weak b { color: var(--ok); }
+.checkup-part > .muted { margin: 4px 0 14px; font-size: 14px; line-height: 1.5; }
+.checkup-left { font-size: 13px; text-align: center; }
+.check-left { margin-top: 12px; font-size: 13px; color: var(--muted); }
 
 /* Your notes, used (look back M3): notes for future you at a decision, and "Your rules from experience" on Learn */
 .future-notes { padding: 12px 14px; border-radius: var(--radius-s); background: var(--surface-2); }

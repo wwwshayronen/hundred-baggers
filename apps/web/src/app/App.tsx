@@ -37,12 +37,13 @@ const TipScreen = lazyScreen(() => import('../features/tip/TipScreen.tsx').then(
 const TipsScreen = lazyScreen(() => import('../features/tip/TipsScreen.tsx').then((m) => m.TipsScreen));
 const LookBackScreen = lazyScreen(() => import('../features/lookback/LookBackScreen.tsx').then((m) => m.LookBackScreen));
 const UndecidedScreen = lazyScreen(() => import('../features/undecided/UndecidedScreen.tsx').then((m) => m.UndecidedScreen));
+const CheckupScreen = lazyScreen(() => import('../features/portfolio/CheckupScreen.tsx').then((m) => m.CheckupScreen));
 const FindScreen = lazyScreen(() => import('../features/find/FindScreen.tsx').then((m) => m.FindScreen));
 
 const CODE: Partial<Record<Route['name'], { fetchCode: () => Promise<unknown> }>> = {
   report: ReportScreen, compare: CompareScreen, portfolio: PortfolioScreen, simulate: SimulateScreen, history: HistoryScreen,
   setup: SetupScreen, lesson: LessonScreen, practice: PracticeScreen, sell: SellCheckScreen, plan: PlanScreen, tip: TipScreen,
-  tips: TipsScreen, lookback: LookBackScreen, undecided: UndecidedScreen, words: WordsPracticeScreen, find: FindScreen, learn: LearnScreen,
+  tips: TipsScreen, lookback: LookBackScreen, checkup: CheckupScreen, undecided: UndecidedScreen, words: WordsPracticeScreen, find: FindScreen, learn: LearnScreen,
 };
 
 /** The screen this link opens: ask for its code right away, not after sign-in is settled. */
@@ -57,7 +58,7 @@ const TABS: { route: Route; label: string; icon: IconName }[] = [
 ];
 
 /** Screens that take the whole page for one job (no tab bar). */
-const FULL_SCREEN = new Set<Route['name']>(['lesson', 'practice', 'sell', 'plan', 'tip', 'tips', 'lookback', 'words', 'find', 'undecided']);
+const FULL_SCREEN = new Set<Route['name']>(['lesson', 'practice', 'sell', 'plan', 'tip', 'tips', 'lookback', 'checkup', 'words', 'find', 'undecided']);
 
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
@@ -75,6 +76,7 @@ function Screen({ route }: { route: Route }) {
     case 'tip': return <TipScreen q={route.q} key={route.q ?? ''} />;
     case 'tips': return <TipsScreen tipKey={route.key} key={route.key ?? ''} />;
     case 'lookback': return <LookBackScreen />;
+    case 'checkup': return <CheckupScreen />;
     case 'undecided': return <UndecidedScreen />;
     case 'words': return <WordsPracticeScreen />;
     case 'find': return <FindScreen traits={route.traits} key={route.traits?.join() ?? ''} />;

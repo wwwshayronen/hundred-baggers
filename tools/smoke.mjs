@@ -424,7 +424,7 @@ await page.screenshot({ path: `${out}/compare-info.png` });
 await page.goto(`${url}/#/portfolio`);
 await page.waitForTimeout(1000);
 await page.getByRole('button', { name: /TIDE.*Story check due/ }).waitFor();
-await page.getByText('TIDE is due a story check').waitFor();
+await page.getByText('6 stocks are ready for a check-up').waitFor();
 await page.getByRole('button', { name: /TIDE/ }).first().click();
 await page.getByRole('heading', { name: 'Is the story still true?' }).waitFor();
 await page.waitForTimeout(500);
@@ -480,7 +480,7 @@ await page.getByRole('button', { name: 'Close' }).click();
 await page.getByRole('button', { name: /MRLN/ }).first().click();
 await page.getByRole('button', { name: 'Write down my reasons' }).waitFor();
 await page.waitForTimeout(3000); // let the "saved" toast go
-// "How your 10 look": whole-portfolio check-up; its action opens the holding
+// "How your 10 look": one check-up for every stock that needs something, then what's true of the group
 await page.getByRole('button', { name: 'Close' }).click();
 await page.waitForTimeout(400);
 const health = page.locator('section[aria-labelledby="health-head"]');
@@ -489,18 +489,13 @@ await health.getByText('3 of 6 are tied to software').waitFor();
 await health.locator('summary', { hasText: 'Looks good: Story checks up to date' }).click();
 await health.getByText('You’ve looked at every holding in the last 3 months').waitFor();
 await health.locator('summary').click();
-if (!/Reasons written|weakest fit/.test(await health.locator('li').first().innerText())) errors.push('portfolio: the check-up should start with what needs attention most');
+if ((await health.locator('a, button').count()) !== 1) errors.push('portfolio: the check-up should be one to-do');
 await health.scrollIntoViewIfNeeded();
 await page.waitForTimeout(400);
 const hideChrome = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
 await health.screenshot({ path: `${out}/portfolio-health.png` });
 await hideChrome.evaluate((el) => el.remove());
-await page.getByRole('button', { name: 'Check up on PNTR' }).click();
-await page.getByRole('dialog', { name: /PNTR/ }).waitFor();
-await page.waitForTimeout(500);
-await page.screenshot({ path: `${out}/portfolio-health-open.png` });
 // "Your watchlist" on My 10: watched stocks with your reason, and a second-look nudge after 2 months
-await page.getByRole('button', { name: 'Close' }).click();
 await page.waitForTimeout(400);
 const bench = page.locator('section[aria-labelledby="bench-head"]');
 await bench.locator('b', { hasText: 'KORA' }).waitFor();
@@ -2157,18 +2152,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   // My 10's check-up points at the stocks you own that are due
   await page.goto(`${url}/#/portfolio`);
   const lbHealth = page.locator('section[aria-labelledby="health-head"]');
-  await lbHealth.getByText(/of your stocks are due a look-back/).waitFor({ timeout: 8000 }).catch(() => errors.push('lookback: My 10 check-up has no look-back line'));
-  if ((await lbHealth.getByRole('link', { name: 'Look back' }).getAttribute('href').catch(() => '')) !== '#/lookback') errors.push('lookback: My 10 line does not open the look-back');
-  {
-    const li = lbHealth.locator('li', { hasText: 'due a look-back' });
-    await page.waitForTimeout(3200); // let the "Not now" toast go
-    const hide = await page.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
-    await li.scrollIntoViewIfNeeded().catch(() => {});
-    await page.evaluate(() => window.scrollBy(0, 120));
-    await page.waitForTimeout(300);
-    await li.screenshot({ path: `${out}/lookback-portfolio.png` }).catch(() => {});
-    await hide.evaluate((el) => el.remove());
-  }
+  await lbHealth.getByRole('link', { name: 'Start with TIDE' }).waitFor({ timeout: 8000 }).catch(() => errors.push('lookback: My 10 has no check-up for the stocks due a look-back'));
   await page.goto(`${url}/#/history`);
   const row = page.getByRole('link', { name: /^Look back on your calls/ });
   await row.waitFor({ timeout: 8000 }).catch(() => errors.push('lookback: History has no look-back row'));
@@ -4625,6 +4609,115 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await mp.locator('.money-line').evaluate((el) => { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -40); });
   await mp.waitForTimeout(400);
   await mp.screenshot({ path: `${out}/one-currency-dives.png` });
+  await ctx.close();
+}
+
+// The check-up of your 10: one visit clears everything each stock needs, on one page per stock
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const cp = await ctx.newPage();
+  cp.on('pageerror', (e) => errors.push(`check-up: ${e.message}`));
+  await cp.addInitScript(() => { localStorage.setItem('hb.demo', 'true'); localStorage.setItem('hb.introSeenAt', String(Date.now())); localStorage.setItem('hb.installDismissedAt', String(Date.now())); });
+  const shot = (name, fullPage = true) => cp.screenshot({ path: `${out}/checkup-${name}.png`, fullPage });
+  const noWider = async (where) => {
+    await cp.setViewportSize({ width: 320, height: 640 });
+    if (await cp.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push(`check-up: ${where} spills out at 320px`);
+    await cp.setViewportSize({ width: 390, height: 844 });
+  };
+  const h1 = (name) => cp.getByRole('heading', { level: 1, name }).waitFor({ timeout: 6000 }).catch(() => errors.push(`check-up: no page "${name}"`));
+  await cp.goto(`${url}/#/portfolio`);
+  const health = cp.locator('section[aria-labelledby="health-head"]');
+  await health.waitFor();
+  const text = await health.innerText();
+  for (const t of ['TIDE', 'PNTR', 'MRLN']) if ((text.split('3 of 6')[0].match(new RegExp(`${t}(?=[ ,])`, 'g')) ?? []).length > 1) errors.push(`check-up: ${t} is in the to-do twice`);
+  const [hy, wy] = [(await health.boundingBox()).y, (await cp.locator('#watchlist').boundingBox()).y];
+  if (hy > wy) errors.push('check-up: starts under the watchlist');
+  const hide = await cp.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+  await health.screenshot({ path: `${out}/checkup-card.png` });
+  await hide.evaluate((el) => el.remove());
+  await health.getByRole('link', { name: 'Start with TIDE' }).click();
+
+  await h1('6 stocks, one at a time');
+  if (await cp.locator('.tabbar').count()) errors.push('check-up: tab bar shown');
+  const names = await cp.locator('.checkup-list .avatar').allInnerTexts();
+  if (names.join() !== 'TIDE,PNTR,MRLN,BRSK,OKRA,VELA') errors.push(`check-up: the list is ${names.join()}`);
+  await shot('list');
+  await noWider('the list');
+  await cp.getByRole('button', { name: 'Start with TIDE' }).click();
+
+  // TIDE: its story and "buy it again?" on one page
+  await h1(/^TIDE/);
+  await cp.getByRole('heading', { name: 'Is the story still true?' }).waitFor();
+  const main = cp.locator('.lesson-actions button');
+  if ((await main.innerText()) !== 'Skip for now') errors.push('check-up: a stock with no answers can’t be skipped');
+  if (await cp.getByRole('button', { name: /Save check-up|Answer all/ }).count()) errors.push('check-up: the story part has a save button of its own');
+  await cp.getByText('0 of 6 answered').waitFor();
+  const groups = cp.locator('section[aria-labelledby="story-head"]').getByRole('radiogroup');
+  for (const g of await groups.all()) await g.getByRole('radio').first().click();
+  await cp.getByText('The story still holds').waitFor();
+  await cp.getByText('What you leave open waits for next time.').waitFor();
+  await cp.getByRole('radio', { name: 'Not sure' }).last().click();
+  await cp.getByText('The story questions above usually settle it.').waitFor();
+  if (await cp.locator('.lookback-next').count()) errors.push('check-up: "not sure" sends you away to questions on this page');
+  await cp.getByRole('radio', { name: /I’d still buy it/ }).click();
+  await shot('stock');
+  await noWider('a stock');
+  await main.click();
+
+  // PNTR: no reason yet; half-typed answers survive leaving
+  await h1(/^PNTR/);
+  await cp.getByText('The weakest fit in your 10 (4.7 of 10).').waitFor();
+  await cp.getByLabel('In your words').fill('Small shops never switch it off');
+  await cp.getByRole('radio', { name: /see it differently now/ }).click();
+  await cp.waitForTimeout(300);
+  await shot('reason');
+  if ((await main.innerText()) !== 'Save · next stock') errors.push('check-up: next-stock button label');
+  await main.click();
+  // The rest: one answered in part, others skipped
+  await h1(/^MRLN/);
+  await cp.getByLabel('In your words').fill('Clinics run on it');
+  await main.click();
+  for (const t of ['BRSK', 'OKRA']) { await h1(new RegExp(`^${t}`)); await main.click(); }
+  await h1(/^VELA/);
+  if ((await main.innerText()) !== 'Skip and finish') errors.push('check-up: last stock’s button label');
+  await main.click();
+  await h1('You checked up on 3 stocks');
+  const lines = await cp.locator('.checkup-found').allInnerTexts();
+  if (lines[0] !== 'Story still holds · you’d buy it again' || lines[1] !== 'Reason written · you see it differently now' || lines[2] !== 'Reason written · still to do: buy it again?') errors.push(`check-up: found ${lines.join(' | ')}`);
+  await shot('done');
+  await noWider('the end');
+
+  // What was answered is gone from the to-do; the rest is still there, and clearing it leaves nothing
+  await cp.getByRole('link', { name: 'Back to My 10' }).click();
+  await health.getByText('4 stocks are ready for a check-up').waitFor({ timeout: 6000 }).catch(async () => errors.push(`check-up: My 10 still says ${(await health.innerText()).slice(0, 120)}`));
+  await health.getByRole('link', { name: 'Start with MRLN' }).click();
+  await cp.getByRole('button', { name: /^OKRA: / }).click(); // start with any of them
+  await h1(/^OKRA/);
+  for (const t of ['OKRA', 'MRLN', 'BRSK', 'VELA']) {
+    await h1(new RegExp(`^${t}`));
+    const field = cp.getByLabel('In your words');
+    if (await field.count()) await field.fill('A reason');
+    await cp.getByRole('radio', { name: /I’d still buy it/ }).click();
+    await main.click();
+  }
+  await h1('You checked up on 4 stocks');
+  await cp.getByRole('link', { name: 'Back to My 10' }).click();
+  await health.getByText('Nothing to do').waitFor({ timeout: 6000 }).catch(() => errors.push('check-up: one visit does not clear everything'));
+  await health.getByText('PNTR is your weakest fit (4.7)').waitFor({ timeout: 3000 }).catch(() => errors.push('check-up: the weakest fit is not said any more'));
+  const hide2 = await cp.addStyleTag({ content: '.tabbar, .demo-pill { visibility: hidden !important; }' });
+  await health.screenshot({ path: `${out}/checkup-card-clear.png` });
+  await hide2.evaluate((el) => el.remove());
+  await cp.evaluate(() => { location.hash = '#/checkup'; });
+  await h1('Nothing to check today');
+
+  // A save that fails keeps you on the page with your answers; typed answers are there after a reload of the app
+  await cp.evaluate(() => sessionStorage.setItem('hb.demo.fail', 'updateHoldingNote'));
+  await cp.reload();
+  await cp.getByRole('button', { name: /^PNTR: / }).click();
+  await cp.getByLabel('In your words').fill('Keep me');
+  await main.click();
+  await cp.getByRole('alert').getByText(/Couldn’t save that/).waitFor({ timeout: 5000 }).catch(() => errors.push('check-up: a failed save says nothing'));
+  if ((await cp.getByLabel('In your words').inputValue()) !== 'Keep me') errors.push('check-up: a failed save loses your words');
   await ctx.close();
 }
 

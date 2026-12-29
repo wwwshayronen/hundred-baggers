@@ -194,18 +194,13 @@ describe('bringing the look-back to people', () => {
     const mrln = call({ id: 'm', ticker: 'MRLN', at: ago(120) });
     const fresh = call({ id: 'f', ticker: 'NEWB', at: ago(5) });
     const kora = call({ id: 'k', ticker: 'KORA', kind: 'watchlist', at: ago(70) });
-    const due = holdingsLookRow([tide, mrln, fresh, kora], emptyLog(), now)!;
-    expect(due.tone).toBe('ok');
-    expect(due.title).toBe('2 of your stocks are due a look-back');
-    expect(due.body).toMatch(/^TIDE and MRLN — bought a month ago/);
-    expect(due.action).toBe('Look back');
-    const one = holdingsLookRow([tide, fresh], withReview(emptyLog(), looked(mrln, 3)), now)!;
-    expect(one.title).toBe('TIDE is due a look-back');
+    // Due ones are in the check-up visit (checkVisit.ts), not a line of their own
+    expect(holdingsLookRow([tide, mrln, fresh, kora], emptyLog(), now)).toBeNull();
+    expect(holdingsLookRow([tide, fresh], withReview(emptyLog(), looked(mrln, 3)), now)).toBeNull();
     const log = withReview(withReview(emptyLog(), looked(tide, 20)), looked(mrln, 6, 'unsure'));
     const checked = holdingsLookRow([tide, mrln, fresh], log, now)!;
     expect(checked.tone).toBe('good');
     expect(checked.body).toBe('Last look-back: MRLN, 6 days ago — not sure yet. Next one in 25 days.');
-    expect(checked.action).toBeUndefined();
     expect(holdingsLookRow([fresh, kora], emptyLog(), now)).toBeNull();
   });
 });

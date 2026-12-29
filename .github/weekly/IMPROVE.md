@@ -170,8 +170,10 @@ Scores are my reading of the screens and code; there is no usage data behind the
   amounts in the question, with one line on why (before you pick when the answers use that money); Today and deep dives carry the line; the player says it once, before
   the first amount, and names each currency. Rates written as *0.1006 USD per NOK* are read too. *Better when:* no question, spoken part or Today card on the real
   research shows other money without a word on it (tests on every drop, + smoke with a pick and a dive in pounds). Not covered: the text of *Talk it over*, which is in one currency.
-- [ ] **My 10 check-up: one visit, not five errands.** *Weak:* the demo's six stocks give five separate to-dos, and TIDE appears in two of them (story check, look-back), each on its
-  own screen. *Should:* go stock by stock, everything that stock needs in one go. *Better when:* no stock is named in two to-dos, and one path clears them all.
+- [x] **My 10 check-up: one visit, not five errands.** *Weak:* the demo's six stocks gave five separate to-dos, and TIDE appeared in two of them (story check, look-back), each on its
+  own screen. *Now:* one to-do opens a visit (`#/checkup`) that goes stock by stock: your reason, is the story still true, would you buy it again, on one page with one save. Any part
+  can be left for next time; start with any stock. The group facts (tied to one industry, weakest fit) stay as things to know, without a button. The card moved above the
+  watchlist. *Better when:* no stock is named in two to-dos, and one path clears them all (both in smoke, + 8 tests).
 - [ ] **Audit again** once the two above are done.
 
 ## Audit — 2026-12-25
@@ -252,5 +254,6 @@ code, and the production logs. Only what is weak is listed.
 - 2026-12-28 — Find: a bar says who's left after every tap, your picks fold with the companies right under them, a way out when nobody matches — next: audit again.
 - 2026-12-29 — fifth audit; Simulate opens with your own stocks, what they hang on, and a tap to make one fail; a rounding error in one smoke check fixed — next: Practice, Listen and Today, one currency or say why two.
 - 2026-12-29 — companies that report in pounds, euros or other money say so in Practice, on Today, in deep dives and out loud; the voice names every currency — next: My 10 check-up, one visit.
+- 2026-12-29 — My 10 check-up is one visit, stock by stock, with one save each; half-typed answers survive leaving the app — next: audit again.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

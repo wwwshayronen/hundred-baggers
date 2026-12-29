@@ -333,19 +333,10 @@ export function lookedBackText(r: Pick<LookReview, 'at' | 'verdict'>, now = new 
   return `Looked back ${agoText(r.at, now)} · ${VERDICT_SHORT[r.verdict]}`;
 }
 
-/** The line on My 10's "How your 10 look": stocks you own that are due a look-back, or your last one. */
-export function holdingsLookRow(calls: readonly PastCall[], log: LookBackLog, now = new Date()): { tone: Tone; title: string; body: string; action?: string } | null {
+/** The line on My 10's "How your 10 look" once none of your stocks is due a look-back: your last one. (Due ones are in the check-up.) */
+export function holdingsLookRow(calls: readonly PastCall[], log: LookBackLog, now = new Date()): { tone: Tone; title: string; body: string } | null {
   const held = calls.filter((c) => c.kind === 'added');
-  const due = held.filter((c) => isDue(c, log, now));
-  if (due.length) {
-    const names = listText(due.slice(0, 3).map((c) => c.ticker)) + (due.length > 3 ? ` and ${due.length - 3} more` : '');
-    return {
-      tone: 'ok',
-      title: due.length === 1 ? `${due[0]!.ticker} is due a look-back` : `${due.length} of your stocks are due a look-back`,
-      body: `${due.length === 1 ? 'Bought' : `${names} — bought`} a month ago or more. Would you buy ${due.length === 1 ? 'it' : 'them'} again today? Judge the reason, not the price.`,
-      action: 'Look back',
-    };
-  }
+  if (held.some((c) => isDue(c, log, now))) return null;
   const looked = held.map((c) => reviewFor(log, c)).filter((r): r is LookReview => !!r)
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   if (!looked.length) return null;

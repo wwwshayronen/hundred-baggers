@@ -1,9 +1,10 @@
 import { PORTFOLIO_SIZE, type StoryCheck } from '@hb/shared';
+import { weakestFit } from './checkVisit.ts';
 import { dueHoldings } from './storyCheck.ts';
 
 /**
- * A plain-words check-up of the whole "My 10": is it spread out, have you written
- * your reasons, and which holding is the weakest.
+ * What's true of the whole "My 10": is it spread out, is one much weaker, are reasons and check-ups up to date.
+ * What a single stock needs from you is not here: that's one visit, in checkVisit.ts.
  * Pure logic — the Portfolio screen renders it.
  */
 
@@ -25,9 +26,6 @@ export interface HealthRow {
   tone: Tone;
   title: string;
   body: string;
-  /** Slot of the holding the row points at (tapping opens it). */
-  slot?: number;
-  action?: string;
 }
 
 /** Words that say nothing about what kind of business it is. */
@@ -70,7 +68,8 @@ export function concentration(holdings: Pick<HealthHolding, 'ticker' | 'sector'>
 
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
-export function portfolioHealth(holdings: HealthHolding[], size = PORTFOLIO_SIZE): HealthRow[] {
+/** `visiting`: slots that are in the check-up right now. */
+export function portfolioHealth(holdings: HealthHolding[], visiting: readonly number[] = [], size = PORTFOLIO_SIZE): HealthRow[] {
   if (!holdings.length) return [];
   const rows: HealthRow[] = [];
   const n = holdings.length;
@@ -92,45 +91,25 @@ export function portfolioHealth(holdings: HealthHolding[], size = PORTFOLIO_SIZE
     });
   }
 
-  // 2. Your reasons, written down.
-  const missing = holdings.filter((h) => !h.note.trim());
-  if (missing.length) {
-    rows.push({
-      id: 'reasons', tone: missing.length > n / 2 ? 'bad' : 'ok',
-      title: `Reasons written for ${n - missing.length} of ${n}`,
-      body: `Write a line on why you own ${missing[0]!.ticker}. It’s what keeps you calm — or tells you when to sell — when the price swings.`,
-      slot: missing[0]!.slot, action: `Write reasons for ${missing[0]!.ticker}`,
-    });
-  } else {
+  // 2. Your reasons, once they're all written down.
+  const unwritten = holdings.some((h) => !h.note.trim());
+  if (!unwritten) {
     rows.push({ id: 'reasons', tone: 'good', title: `Reasons written for all ${n}`, body: 'Re-read them every few months and check the story is still true.' });
   }
 
-  // 3. Story check-ups — every few months, look at the story, not the price.
+  // 3. Story check-ups, when none is due.
   const dated = holdings.filter((h): h is HealthHolding & { addedAt: string } => !!h.addedAt);
-  if (dated.length) {
-    const due = dueHoldings(dated);
-    if (due.length) {
-      const first = due[0]!;
-      rows.push({
-        id: 'story', tone: 'ok',
-        title: due.length === 1 ? `${first.ticker} is due a story check` : `${due.length} holdings are due a story check`,
-        body: `${first.storyCheck ? 'It’s been 3 months since you last checked' : 'You haven’t checked it since you bought it'}${due.length > 1 ? ` (${list(due.map((h) => h.ticker))})` : ''}. Two minutes: is what you bought it for still happening?`,
-        slot: first.slot, action: `Check the story of ${first.ticker}`,
-      });
-    } else {
-      rows.push({ id: 'story', tone: 'good', title: 'Story checks up to date', body: 'You’ve looked at every holding in the last 3 months. We’ll flag the next one when it’s due.' });
-    }
+  if (dated.length && !dueHoldings(dated).length) {
+    rows.push({ id: 'story', tone: 'good', title: 'Story checks up to date', body: 'You’ve looked at every holding in the last 3 months. We’ll flag the next one when it’s due.' });
   }
 
-  // 4. Weakest link — only worth flagging when it's genuinely weak.
-  const scored = holdings.filter((h): h is HealthHolding & { fitScore: number } => h.fitScore !== null);
-  const weakest = scored.reduce<(typeof scored)[number] | null>((w, h) => (!w || h.fitScore < w.fitScore ? h : w), null);
-  if (weakest && weakest.fitScore < 5) {
+  // 4. Weakest link. While that stock has something to check, the check-up says it there instead.
+  const weakest = weakestFit(holdings);
+  if (weakest && !visiting.includes(weakest.slot)) {
     rows.push({
-      id: 'weakest', tone: 'bad',
+      id: 'weakest', tone: 'ok',
       title: `${weakest.ticker} is your weakest fit (${weakest.fitScore.toFixed(1)})`,
-      body: 'Not a reason to sell on its own. Open its check-up and see if the story you bought is still happening.',
-      slot: weakest.slot, action: `Check up on ${weakest.ticker}`,
+      body: 'Not a reason to sell on its own. If you want to add a new idea to a full 10, compare it with this one first.',
     });
   }
 
@@ -142,7 +121,7 @@ export function portfolioHealth(holdings: HealthHolding[], size = PORTFOLIO_SIZE
   return rows;
 }
 
-/** What needs you, most pressing first, apart from what's already fine (which can sit folded). */
+/** What's worth knowing, most pressing first, apart from what's already fine (which can sit folded). */
 export function splitHealth<T extends { tone: Tone }>(rows: T[]): { look: T[]; fine: T[] } {
   return {
     look: [...rows.filter((r) => r.tone === 'bad'), ...rows.filter((r) => r.tone === 'ok')],
