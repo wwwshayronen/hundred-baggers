@@ -1,5 +1,5 @@
 import { DEFAULT_MORNING_CHOICE, DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, type MorningChoice, chapterAngles, goalIndex, isDigAngle, tipKey, type Report, type ResearchSettings, type TipRequest } from '@hb/shared';
-import { demoHistory, demoKora, demoMany, demoPile, demoPortfolio, demoQuil, demoReport, demoTide, demoLateTips, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
+import { demoHistory, demoKora, demoKoraDive, demoMany, demoPile, demoPortfolio, demoQuil, demoReport, demoTide, demoLateTips, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
@@ -44,6 +44,13 @@ try {
   }
   // `hb.demo.tips` = "late": two tips whose answers never came (one of them an update of an old answer).
   if (sessionStorage.getItem('hb.demo.tips') === 'late') state.tips = demoLateTips();
+  // `hb.demo.pick` = "pounds": today's pick reports in pounds; "pounds-dive": and Claude has just dug deeper into it.
+  const pick = sessionStorage.getItem('hb.demo.pick');
+  if (pick?.startsWith('pounds')) {
+    state.others = state.others.filter((r) => r.id !== demoKora.id);
+    state.report = pick === 'pounds-dive' ? demoKoraDive() : { ...structuredClone(demoKora), status: 'new', decidedAt: undefined, decisionNote: undefined };
+    if (pick === 'pounds-dive') state.diveIds = [demoKora.id];
+  }
 } catch { /* no session storage: just the normal demo */ }
 
 /** Every company with full research here. TIDE starts in your 10; sell it and you can buy it back. */

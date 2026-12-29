@@ -122,6 +122,7 @@
 .money-note p { font-size: 13px; line-height: 1.45; color: var(--muted); }
 .money-note b { color: var(--text); font-weight: 600; white-space: nowrap; }
 .money-line { font-size: 13px; line-height: 1.45; color: var(--muted); }
+.glance-risk .money-line, .pick-wrap p + .money-line { margin-top: 6px; }
 
 /* Lists */
 .list { display: flex; flex-direction: column; }

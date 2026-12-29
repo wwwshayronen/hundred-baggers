@@ -158,3 +158,10 @@ Finished. Milestone detail: `.github/weekly/PR-DETAILS.md`.
 **The deep dive with your call under it:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/today-truth/dive-day-card.png?raw=true" width="220">
 
 **Worth a look when reviewing:** this changes how Today reads your account data (`firestoreApi.ts`, read-only). It was checked in demo mode, not against the real database, and the full typecheck couldn't run here (no package access). No `firestore.rules` change.
+
+## "Mornings about you" — a 9:00 note that leads with what's yours *(new · 5 of 5 milestones — feature complete)*
+- [x] M1 — shared `morningNote` (order, *Also:* line, deep links, short bodies, never advice) + tests; the 9:00 job reads each person's dives, questions and unread tip answers; one person's error no longer stops everyone's push; Setup preview from the same function
+- [x] M2 — choices: what to hear about (everything / only what's mine), saved to your account and used at 9:00
+- [x] M3 — **Once a week**: a Sunday 9:00 note that sums up your week — answers to your questions, tips Claude looked into, calls ready to look back on, new deep dives, the week's picks — most personal first, one short note; Setup previews your own week and says *Sundays at 9:00*
+- [x] M4 — **Since your last visit** on top of Today, where a tap on the note lands: your answered questions and tip answers first, then calls ready to look back on, new deep dives and earlier picks — each row opens the exact place; hidden on a first visit or when nothing's new; *Show n more*, *Mark as seen*
+- [x] M5 — polish: Setup's card now reads in the order you act — the preview, then whether it's on (and how to fix it when blocked), then the choice, with the "what comes first" explainer folded under *What it leads with* (its summary says this morning's lead); screen readers hear *Since your last visit: 4 new*; copy re-checked so nothing reads as advice

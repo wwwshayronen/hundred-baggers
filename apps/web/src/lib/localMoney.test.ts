@@ -20,7 +20,7 @@ describe('localMoney', () => {
     const found = Object.fromEntries(real.flatMap((r) => { const m = localMoney(r); return m ? [[r.ticker, [m.symbol, m.rate]]] : []; }));
     expect(found).toMatchObject({
       KITS: ['C$', 0.7], MUM: ['€', 1.078], CER: ['£', 1.274], W7L: ['£', 1.274], JDG: ['£', 1.278], TAM: ['£', 1.275],
-      VIC: ['£', 1.278], TFW: ['£', 1.278], MAB1: ['£', 1.278], TXT: ['zł', 0.241], IXX: ['€', 1.064], KEYS: ['£', 1.3],
+      VIC: ['£', 1.278], TFW: ['£', 1.278], MAB1: ['£', 1.278], TXT: ['zł', 0.241], IXX: ['€', 1.064], KEYS: ['£', 1.3], MEDI: ['NOK', 0.1006], FNX: ['£', 1.276],
     });
     // CLMB is American and only mentions two euro amounts.
     for (const t of ['CLMB', 'IRMD', 'CRAWA']) expect(localMoney(pick(t)), t).toBeNull();
@@ -53,12 +53,14 @@ describe('localMoney', () => {
     expect(formatLocal(1.5e9, pounds)).toBe('£1.5B');
     expect(formatLocal(999_900, pounds)).toBe('£1M');
     expect(formatLocal(-250_000, zloty)).toBe('−250K zł');
+    expect(formatLocal(148e6, { symbol: 'NOK', name: 'Norwegian kroner', after: false, rate: 0.1006 })).toBe('NOK 148M');
     expect(yardstick(zloty)).toBe('10M zł is about $2.4M');
   });
 
   it('one line for the tabs, only when their text needs it', () => {
     expect(moneyLine(['Sales were £318M.'], pounds)).toBe('Amounts in £ are British pounds: £10M is about $13M.');
     expect(moneyLine(['At 376.5p a share.'], pounds)).toMatch(/An amount like 376\.5p is in pence: 100p is £1\.$/);
+    expect(moneyLine(['Sales were £318M.'], pounds, 'MAB1')).toBe('MAB1 reports in British pounds (£): £10M is about $13M.');
     expect(moneyLine(['Sales grew 9%.'], pounds)).toBeNull();
     expect(moneyLine(['Sales were £318M.'], null)).toBeNull();
   });

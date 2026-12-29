@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { Chapter, Section } from '@hb/shared';
+import { readFileSync, readdirSync } from 'node:fs';
+import type { Chapter, Report, Section } from '@hb/shared';
+import { demoKoraDive, demoReport } from '../api/demoData.ts';
+import { localMoney } from './localMoney.ts';
 import { accentOf, captionWords, estimateChar, lowerFirst, namesIn, wordAt, countWords, diveBlurb, englishVoices, pickVoice, placeAt, voiceName, diveScript, listenBlurb, listenScript, minutesLeft, nextRate, parseSpots, partLabel, resumeAt, resumeLine, sentences, SPOT_MAX_AGE_MS, speakable, spokenDate, withSpot } from './listen.ts';
+
+const drops = new URL('../../../../research/', import.meta.url);
+const real = readdirSync(drops)
+  .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
+  .flatMap((f) => (JSON.parse(readFileSync(new URL(f, drops), 'utf8')).picks as { pick: Report }[]).map((p) => p.pick));
 
 const section = (title: string, grade: Section['grade'], verdict: string): Section => ({ id: 'growth', title, verdict, grade, metrics: [] });
 const ch = (day: number, date: string, extra: Partial<Chapter> = {}): Chapter => ({ day, date, title: `Day ${day}`, body: '', findings: [], scoreChange: 0, ...extra });
@@ -20,6 +28,40 @@ const report = {
   killSwitches: ['Order growth turns negative.'],
   chapters: [ch(1, '2026-12-21')],
 };
+
+describe('money that isn’t dollars', () => {
+  it('says other currencies by name, whichever side the sign is on', () => {
+    expect(speakable('sales went from C$121M to about C$233M')).toBe('sales went from 121 million Canadian dollars to about 233 million Canadian dollars');
+    expect(speakable('C$20–30M of cash')).toBe('20 to 30 million Canadian dollars of cash');
+    expect(speakable('US$21.4M')).toBe('21.4 million US dollars');
+    expect(speakable('about NOK 796 million, or 5M NOK')).toBe('about 796 million Norwegian kroner, or 5 million Norwegian kroner');
+    expect(speakable('about 1.09B zł, 35 zł of every 100 zł; sales in złoty')).toBe('about 1.09 billion zloty, 35 zloty of every 100 zloty; sales in zloty');
+    expect(speakable('₪12M')).toBe('12 million shekels');
+  });
+
+  it('says once whose money it is, before the first amount, on the real research', () => {
+    const foreign = real.filter((r) => localMoney(r));
+    expect(foreign.length).toBeGreaterThanOrEqual(14);
+    for (const r of foreign) {
+      const all = listenScript(r).parts.flatMap((p) => p.sentences);
+      const note = all.findIndex((s) => s.startsWith(`${r.name} reports in `));
+      const first = all.findIndex((s, i) => i !== note && /(?:pounds|euros|zloty|Canadian dollars|Norwegian kroner|pence)\b/.test(s) && /\d/.test(s));
+      expect(note, r.ticker).toBeGreaterThan(0);
+      expect(note, `${r.ticker}: ${all[first]}`).toBeLessThan(first);
+      expect(all.filter((s) => s.includes(' reports in ')).length, r.ticker).toBe(1);
+      expect(all.filter((s) => /[$£€₪]|\bzł|\bC\d|\bNOK\b/.test(s)), r.ticker).toEqual([]);
+      for (const p of listenScript(r).parts) expect(p.places).toHaveLength(p.sentences.length);
+    }
+    for (const r of real.filter((x) => !localMoney(x))) expect(listenScript(r).parts.flatMap((p) => p.sentences).join(' ')).not.toMatch(/reports in (?:British|Polish|Canadian|Norw|euros)/);
+  });
+
+  it('reads the yardstick out, and a dive gets it too', () => {
+    const kora = demoKoraDive();
+    const dive = diveScript(kora, kora.chapters[1]!);
+    expect(dive.parts[0]!.sentences.slice(2, 4)).toEqual(['Kora Biofoods reports in British pounds.', '10 million pounds is about 13 million US dollars.']);
+    expect(diveScript(demoReport, demoReport.chapters.at(-1)!).parts.flatMap((p) => p.sentences).join(' ')).not.toMatch(/reports in/);
+  });
+});
 
 describe('speakable', () => {
   it('says money as words, with the scale before the currency', () => {
@@ -182,7 +224,7 @@ describe('diveScript', () => {
   });
   const now = new Date('2026-12-21T09:00:00Z');
   it('reads the question, the answer, what was looked at, the findings and how it moved the score', () => {
-    const s = diveScript({ name: 'Victorian Plumbing Group', ticker: 'VIC' }, dive, now);
+    const s = diveScript({ name: 'Victorian Plumbing Group', ticker: 'VIC', sections: [] }, dive, now);
     expect(s.parts.map((p) => p.id)).toEqual(['question', 'looked', 'found', 'end']);
     expect(s.parts[0]!.sentences).toEqual([
       'A deep dive on Victorian Plumbing Group, day 3, from December 19.',
@@ -196,7 +238,7 @@ describe('diveScript', () => {
     expect(diveBlurb(s, dive)).toBe('About 1 min · answer and findings');
   });
   it('skips what a dive does not have and says when the score did not move', () => {
-    const s = diveScript({ name: 'X', ticker: 'X' }, ch(2, '2026-12-20', { body: 'Short.', scoreChange: 0 }), now);
+    const s = diveScript({ name: 'X', ticker: 'X', sections: [] }, ch(2, '2026-12-20', { body: 'Short.', scoreChange: 0 }), now);
     expect(s.parts.map((p) => p.id)).toEqual(['question', 'looked', 'end']);
     expect(s.parts[2]!.sentences[0]).toBe('This dive left the 100-bagger fit score where it was.');
     expect(diveBlurb(s, { answer: undefined })).toBe('About 1 min · what Claude looked at');

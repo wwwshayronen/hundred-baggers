@@ -5,6 +5,7 @@ import { BENCHMARKS } from './benchmark.ts';
 import { fitBand, fitDrivers } from './fitExplain.ts';
 import { times } from './twinEngines.ts';
 import { formatValue, gradeLabel } from './format.ts';
+import { localMoney, localValue, moneyLine } from './localMoney.ts';
 import { storage } from './storage.ts';
 
 /*
@@ -51,6 +52,11 @@ export interface PracticeQuestion {
   term?: string;
   /** "Not quite — <this>." when the right answer doesn't read well inside a sentence on its own. */
   answerLine?: string;
+  /**
+   * A company that doesn't report in dollars: whose money the £ or € is, and what it's worth. `early` when the
+   * answers you choose from already use it, so it's needed before you pick.
+   */
+  money?: { line: string; early: boolean };
 }
 
 export const ROUND_SIZE = 5;
@@ -76,17 +82,31 @@ const PAIR_RULES: Partial<Record<MetricKey, { higher: boolean; why: string; ask:
   peRatio: { higher: false, ask: 'price vs. profit (P/E)', why: 'Lower is better: you pay fewer years of profit for the business.' },
 };
 
-/** "<TICKER> …" — the number in a sentence a beginner can read. */
-function gradePrompt(key: MetricKey, ticker: string, value: number): string {
+/** Adds the currency note to every question on this report whose words use the company's own money. */
+function withMoney(r: Report, qs: PracticeQuestion[]): PracticeQuestion[] {
+  const m = localMoney(r);
+  if (!m) return qs;
+  return qs.map((q) => {
+    const answers = q.options.flatMap((o) => [o.text, o.sub ?? '']);
+    const line = moneyLine([q.prompt, ...answers, q.detail ?? ''], m, r.ticker);
+    return line ? { ...q, money: { line, early: moneyLine(answers, m) !== null } } : q;
+  });
+}
+
+/** "<TICKER> …" — the number in a sentence a beginner can read, also in the company's own money when that isn't dollars. */
+function gradePrompt(r: Report, metric: Metric): string {
+  const { key } = metric, { ticker } = r, value = metric.value!;
+  const own = localValue(metric, localMoney(r))?.replace('−', '');
+  const also = own ? ` (about ${own})` : '';
   const v = formatValue(value, METRIC_META[key].unit);
   switch (key) {
     case 'revenueGrowth': return `${ticker}’s sales grew ${v} a year.`;
     case 'roic': return `${ticker} earns ${v} a year on the money it puts into the business.`;
     case 'grossMargin': return `${ticker} keeps ${v} of each sale after the direct cost of making it.`;
-    case 'netCash': return value >= 0 ? `${ticker} has ${v} more cash than debt.` : `${ticker} owes ${formatValue(-value, 'usd')} more than it holds in cash.`;
+    case 'netCash': return value >= 0 ? `${ticker} has ${v}${also} more cash than debt.` : `${ticker} owes ${formatValue(-value, 'usd')}${also} more than it holds in cash.`;
     case 'shareCount': return value < 0 ? `${ticker} buys back ${formatValue(-value, 'pct')} of its shares every year.` : `${ticker} adds ${v} more shares every year.`;
     case 'insiderOwnership': return `${ticker}’s founders and bosses own ${v} of the company.`;
-    case 'marketCap': return `${ticker} is worth ${v} in total.`;
+    case 'marketCap': return `${ticker} is worth ${v}${also} in total.`;
     case 'priceToFcf': return `${ticker}’s price is ${v} its yearly free cash flow.`;
     case 'peRatio': return `${ticker}’s price is ${v} its yearly profit.`;
     default: return `${ticker}: ${METRIC_META[key].label} ${v}.`;
@@ -104,7 +124,7 @@ const firstSentence = (s: string) => (/^.*?[.!?](\s|$)/.exec(s.trim())?.[0] ?? s
 /** "Is this number strong, okay or weak?" — only where the research's grade matches the plain rule. */
 export function gradeQuestions(r: Report): PracticeQuestion[] {
   const ctx = fcfCtx(r);
-  return metricsOf(r).flatMap((m) => {
+  return withMoney(r, metricsOf(r).flatMap((m) => {
     if (!GRADE_KEYS.has(m.key) || m.value === null || !Number.isFinite(m.value)) return [];
     if (gradeMetric(m.key, m.value, ctx) !== m.grade) return []; // the rule wouldn't explain the answer
     const label = METRIC_META[m.key].label;
@@ -113,7 +133,7 @@ export function gradeQuestions(r: Report): PracticeQuestion[] {
       kind: 'grade' as const,
       skill: m.key,
       eyebrow: `${r.ticker} · ${label}`,
-      prompt: `${gradePrompt(m.key, r.ticker, m.value)} For a 100‑bagger, is that…`,
+      prompt: `${gradePrompt(r, m)} For a 100‑bagger, is that…`,
       options: GRADES.map((g) => ({ text: gradeLabel[g], correct: g === m.grade })),
       rule: gradeRule(m.key),
       metric: m,
@@ -122,7 +142,7 @@ export function gradeQuestions(r: Report): PracticeQuestion[] {
       see: { reportId: r.id, ticker: r.ticker, tab: 'numbers', focus: [m.key] },
       term: m.key,
     }];
-  });
+  }));
 }
 
 /** "Which looks better for a 100-bagger?" — two companies, one number, a clear winner. */
@@ -164,7 +184,7 @@ export function riskQuestions(r: Report, rng: () => number = Math.random): Pract
   if (!bears.length || bulls.length < 2) return [];
   const bear = pick(bears, rng);
   const two = shuffle(bulls, rng).slice(0, 2);
-  return [{
+  return withMoney(r, [{
     id: `risk:${r.id}:${bears.indexOf(bear)}`,
     kind: 'risk',
     skill: 'risk',
@@ -175,7 +195,7 @@ export function riskQuestions(r: Report, rng: () => number = Math.random): Pract
     recap: `Why ${r.ticker} could fail: ${bear.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}`,
     see: { reportId: r.id, ticker: r.ticker, tab: 'risks' },
     term: 'thesis',
-  }];
+  }]);
 }
 
 /** The right answer to "what does the 100× fit tell you?" — and the two readings beginners fall for. */
@@ -234,7 +254,7 @@ export function fitQuestions(r: Report, rng: () => number = Math.random): Practi
       answerLine: `it’s “${hold.label}” — ${hold.status.toLowerCase()}`,
     });
   }
-  return out;
+  return withMoney(r, out);
 }
 
 /** Checklist lines a single number decides — the same "Strong" line as the number's own rule. */
@@ -255,7 +275,7 @@ const CHECK_PASS = 'Passes', CHECK_FAIL = 'Doesn’t pass';
 export function checkQuestions(r: Report): PracticeQuestion[] {
   const ctx = fcfCtx(r);
   const ms = new Map(metricsOf(r).map((m) => [m.key, m]));
-  return r.checklist.flatMap((c) => {
+  return withMoney(r, r.checklist.flatMap((c) => {
     const key = CHECK_METRIC[c.key];
     const m = key ? ms.get(key) : undefined;
     if (!key || !m || m.value === null || !Number.isFinite(m.value) || (c.status !== 'pass' && c.status !== 'fail')) return [];
@@ -267,7 +287,7 @@ export function checkQuestions(r: Report): PracticeQuestion[] {
       kind: 'check' as const,
       skill: key,
       eyebrow: `${r.ticker} · The 100‑bagger checklist`,
-      prompt: `${gradePrompt(key, r.ticker, m.value)} Does it pass “${c.label}”?`,
+      prompt: `${gradePrompt(r, m)} Does it pass “${c.label}”?`,
       options: [
         { text: CHECK_PASS, correct: passes },
         { text: CHECK_FAIL, correct: !passes },
@@ -279,7 +299,7 @@ export function checkQuestions(r: Report): PracticeQuestion[] {
       see: { reportId: r.id, ticker: r.ticker, tab: 'story', focus: [`check-${c.key}`] },
       term: 'checklist',
     }];
-  });
+  }));
 }
 
 /** Years used for the "how growth compounds" question — long enough to show it, short enough to picture. */

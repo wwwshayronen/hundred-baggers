@@ -183,6 +183,7 @@ function Round({ questions, onAgain, focus, lead }: { questions: PracticeQuestio
             );
           })}
         </div>
+        {q.money?.early && <p className="money-line practice-money">{q.money.line}</p>}
 
         <div aria-live="polite" className="stack" style={{ gap: 12 }}>
           {picked !== null && (
@@ -190,6 +191,7 @@ function Round({ questions, onAgain, focus, lead }: { questions: PracticeQuestio
               <b>{right ? 'Right.' : `Not quite — ${q.answerLine ?? rightAnswerLine(answer.text)}.`}</b>{' '}
               {q.kind === 'grade' ? q.detail ?? '' : q.rule}
               {q.kind !== 'grade' && q.detail && <span className="practice-detail">{q.kind === 'check' ? `The research: ${q.detail}` : q.detail}</span>}
+              {q.money && !q.money.early && <span className="practice-detail practice-money">{q.money.line}</span>}
             </div>
           )}
         </div>

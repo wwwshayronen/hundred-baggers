@@ -165,9 +165,11 @@ Scores are my reading of the screens and code; there is no usage data behind the
   without an estimate is named and left out, never guessed. The invented endings follow, labelled as invented; their editor is folded. *Better when:* the answer shows
   without scrolling at 390×664 (ends at 350px) and one tap changes it (both in smoke, + 5 tests). On ten of the real companies in a row, the total is $56K–$86K for
   $10,000 put in (index fund: $32K), and losing the 4 or 5 biggest is enough for the index fund to win.
-- [ ] **Practice, Listen and Today: one currency, or say why two.** *Weak:* Practice asks about *$11M more cash than debt* and then explains it with *£8.5M*; the Numbers
-  tab explains this since 27 Dec, but Practice, Today, the listening player and deep dives don't. *Should:* carry the same short note or both amounts.
-  *Better when:* no question, spoken part or Today card shows two currencies without a word on why (test on the real drops).
+- [x] **Practice, Listen and Today: one currency, or say why two.** *Weak:* Practice asked about *$11M more cash than debt* and then explained it with *£8.5M*; Today, the
+  listening player and deep dives didn't explain the second currency either. The player also read *C$121M* as "C121 million dollars" and *zł* as it's written. *Now:* Practice gives both
+  amounts in the question, with one line on why (before you pick when the answers use that money); Today and deep dives carry the line; the player says it once, before
+  the first amount, and names each currency. Rates written as *0.1006 USD per NOK* are read too. *Better when:* no question, spoken part or Today card on the real
+  research shows other money without a word on it (tests on every drop, + smoke with a pick and a dive in pounds). Not covered: the text of *Talk it over*, which is in one currency.
 - [ ] **My 10 check-up: one visit, not five errands.** *Weak:* the demo's six stocks give five separate to-dos, and TIDE appears in two of them (story check, look-back), each on its
   own screen. *Should:* go stock by stock, everything that stock needs in one go. *Better when:* no stock is named in two to-dos, and one path clears them all.
 - [ ] **Audit again** once the two above are done.
@@ -249,5 +251,6 @@ code, and the production logs. Only what is weak is listed.
 - 2026-12-28 — late tips say so and show what to check yourself; an update keeps the old answer; one flaky smoke step steadied — next: Find, see the results while you pick.
 - 2026-12-28 — Find: a bar says who's left after every tap, your picks fold with the companies right under them, a way out when nobody matches — next: audit again.
 - 2026-12-29 — fifth audit; Simulate opens with your own stocks, what they hang on, and a tap to make one fail; a rounding error in one smoke check fixed — next: Practice, Listen and Today, one currency or say why two.
+- 2026-12-29 — companies that report in pounds, euros or other money say so in Practice, on Today, in deep dives and out loud; the voice names every currency — next: My 10 check-up, one visit.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

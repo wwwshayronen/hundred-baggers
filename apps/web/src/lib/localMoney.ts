@@ -26,10 +26,10 @@ const CURRENCIES: Currency[] = [
   { symbol: 'A$', name: 'Australian dollars', mark: /\bA\$/, unit: 'A\\$|Australian dollars?|AUD' },
   { symbol: 'zł', name: 'Polish złoty', after: true, mark: /\d\s?(?:million |billion |[MB] ?)?zł/, unit: 'zł|z[łl]ot(?:y|ys|ych)|PLN' },
   { symbol: '₪', name: 'Israeli shekels', mark: /₪/, unit: '₪|(?:Israeli )?shekels?|ILS|NIS' },
-  { symbol: 'SEK', name: 'Swedish kronor', after: true, mark: /\bSEK\b/, unit: 'SEK|(?:Swedish )?kron(?:a|or)' },
-  { symbol: 'NOK', name: 'Norwegian kroner', after: true, mark: /\bNOK\b/, unit: 'NOK|(?:Norwegian )?kroner?' },
-  { symbol: 'DKK', name: 'Danish kroner', after: true, mark: /\bDKK\b/, unit: 'DKK|(?:Danish )?kroner?' },
-  { symbol: 'CHF', name: 'Swiss francs', after: true, mark: /\bCHF\b/, unit: 'CHF|(?:Swiss )?francs?' },
+  { symbol: 'SEK', name: 'Swedish kronor', mark: /\bSEK\b/, unit: 'SEK|(?:Swedish )?kron(?:a|or)' },
+  { symbol: 'NOK', name: 'Norwegian kroner', mark: /\bNOK\b/, unit: 'NOK|(?:Norwegian )?kroner?' },
+  { symbol: 'DKK', name: 'Danish kroner', mark: /\bDKK\b/, unit: 'DKK|(?:Danish )?kroner?' },
+  { symbol: 'CHF', name: 'Swiss francs', mark: /\bCHF\b/, unit: 'CHF|(?:Swiss )?francs?' },
 ];
 
 export interface LocalMoney {
@@ -52,11 +52,13 @@ export function localMoney(report: Pick<Report, 'sections'>): LocalMoney | null 
   return { symbol: used.symbol, name: used.name, after: !!used.after, rate: statedRate(texts, used) };
 }
 
-/** "converted at about $1.278 per £" → 1.278. Only where the text is about converting, so a price per pound isn't a rate. */
+/** "converted at about $1.278 per £" → 1.278; "at about 0.1006 USD per NOK" → 0.1006. Only where the text is about converting, so a price per pound isn't a rate. */
 function statedRate(texts: string[], c: Currency): number | null {
-  const re = new RegExp(`(?:convert|\\brate\\b|\\bat )[^$]{0,60}?\\$\\s?(\\d+(?:\\.\\d+)?)\\s+per\\s+(?:${c.unit})(?![\\wł])`, 'i');
+  const n = '(\\d+(?:\\.\\d+)?)';
+  const re = new RegExp(`(?:convert|\\brate\\b|\\bat )[^$]{0,60}?(?:\\$\\s?${n}|\\b${n}\\s?(?:USD|US dollars?))\\s+per\\s+(?:${c.unit})(?![\\wł])`, 'i');
   for (const t of texts) {
-    const rate = Number(t.match(re)?.[1]);
+    const found = t.match(re);
+    const rate = Number(found?.[1] ?? found?.[2]);
     if (rate > 0) return rate;
   }
   return null;
@@ -64,12 +66,12 @@ function statedRate(texts: string[], c: Currency): number | null {
 
 const SCALES: [number, string][] = [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
 
-/** 27_770_000 → "£27.8M" or "27.8M zł". Three digits, like the research writes them. */
+/** 27_770_000 → "£27.8M", "NOK 27.8M" or "27.8M zł". Three digits, like the research writes them. */
 export function formatLocal(v: number, m: LocalMoney): string {
   const abs = Number(Math.abs(v).toPrecision(3));
   const [div, suffix] = SCALES.find(([s]) => abs >= s) ?? [1, ''];
   const num = `${Number((abs / div).toPrecision(3))}${suffix}`;
-  return `${v < 0 ? '−' : ''}${m.after ? `${num} ${m.symbol}` : `${m.symbol}${num}`}`;
+  return `${v < 0 ? '−' : ''}${m.after ? `${num} ${m.symbol}` : `${m.symbol}${/^[A-Z]{3}$/.test(m.symbol) ? ' ' : ''}${num}`}`;
 }
 
 const SCALE_WORDS: Record<string, number> = { bn: 1e9, billion: 1e9, b: 1e9, m: 1e6, mn: 1e6, million: 1e6, k: 1e3 };
@@ -101,13 +103,18 @@ export const yardstick = (m: LocalMoney): string | null => (m.rate ? `${formatLo
 
 const PENCE = /\b\d[\d,]*(?:\.\d+)?p\b/;
 
-/** One line for a tab whose text uses the company's money; null when it doesn't. */
-export function moneyLine(texts: string[], m: LocalMoney | null): string | null {
-  if (!m) return null;
-  const all = texts.join('\n');
-  const mark = CURRENCIES.find((c) => c.symbol === m.symbol)!.mark;
-  const pence = m.symbol === '£' ? all.match(PENCE)?.[0] : undefined;
-  if (!mark.test(all) && !pence) return null;
+/** Does this text give an amount in the company's own money (pence count for pounds)? */
+const usesMoney = (text: string, m: LocalMoney) =>
+  CURRENCIES.find((c) => c.symbol === m.symbol)!.mark.test(text) || (m.symbol === '£' && PENCE.test(text));
+
+/**
+ * One line for text that uses the company's money; null when it doesn't. Away from the report's own tabs (practice,
+ * Today, a deep dive), `who` says whose money it is: "KORA reports in British pounds (£): £10M is about $13M."
+ */
+export function moneyLine(texts: string[], m: LocalMoney | null, who?: string): string | null {
+  if (!m || !texts.some((t) => usesMoney(t, m))) return null;
+  const pence = m.symbol === '£' ? texts.join('\n').match(PENCE)?.[0] : undefined;
   const y = yardstick(m);
-  return `Amounts in ${m.symbol} are ${m.name}${y ? `: ${y}` : ''}.${pence ? ` An amount like ${pence} is in pence: 100p is £1.` : ''}`;
+  const start = who ? `${who} reports in ${m.name} (${m.symbol})` : `Amounts in ${m.symbol} are ${m.name}`;
+  return `${start}${y ? `: ${y}` : ''}.${pence ? ` An amount like ${pence} is in pence: 100p is £1.` : ''}`;
 }

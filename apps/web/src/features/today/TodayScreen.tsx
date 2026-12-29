@@ -4,6 +4,7 @@ import { api, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
 import { formatValue } from '../../lib/format.ts';
 import { biggestRisk, priceCaption, quickRead, quickReadHeadline } from '../../lib/todayGlance.ts';
+import { localMoney, moneyLine } from '../../lib/localMoney.ts';
 import { answeredQuestion } from '../../lib/digQuestion.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { LoadError } from '../../ui/LoadError.tsx';
@@ -11,6 +12,7 @@ import { matchPicks, rowSentence, traitFacts } from '../../lib/findTraits.ts';
 import { useLookFor } from '../../lib/lookFor.ts';
 import { TraitMarks } from '../find/TraitMarks.tsx';
 import { FitButton } from '../report/FitSheet.tsx';
+import { MoneyLine } from '../report/MoneyNote.tsx';
 import { EngineSumLine } from '../report/EngineSum.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
@@ -55,10 +57,14 @@ function PriceCaption({ report }: { report: Report }) {
   return <p className="faint today-price-cap">{c.text}</p>;
 }
 
+const pitch = (r: Report) => [r.whatTheyDo ?? '', r.oneLiner];
+
 /** The five questions and the first risk, so the upbeat one-liner never stands alone. */
 function QuickRead({ report }: { report: Report }) {
   const rows = quickRead(report);
   const risk = biggestRisk(report);
+  // The note on pounds or euros sits by the first amount: up in the pitch, or else here.
+  const noted = moneyLine(pitch(report), localMoney(report)) !== null;
   const more = report.bear.filter((b) => b.trim()).length - 1;
   if (!rows.length && !risk) return null;
   return (
@@ -86,6 +92,7 @@ function QuickRead({ report }: { report: Report }) {
           <div>
             <div className="glance-risk-label">Why it could fail</div>
             <div>{risk}{more > 0 && <span className="faint"> · +{more} more in Risks</span>}</div>
+            {!noted && <MoneyLine named report={report} texts={[risk]} />}
           </div>
         </div>
       )}
@@ -202,6 +209,7 @@ export function TodayScreen() {
             {report.whatTheyDo && <div style={{ marginTop: 14 }}><WhatTheyDo text={report.whatTheyDo} /></div>}
             <EngineSumLine report={report} />
             <p style={{ fontSize: 17, fontWeight: 500, margin: '14px 0 6px' }}>{report.oneLiner}</p>
+            <MoneyLine named report={report} texts={pitch(report)} />
             <PriceSpark report={report} />
             <PriceCaption report={report} />
             <div className="metric-grid" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', marginTop: 8 }}>

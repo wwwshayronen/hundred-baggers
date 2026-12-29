@@ -17,8 +17,8 @@ export function MoneyNote({ report }: { report: Report }) {
   );
 }
 
-/** Tabs that are only text: what the company's money is worth, once, above the first amount. */
-export function MoneyLine({ report, texts }: { report: Report; texts: string[] }) {
-  const line = moneyLine(texts, localMoney(report));
+/** Text that uses the company's money: what it's worth, once. `named` says whose money it is, away from the report's own tabs. */
+export function MoneyLine({ report, texts, named }: { report: Report; texts: string[]; named?: boolean }) {
+  const line = moneyLine(texts, localMoney(report), named ? report.ticker : undefined);
   return line && <p className="money-line">{line}</p>;
 }

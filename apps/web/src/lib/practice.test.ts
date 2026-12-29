@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
 import type { Report } from '@hb/shared';
-import { demoReport, demoTide } from '../api/demoData.ts';
+import { localMoney, moneyLine } from './localMoney.ts';
+import { demoKora, demoReport, demoTide } from '../api/demoData.ts';
 import { FIT_MEANING, fitQuestions, kindsByRecency, buildRound, checkQuestions, cleanPractice, emptyPractice, isAbout, LEAD_QUESTIONS, leadQuestions, mergePractice, offerTodayPractice, questionsOn, samePractice, MIN_LEAD, type PracticeProgress, engineQuestions, gradeQuestions, gradeRule, MIN_ROUND, pairQuestions, readPractice, recordRound, resetPracticeCache, riskQuestions, rightAnswerLine, roundVerdict, yourAnswerLine, practiceKey, ROUND_SIZE, seeded, skillName, weakness, weakSkills } from './practice.ts';
 
 const mem = new Map<string, string>();
@@ -13,6 +15,40 @@ const mem = new Map<string, string>();
 const nwnd = demoReport as Report;
 const tide = demoTide as Report;
 const right = (q: { options: { correct: boolean; text: string }[] }) => q.options.filter((o) => o.correct);
+
+describe('companies that don’t report in dollars', () => {
+  const drops = new URL('../../../../research/', import.meta.url);
+  const real = readdirSync(drops)
+    .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
+    .flatMap((f) => (JSON.parse(readFileSync(new URL(f, drops), 'utf8')).picks as { pick: Report }[]).map((p) => p.pick));
+  const all = (r: Report) => [...gradeQuestions(r), ...checkQuestions(r), ...riskQuestions(r, seeded(1)), ...engineQuestions(r), ...fitQuestions(r, seeded(1))];
+
+  it('gives both amounts in the question and says why after the answer', () => {
+    const cash = gradeQuestions(demoKora).find((q) => q.skill === 'netCash')!;
+    expect(cash.prompt).toBe('KORA has $11M (about £8.5M) more cash than debt. For a 100‑bagger, is that…');
+    expect(cash.money).toEqual({ line: 'KORA reports in British pounds (£): £10M is about $13M.', early: false });
+  });
+
+  it('says it before you pick when the answers use that money', () => {
+    const risks = [1, 2, 3, 4, 5, 6].map((n) => riskQuestions(demoKora, seeded(n))[0]!);
+    for (const q of risks) expect(q.money?.early ?? false).toBe(q.options.some((o) => o.text.includes('£')));
+    expect(risks.some((q) => q.money?.early)).toBe(true);
+  });
+
+  it('no question on the real research uses other money without a word on it', () => {
+    let noted = 0;
+    for (const r of real) {
+      const m = localMoney(r);
+      for (const q of all(r)) {
+        const needs = moneyLine([q.prompt, q.detail ?? '', ...q.options.flatMap((o) => [o.text, o.sub ?? ''])], m);
+        expect(!!q.money, `${q.id}`).toBe(!!needs);
+        if (q.money) noted++;
+      }
+    }
+    expect(noted).toBeGreaterThan(80);
+    for (const q of all(nwnd)) expect(q.money).toBeUndefined();
+  });
+});
 
 describe('grade questions', () => {
   it('asks only where the plain rule explains the research’s grade, with one right answer', () => {

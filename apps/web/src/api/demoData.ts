@@ -277,6 +277,20 @@ export const demoKora: Report = {
   decisionNote: 'Good business, but the price feels high. Wait for next results.',
 };
 
+/** Demo only, for tools/smoke.mjs (`hb.demo.pick`): Kora with a fresh deep dive written in pounds. */
+export const demoKoraDive = (): Report => {
+  const now = new Date();
+  return {
+    ...structuredClone(demoKora), status: 'researching', decidedAt: undefined, decisionNote: undefined,
+    chapters: [...demoKora.chapters, {
+      day: 2, date: now.toISOString().slice(0, 10), addedAt: now.toISOString(), title: 'Do gyms and shops keep buying?', angle: 'customers',
+      answer: 'Mostly. Gyms reorder every month and bought £4M more than a year ago, but two grocery chains asked for lower prices.',
+      body: 'Kora sells to 2,100 gyms, and nine in ten of last year’s gyms still order. The biggest one buys only £1.2M a year.',
+      findings: ['Nine in ten gyms still order after a year', 'Two of four grocery chains asked for a lower price'], scoreChange: 0.1,
+    }],
+  };
+};
+
 /** Demo only, for tools/smoke.mjs (`hb.demo.pile`): two more waiting picks, one of them without its full research.
  * `yours: false` = the same two, but picked for people with other filters. */
 export const demoPile = (yours = true): { summaries: ReportSummary[]; report: Report } => {

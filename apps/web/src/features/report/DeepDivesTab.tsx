@@ -2,10 +2,12 @@ import type { Report } from '@hb/shared';
 import { changeWords, journeySummary, scoreJourney, shortDate } from '../../lib/deepDives.ts';
 import { answeredQuestion, questionText, readyReason } from '../../lib/digQuestion.ts';
 import type { ListenPlace } from '../../lib/listen.ts';
+import { askList } from '../../lib/soFar.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { ListenDive } from '../listen/Listen.tsx';
 import { AskClaude } from './AskClaude.tsx';
 import { DiveAnswer } from './DiveAnswer.tsx';
+import { MoneyLine } from './MoneyNote.tsx';
 import { ResearchTrust } from './ResearchTrust.tsx';
 import { Paragraphs } from './StoryTab.tsx';
 
@@ -35,8 +37,11 @@ export function DeepDivesTab({ report, onShow }: { report: Report; onShow: (plac
   const dives = report.chapters.length - 1;
   const ready = readyReason(report);
   const answered = answeredQuestion(report);
+  const { answered: looked, common } = askList(report);
+  const texts = [...[...looked, ...common].flatMap((a) => a.soFar.texts), ...report.chapters.flatMap((c) => [c.title, c.answer ?? '', c.body, ...c.findings])];
   return (
     <>
+      <MoneyLine report={report} texts={texts} />
       <AskClaude report={report} onShow={onShow} />
       {dives > 0 && <Journey report={report} />}
       {ready && (

@@ -1,6 +1,7 @@
 import type { Chapter, Grade, Report } from '@hb/shared';
 import type { ReportTab } from '../app/routes.ts';
 import { fitBand } from './fitExplain.ts';
+import { localMoney, yardstick } from './localMoney.ts';
 
 /**
  * "Listen to the research": a report turned into parts of short, speakable sentences for the browser's own voice.
@@ -39,7 +40,15 @@ export const WORDS_PER_MINUTE = 160;
 export const LISTEN_RATES = [0.85, 1, 1.25] as const;
 export type ListenRate = (typeof LISTEN_RATES)[number];
 
-const CURRENCY: Record<string, string> = { '£': 'pounds', $: 'dollars', '€': 'euros' };
+const CURRENCY: Record<string, string> = {
+  '£': 'pounds', $: 'dollars', '€': 'euros', '₪': 'shekels', US$: 'US dollars', C$: 'Canadian dollars', CA$: 'Canadian dollars', A$: 'Australian dollars',
+  zł: 'zloty', NOK: 'Norwegian kroner', SEK: 'Swedish kronor', DKK: 'Danish kroner', CHF: 'Swiss francs',
+};
+/** What can stand before an amount: £5, C$5M, NOK 5M. */
+const MONEY = '(?:(?<![A-Za-z])(?:US|CA|C|A)\\$|(?<![A-Za-z])(?:NOK|SEK|DKK|CHF)(?=\\s?\\d)|[£$€₪])';
+const SCALED = '(?:\\s?(bn|mn|tn|million|billion|trillion|[kKmMbBT])\\b)?';
+const RANGE_RE = new RegExp(`(${MONEY})\\s?(\\d[\\d,]*(?:\\.\\d+)?)\\s?[–—-]\\s?(?:${MONEY})?\\s?(\\d[\\d,]*(?:\\.\\d+)?)${SCALED}`, 'g');
+const AMOUNT_RE = new RegExp(`(${MONEY})\\s?(\\d[\\d,]*(?:\\.\\d+)?)${SCALED}`, 'g');
 const SCALE: Record<string, string> = {
   k: 'thousand', K: 'thousand', m: 'million', M: 'million', mn: 'million', million: 'million',
   b: 'billion', B: 'billion', bn: 'billion', billion: 'billion', tn: 'trillion', T: 'trillion', trillion: 'trillion',
@@ -86,7 +95,7 @@ export function speakable(text: string): string {
     .replace(/~\s?/g, 'about ')
     .replace(/≈\s?/g, 'about ')
     // £20–30M → 20 to 30 million pounds; £16–£17 → 16 to 17 pounds (the money word is said once, at the end)
-    .replace(/([£$€])\s?(\d[\d,]*(?:\.\d+)?)\s?[–—-]\s?[£$€]?\s?(\d[\d,]*(?:\.\d+)?)(?:\s?(bn|mn|tn|million|billion|trillion|[kKmMbBT])\b)?/g,
+    .replace(RANGE_RE,
       (_m, cur: string, a: string, b: string, scale?: string) => `${a} to ${b}${scale ? ` ${SCALE[scale]}` : ''} ${CURRENCY[cur]}`)
     // 8–10% → 8 to 10%
     .replace(/(\d)\s?[–—-]\s?([£$€]?\d)/g, '$1 to $2')
@@ -96,12 +105,15 @@ export function speakable(text: string): string {
     .replace(/(^|[\s(])\+(?=[£$€]?\d)/g, '$1up ')
     .replace(/(^|[\s(])[−-](?=[£$€]?\d)/g, '$1down ')
     // £344M → 344 million pounds; $1.5bn → 1.5 billion dollars; £25.4 → 25.4 pounds
-    .replace(/([£$€])\s?(\d[\d,]*(?:\.\d+)?)(?:\s?(bn|mn|tn|million|billion|trillion|[kKmMbBT])\b)?/g,
+    .replace(AMOUNT_RE,
       (_m, cur: string, num: string, scale?: string) => `${num}${scale ? ` ${SCALE[scale]}` : ''} ${CURRENCY[cur]}`)
     // to 30 million pounds after "20 to": "20 to 30 million pounds" already reads fine; a lone "£20 to" keeps "20 pounds to"
     // 1.2M orders → 1.2 million orders
     .replace(/(\d)\s?(bn|mn|tn)\b/g, (_m, d: string, sc: string) => `${d} ${SCALE[sc]}`)
     .replace(/(\d)(M|B|K)\b/g, (_m, d: string, sc: string) => `${d} ${SCALE[sc]}`)
+    // 35 zł, złoty → zloty (an English voice stumbles over ł); 5M NOK → 5 million Norwegian kroner
+    .replace(/zł(?:oty|otych|otys)?(?![a-zł])/g, 'zloty')
+    .replace(/(\d(?:\s(?:thousand|million|billion|trillion))?)\s?(NOK|SEK|DKK|CHF)\b/g, (_m, n: string, cur: string) => `${n} ${CURRENCY[cur]}`)
     // 6p → 6 pence
     .replace(/(\d)p\b/g, '$1 pence')
     // 12× / 12x → 12 times
@@ -194,6 +206,33 @@ export function countWords(n: number, one: string, many = `${one}s`): string {
 
 type ScriptInput = Pick<Report, 'name' | 'exchange' | 'sector' | 'whatTheyDo' | 'oneLiner' | 'story' | 'fitScore' | 'sections' | 'bull' | 'bear' | 'mustGoRight' | 'killSwitches' | 'chapters'>;
 
+/** How each currency sounds once `speakable` has been over it — the short word, so "pounds" and "10 million pounds" both match. */
+const SPOKEN_MONEY: Record<string, RegExp> = { '£': /\d(?: (?:thousand|\w+illion))? pounds\b|\bpence\b/ };
+const spokenMoney = (symbol: string) => SPOKEN_MONEY[symbol] ?? new RegExp(`\\b${CURRENCY[symbol]}\\b`);
+
+/**
+ * A company that doesn't report in dollars: says whose money it is and what it's worth, once, before the first amount.
+ * It opens the part that amount is in, so it never cuts into the story — except in the opening part, where the
+ * company's name comes first.
+ */
+function withMoneyNote(parts: ListenPart[], report: Pick<Report, 'name' | 'sections'>): ListenPart[] {
+  const m = localMoney(report);
+  if (!m) return parts;
+  const re = spokenMoney(m.symbol);
+  const p = parts.findIndex((x) => x.sentences.some((s) => re.test(s)));
+  if (p < 0) return parts;
+  const part = parts[p]!;
+  let i = p === 0 ? Math.max(1, part.sentences.findIndex((s) => re.test(s))) : 0;
+  // "The short answer: A little. [note] It saves £1.5M" would cut the answer in two: go before the answer starts.
+  for (let k = i; k > 0; k--) if (/^(?:What they do|In one line|The short answer): /.test(part.sentences[k]!)) { i = k; break; }
+  const y = yardstick(m);
+  const note = [`${report.name} reports in ${m.symbol === 'zł' ? 'Polish zloty' : m.name}.`, ...(y ? [`${speakable(y).replace(/dollars$/, 'US dollars')}.`] : [])];
+  const put = <T,>(xs: T[], add: T[]) => [...xs.slice(0, i), ...add, ...xs.slice(i)];
+  const place: ListenPlace = { tab: 'numbers', spot: 'money-note' };
+  const noted = { ...part, sentences: put(part.sentences, note), ...(part.places ? { places: put(part.places, note.map(() => place)) } : {}) };
+  return parts.map((x, k) => (k === p ? noted : x));
+}
+
 export function listenScript(report: ScriptInput, now = new Date()): ListenScript {
   const parts: ListenPart[] = [];
   const push = (id: ListenPartId, title: string, s: Placed[]) => {
@@ -245,7 +284,7 @@ export function listenScript(report: ScriptInput, now = new Date()): ListenScrip
     'It’s written by Claude to help you think, not financial advice. Small companies can lose most of their value.',
   ]));
 
-  return tally(parts);
+  return tally(withMoneyNote(parts, report));
 }
 
 /** Where the sentence being read sits in the report, or null (the closing line, a deep dive heard on its own). */
@@ -270,7 +309,7 @@ function movedWords(change: number): string | null {
  * One deep dive on its own — for "Listen to this dive" on the Deep dives tab and on Today. The question, the short
  * answer, what Claude looked at, what it found, how it moved the score, and the never-advice line.
  */
-export function diveScript(report: Pick<Report, 'name' | 'ticker'>, dive: Chapter, now = new Date()): ListenScript {
+export function diveScript(report: Pick<Report, 'name' | 'ticker' | 'sections'>, dive: Chapter, now = new Date()): ListenScript {
   const parts: ListenPart[] = [];
   const push = (id: ListenPartId, title: string, s: string[]) => { if (s.length) parts.push({ id, title, sentences: s }); };
   const when = spokenDate(dive.date, now);
@@ -286,7 +325,7 @@ export function diveScript(report: Pick<Report, 'name' | 'ticker'>, dive: Chapte
     moved ? `This dive moved the 100-bagger fit score ${moved}.` : 'This dive left the 100-bagger fit score where it was.',
     'It’s written by Claude to help you think, not financial advice.',
   ]);
-  return tally(parts);
+  return tally(withMoneyNote(parts, report));
 }
 
 /** Under "Listen to this dive": "About 2 min · answer and findings" — one line on a phone. */

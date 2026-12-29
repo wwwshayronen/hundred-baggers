@@ -4561,6 +4561,73 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await ctx.close();
 }
 
+// A company that reports in pounds, away from its own numbers: practice, Today and deep dives each say whose money it is
+{
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2 });
+  const mp = await ctx.newPage();
+  mp.on('pageerror', (e) => errors.push(`one currency: ${e.message}`));
+  const why = 'KORA reports in British pounds (£): £10M is about $13M.';
+  const open = async (pick, hash) => {
+    await mp.goto(url);
+    await mp.evaluate((v) => {
+      localStorage.setItem('hb.demo', 'true');
+      localStorage.setItem('hb.installDismissedAt', String(Date.now()));
+      localStorage.setItem('hb.introSeenAt', String(Date.now()));
+      // Shaky on cash minus debt, so a round on KORA opens with that number.
+      localStorage.setItem('hb.practice', JSON.stringify({ rounds: 1, recent: [], skills: { netCash: { seen: 3, right: 0 } } }));
+      sessionStorage.setItem('hb.demo.pick', v);
+    }, pick);
+    await mp.goto(`${url}/${hash}`);
+    await mp.reload();
+    await mp.waitForTimeout(900);
+  };
+  const noWider = async (where) => {
+    await mp.setViewportSize({ width: 320, height: 640 });
+    if (await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push(`one currency: ${where} spills out at 320px`);
+    await mp.setViewportSize({ width: 390, height: 844 });
+  };
+
+  await open('pounds', '#/practice/d3');
+  await mp.locator('.practice-prompt').waitFor();
+  if (!(await mp.locator('.practice-prompt').textContent())?.includes('KORA has $11M (about £8.5M) more cash than debt.')) errors.push(`one currency: practice asks "${await mp.locator('.practice-prompt').textContent()}"`);
+  for (let n = 0; n < 5; n++) {
+    const page1 = await mp.locator('.lesson-options').innerText();
+    if (page1.includes('£') && !(await mp.locator('.practice-money').count())) errors.push(`one currency: question ${n + 1} has pounds in its answers and no note before you pick`);
+    await mp.getByRole('group', { name: 'Answers' }).getByRole('button').first().click();
+    await mp.locator('.lesson-feedback').waitFor();
+    const text = await mp.locator('.lesson-page').innerText();
+    const notes = await mp.locator('.practice-money').count();
+    if (notes !== (text.includes('£') ? 1 : 0)) errors.push(`one currency: question ${n + 1} has ${notes} notes for "${text.slice(0, 80)}"`);
+    if (n === 0) {
+      if (!(await mp.locator('.practice-money').getByText(why).count())) errors.push('one currency: practice does not say why');
+      await mp.waitForTimeout(300);
+      await mp.screenshot({ path: `${out}/one-currency-practice.png` });
+      await noWider('practice');
+    }
+    await mp.getByRole('button', { name: n < 4 ? 'Next question' : 'See how you did' }).click();
+  }
+
+  await open('pounds', '#/today');
+  await mp.locator('.pick-wrap').waitFor();
+  if ((await mp.locator('.pick-wrap .money-line').allInnerTexts()).join('|') !== why) errors.push(`one currency: Today says "${(await mp.locator('.pick-wrap .money-line').allInnerTexts()).join('|')}"`);
+  await mp.locator('.glance-risk').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await mp.waitForTimeout(500);
+  await mp.screenshot({ path: `${out}/one-currency-today.png` });
+  await noWider('Today');
+
+  await open('pounds-dive', '#/today');
+  await mp.getByText('Do gyms and shops keep buying?').first().waitFor();
+  if ((await mp.locator('.money-line').allInnerTexts()).join('|') !== why) errors.push('one currency: the deep dive on Today does not say why');
+  await mp.screenshot({ path: `${out}/one-currency-dive-today.png` });
+  await mp.goto(`${url}/#/report/d3/dives`);
+  await mp.locator('section.ask').waitFor();
+  if ((await mp.locator('.money-line').count()) !== 1) errors.push('one currency: the Deep dives tab needs one note');
+  await mp.locator('.money-line').evaluate((el) => { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -40); });
+  await mp.waitForTimeout(400);
+  await mp.screenshot({ path: `${out}/one-currency-dives.png` });
+  await ctx.close();
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

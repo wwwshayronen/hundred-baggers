@@ -6,6 +6,7 @@ import { changeWords } from '../../lib/deepDives.ts';
 import { answeredQuestion, answeredWhen, pendingQuestion, questionText } from '../../lib/digQuestion.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { PlainWordsProvider } from '../../ui/PlainWords.tsx';
+import { MoneyLine } from '../report/MoneyNote.tsx';
 import { DiveAnswer } from '../report/DiveAnswer.tsx';
 import { ListenDive } from '../listen/Listen.tsx';
 import { Paragraphs } from '../report/StoryTab.tsx';
@@ -30,6 +31,8 @@ export function DeepDiveCard({ report: d, next, lead = false }: {
 
   const when = fresh ? answeredWhen(last.date) : 'today';
   const decided = d.status !== 'researching' && d.status !== 'new' ? decidedLine(d.status, d.decidedAt) : '';
+
+  const shown = last.body.split(/\n\s*\n/).slice(0, last.answer ? 1 : 2).join('\n\n');
 
   const skipToTomorrow = async () => { if ((await import('../../api/demoApi.ts')).demoAnswerTomorrow(d.id)) invalidate('today', 'reports', `report:${d.id}`); };
 
@@ -60,7 +63,8 @@ export function DeepDiveCard({ report: d, next, lead = false }: {
         ? <>
             <ListenDive report={d} dive={last} />
             <DiveAnswer chapter={last} asked={yours} goals={d.mustGoRight} />
-            <Paragraphs text={last.body.split(/\n\s*\n/).slice(0, last.answer ? 1 : 2).join('\n\n')} />
+            <Paragraphs text={shown} />
+            <MoneyLine named report={d} texts={[last.title, last.answer ?? '', shown]} />
           </>
         : <p className="body">{pending ? <>Your question: <b>{questionText(pending, d.mustGoRight)}</b> The answer arrives {next}.</> : `The next chapter arrives ${next}.`}</p>}
       {lead
