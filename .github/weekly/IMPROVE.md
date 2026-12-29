@@ -174,6 +174,18 @@ Scores are my reading of the screens and code; there is no usage data behind the
   own screen. *Now:* one to-do opens a visit (`#/checkup`) that goes stock by stock: your reason, is the story still true, would you buy it again, on one page with one save. Any part
   can be left for next time; start with any stock. The group facts (tied to one industry, weakest fit) stay as things to know, without a button. The card moved above the
   watchlist. *Better when:* no stock is named in two to-dos, and one path clears them all (both in smoke, + 8 tests).
+- [x] **Audit again** (sixth table below, 2026-12-29, night).
+- [x] **Buying it: in the stock's own money, and not forgotten.** *Weak:* 11 of the 30 researched companies trade outside the US, but the buying steps used dollars for all of them and never
+  said London prices are in pence (JDG: *3,270p* is £32.70). Today's real pick (*London AIM*) wasn't recognised at all: *Check your broker*, and Setup and Find couldn't place it either. You learned
+  where it trades at the bottom of the Add sheet. Adding ended in a short message; nothing said you still have to buy it, and the steps were gone. *Now:* a line beside your call says it before you
+  decide (*Trades in London, in pounds*); step 2 shows what one share cost, on which day, and how many your plan's amount buys; step 3 warns about pence. After adding, the sheet says what's left
+  to do, and the steps stay beside your call for two weeks. The price and rate come from the research's own words, never a guess. *Better when:* every company's market is known (test on all drops),
+  every price and its date match what I read by hand in the 30 drops, and the steps are one tap away before and after adding (smoke, also at 320px).
+- [ ] **Add sheet: decide, don't scroll.** *Weak:* 1,640px in a 742px sheet, with *Add to my 10* at the very bottom; the three honest questions take 800px of it, and your ticks are thrown away.
+  *Instead:* one question at a time or folded evidence, the button always in view, and what you ticked kept with your reasons. *Better when:* the first question and the button both show without
+  scrolling at 390×664, and a ticked answer shows in the stock's file.
+- [ ] **History: what's ready shouldn't sit under the list.** *Weak:* with a long list, *Look back on your calls (7 ready)* starts at 2,671px and *Your tips (new answer)* at 2,875px.
+  *Instead:* anything with something new or ready goes above the list in one line each; the rest stays below. *Better when:* a new tip answer shows without scrolling, whatever the list's length.
 - [ ] **Audit again** once the two above are done.
 
 ## Audit — 2026-12-25
@@ -226,6 +238,16 @@ code, and the production logs. Only what is weak is listed.
 | Daily delivery (live) | 5 | – | 1 | – | Dec 28: *MEDI, 0 user feed(s)*, *sent to 0 device(s)*; no request to the queue since. Waits for the merge and for Shay |
 | Learn, Words, Listen, first-visit tour | 4 | 4 | 4 | 4 | Clear, short steps; nothing that needs a run now |
 
+## Audit — 2026-12-29, night
+The steps around buying, which no audit had scored closely, checked against the 30 real companies; plus History with a long list. Only what is weak is listed.
+
+| Feature | Useful | Easy | Reliable | Deep | Evidence |
+|---|---|---|---|---|---|
+| How to buy | 3 | 3 | 1 | 2 | *London AIM* (today's pick) not recognised; dollars for 11 foreign companies; no word on pence; nothing after adding. **Fixed this run** |
+| Add sheet | 4 | 2 | 4 | 4 | 1,640px in a 742px sheet, button last; ticks aren't kept |
+| History | 4 | 3 | 4 | 4 | *7 ready* and a new tip answer sit under the whole list (from 2,671px) |
+| Daily delivery (live) | 5 | – | 1 | – | The live app still runs without this branch, so its delivery fix isn't there yet (logs not read this run) |
+
 ## Log
 - 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
 - 2026-12-22 — audit written; bad connections fixed on Today, My 10, History, reports, Compare, sell check, Add, Setup and app start — next: Today tells the truth about the day.
@@ -255,5 +277,6 @@ code, and the production logs. Only what is weak is listed.
 - 2026-12-29 — fifth audit; Simulate opens with your own stocks, what they hang on, and a tap to make one fail; a rounding error in one smoke check fixed — next: Practice, Listen and Today, one currency or say why two.
 - 2026-12-29 — companies that report in pounds, euros or other money say so in Practice, on Today, in deep dives and out loud; the voice names every currency — next: My 10 check-up, one visit.
 - 2026-12-29 — My 10 check-up is one visit, stock by stock, with one save each; half-typed answers survive leaving the app — next: audit again.
+- 2026-12-29 — sixth audit; buying steps in the stock's own money, said before you decide and kept after adding; London AIM is recognised — next: Add sheet, decide, don't scroll.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

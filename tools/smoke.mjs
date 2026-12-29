@@ -4254,7 +4254,8 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await bp.setViewportSize({ width: 390, height: 844 });
   await again.getByLabel(/what’s different now/).fill('The debt is nearly paid off, and that was my worry.');
   await again.getByRole('button', { name: 'Add to my 10' }).click();
-  await bp.getByText('TIDE is back in your 10').waitFor();
+  await bp.getByRole('heading', { name: 'TIDE is back in your 10' }).waitFor();
+  await bp.getByRole('button', { name: 'Done', exact: true }).click();
   const file = bp.locator('.file');
   await file.getByText('You bought it back', { exact: true }).waitFor();
   await file.getByRole('button', { name: /Show all/ }).click();
@@ -4718,6 +4719,77 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await main.click();
   await cp.getByRole('alert').getByText(/Couldn’t save that/).waitFor({ timeout: 5000 }).catch(() => errors.push('check-up: a failed save says nothing'));
   if ((await cp.getByLabel('In your words').inputValue()) !== 'Keep me') errors.push('check-up: a failed save loses your words');
+  await ctx.close();
+}
+
+// Buying it, in the stock's own money: said before you decide, worked out in shares, and still there once it's in your 10
+{
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const hp = await ctx.newPage();
+  hp.on('pageerror', (e) => errors.push(`how to buy: ${e.message}`));
+  await hp.goto(url);
+  await hp.evaluate(() => {
+    localStorage.setItem('hb.demo', 'true'); localStorage.setItem('hb.introSeen', 'true'); localStorage.setItem('hb.installDismissedAt', String(Date.now()));
+    sessionStorage.setItem('hb.demo.pick', 'pounds');
+    const now = new Date().toISOString();
+    localStorage.setItem('hb.plan.demo', JSON.stringify({ v: 1, ready: { cushion: 'yes', debt: 'yes', horizon: 'yes', stomach: 'yes' }, total: 5000, monthly: 200, rules: ['explain'], savedAt: now }));
+  });
+  await hp.goto(`${url}/#/today`);
+  await hp.reload();
+  await hp.waitForTimeout(900);
+  if (await hp.locator('.intro').count()) { await hp.keyboard.press('Escape'); await hp.waitForTimeout(400); }
+  const say = (m) => () => errors.push(`how to buy: ${m}`);
+  const wide = async (el, what) => {
+    await hp.setViewportSize({ width: 320, height: 640 });
+    if ((await el.evaluate((x) => x.scrollWidth - x.clientWidth)) > 1) errors.push(`how to buy: ${what} scrolls sideways at 320px`);
+    await hp.setViewportSize({ width: 390, height: 844 });
+  };
+  // Beside the decision, not at the end of it
+  const row = hp.getByRole('button', { name: /Trades in London, in pounds/ });
+  await row.waitFor({ timeout: 5000 }).catch(say('no word that it trades abroad before you decide'));
+  await row.evaluate((el) => el.closest('section').scrollIntoView({ block: 'center' }));
+  await hp.waitForTimeout(300);
+  await hp.screenshot({ path: `${out}/buy-heads-up.png` });
+  await row.click();
+  const guide = hp.getByRole('dialog', { name: 'How to buy KORA' });
+  await guide.getByText('212p (£2.12)').waitFor({ timeout: 4000 }).catch(say('the share price is missing'));
+  await guide.getByText(/about \d+ shares/).waitFor({ timeout: 4000 }).catch(say('your plan is not turned into shares'));
+  await guide.getByText(/212p means £2\.12/).waitFor({ timeout: 4000 }).catch(say('no warning about pence'));
+  await guide.locator('.howbuy-sum').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await hp.waitForTimeout(300);
+  await hp.screenshot({ path: `${out}/buy-shares.png` });
+  await guide.locator('.howbuy-pence').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await hp.waitForTimeout(300);
+  await hp.screenshot({ path: `${out}/buy-pence.png` });
+  await wide(guide, 'the guide');
+  await hp.keyboard.press('Escape');
+  // Adding ends with what's left to do
+  await hp.getByRole('button', { name: 'Add to my 10' }).first().click();
+  await hp.getByRole('dialog', { name: 'Add KORA' }).getByRole('button', { name: 'Add to my 10' }).click();
+  const done = hp.getByRole('dialog', { name: 'KORA is in your 10' });
+  await done.getByText('Now it’s up to you to buy it.').waitFor({ timeout: 5000 }).catch(say('adding does not say you still have to buy it'));
+  if (await hp.evaluate(() => document.activeElement?.textContent) !== 'KORA is in your 10') errors.push('how to buy: focus does not land on the new title');
+  await hp.waitForTimeout(300);
+  await hp.screenshot({ path: `${out}/buy-after-add.png` });
+  await wide(done, 'the step after adding');
+  await done.getByRole('button', { name: 'Done', exact: true }).click();
+  // …and the steps wait beside your call
+  await hp.getByText('In your 10 today').first().waitFor({ timeout: 5000 }).catch(say('Today does not show it was added'));
+  const later = hp.getByRole('button', { name: /How to buy KORA/ });
+  await later.waitFor({ timeout: 4000 }).catch(say('the steps are gone after adding'));
+  await later.evaluate((el) => el.closest('section').scrollIntoView({ block: 'center' }));
+  await hp.waitForTimeout(300);
+  await hp.screenshot({ path: `${out}/buy-later.png` });
+  // An ordinary US stock has nothing to warn about; leaving by a link inside the steps still updates My 10
+  await hp.evaluate(() => sessionStorage.removeItem('hb.demo.pick'));
+  await hp.goto(`${url}/#/today`);
+  await hp.reload();
+  await hp.locator('.hero').first().waitFor();
+  if (await hp.locator('.buy-row.heedful').count()) errors.push('how to buy: a warning on a stock without one');
+  await hp.getByRole('button', { name: 'Add to my 10' }).first().click();
+  await hp.getByRole('dialog', { name: 'Add NWND' }).getByRole('button', { name: 'Add to my 10' }).click();
+  await hp.getByRole('dialog', { name: 'NWND is in your 10' }).getByRole('link', { name: 'See my 10' }).click();
+  await hp.getByText('7/10').waitFor({ timeout: 5000 }).catch(say('My 10 does not have the stock you just added'));
   await ctx.close();
 }
 

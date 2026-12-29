@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PORTFOLIO_SIZE, type Report } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import { ThesisField } from './ThesisField.tsx';
 import { PreBuyCheck } from './PreBuyCheck.tsx';
-import { HowToBuy } from './HowToBuy.tsx';
+import { BuyGuide, HowToBuy } from './HowToBuy.tsx';
+import { href } from '../../app/router.ts';
 import { AddPlanLine } from '../plan/PlanNotes.tsx';
 import { FutureNotes } from '../lookback/FutureNotes.tsx';
 import { OpinionReminder } from '../share/SecondOpinions.tsx';
@@ -21,7 +22,10 @@ import { useToast } from '../../ui/Toast.tsx';
 
 const NO_HOLDINGS: PortfolioItem[] = [];
 
-/** "Add to portfolio": empty slot, or swap out the weakest holding. */
+/**
+ * "Add to portfolio": empty slot, or swap out the weakest holding. Adding only writes it down here, so the sheet then
+ * turns into what's left to do: buying it at your own broker.
+ */
 export function DecideSheet({ report, open, onClose }: { report: Report; open: boolean; onClose: () => void }) {
   const { data: loaded, error, reload } = useResource('portfolio', api.portfolio);
   const holdings = loaded ?? NO_HOLDINGS;
@@ -39,6 +43,13 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
     return next;
   });
   const back = pastSales(report).length > 0;
+  /** Saved: the sheet's new title, and what a swap put out. */
+  const [done, setDone] = useState<{ title: string; out: string | null } | null>(null);
+  // The screens behind reload once you've left the steps. Doing it earlier would take this sheet away with the old buttons.
+  const stale = useRef<string[]>([]);
+  const refresh = () => { if (stale.current.length) invalidate(...stale.current.splice(0)); };
+  useEffect(() => refresh, []);
+  const close = () => { onClose(); setDone(null); refresh(); };
   const toast = useToast();
   const effectiveMode = full ? 'replace' : mode;
   const targetHolding = byWeakest.find((h) => h.reportId === picked) ?? byWeakest[0];
@@ -48,9 +59,11 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
     setBusy(true);
     try {
       await api.decide(report.id, { action: 'add', note, replace: swapping && { slot: swapping.slot, reportId: swapping.reportId, reason: reason ?? undefined } });
-      invalidate('today', 'portfolio', 'reports', `report:${report.id}`, ...(swapping ? [`report:${swapping.reportId}`] : []));
-      toast(swapping ? `${report.ticker} took ${swapping.ticker}’s place in your 10` : back ? `${report.ticker} is back in your 10` : `${report.ticker} added to your 10`);
-      onClose();
+      stale.current = ['today', 'portfolio', 'reports', `report:${report.id}`, ...(swapping ? [`report:${swapping.reportId}`] : [])];
+      setDone({
+        title: swapping ? `${report.ticker} took ${swapping.ticker}’s place in your 10` : back ? `${report.ticker} is back in your 10` : `${report.ticker} is in your 10`,
+        out: swapping?.ticker ?? null,
+      });
     } catch (e) {
       toast((e as Error).message);
       if ((e as Error).message === SWAP_MOVED) { setPicked(null); setReason(null); invalidate('portfolio'); }
@@ -58,6 +71,23 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
       setBusy(false);
     }
   };
+
+  if (done) return (
+    <Sheet key="done" open={open} onClose={close} title={done.title}>
+      <div className="stack" style={{ gap: 16 }}>
+        <p className="bought-next">
+          <b>Now it’s up to you to buy it.</b> This app only keeps track. {done.out
+            ? `If you haven’t yet, sell ${done.out} and buy ${report.ticker} at your own broker:`
+            : 'If you haven’t bought it yet, this is how, at your own broker:'}
+        </p>
+        <BuyGuide report={report} />
+        <div className="dig-footer row">
+          <a className="btn ghost" style={{ flex: 1 }} href={href({ name: 'portfolio' })} onClick={close}>See my 10</a>
+          <button className="btn primary" style={{ flex: 1 }} onClick={close}>Done</button>
+        </div>
+      </div>
+    </Sheet>
+  );
 
   // Which slots are free isn't known yet, so don't offer any.
   if (!loaded) return (

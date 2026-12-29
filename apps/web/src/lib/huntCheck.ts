@@ -43,7 +43,8 @@ export const sameFilters = (a: ResearchSettings, b: ResearchSettings) =>
 
 const COUNTRY_MARKET: Record<string, string> = {
   Canada: 'Canada', 'the UK': 'UK', Israel: 'Israel', Australia: 'Australia',
-  Germany: 'Europe', Europe: 'Europe', 'the Nordics': 'Europe', Switzerland: 'Europe', Poland: 'Europe',
+  Germany: 'Europe', Europe: 'Europe', 'the Nordics': 'Europe', Norway: 'Europe', Sweden: 'Europe', Denmark: 'Europe', Finland: 'Europe',
+  Italy: 'Europe', Spain: 'Europe', Austria: 'Europe', Switzerland: 'Europe', Poland: 'Europe',
   Japan: 'Asia', 'Hong Kong': 'Asia', Singapore: 'Asia',
 };
 

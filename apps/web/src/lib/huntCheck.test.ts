@@ -24,8 +24,8 @@ describe('what the filters add up to', () => {
 
 describe('which filter leaves a company out', () => {
   it('knows the market of the exchanges in the research', () => {
-    expect(['NASDAQ', 'NYSE American', 'OTCQX', 'TSX', 'LSE AIM', 'XETRA', 'WSE', 'TASE', 'ASX', 'TYO'].map(marketOf))
-      .toEqual(['US', 'US', 'US', 'Canada', 'UK', 'Europe', 'Europe', 'Israel', 'Australia', 'Asia']);
+    expect(['NASDAQ', 'NYSE American', 'OTCQX', 'TSX', 'LSE AIM', 'XETRA', 'WSE', 'TASE', 'ASX', 'TYO', 'London AIM', 'Oslo Børs'].map(marketOf))
+      .toEqual(['US', 'US', 'US', 'Canada', 'UK', 'Europe', 'Europe', 'Israel', 'Australia', 'Asia', 'UK', 'Europe']);
     expect(marketOf('DEMO')).toBeNull();
   });
   it('reads sectors without mistaking look-alikes', () => {

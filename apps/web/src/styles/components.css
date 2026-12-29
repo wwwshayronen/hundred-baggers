@@ -665,6 +665,26 @@ button.sum-line > svg { flex: none; color: var(--muted); }
 .howbuy-gap { position: relative; min-width: 72px; height: 22px; display: grid; place-items: center; }
 .howbuy-gap::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px dashed var(--ok); }
 .howbuy-gap span { position: relative; padding: 0 6px; font-size: 11px; font-weight: 700; color: var(--ok); background: var(--surface-2); }
+.howbuy-example { grid-column: 1 / -1; margin: 0; }
+.howbuy-sum { margin-top: 10px; padding: 4px 12px 10px; border-radius: 12px; background: var(--surface-2); }
+.howbuy-sum dl { margin: 0; }
+.howbuy-sum dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.howbuy-sum dt { color: var(--muted); }
+.howbuy-sum dd { margin: 0 0 0 auto; font-weight: 600; text-align: right; }
+.howbuy-sum dd .faint { font-weight: 400; }
+.howbuy-sum .total dd { color: var(--accent); font-size: 15px; }
+.howbuy-sum p { margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.howbuy-pence { display: flex; gap: 8px; margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--ok-soft); font-size: 13px; line-height: 1.5; }
+.howbuy-pence svg { flex: none; margin-top: 2px; color: var(--ok); }
+.buy-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; border-radius: 14px; text-align: left;
+  background: var(--surface-3); border: 1px solid var(--line); color: var(--text); font-size: 14px; line-height: 1.4; }
+.buy-row svg { flex: none; color: var(--muted); }
+.buy-row svg:first-child { color: var(--accent); }
+.buy-row.heedful svg:first-child { color: var(--ok); }
+.buy-row b { display: block; font-weight: 600; }
+.buy-row .faint { display: block; font-size: 12px; }
+.bought-next { margin: 0; font-size: 15px; line-height: 1.5; }
+.sheet > .howbuy-body, .sheet .stack > .howbuy-body { padding: 0; }
 .howbuy-spread-note { grid-column: 1 / -1; margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
 
 /* Deep dives: score journey */

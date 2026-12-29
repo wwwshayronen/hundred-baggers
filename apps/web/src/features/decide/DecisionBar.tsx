@@ -11,6 +11,8 @@ import { useToast } from '../../ui/Toast.tsx';
 import { CallSheet } from './CallSheet.tsx';
 import { DecideSheet } from './DecideSheet.tsx';
 import { DigSheet } from './DigSheet.tsx';
+import { BuyHeadsUp, BuyRow } from './HowToBuy.tsx';
+import { justAdded } from '../../lib/howToBuy.ts';
 import { useAskClaude } from './useAskClaude.ts';
 import { useOtherDigs } from './useOtherDigs.ts';
 import { LookedBackNote } from '../lookback/LookedBackNote.tsx';
@@ -56,6 +58,7 @@ export function DecisionBar({ report, answerAbove = false }: {
       <div className="decided">
         <div className="decided-head"><span className="decided-icon good" aria-hidden><Icon name="check" size={16} /></span> <b>{decidedLine('added', report.decidedAt)}</b></div>
         <LookedBackNote report={report} />
+        {justAdded(report.decidedAt) && <BuyRow report={report} title={`How to buy ${report.ticker}`} body="If you haven’t yet · 4 steps" />}
         <a className="btn ghost block" href={href({ name: 'portfolio' })}>See it in My 10 <Icon name="chevron" size={16} /></a>
       </div>
     );
@@ -82,6 +85,7 @@ export function DecisionBar({ report, answerAbove = false }: {
         <p className="muted" style={{ fontSize: 13, margin: '4px 0 0' }}>
           Changed your mind? That’s fine — new facts are a good reason to.
         </p>
+        {options.includes('add') && <BuyHeadsUp report={report} />}
         {options.includes('add') && (
           <button className="btn primary block" onClick={() => setAdding(true)}><Icon name="plus" size={18} /> Add to my 10</button>
         )}
@@ -116,6 +120,7 @@ export function DecisionBar({ report, answerAbove = false }: {
           </div>
         </div>
         <p className="dig-ready"><b>Ready to decide?</b> If that settles it, make your call. Not sure yet is fine too: ask another question. New picks stay paused until you decide{others?.length ? ` on ${tickerList([report.ticker, ...others])}` : ''}.</p>
+        <BuyHeadsUp report={report} />
         <button className="btn primary block" onClick={() => setAdding(true)}><Icon name="plus" /> Add to my 10</button>
         <div className="row">
           <button className="btn ghost" style={{ flex: 1 }} onClick={() => setCall('watchlist')}>Watchlist</button>
@@ -129,6 +134,7 @@ export function DecisionBar({ report, answerAbove = false }: {
   const late = lateSince(report);
   return (
     <div className="stack" style={{ gap: 10 }}>
+      <BuyHeadsUp report={report} />
       <button className="btn primary block" onClick={() => setAdding(true)}><Icon name="plus" /> Add to my 10</button>
       {report.status === 'researching' ? (
         <div className="dig-pending" aria-live="polite">
