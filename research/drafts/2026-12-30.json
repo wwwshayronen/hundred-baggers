@@ -1,0 +1,298 @@
+{
+  "date": "2026-12-30",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "ticker": "ET",
+        "name": "Evertz Technologies Limited",
+        "exchange": "TSX",
+        "sector": "Broadcast video equipment and software",
+        "why": "Its two founders still own about 64% between them and have run it for about 30 years, and the business earns around $30 a year for every $100 tied up in it. The shares fell about 20% after a weak quarter in December, to roughly 16 times profit. The catch: sales have barely grown in a decade, cash is now borrowed against to keep paying a big dividend, and TV broadcasting is not a growing industry.",
+        "whatTheyDo": "Makes the boxes and software TV channels, sports broadcasters and streaming companies use to move live video around, switch cameras, replay goals and send shows to viewers. They pay for the gear, then yearly for software and support.",
+        "oneLiner": "A founder-controlled Canadian maker of the behind-the-scenes gear for live TV and streaming, very profitable and cheap after a fall, but barely growing and paying out more than it earns.",
+        "story": "Evertz, based near Toronto, builds the hidden machinery of live television: equipment and software that carries video signals from cameras to control rooms, switches between feeds, adds graphics, records instant replays (its DreamCatcher system) and sends the finished channel out. Customers are big TV networks, streaming and 'new media' companies, sports leagues and, for about a tenth of sales, governments and defence. In the year to April 2026 it sold C$515.8M (about US$362M), a record.\n\nWhy customers pay: a live sports broadcast cannot go black. Once a broadcaster has built a control room around Evertz gear and trained its engineers on it, swapping suppliers is expensive and risky. About 47% of sales now come from software, services and support that recur, and the company reports more than 650 installations of its newer internet-based (IP) systems. A purchase-order backlog of over C$250M at the end of November 2026 gives about half a year of visibility.\n\nWhy it could get bigger: the TV industry is slowly moving from special video cables to ordinary internet networks and cloud software, and every broadcaster has to rebuild its plumbing to do it. Evertz spends about 30% of its sales on research to be ready, and international sales grew 16% last year and 15% last quarter. Defence and government video work is a newer, growing line.\n\nWhy the market may be missing it: it is a founder-controlled company with only about a third of its shares freely traded, little analyst coverage, and results that jump around quarter to quarter. After a weak quarter (sales down 8%, profit down 44%), the price fell from about C$13.40 to C$10.73.\n\nThe biggest worry is that this is a mature business in a slow industry. Sales were about the same in 2019 as in 2025. In fiscal 2026 it paid out C$136.7M in dividends (including a special one) against C$64.4M of profit, which emptied the cash pile, and it is now drawing on its credit line while still raising the dividend. A few large customers matter a lot: the top ten are almost half of sales. This looks like a solid income stock, not a likely 100-bagger.",
+        "fitScore": 4.6,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About US$571M at C$10.73 on 29 December 2026 (Simply Wall St)."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "StockAnalysis shows a return on invested capital of about 31% (October 2026), though it slipped as profit fell this half."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "fail",
+            "note": "Sales grew only about 3% a year over the last decade; the move to internet-based TV helps, but the industry itself is not growing much."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "CEO Romolo Magarelli and Executive Chairman Douglas DeBruin each own about 31.9%, roughly 64% together."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 16 times the last twelve months' profit, with a dividend yield near 7.7%."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Installed control rooms and trained engineers make switching painful, but big rivals compete for every rebuild and the top ten customers are nearly half of sales."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "Founders aligned and the business is durable, but paying more than it earns is not sustainable and cloud software could squeeze hardware sales."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "verdict": "Sales grew about 3% to a record last year but fell 2% in the latest six months; over ten years they have grown only slowly.",
+            "grade": "bad"
+          },
+          {
+            "id": "profitability",
+            "verdict": "Keeps about $58–59 of every $100 of sales after making the product and earns about 31% on its capital, though profit fell 40% this half.",
+            "grade": "good"
+          },
+          {
+            "id": "safety",
+            "verdict": "After a big special dividend, cash fell from C$111.7M to near zero and it now has about C$18.9M of net bank debt; small, but the trend is wrong.",
+            "grade": "ok"
+          },
+          {
+            "id": "price",
+            "verdict": "About 16 times profit and a yield near 7.7%: cheap if profits recover, fair if they don't.",
+            "grade": "good"
+          },
+          {
+            "id": "owners",
+            "verdict": "The two founders own about 64% and have run it for about 30 years.",
+            "grade": "good"
+          }
+        ],
+        "metrics": [
+          {
+            "key": "revenueGrowth",
+            "value": 2.8,
+            "explain": "Sales in the year to April 2026 were C$515.8M, about 3% more than the year before (company results). In the six months to October 2026 they slipped 2% to C$240.4M. Bars are yearly sales in US dollars. Canadian dollars converted at about US$0.70 per C$ (the rate implied by Simply Wall St's market value, December 2026), so older years are shown at today's rate.",
+            "series": [
+              {
+                "label": "FY2017",
+                "value": 269985189
+              },
+              {
+                "label": "FY2018",
+                "value": 282907509
+              },
+              {
+                "label": "FY2019",
+                "value": 311512188
+              },
+              {
+                "label": "FY2020",
+                "value": 306617157
+              },
+              {
+                "label": "FY2021",
+                "value": 240811647
+              },
+              {
+                "label": "FY2022",
+                "value": 309728346
+              },
+              {
+                "label": "FY2023",
+                "value": 319251534
+              },
+              {
+                "label": "FY2024",
+                "value": 361417626
+              },
+              {
+                "label": "FY2025",
+                "value": 352287726
+              },
+              {
+                "label": "FY2026",
+                "value": 362232294
+              }
+            ]
+          },
+          {
+            "key": "freeCashFlow",
+            "value": 17164212,
+            "explain": "About C$24.4M (~US$17M) of spare cash over the twelve months to July 2026 (StockAnalysis), down from about C$57.5M in fiscal 2026 (C$76.2M from operations minus C$18.7M of equipment, company results). Inventory has been piling up, which ties up cash. Canadian dollars converted at about US$0.70 per C$ (the rate implied by Simply Wall St's market value, December 2026), so older years are shown at today's rate.",
+            "series": [
+              {
+                "label": "FY2026",
+                "value": 40382250
+              },
+              {
+                "label": "TTM Jul-2026",
+                "value": 17164212
+              }
+            ]
+          },
+          {
+            "key": "roic",
+            "value": 30.7,
+            "explain": "Earns about $31 a year for every $100 tied up in the business (StockAnalysis, October 2026, before the weak second quarter). Earlier years were not available to us."
+          },
+          {
+            "key": "grossMargin",
+            "value": 58.3,
+            "explain": "Keeps about $58 of every $100 of sales after the cost of making its products (six months to October 2026); management targets 56–60%. It was 59.3% in fiscal 2026 and 59.5% the year before.",
+            "series": [
+              {
+                "label": "FY2025",
+                "value": 59.5
+              },
+              {
+                "label": "FY2026",
+                "value": 59.3
+              },
+              {
+                "label": "H1 FY2027",
+                "value": 58.3
+              }
+            ]
+          },
+          {
+            "key": "netCash",
+            "value": -13302967,
+            "explain": "At October 2026 it owed the bank about C$18.9M more than it held in cash (excluding leases). A year and a half earlier it had C$111.7M of cash; most of that went on a C$75.5M special dividend. Management expects to be back to net cash by April 2027. Canadian dollars converted at about US$0.70 per C$ (the rate implied by Simply Wall St's market value, December 2026), so older years are shown at today's rate.",
+            "series": [
+              {
+                "label": "Apr 2025 (cash)",
+                "value": 78422330
+              },
+              {
+                "label": "Apr 2026 (cash)",
+                "value": 13425869
+              },
+              {
+                "label": "Oct 2026",
+                "value": -13302967
+              }
+            ]
+          },
+          {
+            "key": "shareCount",
+            "value": 0.36,
+            "explain": "The share count has barely moved: up about 0.4% in the last year (StockAnalysis). It bought back only C$4.1M of stock in fiscal 2026. Bars are fully diluted shares in millions.",
+            "series": [
+              {
+                "label": "FY2025",
+                "value": 76.98
+              },
+              {
+                "label": "FY2026",
+                "value": 76.81
+              },
+              {
+                "label": "Q2 FY2027",
+                "value": 77.42
+              }
+            ]
+          },
+          {
+            "key": "insiderOwnership",
+            "value": 63.8,
+            "explain": "CEO Romolo Magarelli and Executive Chairman Douglas DeBruin each hold about 24.2 million shares, 31.9% each (filings dated August 2025, via StocksGuide and Simply Wall St). They control the company outright, so outside shareholders ride along with their decisions."
+          },
+          {
+            "key": "marketCap",
+            "value": 571200000,
+            "explain": "About 75.8 million shares at C$10.73 on 29 December 2026 is about C$813M, or US$571M (Simply Wall St)."
+          },
+          {
+            "key": "priceToFcf",
+            "value": 33.3,
+            "explain": "Market value of about C$813M divided by C$24.4M of spare cash over the last twelve months: you pay about $33 for each $1 of yearly spare cash. Using fiscal 2026's C$57.5M instead it would be about 14×, so the answer depends on whether the inventory build unwinds."
+          },
+          {
+            "key": "peRatio",
+            "value": 16.3,
+            "explain": "C$10.73 share price divided by about C$0.66 of profit per share over the last twelve months (fiscal 2026's C$0.83, minus C$0.40 from the first half of last year, plus C$0.23 from this year's first half, all diluted). You pay about $16 for each $1 of yearly profit."
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 4,
+          "multipleNow": 16,
+          "multipleFair": 17,
+          "explain": "Over ten years sales grew about 3% a year and profit only a little faster. At 4% a year, profit grows about 1.5× in a decade; with the price-to-profit multiple moving from about 16 to 17, the share might be worth roughly 1.6× today, plus a large dividend if it can be kept. Reaching 100× would need a breakout in IP, cloud or defence video far beyond anything the record shows."
+        },
+        "bull": [
+          "Two founders own about 64% and have run the company for about 30 years, so they win only when shareholders win.",
+          "Very profitable for a hardware maker: about 58–59% gross margins and roughly 31% return on capital.",
+          "Backlog of over C$250M and a 16% jump in international sales show demand outside North America is growing.",
+          "After a 20% drop, the shares trade near 16 times profit with a dividend yield near 7.7%."
+        ],
+        "bear": [
+          "Sales have grown only about 3% a year for a decade, so this is a mature business, not a young grower.",
+          "It paid out more than twice its yearly profit in dividends last year and now borrows to keep paying.",
+          "The top ten customers are about 47% of sales, and one customer alone was 16% of sales in last year's second quarter.",
+          "Cloud-based TV production could shrink demand for the specialist hardware that still makes up over half of sales."
+        ],
+        "mustGoRight": [
+          "Broadcasters and streamers keep rebuilding their control rooms on IP systems, with Evertz winning a big share.",
+          "Inventory comes back down and cash flow recovers, so the dividend is paid from earnings, not debt.",
+          "International and defence sales keep growing fast enough to offset a slow North American market."
+        ],
+        "killSwitches": [
+          "Gross margin falls below the 56% bottom of management's target range for several quarters.",
+          "The regular dividend is cut, or bank debt keeps rising past April 2027.",
+          "Backlog drops well below C$200M.",
+          "Sales shrink for a full year while R&D stays near 30% of sales."
+        ],
+        "sources": [
+          {
+            "title": "Evertz Q2 FY2027 results (quarter ended 31 Oct 2026), via 6ix",
+            "url": "https://6ix.com/news/evertz-technologies-reports-second-quarter-results-for-the-quarter-ended-october-31-2026"
+          },
+          {
+            "title": "Evertz Q2 FY2027 earnings call transcript (Investing.com)",
+            "url": "https://www.investing.com/news/transcripts/earnings-call-transcript-evertz-technologies-misses-q2-2026-estimates-shares-fall-93CH-5062820"
+          },
+          {
+            "title": "Evertz fiscal 2026 year-end results release (24 Jun 2026)",
+            "url": "https://evertz.com/resources/investor/Evertz_Release%20-%202026-06-24.pdf"
+          },
+          {
+            "title": "Evertz statistics (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/tsx/ET/statistics"
+          },
+          {
+            "title": "Evertz revenue history (StockAnalysis)",
+            "url": "https://stockanalysis.com/quote/fra/74E/revenue"
+          },
+          {
+            "title": "Evertz shareholders (StocksGuide)",
+            "url": "https://stocksguide.com/en/stock-ownership/Evertz-Technologies-CA30041N1078"
+          },
+          {
+            "title": "Evertz management and ownership (Simply Wall St)",
+            "url": "https://simplywall.st/stocks/ca/tech/tsx-et/evertz-technologies-shares/management"
+          }
+        ]
+      }
+    }
+  ],
+  "deepDives": []
+}
