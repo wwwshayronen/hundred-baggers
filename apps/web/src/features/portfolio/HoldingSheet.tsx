@@ -3,6 +3,7 @@ import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import { href } from '../../app/router.ts';
 import { keptList, keptSummary } from '../../lib/sellCheck.ts';
+import { beforeLine } from '../../lib/preBuy.ts';
 import { heldFor } from '../../lib/thesis.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { LoadError } from '../../ui/LoadError.tsx';
@@ -81,6 +82,7 @@ function HoldingBody({ holding: h, onClose }: { holding: PortfolioItem; onClose:
             <button className="btn block" onClick={() => setEditing(true)}><Icon name="plus" size={18} /> Write down my reasons</button>
           </div>
         )}
+        {!editing && beforeLine(h.before) && <p className="faint before-line">{beforeLine(h.before)}</p>}
       </section>
 
       {report && (report.mustGoRight.length > 0 || report.killSwitches.length > 0) && (

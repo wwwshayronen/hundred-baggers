@@ -853,24 +853,55 @@ await page.getByRole('button', { name: 'Add to my 10' }).first().click();
 await page.getByRole('dialog', { name: 'Add NWND' }).waitFor();
 // No money plan yet: the Add sheet invites you to make one (it never blocks adding)
 await page.getByRole('dialog', { name: 'Add NWND' }).getByRole('link', { name: /How much to put in\?/ }).waitFor();
-await page.getByRole('button', { name: /Return on capital ~27%/ }).click();
-await page.waitForTimeout(400);
-await page.screenshot({ path: `${out}/add-reasons.png` });
-// "Before you add": three honest questions with the bear case and sell signals in view
+// "Before you add": one question at a time with its evidence, and the button in view from the start — also on a small phone
 const prebuy = page.locator('section[aria-labelledby="prebuy-head"]');
-await prebuy.getByText('Still unproven').waitFor();
-await page.locator('#prebuy-head').evaluate((el) => el.scrollIntoView({ block: 'start' }));
-await page.waitForTimeout(300);
-await page.screenshot({ path: `${out}/prebuy.png` });
-await prebuy.getByRole('button', { name: /I’ve read why it could fail/ }).click();
-await prebuy.getByText(/^2 to go/).waitFor();
-await prebuy.getByRole('button', { name: /explain what Northwind Labs does/ }).click();
-await prebuy.getByRole('button', { name: /hold through a 50% drop/ }).click();
-await prebuy.getByText(/^Eyes open/).waitFor();
-if ((await prebuy.locator('button[aria-pressed="true"]').count()) !== 3) errors.push('prebuy ticks did not register');
-await page.getByText(/^Eyes open/).evaluate((el) => el.scrollIntoView({ block: 'end' }));
-await page.waitForTimeout(300);
-await page.screenshot({ path: `${out}/prebuy-done.png` });
+{
+  const add = page.locator('.sheet').getByRole('button', { name: 'Add to my 10' });
+  const settled = () => page.locator('.sheet').evaluate((el) => Promise.allSettled(el.getAnimations().map((x) => x.finished)));
+  for (const [w, h] of [[390, 664], [320, 640], [390, 844]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await settled();
+    const bar = (await add.boundingBox());
+    const yes = (await prebuy.getByRole('button', { name: 'Yes', exact: true }).boundingBox());
+    if (bar.y + bar.height > h) errors.push(`add: the button is out of view at ${w}x${h}`);
+    const foot = await page.locator('.sheet .dig-footer').boundingBox();
+    if (yes.y + yes.height > foot.y) errors.push(`add: the first question's answers end at ${Math.round(yes.y + yes.height)}px, under the button bar (${Math.round(foot.y)}px) at ${w}x${h}`);
+    if ((await page.locator('.sheet').evaluate((el) => el.scrollWidth - el.clientWidth)) > 1) errors.push(`add: scrolls sideways at ${w}px`);
+    if (h === 664) {
+      console.log(`  add: first question ends at ${Math.round(yes.y + yes.height)}px, button at ${Math.round(bar.y)}px of ${h}, sheet ${await page.locator('.sheet').evaluate((el) => el.scrollHeight)}px long`);
+      await page.screenshot({ path: `${out}/add-664.png` });
+    }
+  }
+  await page.screenshot({ path: `${out}/prebuy.png` });
+  await prebuy.getByRole('button', { name: 'Yes', exact: true }).click();
+  await prebuy.getByText('Still unproven').waitFor();
+  await page.waitForTimeout(200);
+  if ((await page.evaluate(() => document.activeElement?.textContent)) !== 'Have you read why it could fail?') errors.push('add: focus does not land on the next question');
+  await page.screenshot({ path: `${out}/prebuy-risks.png` });
+  await prebuy.getByRole('button', { name: 'Not yet' }).click();
+  await prebuy.getByText('Would you keep it if the price halved?').waitFor();
+  await prebuy.getByRole('button', { name: 'Yes', exact: true }).click();
+  await prebuy.getByText(/^Unsure about one/).waitFor();
+  await page.waitForTimeout(200);
+  if (!(await page.evaluate(() => document.activeElement?.matches('.prebuy-summary')))) errors.push('add: focus is lost after the last question');
+  await page.screenshot({ path: `${out}/prebuy-unsure.png` });
+  // Going off to read the risks doesn't cost you your answers or your words
+  await page.getByRole('button', { name: /Return on capital ~27%/ }).click();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/add-reasons.png` });
+  await prebuy.getByRole('link', { name: 'Read all the risks' }).click();
+  await page.getByRole('tab', { name: 'Risks', selected: true }).waitFor();
+  await page.goto(`${url}/#/today`);
+  await page.getByRole('button', { name: 'Add to my 10' }).first().click();
+  await prebuy.getByText('3 of 3 answered').waitFor({ timeout: 5000 }).catch(() => errors.push('add: your answers are gone after reading the risks'));
+  if ((await page.locator('#why-note').inputValue()) !== 'Return on capital ~27%.') errors.push('add: your reason is gone after reading the risks');
+  // Change your mind: open it again
+  await prebuy.getByRole('button', { name: /Have you read why it could fail\? You said: not yet/ }).click();
+  await prebuy.getByRole('button', { name: 'Yes', exact: true }).click();
+  await prebuy.getByText(/^Three times yes/).waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/prebuy-done.png` });
+}
 // "Never bought a stock?": collapsed guide opens to the listing, 4 steps and the spread example
 const howbuy = page.locator('details.howbuy');
 await howbuy.locator('summary').click();
@@ -4787,9 +4818,25 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await hp.locator('.hero').first().waitFor();
   if (await hp.locator('.buy-row.heedful').count()) errors.push('how to buy: a warning on a stock without one');
   await hp.getByRole('button', { name: 'Add to my 10' }).first().click();
-  await hp.getByRole('dialog', { name: 'Add NWND' }).getByRole('button', { name: 'Add to my 10' }).click();
+  const nw = hp.getByRole('dialog', { name: 'Add NWND' });
+  await nw.getByRole('button', { name: 'Not sure' }).click();
+  await nw.getByRole('button', { name: 'Yes', exact: true }).click();
+  await nw.getByRole('button', { name: 'Yes', exact: true }).click();
+  await nw.getByRole('button', { name: 'Add to my 10' }).click();
   await hp.getByRole('dialog', { name: 'NWND is in your 10' }).getByRole('link', { name: 'See my 10' }).click();
   await hp.getByText('7/10').waitFor({ timeout: 5000 }).catch(say('My 10 does not have the stock you just added'));
+  // What you answered before buying stays with it: in its file, and on the day the price drops a lot
+  await hp.evaluate(() => { location.hash = '#/report/demo-nwnd/story'; });
+  await hp.locator('.file-seen').getByText(/you said you weren’t sure you could explain what it does, had read why it could fail and would keep it if the price halved\./).waitFor({ timeout: 5000 }).catch(say('the file does not keep your answers'));
+  await hp.locator('.file').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await hp.waitForTimeout(300);
+  await hp.screenshot({ path: `${out}/prebuy-file.png` });
+  await hp.evaluate(() => { location.hash = '#/sell/7'; });
+  await hp.getByRole('radio', { name: /The price dropped a lot/ }).click();
+  await hp.getByRole('button', { name: 'Continue' }).click();
+  await hp.getByText(/you said you’d keep it if the price halved/).waitFor({ timeout: 5000 }).catch(say('the sell check does not bring back what you said'));
+  await hp.waitForTimeout(300);
+  await hp.screenshot({ path: `${out}/prebuy-sell.png` });
   await ctx.close();
 }
 

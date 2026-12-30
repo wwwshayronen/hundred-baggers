@@ -1,5 +1,6 @@
 import type { Holding, KeptMoment, SoldRecord, StoryCheck } from '@hb/shared';
 import type { Route } from '../app/routes.ts';
+import { withBefore } from './preBuy.ts';
 import { startingAnswers, verdict, type Verdict } from './storyCheck.ts';
 import { heldFor } from './thesis.ts';
 
@@ -385,7 +386,7 @@ export function lastKeptLine(list: KeptMoment[] | undefined, now = Date.now()): 
  * Never holds an undefined field (Firestore refuses those).
  */
 export function soldRecord(
-  reason: SellReason, h: Pick<Holding, 'addedAt' | 'note' | 'storyCheck' | 'kept'>,
+  reason: SellReason, h: Pick<Holding, 'addedAt' | 'note' | 'storyCheck' | 'kept' | 'before'>,
   opts: { why?: string; swappedFor?: string } = {}, now = Date.now(),
 ): SoldRecord | null {
   if (reason === 'mistake') return null;
@@ -395,6 +396,7 @@ export function soldRecord(
     ...(why ? { why } : {}),
     ...(h.storyCheck ? { storyCheck: h.storyCheck } : {}),
     ...(h.kept?.length ? { kept: h.kept } : {}),
+    ...withBefore(h.before),
     ...(opts.swappedFor ? { swappedFor: opts.swappedFor } : {}),
   };
 }
@@ -412,6 +414,7 @@ export function readSold(raw: unknown): SoldRecord | undefined {
     ...(typeof s.note === 'string' ? { note: s.note } : {}),
     ...(check && typeof check.at === 'string' && Array.isArray(check.keep) && Array.isArray(check.rethink) ? { storyCheck: check as StoryCheck } : {}),
     ...(kept.length ? { kept } : {}),
+    ...withBefore(s.before),
     ...(typeof s.swappedFor === 'string' && s.swappedFor ? { swappedFor: s.swappedFor } : {}),
   };
 }

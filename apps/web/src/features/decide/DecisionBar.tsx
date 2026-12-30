@@ -47,7 +47,7 @@ export function DecisionBar({ report, answerAbove = false }: {
 
   const sheets = (
     <>
-      <DecideSheet report={report} open={adding} onClose={() => setAdding(false)} />
+      <DecideSheet key={report.id} report={report} open={adding} onClose={() => setAdding(false)} />
       <CallSheet report={report} call={call} effect={call ? callEffect(call, others) : ''} onClose={() => setCall(null)} onConfirm={confirmCall} />
       <DigSheet report={report} others={others} open={digging} onClose={() => setDigging(false)} onConfirm={keepResearching} />
     </>

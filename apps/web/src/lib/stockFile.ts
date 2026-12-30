@@ -1,6 +1,7 @@
-import type { CallKind, KeptMoment, Report, StoryCheck, TipRequest } from '@hb/shared';
+import type { BuyAnswers, CallKind, KeptMoment, Report, StoryCheck, TipRequest } from '@hb/shared';
 import { scoreJourney } from './deepDives.ts';
 import { pendingQuestion, questionText } from './digQuestion.ts';
+import { beforeLine } from './preBuy.ts';
 import { agoText, verdictLabel, type LookReview } from './lookBack.ts';
 import { pastSales, reasonWords, saleWhy } from './sellCheck.ts';
 import { verdict as storyVerdict } from './storyCheck.ts';
@@ -26,6 +27,8 @@ export interface Moment {
   detail?: string;
   /** Your own words, shown as a quote. */
   quote?: { label: string; text: string };
+  /** One more plain line, under your words. */
+  after?: string;
   tone: MomentTone;
   /** Something you did (vs. something Claude did). */
   mine: boolean;
@@ -45,6 +48,7 @@ export interface FileHolding {
   note?: string;
   storyCheck?: StoryCheck;
   kept?: KeptMoment[];
+  before?: BuyAnswers;
 }
 
 export interface FileInput {
@@ -161,10 +165,11 @@ export type YourInput = Omit<FileInput, 'report'> & {
 };
 
 /** Into your 10, for the first time or back again. A sale from before reasons were kept has no note at all: say nothing. */
-function boughtMoment(o: Pick<FileHolding, 'addedAt' | 'note'>, again: boolean): Moment {
+function boughtMoment(o: Pick<FileHolding, 'addedAt' | 'note' | 'before'>, again: boolean): Moment {
   const note = o.note?.trim();
+  const after = beforeLine(o.before);
   return { kind: 'call', call: 'added', at: o.addedAt, title: again ? 'You bought it back' : 'You added it to your 10', tone: 'good', mine: true,
-    ...(note ? { quote: { label: again ? 'Why you bought it back' : 'Why you bought it', text: note } } : o.note === undefined ? {} : { detail: 'No reason written down' }) };
+    ...(note ? { quote: { label: again ? 'Why you bought it back' : 'Why you bought it', text: note } } : o.note === undefined ? {} : { detail: 'No reason written down' }), ...(after ? { after } : {}) };
 }
 
 /** What you did while you owned it: your last story check and the times you nearly sold (they stay after you sell). */
@@ -355,5 +360,6 @@ export function momentSentence(m: Moment, now = new Date()): string {
   }
   if (m.detail) parts.push(stop(m.detail));
   if (m.quote) parts.push(`${m.quote.label}: “${m.quote.text.trim().replace(/^[“"]|[”"]$/g, '')}”`);
+  if (m.after) parts.push(stop(m.after));
   return parts.join(' ');
 }

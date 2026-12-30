@@ -69,6 +69,7 @@ function MomentRow({ m, reportId, revealed }: { m: Moment; reportId: string; rev
           <b className="file-title">{m.title}</b>
           {m.detail && <span className="file-detail">{m.detail}</span>}
           {m.quote && <blockquote className="decided-note file-quote"><span className="faint">{m.quote.label}</span>{m.quote.text}</blockquote>}
+          {m.after && <span className="file-detail">{m.after}</span>}
         </div>
         {m.kind === 'dive' && m.day && (
           <a className="file-link" href={href({ name: 'report', id: reportId, tab: 'dives', focus: [`day-${m.day}`] })}>

@@ -181,9 +181,10 @@ Scores are my reading of the screens and code; there is no usage data behind the
   decide (*Trades in London, in pounds*); step 2 shows what one share cost, on which day, and how many your plan's amount buys; step 3 warns about pence. After adding, the sheet says what's left
   to do, and the steps stay beside your call for two weeks. The price and rate come from the research's own words, never a guess. *Better when:* every company's market is known (test on all drops),
   every price and its date match what I read by hand in the 30 drops, and the steps are one tap away before and after adding (smoke, also at 320px).
-- [ ] **Add sheet: decide, don't scroll.** *Weak:* 1,640px in a 742px sheet, with *Add to my 10* at the very bottom; the three honest questions take 800px of it, and your ticks are thrown away.
-  *Instead:* one question at a time or folded evidence, the button always in view, and what you ticked kept with your reasons. *Better when:* the first question and the button both show without
-  scrolling at 390×664, and a ticked answer shows in the stock's file.
+- [x] **Add sheet: decide, don't scroll.** *Weak:* 1,640px in a 742px sheet, with *Add to my 10* at the very bottom; the three honest questions took 800px of it, and your ticks were thrown away.
+  *Now:* one question open at a time, with what the research says about it; an answer folds it to a line and opens the next. *Not sure* is a real answer, with the way to find out under it. The button is
+  always in view. Answers and your reason survive leaving the sheet (a day), are saved with the stock, and come back in its file, its check-up and the sell check (*you said you'd keep it if the price
+  halved*). *Better when:* the first question ends at 411px and the button starts at 574px of 664, also checked at 320×640; the sheet is 1,166px long (all in smoke, + 6 tests).
 - [ ] **History: what's ready shouldn't sit under the list.** *Weak:* with a long list, *Look back on your calls (7 ready)* starts at 2,671px and *Your tips (new answer)* at 2,875px.
   *Instead:* anything with something new or ready goes above the list in one line each; the rest stays below. *Better when:* a new tip answer shows without scrolling, whatever the list's length.
 - [ ] **Audit again** once the two above are done.
@@ -244,7 +245,7 @@ The steps around buying, which no audit had scored closely, checked against the 
 | Feature | Useful | Easy | Reliable | Deep | Evidence |
 |---|---|---|---|---|---|
 | How to buy | 3 | 3 | 1 | 2 | *London AIM* (today's pick) not recognised; dollars for 11 foreign companies; no word on pence; nothing after adding. **Fixed this run** |
-| Add sheet | 4 | 2 | 4 | 4 | 1,640px in a 742px sheet, button last; ticks aren't kept |
+| Add sheet | 4 | 2 | 4 | 4 | 1,640px in a 742px sheet, button last; ticks aren't kept. **Fixed the day after** |
 | History | 4 | 3 | 4 | 4 | *7 ready* and a new tip answer sit under the whole list (from 2,671px) |
 | Daily delivery (live) | 5 | – | 1 | – | The live app still runs without this branch, so its delivery fix isn't there yet (logs not read this run) |
 
@@ -278,5 +279,6 @@ The steps around buying, which no audit had scored closely, checked against the 
 - 2026-12-29 — companies that report in pounds, euros or other money say so in Practice, on Today, in deep dives and out loud; the voice names every currency — next: My 10 check-up, one visit.
 - 2026-12-29 — My 10 check-up is one visit, stock by stock, with one save each; half-typed answers survive leaving the app — next: audit again.
 - 2026-12-29 — sixth audit; buying steps in the stock's own money, said before you decide and kept after adding; London AIM is recognised — next: Add sheet, decide, don't scroll.
+- 2026-12-30 — Add sheet: one question at a time, the button always in view, answers kept with the stock and brought back when you think of selling — next: History, what's ready above the list.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

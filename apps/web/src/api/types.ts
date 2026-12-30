@@ -7,7 +7,7 @@ import type { TraitFacts } from '../lib/findTraits.ts';
 import type { Talk } from '../lib/talks.ts';
 import type { LookFor } from '../lib/lookFor.ts';
 import type { SwapReason } from '../lib/swap.ts';
-import type { DigQuestion, Holding, MorningChoice, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck, TipRequest, TipSourceId } from '@hb/shared';
+import type { BuyAnswers, DigQuestion, Holding, MorningChoice, Report, ReportStatus, ResearchSettings, SoldRecord, StoryCheck, TipRequest, TipSourceId } from '@hb/shared';
 
 export interface ReportSummary {
   id: string;
@@ -54,8 +54,8 @@ export interface TodayData {
 }
 
 export type Decision =
-  /** replace: the holding that leaves for it — it goes to your watchlist as sold, with its history. */
-  | { action: 'add'; replace?: { slot: number; reportId: string; reason?: SwapReason }; note?: string }
+  /** replace: the holding that leaves for it — it goes to your watchlist as sold, with its history. before: your "Before you add" answers. */
+  | { action: 'add'; replace?: { slot: number; reportId: string; reason?: SwapReason }; note?: string; before?: BuyAnswers }
   /** question: what you're unsure about — the next deep dive digs into it (none = Claude chooses). */
   | { action: 'keep-researching'; question?: DigQuestion }
   | { action: 'watchlist'; note?: string }

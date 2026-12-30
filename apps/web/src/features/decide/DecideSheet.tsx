@@ -9,7 +9,7 @@ import { href } from '../../app/router.ts';
 import { AddPlanLine } from '../plan/PlanNotes.tsx';
 import { FutureNotes } from '../lookback/FutureNotes.tsx';
 import { OpinionReminder } from '../share/SecondOpinions.tsx';
-import type { PreBuyId } from '../../lib/preBuy.ts';
+import { addDraftKey, readAddDraft, type AddDraft } from '../../lib/preBuy.ts';
 import { OwnedBefore } from './OwnedBefore.tsx';
 import { SwapOut } from './SwapOut.tsx';
 import { pastSales } from '../../lib/sellCheck.ts';
@@ -21,6 +21,16 @@ import { Sheet } from '../../ui/Sheet.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 
 const NO_HOLDINGS: PortfolioItem[] = [];
+
+function loadDraft(reportId: string): AddDraft {
+  try { return readAddDraft(sessionStorage.getItem(addDraftKey(reportId))); } catch { return readAddDraft(null); }
+}
+function keepDraft(reportId: string, d: AddDraft | null) {
+  try {
+    if (d) sessionStorage.setItem(addDraftKey(reportId), JSON.stringify({ ...d, at: Date.now() }));
+    else sessionStorage.removeItem(addDraftKey(reportId));
+  } catch { /* storage off: it still works, it just won't be remembered */ }
+}
 
 /**
  * "Add to portfolio": empty slot, or swap out the weakest holding. Adding only writes it down here, so the sheet then
@@ -34,14 +44,11 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
   const byWeakest = useMemo(() => weakestFirst(holdings), [holdings]);
   const [picked, setPicked] = useState<string | null>(null);
   const [reason, setReason] = useState<SwapReason | null>(null);
-  const [note, setNote] = useState('');
+  // Leaving to read a risk or a word shouldn't cost you your answers: they wait here until it's added.
+  const [draft, setDraft] = useState<AddDraft>(() => loadDraft(report.id));
+  const { answers, note } = draft;
+  const change = (d: Partial<AddDraft>) => { const next = { ...draft, ...d }; setDraft(next); keepDraft(report.id, next); };
   const [busy, setBusy] = useState(false);
-  const [ticked, setTicked] = useState<Set<PreBuyId>>(() => new Set());
-  const toggle = (id: PreBuyId) => setTicked((prev) => {
-    const next = new Set(prev);
-    if (next.has(id)) next.delete(id); else next.add(id);
-    return next;
-  });
   const back = pastSales(report).length > 0;
   /** Saved: the sheet's new title, and what a swap put out. */
   const [done, setDone] = useState<{ title: string; out: string | null } | null>(null);
@@ -49,7 +56,7 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
   const stale = useRef<string[]>([]);
   const refresh = () => { if (stale.current.length) invalidate(...stale.current.splice(0)); };
   useEffect(() => refresh, []);
-  const close = () => { onClose(); setDone(null); refresh(); };
+  const close = () => { onClose(); setDone(null); setDraft(readAddDraft(null)); refresh(); };
   const toast = useToast();
   const effectiveMode = full ? 'replace' : mode;
   const targetHolding = byWeakest.find((h) => h.reportId === picked) ?? byWeakest[0];
@@ -58,7 +65,8 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
   const confirm = async () => {
     setBusy(true);
     try {
-      await api.decide(report.id, { action: 'add', note, replace: swapping && { slot: swapping.slot, reportId: swapping.reportId, reason: reason ?? undefined } });
+      await api.decide(report.id, { action: 'add', note: note.trim(), before: answers, replace: swapping && { slot: swapping.slot, reportId: swapping.reportId, reason: reason ?? undefined } });
+      keepDraft(report.id, null);
       stale.current = ['today', 'portfolio', 'reports', `report:${report.id}`, ...(swapping ? [`report:${swapping.reportId}`] : [])];
       setDone({
         title: swapping ? `${report.ticker} took ${swapping.ticker}’s place in your 10` : back ? `${report.ticker} is back in your 10` : `${report.ticker} is in your 10`,
@@ -117,21 +125,23 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
 
         <OpinionReminder reportId={report.id} buying />
 
-        <PreBuyCheck report={report} ticked={ticked} onToggle={toggle} />
+        <PreBuyCheck report={report} answers={answers} onAnswer={(id, a) => change({ answers: { ...answers, [id]: a } })} onLeave={onClose} />
 
         <FutureNotes moment="buy" about={report.id} ticker={report.ticker} />
 
-        <ThesisField id="why-note" label={back ? 'Why I’m buying it back — what’s different now?' : 'Why I’m buying (you’ll thank yourself in 5 years)'} report={report} value={note} onChange={setNote} />
+        <ThesisField id="why-note" label={back ? 'Why I’m buying it back — what’s different now?' : 'Why I’m buying (you’ll thank yourself in 5 years)'} report={report} value={note} onChange={(v) => change({ note: v })} />
 
         <HowToBuy report={report} />
 
         <AddPlanLine ticker={report.ticker} owned={holdings.length} replacing={swapping?.ticker ?? null} />
 
-        <button className="btn primary block" onClick={confirm} disabled={busy}>
-          <Icon name={swapping ? 'swap' : 'plus'} />
-          {swapping ? `Swap ${swapping.ticker} for ${report.ticker}` : 'Add to my 10'}
-        </button>
-        <p className="faint" style={{ fontSize: 12, textAlign: 'center' }}>The app tracks your choices — it never buys or sells anything.</p>
+        <div className="dig-footer">
+          <button className="btn primary block" onClick={confirm} disabled={busy}>
+            <Icon name={swapping ? 'swap' : 'plus'} />
+            {swapping ? `Swap ${swapping.ticker} for ${report.ticker}` : 'Add to my 10'}
+          </button>
+          <p className="faint" style={{ fontSize: 12, margin: '8px 0 0', textAlign: 'center' }}>This only keeps track. The app never buys or sells.</p>
+        </div>
       </div>
     </Sheet>
   );

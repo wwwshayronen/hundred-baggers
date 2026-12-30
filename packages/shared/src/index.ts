@@ -208,9 +208,15 @@ export interface SoldRecord {
   /** What you did while you owned it: your last story check and the times you nearly sold. */
   storyCheck?: StoryCheck;
   kept?: KeptMoment[];
+  /** What you answered before buying it. */
+  before?: BuyAnswers;
   /** Swapped out for this stock (its ticker), rather than sold on its own. */
   swappedFor?: string;
 }
+
+/** "Before you add": what you answered when you put it in your 10. A question you skipped is missing. */
+export type BuyAnswer = 'yes' | 'unsure';
+export type BuyAnswers = Partial<Record<'explain' | 'risks' | 'hold', BuyAnswer>>;
 
 /** A time you thought about selling a holding and kept it (a reason id from the sell check). */
 export interface KeptMoment {
@@ -231,6 +237,8 @@ export interface Holding {
   storyCheck?: StoryCheck;
   /** Times you went through "Thinking of selling?" and kept it, oldest first (at most 10). */
   kept?: KeptMoment[];
+  /** What you answered in "Before you add" (optional; older holdings have none). */
+  before?: BuyAnswers;
 }
 
 /** How a part of the story looks now: 'good' = the story holds, 'bad' = it broke. */

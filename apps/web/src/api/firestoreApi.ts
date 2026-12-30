@@ -6,6 +6,7 @@ import { DEFAULT_RESEARCH_SETTINGS, usesDefaultFilters, PORTFOLIO_SIZE, morningC
 import { currentUser } from '../firebase/auth.ts';
 import { getFb } from '../firebase/client.ts';
 import type { CourseProgress } from '../lib/course.ts';
+import { withBefore } from '../lib/preBuy.ts';
 import { addKept, readEarlier, readSold, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import { SWAP_MOVED, swapNote } from '../lib/swap.ts';
 import { cleanLookBack, mergeLookBack } from '../lib/lookBack.ts';
@@ -25,7 +26,7 @@ import type { Api, PortfolioItem } from './types.ts';
  *                                    question: while researching, what you asked Claude to dig into — an angle, or 'goal:<n>' for "is must-go-right item n still on track?" (read by the server);
  *                                    sold: SoldRecord once you sold or swapped it out of your 10 (takes the holding's history along);
  *                                    earlier: SoldRecord[] — sales from before you bought it back (`sold` moves here when you do)
- *   users/{uid}/holdings/{slot}      Holding
+ *   users/{uid}/holdings/{slot}      Holding (before: your "Before you add" answers)
  *   users/{uid}/pushSubs/{id}        PushSubscription
  *   users/{uid}/learn/course         { lessons: { [lessonId]: { doneAt, firstTry } }, updatedAt } — course progress
  *   users/{uid}/learn/practice       { progress: PracticeProgress, updatedAt } — practice rounds, skills, last pick practised
@@ -217,7 +218,7 @@ export const firestoreApi: Api = {
       if (!free) throw new Error('Your 10 slots are full — choose one to replace');
       slot = free;
     }
-    const holding: Holding = { slot, ticker: report.ticker, name: report.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '' };
+    const holding: Holding = { slot, ticker: report.ticker, name: report.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', ...withBefore(d.before) };
     batch.set(doc(db, `users/${uid}/holdings/${slot}`), holding);
     // Buying back a stock you sold: that sale (as stored) joins the earlier ones, so its file keeps both times.
     const sale: unknown = before.get('sold');

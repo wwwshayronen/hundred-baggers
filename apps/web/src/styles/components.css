@@ -540,29 +540,40 @@ button.sum-line > svg { flex: none; color: var(--muted); }
 .engine-take summary::-webkit-details-marker { display: none; }
 .engine-take[open] .learn-chevron { transform: rotate(90deg); color: var(--accent); }
 
-/* Add sheet: "Before you add" honest questions */
+/* Add sheet: "Before you add", one question open at a time */
 .prebuy { display: flex; flex-direction: column; gap: 8px; }
 .title-s { font-size: 15px; font-weight: 700; margin: 0; }
-.prebuy-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.prebuy-item { padding: 4px 14px 12px; border-radius: 14px; background: var(--surface-3); border: 1px solid transparent;
-  transition: border-color 0.2s var(--ease), background 0.2s var(--ease); }
-.prebuy-item.on { border-color: rgba(46, 229, 157, 0.35); background: var(--good-soft); }
-.prebuy-toggle { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 0 4px;
-  background: none; border: 0; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
-.prebuy-box { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center;
-  border: 1.5px solid var(--line-strong); color: var(--accent-ink); transition: background 0.2s var(--ease); }
-.prebuy-item.on .prebuy-box { background: var(--accent); border-color: var(--accent); }
-.prebuy-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
-.prebuy-detail { margin: 0 0 0 34px; font-size: 13px; line-height: 1.45; color: var(--muted); }
-.prebuy-points { margin: 8px 0 0 34px; }
+.prebuy-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-radius: 14px; background: var(--surface-2); overflow: hidden; }
+.prebuy-item + .prebuy-item { border-top: 1px solid var(--line); }
+.prebuy-item.open { padding: 14px; background: var(--surface-3); }
+.prebuy-q { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+.prebuy-q:focus, .prebuy-summary:focus { outline: none; }
+.prebuy-detail { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.prebuy-answers { display: flex; gap: 8px; margin-top: 14px; }
+.prebuy-answers .btn { flex: 1; min-height: 44px; }
+.prebuy-answers .btn[aria-pressed="true"] { border-color: var(--accent); }
+.prebuy-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 14px; background: none; border: 0;
+  color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.prebuy-mark { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid var(--line-strong); }
+.is-yes .prebuy-mark { border-color: transparent; background: var(--good-soft); color: var(--good); }
+.is-unsure .prebuy-mark { border-color: transparent; background: var(--ok-soft); color: var(--ok); }
+.prebuy-short { flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; color: var(--muted); }
+.prebuy-said { flex: none; font-size: 13px; font-weight: 600; color: var(--good); }
+.is-unsure .prebuy-said { color: var(--ok); }
+.prebuy-find { margin: 0; padding: 0 14px 12px 46px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.prebuy-find b { color: var(--text); font-weight: 600; }
+.prebuy-find.link { display: flex; align-items: center; gap: 4px; min-height: 44px; padding-bottom: 4px; margin-top: -8px; font-weight: 600; color: var(--accent); }
+.before-line { margin: 8px 0 0; font-size: 13px; line-height: 1.45; }
+/* The button bar stays in view: what you tab to must not hide under it. */
+.sheet:has(.dig-footer) { scroll-padding: 20px 0 120px; }
+.prebuy-points { margin: 10px 0 0; }
 .prebuy-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin-bottom: 4px; }
 .prebuy-points ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.45; color: var(--text); }
 .prebuy-points li + li { margin-top: 3px; }
-.prebuy-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: 34px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.prebuy-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--accent); }
 .prebuy-summary { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .prebuy-summary.good { color: var(--good); }
 .prebuy-summary.ok { color: var(--ok); }
-@media (prefers-reduced-motion: reduce) { .prebuy-item, .prebuy-box { transition: none; } }
 
 /* Today: label for the price line, and the five-question glance + first risk */
 .today-price-cap { font-size: 12px; margin: 2px 0 0; }

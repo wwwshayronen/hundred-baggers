@@ -13,3 +13,5 @@ Moved here from the PR description (GitHub's length limit).
 **Tip updates (28 Dec):** `users/{uid}/tips/{key}` gains optional `previous` (the answer you had when you asked for an update; it used to be erased). Inside the existing rules; the server ignores it.
 
 **Simulate (29 Dec):** My 10 now also reads `twinEngines` from each holding's report (already loaded for its score). Nothing new is saved; which stocks you set to fail is forgotten when you leave.
+
+**Before you add (30 Dec):** `users/{uid}/holdings/{slot}` gains optional `before` (`{ explain?, risks?, hold? }`, each `yes` or `unsure`); a sale copies it into `sold`. Inside the existing rules; older holdings read as before. A half-filled Add sheet waits in `sessionStorage` (`hb.add.<reportId>`, this tab, one day).

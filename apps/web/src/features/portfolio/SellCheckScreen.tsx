@@ -15,6 +15,7 @@ import { LoadError } from '../../ui/LoadError.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 import { useToast } from '../../ui/Toast.tsx';
 import { StoryCheckCard } from './StoryCheckCard.tsx';
+import { beforeLine, heldPromise } from '../../lib/preBuy.ts';
 import { NeedMoneyNote } from '../plan/PlanNotes.tsx';
 import { FileSince } from '../report/YourFile.tsx';
 
@@ -193,7 +194,7 @@ function SellFlow({ holding: h }: { holding: PortfolioItem }) {
 
             {reason === 'need-money' && <NeedMoneyNote />}
 
-            <WhyYouBought holding={h} />
+            <WhyYouBought holding={h} reason={reason} />
             <FutureNotes moment="sell" about={h.reportId} ticker={h.ticker} />
 
             {/* The sharper step for this reason comes first: it's the one thing to do on this page. */}
@@ -386,13 +387,16 @@ function SwapPicker({ reportId, ticker, other, onPick }: {
 
 const hasLists = (r: Report) => r.mustGoRight.length > 0 || r.killSwitches.length > 0;
 
-function WhyYouBought({ holding: h }: { holding: PortfolioItem }) {
+function WhyYouBought({ holding: h, reason }: { holding: PortfolioItem; reason: SellReason | null }) {
+  // After a big drop, what you said about exactly that; otherwise all you answered before buying.
+  const said = (reason === 'price-drop' && heldPromise(h.before)) || beforeLine(h.before);
   return (
     <section className="sell-quote" aria-labelledby="sell-why">
       <h2 id="sell-why" className="label-s">Why you bought it</h2>
       {h.note
         ? <blockquote>“{h.note}”</blockquote>
         : <p className="muted" style={{ fontSize: 14 }}>You didn’t write it down when you bought it. Is the reason you had then still true?</p>}
+      {said && <p className="before-line">{said}</p>}
       <p className="faint" style={{ fontSize: 12, marginTop: 6 }}>Bought {heldFor(h.addedAt) === 'today' ? 'today' : `${heldFor(h.addedAt)} ago`}.</p>
     </section>
   );

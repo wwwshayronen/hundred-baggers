@@ -7,6 +7,7 @@ import type { WordsProgress } from '../lib/wordsLog.ts';
 import type { Talk } from '../lib/talks.ts';
 import type { LookFor } from '../lib/lookFor.ts';
 import { cleanLookBack, mergeLookBack, type LookBackLog } from '../lib/lookBack.ts';
+import { withBefore } from '../lib/preBuy.ts';
 import { addKept, onBuyBack, soldRecord, type SellReason } from '../lib/sellCheck.ts';
 import { SWAP_MOVED, swapNote } from '../lib/swap.ts';
 import { NotFoundError } from '../lib/loadError.ts';
@@ -164,7 +165,7 @@ export const demoApi: Api = {
       }
       const used = new Set(state.portfolio.map((p) => p.slot));
       const slot = d.replace?.slot ?? [...Array(10).keys()].map((i) => i + 1).find((n) => !used.has(n))!;
-      state.portfolio.push({ slot, ticker: r.ticker, name: r.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', fitScore: r.fitScore, oneLiner: r.oneLiner, sector: r.sector, twinEngines: r.twinEngines });
+      state.portfolio.push({ slot, ticker: r.ticker, name: r.name, reportId: id, addedAt: new Date().toISOString(), note: d.note ?? '', ...withBefore(d.before), fitScore: r.fitScore, oneLiner: r.oneLiner, sector: r.sector, twinEngines: r.twinEngines });
       state.portfolio.sort((a, b) => a.slot - b.slot);
       r.status = 'added';
       Object.assign(r, onBuyBack(r));
