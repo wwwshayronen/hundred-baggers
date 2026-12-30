@@ -185,8 +185,10 @@ Scores are my reading of the screens and code; there is no usage data behind the
   *Now:* one question open at a time, with what the research says about it; an answer folds it to a line and opens the next. *Not sure* is a real answer, with the way to find out under it. The button is
   always in view. Answers and your reason survive leaving the sheet (a day), are saved with the stock, and come back in its file, its check-up and the sell check (*you said you'd keep it if the price
   halved*). *Better when:* the first question ends at 411px and the button starts at 574px of 664, also checked at 320×640; the sheet is 1,166px long (all in smoke, + 6 tests).
-- [ ] **History: what's ready shouldn't sit under the list.** *Weak:* with a long list, *Look back on your calls (7 ready)* starts at 2,671px and *Your tips (new answer)* at 2,875px.
-  *Instead:* anything with something new or ready goes above the list in one line each; the rest stays below. *Better when:* a new tip answer shows without scrolling, whatever the list's length.
+- [x] **History: what's ready shouldn't sit under the list.** *Weak:* with a long list, *Look back on your calls (7 ready)* started at 2,671px and *Your tips (new answer)* at 2,875px.
+  *Now:* one *Ready for you* card above the list: a new answer to a tip (opens it directly), picks to decide on, calls to look back on, each with how long it takes. Nothing ready, no card.
+  What's only there stays below and isn't said twice. If tips load late they go under the list, so it never jumps. *Better when:* the card ends at 353px of 844 with 27 companies (smoke, also at 320px and
+  with slow tips, + 4 tests). *Cost:* with all three ready the list starts 61px lower (655px).
 - [ ] **Audit again** once the two above are done.
 
 ## Audit — 2026-12-25
@@ -280,5 +282,6 @@ The steps around buying, which no audit had scored closely, checked against the 
 - 2026-12-29 — My 10 check-up is one visit, stock by stock, with one save each; half-typed answers survive leaving the app — next: audit again.
 - 2026-12-29 — sixth audit; buying steps in the stock's own money, said before you decide and kept after adding; London AIM is recognised — next: Add sheet, decide, don't scroll.
 - 2026-12-30 — Add sheet: one question at a time, the button always in view, answers kept with the stock and brought back when you think of selling — next: History, what's ready above the list.
+- 2026-12-30 — History: what's new or ready sits in one card above the list, a new answer opens in one tap, late tips never move the list — next: audit again.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

@@ -75,6 +75,9 @@ function takeOut(slot: number, note?: string, reason?: string, swappedFor?: stri
   if (full) Object.assign(full, call);
 }
 
+/** Demo only, for tools/smoke.mjs: sessionStorage `hb.demo.slow` = "tips" makes your tips load late. */
+let slowTips = false;
+try { slowTips = sessionStorage.getItem('hb.demo.slow') === 'tips'; } catch { /* no session storage */ }
 const wait = <T>(v: T, ms = 220) => new Promise<T>((r) => setTimeout(() => r(v), ms));
 
 const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -229,7 +232,7 @@ export const demoApi: Api = {
     delete state.talks[id]?.talks[talkId];
     await wait(null, 60);
   },
-  tips: () => wait(state.tips.map((t) => ({ ...t }))),
+  tips: () => wait(state.tips.map((t) => ({ ...t })), slowTips ? 1500 : undefined),
   async askTip({ query, source, hooks }) {
     const key = tipKey(query);
     if (!key) throw new Error('Type a company name or ticker');

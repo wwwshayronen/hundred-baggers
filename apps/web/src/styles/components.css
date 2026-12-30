@@ -186,12 +186,15 @@
 .history-fit { display: flex; flex-direction: column; align-items: flex-end; flex: none; min-width: 52px; padding-top: 2px; }
 .history-fit b { font-size: 18px; line-height: 1.2; }
 .history-fit span { font-size: 11px; white-space: nowrap; }
-.history-waiting {
-  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; color: var(--text);
-  border-color: var(--ok-soft); cursor: pointer; font: inherit;
-}
-.history-waiting > svg { flex: none; color: var(--faint); }
-.history-waiting-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex: none; background: var(--ok-soft); color: var(--ok); }
+.history-ready { padding-top: 10px; padding-bottom: 2px; border-color: var(--accent-soft); }
+.history-ready h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 2px; }
+.history-ready ul { list-style: none; margin: 0; padding: 0; }
+.history-ready li + li { border-top: 1px solid var(--line); }
+.history-ready a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 0; color: var(--text); }
+.history-ready a > svg { flex: none; color: var(--faint); }
+.history-ready a > svg:first-child { color: var(--accent); }
+.history-ready-text { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+.history-ready-note { flex: none; font-size: 13px; }
 .history-reason { display: block; font-size: 12px; line-height: 1.4; margin-top: 4px; color: var(--muted); font-style: italic; }
 .history-reason::before { content: '“'; }
 .history-reason::after { content: '”'; }
@@ -1799,7 +1802,8 @@ button.sum-line > svg { flex: none; color: var(--muted); }
 .find-defs dt { font-weight: 600; font-size: 15px; }
 .find-defs dd { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--text); opacity: 0.9; }
 .find-defs dd .faint { display: block; font-size: 12px; margin-top: 4px; }
-.history-find { margin-top: -4px; }
+.history-find { margin-top: -4px; min-height: 48px; padding-top: 6px; padding-bottom: 6px; }
+.sell-link.history-find > svg:first-child { color: var(--accent); }
 /* Find M4 polish */
 .find-preset-count.is-none { font-size: 13px; font-weight: 600; color: var(--faint); min-width: 0; white-space: nowrap; }
 .find-chip .chip-count { opacity: 0.85; }

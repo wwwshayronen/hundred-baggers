@@ -1178,7 +1178,7 @@ await page.screenshot({ path: `${out}/learn-deeplink.png` });
 
 // History: waiting nudge → Undecided list, sort by fit, search what they do
 await page.goto(`${url}/#/history`);
-if ((await page.getByRole('link', { name: /still waiting on your call/ }).getAttribute('href')) !== '#/undecided') errors.push('history: the waiting picks do not open one after another');
+if ((await page.getByRole('link', { name: /earlier picks? to decide on/ }).getAttribute('href')) !== '#/undecided') errors.push('history: the waiting picks do not open one after another');
 await page.getByRole('button', { name: /^Undecided/ }).click();
 await page.getByText('Researched, but you haven’t made a call').waitFor();
 if (await page.locator('.history-item').count() !== 2) errors.push('history: Undecided list should show 2 demo picks');
@@ -2185,9 +2185,9 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   const lbHealth = page.locator('section[aria-labelledby="health-head"]');
   await lbHealth.getByRole('link', { name: 'Start with TIDE' }).waitFor({ timeout: 8000 }).catch(() => errors.push('lookback: My 10 has no check-up for the stocks due a look-back'));
   await page.goto(`${url}/#/history`);
-  const row = page.getByRole('link', { name: /^Look back on your calls/ });
+  const row = page.getByRole('link', { name: /calls? to look back on/ });
   await row.waitFor({ timeout: 8000 }).catch(() => errors.push('lookback: History has no look-back row'));
-  if (!(await row.getByText('7 ready').count())) errors.push(`lookback: History row count wrong (${await row.innerText().catch(() => '')})`);
+  if (!(await row.getByText('7 calls to look back on').count())) errors.push(`lookback: History row count wrong (${await row.innerText().catch(() => '')})`);
   await row.scrollIntoViewIfNeeded().catch(() => {});
   await row.screenshot({ path: `${out}/lookback-history.png` }).catch(() => {});
   await page.goto(`${url}/#/lookback`);
@@ -2259,7 +2259,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   const next = (await page.locator('.lookback-list li b').allInnerTexts()).map((t) => t.split(' ')[0]);
   if (next.some((t) => ['TIDE', 'KORA', 'MRLN'].includes(t)) || next.length !== 3) errors.push(`lookback: next round repeats or is short (${next.join()})`);
   await page.goto(`${url}/#/history`);
-  await page.getByRole('link', { name: /^Look back on your calls/ }).getByText('4 ready').waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: History count not updated after answering'));
+  await page.getByRole('link', { name: /^4 calls to look back on/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: History count not updated after answering'));
 
   // M2 — what you answered shows where the call lives: History rows, the report, and Today rests
   const koraRow = page.locator('a.history-item', { hasText: 'Kora Biofoods' });
@@ -2290,7 +2290,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.locator('.lookback-next').click().catch(() => errors.push('lookback: second round has no next step'));
   await page.waitForFunction(() => !location.hash.startsWith('#/lookback'), null, { timeout: 5000 }).catch(() => errors.push('lookback: next step did not leave the look-back'));
   await page.goto(`${url}/#/history`);
-  await page.getByRole('link', { name: /^Look back on your calls/ }).getByText('3 ready').waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: following the next step did not save the answer'));
+  await page.getByRole('link', { name: /^3 calls to look back on/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: following the next step did not save the answer'));
 
   // M3 — your notes, used: "Your rules from experience" on Learn, and the notes come back at the next decision
   await page.goto(`${url}/#/learn`);
@@ -4314,14 +4314,14 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await mp.reload();
   await mp.waitForTimeout(700);
   if (await mp.locator('.intro').count()) { await mp.keyboard.press('Escape'); await mp.waitForTimeout(400); }
-  await mp.getByRole('link', { name: /1 earlier pick still waiting on your call/ }).waitFor();
+  await mp.getByRole('link', { name: /1 earlier pick to decide on/ }).waitFor();
   await mp.screenshot({ path: `${out}/history-more-all.png` });
   await mp.getByRole('button', { name: /^Undecided/ }).click();
   if (await mp.locator('.history-item', { hasText: 'LUMA' }).count()) errors.push('more ideas: someone else’s pick is listed as undecided');
   await mp.getByRole('button', { name: /^More ideas/ }).click();
   await mp.getByText('No call needed', { exact: false }).waitFor();
   if (await mp.locator('.history-item').count() !== 2) errors.push('more ideas: should list 2 companies');
-  if (await mp.getByRole('link', { name: /still waiting on your call/ }).count()) errors.push('more ideas: the waiting card shows here too');
+  if (await mp.getByRole('link', { name: /earlier picks? to decide on/ }).count()) errors.push('more ideas: the waiting card shows here too');
   if (await mp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('more ideas: scrolls sideways');
   await mp.waitForTimeout(300);
   await mp.screenshot({ path: `${out}/history-more.png` });
@@ -4355,6 +4355,43 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   const start = await lp.locator('.history-item').first().evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
   console.log(`  history, 27 companies: list from ${start}px to ${await bottom(lp.locator('.history-item').last())}px, page ${page1}px`);
   await lp.screenshot({ path: `${out}/history-long.png`, fullPage: true });
+
+  // What's new or ready is above the list, in view without scrolling, and not said again under it
+  const readyCard = lp.locator('.history-ready');
+  const readyTexts = await readyCard.locator('.history-ready-text').allInnerTexts();
+  if (readyTexts.length !== 3 || readyTexts[0] !== 'Answer on Zephyr Hydrogen' || !/earlier picks? to decide on$/.test(readyTexts[1]) || !/calls? to look back on$/.test(readyTexts[2])) errors.push(`long history: ready rows are ${readyTexts.join(' | ')}`);
+  const readyEnd = await bottom(readyCard);
+  console.log(`  history, ready card ends at ${readyEnd}px of 844`);
+  if (readyEnd > 360) errors.push(`long history: what's ready ends at ${readyEnd}px`);
+  for (const h of await readyCard.locator('a').evaluateAll((as) => as.map((el) => el.getBoundingClientRect().height))) if (h < 44) errors.push(`long history: a ready row is ${h}px tall`);
+  if (await lp.getByRole('link', { name: /^Look back on your calls/ }).count()) errors.push('long history: the look-back is above and under the list');
+  if (/new answer/.test(await lp.getByRole('link', { name: /^Your tips/ }).innerText().catch(() => ''))) errors.push('long history: the new answer is above and under the list');
+  await lp.screenshot({ path: `${out}/history-ready.png` });
+  await lp.setViewportSize({ width: 320, height: 640 });
+  if (await lp.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('long history: ready card scrolls sideways at 320px');
+  await lp.waitForTimeout(150);
+  await lp.screenshot({ path: `${out}/history-ready-320.png` });
+  await lp.setViewportSize({ width: 390, height: 844 });
+  // Tips that load late go under the list: it never jumps down
+  await lp.evaluate(() => sessionStorage.setItem('hb.demo.slow', 'tips'));
+  await lp.reload();
+  const firstRow = lp.locator('.history-item').first();
+  await firstRow.waitFor();
+  const topBefore = await firstRow.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  await lp.getByRole('link', { name: /^Your tips.*1 new answer/ }).waitFor({ timeout: 5000 }).catch(() => errors.push('long history: a late tip answer is not shown under the list'));
+  const topAfter = await firstRow.evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  if (topAfter !== topBefore) errors.push(`long history: the list moved from ${topBefore}px to ${topAfter}px when tips loaded late`);
+  await lp.evaluate(() => sessionStorage.removeItem('hb.demo.slow'));
+  await lp.reload();
+  await readyCard.waitFor();
+  // The answer opens in one tap; once read it leaves the card
+  await readyCard.getByRole('link', { name: /Zephyr Hydrogen/ }).click();
+  await lp.waitForFunction(() => location.hash.startsWith('#/tips/'));
+  await lp.waitForTimeout(600);
+  await lp.evaluate(() => { location.hash = '#/history'; });
+  await lp.locator('.history-item').first().waitFor();
+  await lp.waitForTimeout(700);
+  if (await readyCard.getByText('Zephyr Hydrogen').count()) errors.push('long history: an answer you read is still listed as ready');
 
   // What they do: every group within one screen, a company two taps away
   await lp.getByRole('tab', { name: 'What they do' }).click();
@@ -4430,7 +4467,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await up.reload();
   await up.waitForTimeout(700);
   if (await up.locator('.intro').count()) { await up.keyboard.press('Escape'); await up.waitForTimeout(400); }
-  await up.getByRole('link', { name: /3 earlier picks still waiting on your call/ }).click();
+  await up.getByRole('link', { name: /3 earlier picks to decide on/ }).click();
   // Best fit first, both sides shown
   const title = (name) => up.getByRole('heading', { level: 1, name });
   await title('Lumen Water Testing').waitFor();
@@ -4481,7 +4518,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await up.waitForTimeout(300);
   await up.screenshot({ path: `${out}/undecided-done.png` });
   await up.getByRole('link', { name: 'Done', exact: true }).click();
-  await up.getByRole('link', { name: /1 earlier pick still waiting on your call/ }).waitFor();
+  await up.getByRole('link', { name: /1 earlier pick to decide on/ }).waitFor();
   await up.getByRole('button', { name: /^Passed/ }).click();
   await up.locator('.history-item', { hasText: 'LUMA' }).getByText('Too risky for me.').waitFor();
   await up.waitForTimeout(300);

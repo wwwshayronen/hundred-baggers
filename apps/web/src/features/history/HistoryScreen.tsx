@@ -6,7 +6,8 @@ import {
   FILTER_HELP, HISTORY_FILTERS, arrange, countByFilter, shortName, visibleReports,
   type HistoryFilter, type HistorySection, type HistorySort,
 } from '../../lib/history.ts';
-import { waitingPicks, walkMinutes } from '../../lib/undecided.ts';
+import { readyRows } from '../../lib/historyReady.ts';
+import { waitingPicks } from '../../lib/undecided.ts';
 import { findTip, isLateTip, isNewAnswer, tipName, tipsLine } from '../../lib/yourTips.ts';
 import { lookBackLine, reviewFor, type LookReview } from '../../lib/lookBack.ts';
 import { useLookBack } from '../lookback/useLookBack.ts';
@@ -17,6 +18,7 @@ import { Icon } from '../../ui/Icon.tsx';
 import { LoadError } from '../../ui/LoadError.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { FullRow, ShortRow } from './HistoryRows.tsx';
+import { ReadyCard, useReadyPlace } from './ReadyCard.tsx';
 
 const NO_REPORTS: ReportSummary[] = [];
 
@@ -33,17 +35,20 @@ export function HistoryScreen() {
   const { filter, sort, q, open } = view;
   const change = (v: Partial<View>) => setView((was) => ({ ...was, ...v }));
   useEffect(() => { lastView = view; }, [view]);
-  // After a call in the report the list loads again: go back to your place once it's there.
-  const returnTo = useRef(loaded ? null : placeKept());
-  useLayoutEffect(() => {
-    if (!loaded || returnTo.current === null) return;
-    window.scrollTo({ top: returnTo.current });
-    returnTo.current = null;
-  }, [loaded]);
   const [guide, setGuide] = useState(false);
   const counts = useMemo(() => countByFilter(data), [data]);
   const waiting = useMemo(() => waitingPicks(data).length, [data]);
   const lookState = useLookBack();
+  const { data: tips, error: tipsError } = useResource('tips', api.tips);
+  // What's new or ready goes above the list; if that takes too long to load, under it, so the list never jumps down.
+  const place = useReadyPlace(!!loaded, !!lookState && (!!tips || !!tipsError));
+  // After a call in the report the list loads again: go back to your place once it's there.
+  const returnTo = useRef(place ? null : placeKept());
+  useLayoutEffect(() => {
+    if (!place || returnTo.current === null) return;
+    window.scrollTo({ top: returnTo.current });
+    returnTo.current = null;
+  }, [place]);
   const look = !loading && lookState?.calls.length ? { due: lookState.due.length, next: lookState.next } : null;
   // "Looked back 3 weeks ago · still holds" on the rows you've looked back at (that exact call, not an older one).
   const looked = useMemo(() => {
@@ -56,7 +61,6 @@ export function HistoryScreen() {
   const sections = useMemo(() => arrange(list, { filter, sort, searching }), [list, filter, sort, searching]);
   const filters = HISTORY_FILTERS.filter((f) => f.value === 'all' || f.value === filter || counts[f.value] > 0);
   const help = FILTER_HELP[filter];
-  const { data: tips } = useResource('tips', api.tips);
   const talks = useTalks();
   const { data: holdings } = useResource('portfolio', api.portfolio);
   // "7 moments in your file" on rows you've done something with (the same count the report's file shows).
@@ -69,6 +73,13 @@ export function HistoryScreen() {
     }
     return m;
   }, [data, holdings, lookState, tips, talks]);
+  const ready = useMemo(() => readyRows({ tips: tips ?? [], waiting, due: lookState?.due.length ?? 0 }), [tips, waiting, lookState]);
+  const onTop = searching ? [] : ready.filter((r) => (r.key === 'waiting'
+    ? filter === 'all' || filter === 'new'
+    : filter === 'all' && place === 'above'));
+  const lookOnTop = onTop.some((r) => r.key === 'lookback');
+  // Under the list: everything that isn't already said above it.
+  const otherTips = onTop.some((r) => r.key === 'tips') ? tips?.filter((t) => !isNewAnswer(t)) : tips;
   const askedTip = q.trim() && list.length === 0 && !loading ? findTip(q, tips ?? []) : undefined;
 
   if (!loaded && error) return (
@@ -99,20 +110,11 @@ export function HistoryScreen() {
         <span style={{ position: 'absolute', left: 14, top: 14, color: 'var(--faint)' }}><Icon name="search" size={18} /></span>
         <input id="search" type="search" className="input" style={{ paddingLeft: 42 }} placeholder="Search name, ticker or what they do" value={q} onChange={(e) => change({ q: e.target.value })} />
       </div>
-      {(filter === 'all' || filter === 'new') && waiting > 0 && !searching && (
-        <a className="card history-waiting" href={href({ name: 'undecided' })}>
-          <span className="history-waiting-icon" aria-hidden><Icon name="bell" size={18} /></span>
-          <span style={{ flex: 1 }}>
-            <b>{waiting} earlier pick{waiting > 1 ? 's' : ''} still waiting on your call</b>
-            <span className="muted" style={{ display: 'block', fontSize: 13 }}>{waiting > 1 ? 'One by one' : 'Go through it'} · {walkMinutes(waiting)}</span>
-          </span>
-          <Icon name="chevron" size={16} />
-        </a>
-      )}
+      {place && <ReadyCard rows={onTop} />}
       {data.length > 2 && !searching && (
         <a className="sell-link history-find" href={href({ name: 'find' })}>
-          <span className="tip-entry-icon" aria-hidden="true"><Icon name="sparkle" size={18} /></span>
-          <span style={{ flex: 1, minWidth: 0 }}><b>Find by what matters to you</b><span className="faint">Growing, hard to copy, easy to buy…</span></span>
+          <Icon name="locate" size={18} />
+          <b style={{ flex: 1, minWidth: 0 }}>Find by what matters to you</b>
           <Icon name="chevron" size={16} />
         </a>
       )}
@@ -134,11 +136,11 @@ export function HistoryScreen() {
       </div>}
 
       <div className="history-list">
-        {loading && <section className="card"><div className="skeleton" style={{ height: 240 }} /></section>}
+        {(loading || (loaded && !place)) && <section className="card"><div className="skeleton" style={{ height: 240 }} /></section>}
         <div role="status">
           {!loading && q.trim() && list.length > 0 && <p className="muted history-found">{list.length} {list.length === 1 ? 'company matches' : 'companies match'} “{q.trim()}”{filter === 'all' ? '' : ` in ${HISTORY_FILTERS.find((f) => f.value === filter)!.label}`}</p>}
         </div>
-        {!loading && list.length === 0 && (
+        {!loading && place && list.length === 0 && (
           <section className="card">
             <p className="muted">{q ? `No companies match “${q}”.` : help.empty}</p>
             {askedTip ? (
@@ -150,7 +152,7 @@ export function HistoryScreen() {
             )}
           </section>
         )}
-        {sections.map((s) => (
+        {place && sections.map((s) => (
           <Section key={`${filter}/${sort}/${s.id}`} s={s} open={open.includes(s.id)} looked={looked} files={files}
             onToggle={() => change({ open: open.includes(s.id) ? open.filter((x) => x !== s.id) : [...open, s.id] })} />
         ))}
@@ -158,7 +160,7 @@ export function HistoryScreen() {
 
       <FitGuideSheet open={guide} onClose={() => setGuide(false)} scores={data.map((r) => r.fitScore)} />
 
-      {look && (
+      {look && place && !lookOnTop && (
         <a className="sell-link" href={href({ name: 'lookback' })}>
           <span className="tip-entry-icon" aria-hidden="true"><Icon name="calendar" size={18} /></span>
           <span style={{ flex: 1, minWidth: 0 }}><b>Look back on your calls</b><span className="faint">{lookBackLine(look.due, look.next)}</span></span>
@@ -171,11 +173,11 @@ export function HistoryScreen() {
         <span style={{ flex: 1, minWidth: 0 }}><b>Heard about a stock?</b><span className="faint">Check a tip before you trust it · 1 min</span></span>
         <Icon name="chevron" size={16} />
       </a>}
-      {!!tips?.length && (
+      {place && !!otherTips?.length && (
         <a className="sell-link" href={href({ name: 'tips' })}>
           <span className="tip-entry-icon" aria-hidden="true"><Icon name="layers" size={18} /></span>
-          <span style={{ flex: 1, minWidth: 0 }}><b>Your tips</b><span className="faint">{tipsLine(tips)}</span></span>
-          {tips.some(isNewAnswer) && <span className="tips-new" aria-hidden="true">New</span>}
+          <span style={{ flex: 1, minWidth: 0 }}><b>Your tips</b><span className="faint">{tipsLine(otherTips)}</span></span>
+          {otherTips.some(isNewAnswer) && <span className="tips-new" aria-hidden="true">New</span>}
           <Icon name="chevron" size={16} />
         </a>
       )}
