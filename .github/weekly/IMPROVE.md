@@ -195,9 +195,10 @@ Scores are my reading of the screens and code; there is no usage data behind the
   yardstick says about it), new results (how old the numbers are, good signs and warning signs), understanding it, a free slot, or why you sold it. Then three answers that each finish it: not yet (asks again in
   two months), add, or let go. Also on the report at any time. *Better when:* every reason the app offers gets something of the company's own (test on all real drops, prices and yardsticks read by hand), and
   *not yet* stops the asking (smoke). *Not covered:* the reason is read with word rules, so words it can't place get a plain news search. The app still doesn't follow prices.
-- [ ] **The report: its four parts within reach.** *Weak:* Story, Numbers, Risks and Deep dives start at about 810px of 844 on the demo report, under six blocks, and scroll away, so going from the end of
-  Numbers to Risks means going back up. *Should:* show the parts on the first screen and keep them in reach while reading. *Better when:* the tabs show without scrolling at 390×844, and any part is one tap
-  from anywhere in another.
+- [x] **The report: its four parts within reach.** *Weak:* Story, Numbers, Risks and Deep dives started at about 810px of 844 on the demo report, under six blocks, and scrolled away, so going from the end of
+  Numbers to Risks meant going back up. *Now:* the parts are on the first screen (they end at 655–709px, the tab bar starts at 772px) and stay at the top while you read; a tap starts any part from its first line.
+  Listen and the sources share one row; the estimate is one short line (the rest is in its sheet and at the dials). Back from another screen returns to the part you were reading. *Better when:* smoke checks all of this
+  on three demo reports. *Not covered:* on a phone browser with its own bars showing (about 664px high) the parts still start just under the fold.
 - [ ] **Look back: something to judge with.** *Weak:* for a watched or passed stock the look-back asks *would you still wait?* over *No new research since*, though the second look now knows what to check.
   *Should:* show the same cards for what you were waiting for, and for a pass what would prove you wrong. *Better when:* no look-back at a stock with research has only an empty *Since then*.
 - [ ] **Audit again** once the two above are done.
@@ -305,5 +306,6 @@ The steps between liking a stock and buying it, plus the report's frame, from th
 - 2026-12-30 — Add sheet: one question at a time, the button always in view, answers kept with the stock and brought back when you think of selling — next: History, what's ready above the list.
 - 2026-12-30 — History: what's new or ready sits in one card above the list, a new answer opens in one tap, late tips never move the list — next: audit again.
 - 2026-12-30 — seventh audit; the watchlist's second look opens what you were waiting for, what the research says about it and three answers that finish it — next: the report, its four parts within reach.
+- 2026-12-30 — the report's four parts are on the first screen, stay at the top while you read, and start from their first line in one tap — next: Look back, something to judge with.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

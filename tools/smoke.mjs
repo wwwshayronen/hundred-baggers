@@ -264,7 +264,7 @@ await page.getByRole('tab', { name: 'Deep dives' }).click();
   await ask.getByText('You asked').waitFor();
   await page.locator('.dig-pending').getByText('Could a bigger rival crush it?').waitFor();
   await page.waitForTimeout(3200);
-  await page.locator('.report-tabs').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.locator('.report-start').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/deep-dives-asked.png` });
   await page.setViewportSize({ width: 320, height: 640 });
@@ -1466,7 +1466,7 @@ if (notifyLabel === 'Blocked') {
   const ask = page.locator('.ask');
   if (!/Could a bigger rival crush it\?\s*You asked/.test(await ask.locator('.ask-row').first().innerText())) errors.push('answered question: not first and marked on the Deep dives list');
   if (await ask.locator('.ask-waiting').count()) errors.push('answered question: the list still promises a next dive');
-  await page.locator('.report-tabs').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await page.locator('.report-start').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await page.waitForTimeout(3000);
   await page.screenshot({ path: `${out}/deep-dives-answered.png` });
   await ask.getByRole('button', { name: /Who runs it/ }).click();
@@ -2908,7 +2908,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/sum-report.png` });
   const text = (await line.innerText()).replace(/\s+/g, ' ');
-  if (!/holds for 15 years, the stock reaches about 67× today’s price, not 100×\. Getting there would take profits growing 34% a year, not 30%\. Even 30% a year for that long is rare\./.test(text)) errors.push(`sum: the report line reads "${text}"`);
+  if (!/^If Claude’s estimate holds: about 67× today’s price in 15 years, not 100×\./.test(text)) errors.push(`sum: the report line reads "${text}"`);
   const [bottom, bar] = [(await line.boundingBox()).y + (await line.boundingBox()).height, (await page.locator('.tabbar').boundingBox()).y];
   console.log(`  report: what the estimate adds up to ends at ${Math.round(bottom)}px, tab bar at ${Math.round(bar)}px of 664`);
   if (bottom > bar) errors.push(`sum: the report line ends at ${Math.round(bottom)}px, under the tab bar`);
@@ -3502,7 +3502,8 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.reload(); // a new document, so the stand-in voice is in place
   const start = page.getByRole('button', { name: /^Listen to the research/ });
   await start.waitFor({ timeout: 5000 }).catch(() => errors.push('listen M1: no Listen button on the report'));
-  if (!/About \d+ min · the story, the fit/.test(await start.innerText().catch(() => ''))) errors.push(`listen M1: start button reads "${await start.innerText().catch(() => '')}"`);
+  if (!/^Listen\s+About \d+ min$/.test(await start.innerText().catch(() => ''))) errors.push(`listen M1: start button reads "${await start.innerText().catch(() => '')}"`);
+  if (!/About \d+ min · the story, the fit/.test(await start.getAttribute('aria-label') ?? '')) errors.push('listen M1: the button does not say what it reads');
   if (((await start.boundingBox())?.height ?? 0) < 44) errors.push('listen M1: start button under 44px');
   await start.scrollIntoViewIfNeeded();
   await page.waitForTimeout(200);
@@ -4561,7 +4562,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await rp.locator('[data-spot="kill-1"]').getByText('You’d see it when insiders trade').waitFor();
   await rp.getByText('How do I check these?').click();
   await rp.getByText(/must report when they buy or sell/).waitFor();
-  await rp.locator('.report-tabs').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await rp.locator('.report-start').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await rp.waitForTimeout(400);
   await rp.screenshot({ path: `${out}/risks-kind.png` });
   await rp.locator('[data-spot="kill"]').evaluate((el) => el.scrollIntoView({ block: 'start' }));
@@ -4933,6 +4934,79 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await added.waitFor({ timeout: 5000 }).catch(say('adding from it does not finish'));
   await added.getByRole('button', { name: 'Done', exact: true }).click();
   await lp.getByText('In your 10 today').first().waitFor({ timeout: 5000 }).catch(say('the report does not know it was added'));
+  await ctx.close();
+}
+
+// The report's four parts: on the first screen, at hand all the way down, and each starts from its first line
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const pp = await ctx.newPage();
+  pp.on('pageerror', (e) => errors.push(`parts: ${e.message}`));
+  await pp.addInitScript(() => { localStorage.setItem('hb.demo', 'true'); localStorage.setItem('hb.introSeenAt', String(Date.now())); localStorage.setItem('hb.installDismissedAt', String(Date.now())); });
+  const bar = pp.locator('.report-tabs');
+  const tab = (name) => pp.getByRole('tab', { name });
+  const first = () => pp.evaluate(() => {
+    const b = document.querySelector('.report-tabs');
+    return { bar: b.getBoundingClientRect(), next: b.nextElementSibling.getBoundingClientRect().top };
+  });
+  const startsAtTop = async (what) => {
+    await pp.waitForTimeout(700);
+    const at = await first();
+    if (Math.abs(at.bar.top) > 1 || at.next < at.bar.bottom || at.next > at.bar.bottom + 30) errors.push(`parts: ${what} does not start under the bar (bar ${Math.round(at.bar.top)}–${Math.round(at.bar.bottom)}, content ${Math.round(at.next)})`);
+  };
+  for (const id of ['demo-nwnd', 'd4', 'd3']) {
+    await pp.goto(`${url}/#/report/${id}`);
+    await tab('Story').waitFor();
+    await pp.waitForTimeout(700);
+    const [tabs, nav] = [await bar.getByRole('tablist').boundingBox(), await pp.locator('.tabbar').boundingBox()];
+    console.log(`  report ${id}: its four parts end at ${Math.round(tabs.y + tabs.height)}px, tab bar at ${Math.round(nav.y)}px of 844`);
+    if (tabs.y + tabs.height > nav.y) errors.push(`parts: not on the first screen of ${id}`);
+    if (id === 'demo-nwnd') await pp.screenshot({ path: `${out}/parts-first-screen.png` });
+  }
+  await pp.goto(`${url}/#/report/demo-nwnd`);
+  await tab('Numbers').click();
+  await startsAtTop('Numbers from the first screen');
+  // The end of one part to the start of another, in one tap
+  await pp.locator('[data-spot="section-price"]').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await pp.waitForTimeout(300);
+  await pp.screenshot({ path: `${out}/parts-in-numbers.png` });
+  const clear = await pp.evaluate(() => document.querySelector('[data-spot="section-price"]').getBoundingClientRect().top - document.querySelector('.report-tabs').getBoundingClientRect().bottom);
+  if (clear < 0) errors.push(`parts: a place scrolled to hides ${Math.round(-clear)}px under the bar`);
+  await tab('Risks').click();
+  await startsAtTop('Risks from deep in Numbers');
+  await pp.screenshot({ path: `${out}/parts-risks.png` });
+  await pp.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await pp.waitForTimeout(300);
+  if (Math.abs((await first()).bar.top) > 1) errors.push('parts: gone at your call');
+  // Pointing something out from far down (a link, "Show me") leaves it clear of the bar
+  await pp.goto(`${url}/#/report/demo-nwnd/story/story`);
+  await pp.locator('[data-spot="story"].spotlight').waitFor({ timeout: 4000 }).catch(() => errors.push('parts: the story was not pointed out'));
+  await pp.waitForTimeout(800);
+  const pointed = await first();
+  if (pointed.next < pointed.bar.bottom) errors.push('parts: what is pointed out hides under the bar');
+  if (!(await bar.evaluate((el) => el.classList.contains('stuck')))) errors.push('parts: pointing something out stops just short of the bar sticking');
+  await tab('Risks').click();
+  await pp.waitForTimeout(500);
+  // Tapping the part you're in goes back to its start
+  await tab('Risks').click();
+  await startsAtTop('the part you are in');
+  // Back from another screen returns to the part you were reading
+  await pp.getByRole('link', { name: /Compare with another stock/ }).click();
+  await pp.waitForTimeout(600);
+  await pp.goBack();
+  await tab('Risks').waitFor();
+  if ((await tab('Risks').getAttribute('aria-selected')) !== 'true') errors.push('parts: Back forgets which part you were reading');
+  // Small phone: every part readable without scrolling the bar, and a jump far down still draws the bar's edge
+  await pp.setViewportSize({ width: 320, height: 640 });
+  await pp.goto(`${url}/#/report/d4`);
+  await tab('Story').waitFor();
+  await pp.waitForTimeout(500);
+  await pp.evaluate(() => scrollTo(0, 1500));
+  await pp.waitForTimeout(300);
+  if (!(await bar.evaluate((el) => el.classList.contains('stuck')))) errors.push('parts: a jump down does not mark the bar as stuck');
+  if (await bar.getByRole('tablist').evaluate((el) => el.scrollWidth > el.clientWidth + 1)) errors.push('parts: a part is cut off at 320px');
+  if (await pp.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push('parts: the report scrolls sideways at 320px');
+  await pp.screenshot({ path: `${out}/parts-320.png` });
   await ctx.close();
 }
 

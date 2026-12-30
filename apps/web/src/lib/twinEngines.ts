@@ -89,6 +89,8 @@ export interface EngineSum {
   years: number;
   /** "reaches about 9× today’s price, not 100×" — says the shortfall, never "your money", so it can't read as a promise. */
   outcome: string;
+  /** The same in a few words: "about 9× today’s price in 15 years, not 100×". */
+  short: string;
   reaches: boolean;
   /** What 100× would take next to what the research estimates, in one sentence. */
   need: string;
@@ -111,6 +113,8 @@ export function engineSum(r: Partial<Pick<Report, 'twinEngines'>>): EngineSum | 
     years: i.years,
     outcome: total < 1 ? 'ends up below today’s price'
       : `reaches ${roughly(total)} today’s price${reaches ? '' : ', not 100×'}`,
+    short: total < 1 ? `below today’s price in ${i.years} years`
+      : `${roughly(total)} today’s price in ${i.years} years${reaches ? '' : ', not 100×'}`,
     reaches,
     need: reaches
       ? `That takes profits growing ${i.growthPct}% a year, and it would pass 100× after about ${Math.max(1, Math.round(years ?? i.years))} years.`

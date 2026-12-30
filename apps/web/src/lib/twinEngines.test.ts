@@ -72,6 +72,8 @@ describe('what the estimate adds up to', () => {
 
   it('is the total the dials open on', () => {
     expect(engineSum(nwnd)!.total).toBe(runEngines(defaultInputs(nwnd)).total);
+    expect(engineSum(nwnd)!.short).toBe('about 67× today’s price in 15 years, not 100×');
+    expect(engineSum(engines(0, 40, 20))!.short).toBe('below today’s price in 15 years');
     expect(engineSum(nwnd)!.caution).toBe('Even 30% a year for that long is rare.');
   });
 

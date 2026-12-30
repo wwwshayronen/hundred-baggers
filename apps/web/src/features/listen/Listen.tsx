@@ -18,6 +18,8 @@ interface PlayerProps {
   what: string;
   doneLine: string;
   compact?: boolean;
+  /** Half a row, next to the sources on the report: short words, same button. */
+  half?: boolean;
   /** On the report: "Show me" points out the line being read (switching tab), while the voice carries on. */
   onShow?: (place: ListenPlace) => void;
 }
@@ -90,7 +92,7 @@ function usePlayerHeight(el: RefObject<HTMLElement | null>, open: boolean) {
  * previous/next part, speed and stop. From idle with a saved place it offers "Carry on listening" (and "Start
  * over"). No voice in the browser → nothing at all.
  */
-function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact, onShow }: PlayerProps) {
+function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact, half, onShow }: PlayerProps) {
   const { state, char, resume, play, startOver, pause, prev, next, setRate, stop } = useListen(script, spotKey, { title: what });
   const startBtn = useRef<HTMLButtonElement>(null);
   const playerEl = useRef<HTMLElement>(null);
@@ -117,25 +119,28 @@ function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact, 
     : playing ? 'Listening now' : state.status === 'error' ? 'Couldn’t start reading' : state.status === 'done' ? 'Listened to the end' : 'Paused';
   const place = onShow && (playing || state.status === 'paused') ? placeAt(script, state.part, state.sentence) : null;
   const show = () => { if (!place || !onShow) return; onShow(place); setShown(`Showing ${part?.title ?? 'it'} in the report.`); };
+  const halfTitle = carryOn ? 'Carry on' : !active ? 'Listen' : state.status === 'error' ? 'Try again' : state.status === 'done' ? 'Play again' : playing ? 'Listening' : 'Paused';
+  const halfSub = carryOn ? `${minutesLeft(script, resume!.part, resume!.sentence, 1)} min left` : !active ? `About ${script.minutes} min`
+    : left > 0 ? `${left} min left` : where;
   const startSub = carryOn ? resumeLine(script, resume!) : !active ? blurb
     : state.status === 'error' ? 'Tap to try again' : state.status === 'done' ? 'Tap to play it again' : where;
 
   return (
-    <div className={`listen-entry${compact ? ' compact' : ''}`}>
+    <div className={`listen-entry${compact ? ' compact' : ''}${half ? ' half' : ''}`}>
       <button
         ref={startBtn}
         type="button"
         className={`listen-start${active ? ' on' : ''}`}
         onClick={playing ? pause : play}
         aria-label={carryOn ? `Carry on listening ${resumeLine(script, resume!).replace(/^From/, 'from')}`
-          : !active ? undefined : playing ? 'Pause listening' : state.status === 'error' ? 'Try listening again' : state.status === 'done' ? 'Listen again' : 'Resume listening'}
+          : !active ? (half ? `${title}. ${blurb}` : undefined) : playing ? 'Pause listening' : state.status === 'error' ? 'Try listening again' : state.status === 'done' ? 'Listen again' : 'Resume listening'}
       >
         <span className="listen-start-icon" aria-hidden="true">
           {playing ? <span className="listen-eq"><i /><i /><i /></span> : <Icon name="headphones" size={compact ? 16 : 18} />}
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <b>{startTitle}</b>
-          <span className="muted">{startSub}</span>
+          <b>{half ? halfTitle : startTitle}</b>
+          <span className="muted">{half ? halfSub : startSub}</span>
         </span>
         <Icon name={playing ? 'pause' : 'play'} size={18} />
       </button>
@@ -186,7 +191,7 @@ function ListenPlayer({ script, spotKey, title, blurb, what, doneLine, compact, 
 }
 
 /** "Listen to the research": the whole report — on the report and on Today's pick (one shared place). */
-export function Listen({ report, onShow }: { report: Report; onShow?: (place: ListenPlace) => void }) {
+export function Listen({ report, onShow, half }: { report: Report; onShow?: (place: ListenPlace) => void; half?: boolean }) {
   const script = useMemo(() => listenScript(report), [report]);
   return (
     <ListenPlayer
@@ -197,6 +202,7 @@ export function Listen({ report, onShow }: { report: Report; onShow?: (place: Li
       what={report.ticker}
       doneLine={`That’s all of the research on ${report.ticker}.`}
       onShow={onShow}
+      half={half}
     />
   );
 }

@@ -13,7 +13,7 @@ function Words({ sum }: { sum: EngineSum }) {
 
 /**
  * What the research's own estimate adds up to, in two sentences near the 100× fit. Plain text on Today (the card is
- * already a link); a button on the report, where it leads to the dials.
+ * already a link). On the report it's one short button that leads to the dials, where the rest is said.
  */
 export function EngineSumLine({ report, onOpen }: { report: Report; onOpen?: () => void }) {
   const sum = engineSum(report);
@@ -21,7 +21,7 @@ export function EngineSumLine({ report, onOpen }: { report: Report; onOpen?: () 
   if (!onOpen) return <p className="sum-line"><Words sum={sum} /></p>;
   return (
     <button className="sum-line" data-spot="engine-sum" onClick={onOpen}>
-      <Words sum={sum} />
+      <span className="sum-text">If Claude’s estimate holds: <b>{sum.short}</b>.</span>
       <span className="sr-only"> See how it adds up.</span>
       <Icon name="chevron" size={16} />
     </button>
