@@ -1211,6 +1211,7 @@ await page.getByRole('button', { name: 'Watchlist', exact: true }).click();
   await sheet.getByRole('button', { name: 'Save to watchlist' }).click();
 }
 await page.getByText('On your watchlist today').waitFor();
+if (await page.getByRole('button', { name: 'Take a second look' }).count()) errors.push('your call: offers a second look on the day you started watching');
 await page.locator('.decided-note').getByText('I want to see the next results first.').waitFor();
 await page.locator('.decided').evaluate((el) => el.closest('section').scrollIntoView({ block: 'center' }));
 await page.waitForTimeout(3500);
@@ -4924,7 +4925,8 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await lp.screenshot({ path: `${out}/second-look-rested.png` });
   // Also from the report, any time; yes leads into the normal Add steps
   await lp.goto(`${url}/#/report/d3`);
-  await lp.getByRole('button', { name: 'Has it happened? Take a second look' }).click();
+  await lp.getByRole('button', { name: 'Take a second look' }).click();
+  await yes.waitFor();
   await yes.click();
   await lp.getByRole('dialog', { name: 'Add KORA' }).getByRole('button', { name: 'Add to my 10' }).click();
   const added = lp.getByRole('dialog', { name: 'KORA is in your 10' });

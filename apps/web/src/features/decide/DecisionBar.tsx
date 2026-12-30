@@ -18,6 +18,9 @@ import { useAskClaude } from './useAskClaude.ts';
 import { useOtherDigs } from './useOtherDigs.ts';
 import { LookedBackNote } from '../lookback/LookedBackNote.tsx';
 
+/** Nothing can have happened yet on the day you made the call. */
+const sameDay = (at?: string) => !!at && Date.now() - Date.parse(at) < 864e5;
+
 /** The four choices after reading a report — and, once you've decided, your call with a way to change it. */
 export function DecisionBar({ report, answerAbove = false }: {
   report: Report;
@@ -94,8 +97,8 @@ function Choices({ report, answerAbove, onLook }: { report: Report; answerAbove:
           ? <blockquote className="decided-note"><span className="faint">{said.label}</span>{said.text}</blockquote>
           : <p className="faint" style={{ fontSize: 13, margin: 0 }}>No reason written down.</p>}
         <LookedBackNote report={report} />
-        {watch && (
-          <button className="btn block" onClick={onLook}><Icon name="search" size={18} /> {said ? 'Has it happened? Take a second look' : 'Take a second look'}</button>
+        {watch && !sameDay(report.decidedAt) && (
+          <button className="btn block" onClick={onLook}><Icon name="search" size={18} /> Take a second look</button>
         )}
         <p className="muted" style={{ fontSize: 13, margin: '4px 0 0' }}>
           Changed your mind? That’s fine — new facts are a good reason to.
