@@ -503,7 +503,8 @@ await bench.getByText('You already liked these.').waitFor();
 await bench.getByText('1 for a second look').waitFor();
 await bench.getByText(/Watching for 2 months/).waitFor();
 await bench.getByText(/^Sold after 4 months · 4 weeks ago/).waitFor(); // a stock you sold sits on the watchlist too
-await bench.getByText(/has what you were waiting for happened/).waitFor();
+await bench.getByRole('button', { name: 'Take a second look at KORA' }).waitFor();
+if (await bench.getByRole('button', { name: 'Take a second look at HALO' }).count()) errors.push('portfolio: a stock you sold 4 weeks ago is not due for a second look');
 await page.evaluate(() => window.scrollTo(0, 0));
 if ((await page.locator('.open-slots').count()) !== 1) errors.push('portfolio: open slots should take exactly one row');
 {
@@ -4874,6 +4875,62 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await hp.getByText(/you said you’d keep it if the price halved/).waitFor({ timeout: 5000 }).catch(say('the sell check does not bring back what you said'));
   await hp.waitForTimeout(300);
   await hp.screenshot({ path: `${out}/prebuy-sell.png` });
+  await ctx.close();
+}
+
+// A second look at a watched stock: your reason, what the research says about exactly that, and three answers that finish it
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const lp = await ctx.newPage();
+  lp.on('pageerror', (e) => errors.push(`second look: ${e.message}`));
+  await lp.addInitScript(() => { localStorage.setItem('hb.demo', 'true'); localStorage.setItem('hb.introSeenAt', String(Date.now())); localStorage.setItem('hb.installDismissedAt', String(Date.now())); });
+  const say = (m) => () => errors.push(`second look: ${m}`);
+  await lp.goto(`${url}/#/portfolio`);
+  const list = lp.locator('#watchlist');
+  const open = list.getByRole('button', { name: 'Take a second look at KORA' });
+  await open.waitFor({ timeout: 6000 }).catch(say('My 10 has no way into it'));
+  await list.evaluate((el) => { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -60); });
+  await lp.waitForTimeout(300);
+  await lp.screenshot({ path: `${out}/second-look-entry.png` });
+  await open.click();
+  const sheet = lp.getByRole('dialog', { name: 'KORA: a second look' });
+  await sheet.getByText('212p (£2.12)', { exact: false }).waitFor({ timeout: 5000 }).catch(say('the price then is missing'));
+  const kinds = await sheet.locator('.look-card').evaluateAll((els) => els.map((e) => e.dataset.kind).join());
+  if (kinds !== 'price,results') errors.push(`second look: KORA's reason gives ${kinds}`);
+  await sheet.getByText('Margins rise as it grows').waitFor({ timeout: 3000 }).catch(say('no signs to look for'));
+  await lp.waitForTimeout(300);
+  await lp.screenshot({ path: `${out}/second-look.png` });
+  const yes = sheet.getByRole('button', { name: /Yes, I want to add it/ });
+  await sheet.getByRole('heading', { name: 'Has what you were waiting for happened?' }).evaluate((el) => el.closest('section').scrollIntoView({ block: 'end' }));
+  await lp.waitForTimeout(300);
+  await lp.screenshot({ path: `${out}/second-look-answers.png` });
+  await lp.setViewportSize({ width: 320, height: 640 });
+  if (await sheet.evaluate((el) => el.scrollWidth > el.clientWidth + 1)) errors.push('second look: spills out at 320px');
+  const small = await sheet.locator('.second-look button, .second-look a').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.textContent));
+  if (small.length) errors.push(`second look: small touch targets (${small.join(' | ')})`);
+  await lp.screenshot({ path: `${out}/second-look-320.png` });
+  await lp.setViewportSize({ width: 390, height: 844 });
+  // Letting go asks why, and leaving that brings you back
+  await sheet.getByRole('button', { name: /I don’t want it any more/ }).click();
+  await lp.getByRole('dialog', { name: 'Pass on KORA' }).waitFor({ timeout: 3000 }).catch(say('letting go does not ask why'));
+  await lp.keyboard.press('Escape');
+  // Not yet: one tap, and it rests
+  await sheet.getByRole('button', { name: /Not yet, keep waiting/ }).click();
+  await list.getByText(/Watching for 2 months · looked again today/).waitFor({ timeout: 5000 }).catch(say('"not yet" is not remembered'));
+  await list.getByText('2 waiting').waitFor({ timeout: 3000 }).catch(say('the badge still asks'));
+  if (await open.count()) errors.push('second look: still asks right after you looked');
+  await lp.waitForTimeout(600);
+  if ((await lp.evaluate(() => document.activeElement?.id)) !== 'bench-head') errors.push('second look: focus is lost after answering');
+  await lp.screenshot({ path: `${out}/second-look-rested.png` });
+  // Also from the report, any time; yes leads into the normal Add steps
+  await lp.goto(`${url}/#/report/d3`);
+  await lp.getByRole('button', { name: 'Has it happened? Take a second look' }).click();
+  await yes.click();
+  await lp.getByRole('dialog', { name: 'Add KORA' }).getByRole('button', { name: 'Add to my 10' }).click();
+  const added = lp.getByRole('dialog', { name: 'KORA is in your 10' });
+  await added.waitFor({ timeout: 5000 }).catch(say('adding from it does not finish'));
+  await added.getByRole('button', { name: 'Done', exact: true }).click();
+  await lp.getByText('In your 10 today').first().waitFor({ timeout: 5000 }).catch(say('the report does not know it was added'));
   await ctx.close();
 }
 

@@ -189,6 +189,17 @@ Scores are my reading of the screens and code; there is no usage data behind the
   *Now:* one *Ready for you* card above the list: a new answer to a tip (opens it directly), picks to decide on, calls to look back on, each with how long it takes. Nothing ready, no card.
   What's only there stays below and isn't said twice. If tips load late they go under the list, so it never jumps. *Better when:* the card ends at 353px of 844 with 27 companies (smoke, also at 320px and
   with slow tips, + 4 tests). *Cost:* with all three ready the list starts 61px lower (655px).
+- [x] **Audit again** (seventh table below, 2026-12-30).
+- [x] **Watchlist: a second look that goes somewhere.** *Weak:* after two months a watched stock said *has what you were waiting for happened? Add it, or let it go*, with no way to find out and nothing to tap;
+  it kept saying so until you bought or passed. *Now:* the nudge is a button. It opens your reason with a card for each thing you named: the price (what one share cost then, and what the research's own
+  yardstick says about it), new results (how old the numbers are, good signs and warning signs), understanding it, a free slot, or why you sold it. Then three answers that each finish it: not yet (asks again in
+  two months), add, or let go. Also on the report at any time. *Better when:* every reason the app offers gets something of the company's own (test on all real drops, prices and yardsticks read by hand), and
+  *not yet* stops the asking (smoke). *Not covered:* the reason is read with word rules, so words it can't place get a plain news search. The app still doesn't follow prices.
+- [ ] **The report: its four parts within reach.** *Weak:* Story, Numbers, Risks and Deep dives start at about 810px of 844 on the demo report, under six blocks, and scroll away, so going from the end of
+  Numbers to Risks means going back up. *Should:* show the parts on the first screen and keep them in reach while reading. *Better when:* the tabs show without scrolling at 390×844, and any part is one tap
+  from anywhere in another.
+- [ ] **Look back: something to judge with.** *Weak:* for a watched or passed stock the look-back asks *would you still wait?* over *No new research since*, though the second look now knows what to check.
+  *Should:* show the same cards for what you were waiting for, and for a pass what would prove you wrong. *Better when:* no look-back at a stock with research has only an empty *Since then*.
 - [ ] **Audit again** once the two above are done.
 
 ## Audit — 2026-12-25
@@ -251,6 +262,16 @@ The steps around buying, which no audit had scored closely, checked against the 
 | History | 4 | 3 | 4 | 4 | *7 ready* and a new tip answer sit under the whole list (from 2,671px) |
 | Daily delivery (live) | 5 | – | 1 | – | The live app still runs without this branch, so its delivery fix isn't there yet (logs not read this run) |
 
+## Audit — 2026-12-30
+The steps between liking a stock and buying it, plus the report's frame, from this run's screenshots and the code. Production logs weren't checked this time. Only what is weak is listed.
+
+| Feature | Useful | Easy | Reliable | Deep | Evidence |
+|---|---|---|---|---|---|
+| Watchlist | 2 | 3 | 4 | 1 | The second-look nudge asks a question it gives no help with, has no button, and never rests. **Fixed this run** |
+| Report, moving around | 4 | 2 | 4 | 5 | The four tabs start at about 810px of 844 and scroll away (no sticky bar in the code) |
+| Look back, watched and passed stocks | 3 | 4 | 4 | 2 | KORA: *No new research or check-ups since*, then *would you still wait?* |
+| Talk it over, Tips, Learn, Words, Numbers | 4 | 4 | 4 | 4 | Looked at again; nothing that needs a run now |
+
 ## Log
 - 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
 - 2026-12-22 — audit written; bad connections fixed on Today, My 10, History, reports, Compare, sell check, Add, Setup and app start — next: Today tells the truth about the day.
@@ -283,5 +304,6 @@ The steps around buying, which no audit had scored closely, checked against the 
 - 2026-12-29 — sixth audit; buying steps in the stock's own money, said before you decide and kept after adding; London AIM is recognised — next: Add sheet, decide, don't scroll.
 - 2026-12-30 — Add sheet: one question at a time, the button always in view, answers kept with the stock and brought back when you think of selling — next: History, what's ready above the list.
 - 2026-12-30 — History: what's new or ready sits in one card above the list, a new answer opens in one tap, late tips never move the list — next: audit again.
+- 2026-12-30 — seventh audit; the watchlist's second look opens what you were waiting for, what the research says about it and three answers that finish it — next: the report, its four parts within reach.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

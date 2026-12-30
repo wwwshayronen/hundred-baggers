@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ReportSummary } from '../api/types.ts';
-import { benchIntro, benchItems, durationWords, openSlotsRow, secondLookLine } from './watchBench.ts';
+import { benchIntro, benchItems, durationWords, openSlotsRow } from './watchBench.ts';
 
 const NOW = Date.parse('2026-12-04T10:00:00.000Z');
 const ago = (d: number) => new Date(NOW - d * 864e5).toISOString();
@@ -52,11 +52,13 @@ describe('watch bench', () => {
     expect(benchIntro(3, 0)).toMatch(/tap Watchlist/);
   });
 
-  it('asks about your own reason when there is one', () => {
-    const [withNote] = benchItems([r('a', 5, 'watchlist', { decisionNote: 'Wait for results.' })], NOW);
-    expect(secondLookLine(withNote!)).toMatch(/what you were waiting for/);
-    const [noNote] = benchItems([r('a', 5, 'watchlist')], NOW);
-    expect(secondLookLine(noNote!)).toMatch(/still a company/);
+  it('rests for two months after you looked again, but only for this same watch', () => {
+    const kora = r('a', 5, 'watchlist', { decidedAt: ago(100) });
+    const look = (at: number, callAt = ago(100)) => ({ reviews: { a: { id: 'a', ticker: 'A', kind: 'watchlist' as const, callAt, at: ago(at), verdict: 'same' as const } } });
+    const [rested] = benchItems([kora], NOW, look(20));
+    expect(rested).toMatchObject({ secondLook: false, looked: 'looked again 3 weeks ago', since: 'Watching for 3 months' });
+    expect(benchItems([kora], NOW, look(61))[0]!.secondLook).toBe(true);
+    expect(benchItems([kora], NOW, look(20, ago(300)))[0]).toMatchObject({ secondLook: true, looked: null });
   });
 
   it('says every open slot in one row, pointing at the watchlist when it has something', () => {

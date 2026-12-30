@@ -165,6 +165,12 @@ const inCoins = (v: number, m: MarketMoney) => {
   return `${group(c, Number.isInteger(c) ? 0 : 1)}${m.coin!.suffix}`;
 };
 
+/** A price per share the way its market writes it: "167p", "$21". */
+export function priceText(v: number, exchange: string): string {
+  const m = listingFor(exchange).money ?? USD;
+  return m.coin ? inCoins(v, m) : inMoney(v, m);
+}
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTH = '(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?';
 const DATES = new RegExp(`\\b(?:${MONTH} (\\d{1,2}), (\\d{4})|(\\d{1,2}) ${MONTH} (\\d{4})|${MONTH} (\\d{4}))\\b`);
@@ -303,7 +309,7 @@ export function buySteps(report: Pick<Report, 'ticker' | 'name' | 'exchange'>, p
 /** Round example prices for the gap between buyers and sellers, written the way this market writes them. */
 export function spreadPrices(exchange: string): { bid: string; ask: string; middle: string; per1000: string; cost: string } {
   const m = listingFor(exchange).money ?? USD;
-  const show = (v: number) => (m.coin ? inCoins(v, m) : inMoney(v, m));
+  const show = (v: number) => priceText(v, exchange);
   return { bid: show(EXAMPLE.bid), ask: show(EXAMPLE.ask), middle: show(10), per1000: inMoney(1000, m), cost: inMoney(spreadExample(EXAMPLE.bid, EXAMPLE.ask).costPer1000, m) };
 }
 export const EXAMPLE = { bid: 9.8, ask: 10.2 };

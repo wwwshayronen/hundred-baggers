@@ -11,6 +11,7 @@ import { useToast } from '../../ui/Toast.tsx';
 import { CallSheet } from './CallSheet.tsx';
 import { DecideSheet } from './DecideSheet.tsx';
 import { DigSheet } from './DigSheet.tsx';
+import { SecondLook } from './SecondLook.tsx';
 import { BuyHeadsUp, BuyRow } from './HowToBuy.tsx';
 import { justAdded } from '../../lib/howToBuy.ts';
 import { useAskClaude } from './useAskClaude.ts';
@@ -23,6 +24,17 @@ export function DecisionBar({ report, answerAbove = false }: {
   /** The deep dive that answered your question is right above: don't repeat its answer here. */
   answerAbove?: boolean;
 }) {
+  // Held up here, so adding from a second look keeps its last step open while your call below it changes.
+  const [looking, setLooking] = useState<Report | null>(null);
+  return (
+    <>
+      <Choices report={report} answerAbove={answerAbove} onLook={() => setLooking(report)} />
+      <SecondLook stock={looking} onClose={() => setLooking(null)} />
+    </>
+  );
+}
+
+function Choices({ report, answerAbove, onLook }: { report: Report; answerAbove: boolean; onLook: () => void }) {
   const [adding, setAdding] = useState(false);
   const [call, setCall] = useState<SoftCall | null>(null);
   const [digging, setDigging] = useState(false);
@@ -82,6 +94,9 @@ export function DecisionBar({ report, answerAbove = false }: {
           ? <blockquote className="decided-note"><span className="faint">{said.label}</span>{said.text}</blockquote>
           : <p className="faint" style={{ fontSize: 13, margin: 0 }}>No reason written down.</p>}
         <LookedBackNote report={report} />
+        {watch && (
+          <button className="btn block" onClick={onLook}><Icon name="search" size={18} /> {said ? 'Has it happened? Take a second look' : 'Take a second look'}</button>
+        )}
         <p className="muted" style={{ fontSize: 13, margin: '4px 0 0' }}>
           Changed your mind? That’s fine — new facts are a good reason to.
         </p>

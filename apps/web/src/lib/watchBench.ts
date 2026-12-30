@@ -1,4 +1,6 @@
 import type { ReportSummary } from '../api/types.ts';
+import { emptyLog, type LookBackLog } from './lookBack.ts';
+import { lastLook } from './secondLook.ts';
 import { soldShort } from './sellCheck.ts';
 
 /**
@@ -17,7 +19,9 @@ export interface BenchItem {
   days: number;
   /** "Watching since today" / "Watching for 3 weeks" / "Watching for 2 months". */
   since: string;
-  /** True when it's been on the list long enough to look again. */
+  /** "looked again 3 weeks ago", once you have. */
+  looked: string | null;
+  /** True when it's been long enough since you put it here, or since you last looked again. */
   secondLook: boolean;
 }
 
@@ -31,7 +35,7 @@ export function durationWords(days: number): string {
 }
 
 /** Watchlisted stocks, best fit first — the ones worth looking at first when a slot opens. */
-export function benchItems(list: ReportSummary[], now = Date.now()): BenchItem[] {
+export function benchItems(list: ReportSummary[], now = Date.now(), log: LookBackLog = emptyLog()): BenchItem[] {
   return list
     .filter((r) => r.status === 'watchlist')
     .map((report) => {
@@ -41,7 +45,10 @@ export function benchItems(list: ReportSummary[], now = Date.now()): BenchItem[]
       const since = report.sold
         ? `${soldShort(report.sold)} · ${days < 1 ? 'today' : `${d} ago`}`
         : days < 1 ? 'Watching since today' : `Watching for ${d}`;
-      return { report, days, since, secondLook: days >= SECOND_LOOK_DAYS };
+      const look = lastLook(log, report);
+      const lookedDays = look ? Math.max(0, Math.floor((now - Date.parse(look.at)) / DAY)) : null;
+      const looked = lookedDays === null ? null : `looked again ${lookedDays < 1 ? 'today' : `${durationWords(lookedDays)} ago`}`;
+      return { report, days, since, looked, secondLook: Math.min(days, lookedDays ?? days) >= SECOND_LOOK_DAYS };
     })
     .sort((a, b) => b.report.fitScore - a.report.fitScore || a.days - b.days);
 }
@@ -57,13 +64,6 @@ export function benchIntro(openSlots: number, count: number): string {
     return 'Your 10 are full. If one of these looks better than a holding, you can swap — but only after its story check, not on a whim.';
   }
   return `You already liked ${count > 1 ? 'these' : 'this one'}. Re-read your reason before waiting for something new.`;
-}
-
-/** What to do with a stock that's been watched a while. Deciding either way is fine. */
-export function secondLookLine(item: BenchItem): string {
-  return item.report.decisionNote
-    ? 'Time for a second look: has what you were waiting for happened? Add it, or let it go — both are fine.'
-    : 'Time for a second look: is it still a company you’d want to own? Add it, or let it go — both are fine.';
 }
 
 /** The single row that stands for every open slot on My 10. `toList` = tapping goes to the watchlist, not today's pick. */

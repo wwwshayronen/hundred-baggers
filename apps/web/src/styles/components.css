@@ -782,10 +782,25 @@ button.sum-line > svg { flex: none; color: var(--muted); }
 .bench-list li + li { border-top: 1px solid var(--line); }
 .bench-item { align-items: flex-start; border-bottom: 0; }
 .bench-since { display: block; font-size: 12px; margin-top: 4px; }
-.bench-nudge {
-  margin: -4px 0 12px 52px; padding: 8px 12px; border-radius: 10px;
-  background: var(--ok-soft); color: var(--text); font-size: 13px; line-height: 1.45;
-}
+.btn.small.bench-look { min-height: 44px; margin: -2px 0 14px 52px; gap: 6px; background: var(--ok-soft); border-color: transparent; color: var(--ok); }
+.bench-look .faint { color: inherit; opacity: 0.8; font-weight: 500; }
+
+/* "A second look" at a watched stock */
+.second-look { display: flex; flex-direction: column; gap: 14px; }
+.second-look > .decided-note { overflow-wrap: anywhere; }
+.look-card { padding: 14px; border-radius: 14px; background: var(--surface-2); }
+.look-card h3 { font-size: 15px; font-weight: 600; }
+.look-card p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
+.look-card p + p { color: var(--muted); }
+.look-card .check-kind { margin-top: 10px; }
+.look-card ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
+.look-card .check-look { margin: 2px 0 -8px; }
+.look-answers { display: grid; gap: 8px; }
+.look-answers h3 { font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+.look-answers .lesson-option { width: 100%; }
+.look-answers .lesson-option > svg { flex: none; margin-top: 1px; }
+.look-answers .lesson-option b { display: block; font-size: 15px; font-weight: 600; }
+.look-answers .lesson-option .faint { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; }
 .bench-all { min-height: 44px; margin-top: 8px; gap: 4px; }
 
 /* The 100-bagger course — card on Learn */

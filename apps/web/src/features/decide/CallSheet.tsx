@@ -55,7 +55,9 @@ export function CallSheet({ report, call, effect, onClose, onConfirm }: {
           <textarea id="call-note" className="input" rows={2} maxLength={MAX_NOTE} value={note} onChange={(e) => setNote(e.target.value)}
             placeholder={watch ? 'e.g. Buy if growth stays above 20% next year' : 'e.g. Too much debt for how little it earns'} />
           <span className="faint" style={{ fontSize: 12 }}>
-            Future you will see this in History — handy when {report.name} shows up in the news.
+            {watch
+              ? 'In two months My 10 asks if it has happened, and shows you where to look.'
+              : `Future you will see this in History — handy when ${report.name} shows up in the news.`}
           </span>
         </div>
 

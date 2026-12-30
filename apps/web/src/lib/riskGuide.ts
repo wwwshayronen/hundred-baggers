@@ -146,7 +146,7 @@ export function signalPlaces(text: string): SignalPlace[] {
 }
 
 /** Things that are decided or announced on a day, rather than reported on every quarter. */
-const DECIDED = /\b(approv\w+|rule|rules|deadline|trial|successor|replacement|stays? in charge|team stay|must open|gets? permission)\b/;
+const DECIDED = /\b(approv\w+|rule|rules|deadline|trial|successor|replacement|stays? in charge|(team|founders?) stays?|must open|gets? permission)\b/;
 
 /**
  * Where you'd see that something which must keep going right still does. Unlike a sell signal it's slow progress, which
