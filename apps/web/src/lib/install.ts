@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { inAppBrowser } from './frontDoor.ts';
 import { storage } from './storage.ts';
 
 /** Chrome/Edge/Samsung fire this when the PWA is installable. */
@@ -32,6 +33,7 @@ window.addEventListener('appinstalled', () => {
 
 function currentMode(): InstallMode {
   if (isStandalone()) return null;
+  if (inAppBrowser(navigator.userAgent, false)) return null; // there's no Home Screen button inside another app
   if (Date.now() - storage.get(DISMISS_KEY, 0) < SNOOZE_MS) return null;
   if (deferred) return 'prompt';
   if (isIosSafari()) return 'ios';

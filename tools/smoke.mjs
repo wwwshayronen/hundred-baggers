@@ -5069,6 +5069,117 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await ctx.close();
 }
 
+// The front door: what you'd get, what went wrong when Google sign-in fails, and the way out of another app's browser.
+{
+  const config = { firebase: { apiKey: 'smoke', authDomain: 'smoke.example.com', projectId: 'smoke', appId: '1:1:web:1' }, vapidPublicKey: null };
+  const INSTAGRAM = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 358.0';
+  /** Opens the app signed out. `google`: how Google's servers answer. `asked`: the real sign-in code ran (the offline build has stand-ins). */
+  const door = async (hash, { google = 'down', seed = {}, left, ...opts } = {}) => {
+    const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, serviceWorkers: 'block', reducedMotion: 'reduce', ...opts });
+    const state = { asked: false };
+    await ctx.route((u) => u.hostname !== 'localhost', (r) => {
+      if (!/identitytoolkit/.test(r.request().url())) return r.abort();
+      state.asked = true;
+      return google === 'elsewhere' ? r.fulfill({ json: { projectId: 'smoke', authorizedDomains: ['somewhere-else.example.com'] } }) : r.abort();
+    });
+    await ctx.route('**/api/public/config', (r) => r.fulfill({ json: config }));
+    await ctx.addInitScript(([seeded, from]) => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('hb.introSeenAt', '1');
+      localStorage.setItem('hb.installDismissedAt', String(Date.now()));
+      for (const [k, v] of Object.entries(seeded)) localStorage.setItem(k, v);
+      if (from) sessionStorage.setItem('hb.leftToSignIn', from);
+    }, [seed, left]);
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(`front door: ${e.message}`));
+    // The preview is built demo-first: leave it the way a visitor does, from the badge.
+    await p.goto(`${url}/#/today`);
+    await p.locator('.demo-pill').click();
+    const leave = p.getByRole('button', { name: 'Leave demo and sign in' });
+    await leave.waitFor({ timeout: 5000 });
+    await p.waitForTimeout(500);
+    const at = await leave.boundingBox();
+    if (!at || at.y < 0 || at.y + at.height > p.viewportSize().height) errors.push('front door: the demo badge does not bring you to the way out of the demo');
+    await leave.click();
+    await p.locator('main.door').waitFor({ timeout: 8000 }).catch(() => errors.push('front door: leaving the demo does not lead to sign-in'));
+    if (hash) { await p.evaluate((h) => { location.hash = h; }, hash); }
+    await p.waitForTimeout(500);
+    return { ctx, p, state };
+  };
+  const google = (p) => p.getByRole('button', { name: 'Continue with Google' });
+
+  // A newcomer: both sides of an example, the button on the first screen, no sideways scroll on a small phone
+  {
+    const { ctx, p, state } = await door('');
+    if (!/why it could fail/.test(await p.locator('.door-head').innerText())) errors.push('front door: the pitch leaves out the risk');
+    await p.getByText('Example · a made-up company').waitFor();
+    const at = await google(p).boundingBox();
+    console.log(`  front door: Google button ends at ${Math.round(at.y + at.height)}px of ${p.viewportSize().height}`);
+    if (at.y + at.height > p.viewportSize().height) errors.push('front door: the sign-in button is below the first screen');
+    await p.screenshot({ path: `${out}/door.png`, fullPage: true });
+    // Google can't be reached: said in plain words by the button, not in Firebase's
+    await google(p).click();
+    const alert = p.locator('.door-problem');
+    if (await alert.waitFor({ timeout: 15000 }).then(() => true, () => false)) {
+      const said = await alert.locator('b, p').allInnerTexts().then((t) => t.join(' '));
+      if (/firebase|auth\//i.test(said) || !/Couldn’t reach Google/.test(said)) errors.push(`front door: no connection to Google is said as "${said}"`);
+      await p.screenshot({ path: `${out}/door-problem.png`, fullPage: true });
+    } else if (state.asked) errors.push('front door: a failed sign-in says nothing');
+    else console.log('  front door: sign-in stand-ins, failures not checked');
+    // Offline is known before trying
+    await ctx.setOffline(true);
+    await p.getByText('Signing in needs a connection').waitFor({ timeout: 3000 }).catch(() => errors.push('front door: offline is not said'));
+    if (await p.locator('.google-btn').isEnabled()) errors.push('front door: offline, the button still promises to work');
+    await ctx.setOffline(false);
+    await p.setViewportSize({ width: 320, height: 640 });
+    await p.waitForTimeout(300);
+    if (await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push('front door: sideways scroll at 320px');
+    await p.screenshot({ path: `${out}/door-320.png`, fullPage: true });
+    // And the demo is one tap away
+    await p.getByRole('button', { name: 'Look around the demo first' }).click();
+    await p.locator('.tabbar').waitFor({ timeout: 5000 }).catch(() => errors.push('front door: the demo does not open'));
+    await ctx.close();
+  }
+  // A wrong address gives a code to pass on
+  {
+    const { ctx, p, state } = await door('', { google: 'elsewhere' });
+    await google(p).click();
+    const ok = await p.locator('.door-problem code', { hasText: 'auth/unauthorized-domain' }).waitFor({ timeout: 15000 }).then(() => true, () => false);
+    if (!ok && state.asked) errors.push('front door: a wrong address is not explained');
+    await ctx.close();
+  }
+  // Someone who was here before, following a link: no pitch, and what the link opens
+  {
+    const { ctx, p } = await door('#/report/abc', { seed: { 'hb.signedInBefore': 'true' } });
+    const text = await p.locator('main').innerText();
+    if (!/Welcome back/.test(text) || !/Sign in to open this research/.test(text)) errors.push('front door: a returning visitor with a link is not recognised');
+    if (await p.locator('.door-example').count()) errors.push('front door: a returning visitor gets the sales pitch');
+    await p.screenshot({ path: `${out}/door-back.png` });
+    await ctx.close();
+  }
+  // Back from Google's page without an account (the installed app signs in that way): not met with silence
+  {
+    const { ctx, p } = await door('', { left: '#/today' });
+    await p.getByText('Google sign-in didn’t finish').waitFor({ timeout: 8000 }).catch(() => errors.push('front door: an unfinished sign-in is not said'));
+    await p.screenshot({ path: `${out}/door-unfinished.png` });
+    if (await p.evaluate(() => sessionStorage.getItem('hb.leftToSignIn'))) errors.push('front door: the unfinished sign-in would be said again next time');
+    await ctx.close();
+  }
+  // Inside Instagram Google refuses everyone: the way out comes first, trying anyway stays possible
+  {
+    const { ctx, p } = await door('', { userAgent: INSTAGRAM });
+    await p.getByText('You’re inside Instagram').waitFor({ timeout: 3000 }).catch(() => errors.push('front door: does not notice another app’s browser'));
+    if (await google(p).count()) errors.push('front door: offers Google sign-in where Google refuses it');
+    await p.screenshot({ path: `${out}/door-inapp.png`, fullPage: true });
+    await p.getByRole('button', { name: 'Copy the link instead' }).click();
+    await p.getByText(/Now paste it|Copying is blocked here/).waitFor({ timeout: 3000 }).catch(() => errors.push('front door: copying the link says nothing'));
+    await p.getByRole('button', { name: 'Try here anyway' }).click();
+    if (!(await google(p).count())) errors.push('front door: no way to try inside the app');
+    await ctx.close();
+  }
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

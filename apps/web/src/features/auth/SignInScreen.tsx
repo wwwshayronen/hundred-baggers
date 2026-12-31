@@ -1,7 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { Route } from '../../app/router.ts';
 import { setDemo } from '../../api/index.ts';
-import { signInWithGoogle } from '../../firebase/auth.ts';
-import { useToast } from '../../ui/Toast.tsx';
+import { isStandalone, signedInBefore, signInWithGoogle } from '../../firebase/auth.ts';
+import {
+  EXAMPLE, doorCopy, errorCode, inAppBrowser, linkLine, signInProblem, type InApp, type SignInProblem,
+} from '../../lib/frontDoor.ts';
+import { isOnline, useOnline } from '../../lib/online.ts';
+import { Icon } from '../../ui/Icon.tsx';
+import { ScoreRing } from '../../ui/ScoreRing.tsx';
 
 function GoogleMark() {
   return (
@@ -14,41 +20,135 @@ function GoogleMark() {
   );
 }
 
-export function SignInScreen({ unavailable = false }: { unavailable?: boolean }) {
-  const [busy, setBusy] = useState(false);
-  const toast = useToast();
+/** Google's sign-in: says what it's waiting for, and what to do when it doesn't work, right by the button. */
+function GoogleSignIn({ problem: before }: { problem?: string }) {
+  const online = useOnline();
+  const [waiting, setWaiting] = useState(false);
+  const [problem, setProblem] = useState<SignInProblem | null>(() => (before ? signInProblem(before) : null));
+  const attempt = useRef(0);
+
+  // Coming back from Google's page is only known a moment after the first paint.
+  useEffect(() => { if (before) setProblem(signInProblem(before)); }, [before]);
+  // Back from Google's page can bring this page back just as you left it: still waiting for something that's over.
+  useEffect(() => {
+    const back = (e: PageTransitionEvent) => { if (e.persisted) { attempt.current++; setWaiting(false); } };
+    window.addEventListener('pageshow', back);
+    return () => window.removeEventListener('pageshow', back);
+  }, []);
 
   const go = async () => {
-    setBusy(true);
+    const mine = ++attempt.current; // tapping again replaces the first window; only the last one counts
+    setProblem(null);
+    setWaiting(true);
+    let failed: SignInProblem | null = null;
     try {
       await signInWithGoogle();
     } catch (e) {
-      toast((e as Error).message);
-    } finally {
-      setBusy(false);
+      failed = signInProblem(errorCode(e), isOnline());
     }
+    if (attempt.current !== mine) return;
+    setWaiting(false);
+    setProblem(failed);
   };
 
   return (
-    <main className="screen" style={{ minHeight: '100dvh', justifyContent: 'center', paddingBottom: 40 }}>
-      <section className="stack rise" style={{ gap: 14 }}>
-        <img src="/icon.svg" alt="" width={72} height={72} style={{ borderRadius: 18 }} />
-        <h1 className="title-xl">100 Baggers Daily</h1>
-        <p className="body" style={{ fontSize: 17 }}>
-          Every morning at 9:00, Claude explains one small company that could grow 100× — in plain language, with the real numbers.
-        </p>
-      </section>
-      <section className="stack rise" style={{ gap: 10, marginTop: 12 }}>
-        {unavailable ? (
-          <p className="card tight muted" style={{ fontSize: 14 }}>Sign-in is being set up. Meanwhile you can explore with demo data.</p>
-        ) : (
-          <button className="btn block" style={{ background: '#fff', color: '#1f1f1f', borderColor: 'transparent' }} onClick={go} disabled={busy}>
-            <GoogleMark /> Continue with Google
-          </button>
-        )}
-        <button className="btn ghost block" onClick={() => setDemo(true)}>Look around with demo data</button>
-      </section>
-      <p className="faint" style={{ fontSize: 12, marginTop: 8 }}>Research to help you think — not financial advice.</p>
+    <div className="door-google">
+      <button className="btn block google-btn" onClick={go} disabled={!online}>
+        <GoogleMark /> {waiting ? 'Open Google again' : 'Continue with Google'}
+      </button>
+      <div role="status">
+        {!online ? <p className="door-note">You’re offline. Signing in needs a connection.</p>
+          : waiting ? <p className="door-note">Waiting for Google. Finish in the window that opened.</p>
+          : !problem && <p className="door-note">Google shares your name, email and photo, never your password. The app never trades and can’t reach your money.</p>}
+      </div>
+      {problem && online && (
+        <div className="door-problem" role="alert">
+          <b>{problem.title}</b>
+          <p>{problem.body}</p>
+          {problem.code && <code>{problem.code}</code>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Google refuses to sign anyone in here: say so before they try, with the way out. */
+function OpenInBrowser({ inApp, onAnyway }: { inApp: InApp; onAnyway: () => void }) {
+  const [copied, setCopied] = useState<'yes' | 'no' | null>(null);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      setCopied('yes');
+    } catch {
+      setCopied('no');
+    }
+  };
+  return (
+    <section className="card stack door-inapp" aria-labelledby="inapp-head">
+      <h2 id="inapp-head" className="title-m">To sign in, open this in your browser</h2>
+      <p className="muted">You’re inside {inApp.app ?? 'another app'}, and Google doesn’t allow signing in there.</p>
+      <ol className="door-steps">
+        {inApp.steps.map((s) => <li key={s}>{s}</li>)}
+      </ol>
+      <button className="btn block primary" onClick={copy}><Icon name={copied === 'yes' ? 'check' : 'copy'} size={18} /> {copied === 'yes' ? 'Link copied' : 'Copy the link instead'}</button>
+      <div role="status">
+        {copied === 'yes' && <p className="door-note">Now paste it in your browser’s address bar.</p>}
+        {copied === 'no' && <p className="door-note">Copying is blocked here. The address is <span className="door-address">{location.host}</span></p>}
+      </div>
+      <button className="btn ghost block" onClick={onAnyway}>Try here anyway</button>
+    </section>
+  );
+}
+
+/** What a morning's research looks like, before anyone has to sign in for it. */
+function Example() {
+  return (
+    <section className="card door-example" aria-labelledby="example-head">
+      <h2 id="example-head" className="eyebrow">Example · a made-up company</h2>
+      <div className="door-example-top">
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="title-l">{EXAMPLE.name}</div>
+          <p className="muted">100× fit: how much it looks like past big winners, before they grew.</p>
+        </div>
+        <ScoreRing score={EXAMPLE.fitScore} />
+      </div>
+      <p>{EXAMPLE.whatTheyDo}</p>
+      <dl className="undecided-points">
+        <div className="is-win"><dt><Icon name="up" size={16} /> Why it could win</dt><dd>{EXAMPLE.win}</dd></div>
+        <div className="is-risk"><dt><Icon name="down" size={16} /> What could go wrong</dt><dd>{EXAMPLE.risk}</dd></div>
+      </dl>
+      <button className="btn block" onClick={() => setDemo(true)}>Look around the demo first</button>
+      <p className="door-note">The whole app with made-up companies. No account needed.</p>
+    </section>
+  );
+}
+
+export function SignInScreen({ unavailable = false, problem, route }: { unavailable?: boolean; problem?: string; route: Route }) {
+  const [known] = useState(signedInBefore);
+  const [inApp, setInApp] = useState(() => inAppBrowser(navigator.userAgent, isStandalone()));
+  const copy = doorCopy(known);
+  const link = linkLine(route);
+
+  return (
+    <main className="screen door">
+      <header className="door-head rise">
+        <img src="/icon.svg" alt="" width={56} height={56} />
+        <h1 className="title-xl">{copy.title}</h1>
+        <p className="body">{copy.body}</p>
+        {link && <p className="door-link">{link}</p>}
+      </header>
+
+      {unavailable
+        ? <p className="card tight muted" style={{ fontSize: 14 }}>Sign-in is being set up. Meanwhile you can explore with demo data.</p>
+        : inApp
+          ? <OpenInBrowser inApp={inApp} onAnyway={() => setInApp(null)} />
+          : <GoogleSignIn problem={problem} />}
+
+      {known && !unavailable
+        ? <button className="btn ghost block" onClick={() => setDemo(true)}>Look around the demo</button>
+        : <Example />}
+
+      <p className="faint door-foot">Most small companies never grow 100×. This is research to help you think, not financial advice.</p>
     </main>
   );
 }

@@ -13,7 +13,7 @@ export type Route =
   | { name: 'portfolio'; slot?: number }
   | { name: 'simulate'; focus?: string[] }
   | { name: 'history' }
-  | { name: 'setup'; section?: 'notify' }
+  | { name: 'setup'; section?: 'notify' | 'demo' }
   | { name: 'learn'; term?: string }
   | { name: 'lesson'; id: string }
   /** "Practice with real research": a round of quick questions from your reports; `lead` opens with that report (Today's pick). */
@@ -74,7 +74,7 @@ export function parse(hash: string): Route {
     case 'undecided':
     case 'history':
       return { name };
-    case 'setup': return id === 'notify' ? { name: 'setup', section: 'notify' } : { name: 'setup' };
+    case 'setup': return id === 'notify' || id === 'demo' ? { name: 'setup', section: id } : { name: 'setup' };
     default: return { name: 'today' };
   }
 }

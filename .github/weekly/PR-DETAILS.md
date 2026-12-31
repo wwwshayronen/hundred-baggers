@@ -215,3 +215,32 @@ Finished. Milestone detail: `.github/weekly/PR-DETAILS.md`.
 **Worth a look when reviewing:** this touches app start and sign-in (`firebase/client.ts`, `firebase/auth.ts`) and the account data code (`firestoreApi.ts`). It was checked in demo mode with made-up failures, not against the real database, and the full typecheck couldn't run here (no package access). No `firestore.rules` change.
 
 **Also this run:** every feature scored, with a prioritised to-do list, in `.github/weekly/IMPROVE.md`. Next: Today on days without a new pick.
+
+## "Talk it over" — send both sides to someone you trust, and keep their answer *(finished 22 Dec)*
+**What was weak:** you could send a balanced take from a report, but the answer had nowhere to go, so it couldn't help you decide. **What's better now:**
+- **Note what they said**: who, how they felt (*Liked it* · *Saw both sides* · *Had doubts*) and their words. Works if you asked in person too. You can edit or delete it.
+- **It's there when you decide**: in *Your call*, and on the Add / Watchlist / Pass sheets. When you're adding, a doubt is shown first: *Can you answer that? If not, waiting costs nothing.* It's also in *Your file*.
+- **Today** has *Talk it over with someone first* under your choices, and asks for the answer from the next day, for two weeks. *No answer* stops it.
+- The take itself: your line, the same number of reasons for and against, the research date, not advice. **Share** or **Copy text**.
+
+Left out on purpose: the planned image card (text already works in every chat app). Answers are saved privately at `users/{uid}/talks`; **no firestore.rules change**.
+
+**Add sheet, before → after:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/talk-it-over/add-before-after.png?raw=true" width="460">
+
+**Noting an answer → next to your call → the take that's sent:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/talk-it-over/talk-note.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/talk-it-over/talk-opinions.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/talk-it-over/talk-preview.png?raw=true" width="220">
+
+(Full entry, moved from the PR description, 31 Dec)
+
+## "Your file on a stock" — your calls and Claude's research in one timeline *(new · 3 of 3 milestones — feature complete)*
+**What you get:** on the report of any stock you've bought, watched, passed on, sold or asked a tip about, a new **Your file on TIDE** card: the 100× fit score *when you made your call* → *now* (read from the research as it stood that day; *Case stronger / weaker / About the same*), then everything between you and the stock, newest first — Claude's first look, each deep dive (with *Read this dive*), the tip you asked, your call **in your own words**, story check-ups, times you nearly sold and kept it, and your look-back. 4 shown + *Show all*. Clearly labelled as Claude's research score, not the share price. Nothing on stocks you haven't touched. Reads only what's already saved — no new data, no rules change. **Reach it (M2):** *Your file on TIDE · 6 moments · fit 7.8 → 8.2 since you bought it* in My 10's holding sheet; the sell check's first step now opens with how the research moved since you bought (*Case stronger … the research, not the price*) and a link to the file; look-back summary rows open the file; History rows say *6 moments in your file*. A stock you asked Claude to keep researching gets a file too: your question quoted, and the deep dive you're waiting on shown as *Coming up*.
+- [x] M1 — shared `stockFile` logic + 14 tests, the card on the report, smoke
+- [x] M2 — links from My 10's holding sheet, the sell check and look-backs; *N moments* on History; your question + the dive you're waiting on (+5 tests)
+- [x] M3 — polish: each row reads as one sentence to a screen reader; every deep dive shows how it moved the score (*fit +0.6 / fit −0.2*) so then → now adds up; long answers clamp to 3 lines; calm *Show all* reveal (none with reduced motion); footnote says the score is *not a signal to buy or sell on its own*; older calls keep the year (+4 tests incl. a never-advice copy check)
+
+**M1 — TIDE (in your 10, all moments shown) → NWND right after passing with a reason:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/your-file/file-report.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/your-file/file-pass.png?raw=true" width="260">
+
+**M2 — holding sheet entry → sell check's first step → researching NWND (your question + the dive coming up) → History row:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/your-file/file-sheet.png?raw=true" width="200"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/your-file/file-sell.png?raw=true" width="200"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/your-file/file-waiting.png?raw=true" width="230"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/your-file/file-history.png?raw=true" width="230">
+
+**M3 — all moments with fit chips on dive rows (390px) → same at 320px:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/your-file/m3-timeline.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/your-file/m3-320.png?raw=true" width="230">
+
+(Full entry, moved from the PR description, 31 Dec)

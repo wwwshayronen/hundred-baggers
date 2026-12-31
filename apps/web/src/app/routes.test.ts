@@ -20,6 +20,7 @@ describe('routes', () => {
       { name: 'tips' },
       { name: 'tips', key: 'zephyr-hydrogen' },
       { name: 'setup', section: 'notify' },
+      { name: 'setup', section: 'demo' },
       { name: 'sell', slot: 3 },
       { name: 'plan' },
       { name: 'plan', step: 'ready' },

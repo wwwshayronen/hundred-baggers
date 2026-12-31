@@ -2175,3 +2175,29 @@ button.story-head { cursor: pointer; }
 .risk-how dl { display: grid; gap: 10px; margin: 4px 0 0; font-size: 14px; line-height: 1.5; }
 .risk-how dt { font-weight: 600; }
 .risk-how dd { margin: 0; color: var(--muted); }
+
+/* The front door: signing in, and what you'd get */
+.screen.door { min-height: 100dvh; gap: 18px; padding-top: calc(var(--safe-t) + 32px); padding-bottom: calc(var(--safe-b) + 40px); }
+.app:has(.install-banner) .screen.door { padding-bottom: calc(var(--safe-b) + 110px); }
+.door-head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.door-head img { border-radius: 14px; margin-bottom: 4px; }
+.door-head .body { font-size: 17px; line-height: 1.5; }
+.door-link { font-size: 15px; font-weight: 600; color: var(--accent); }
+.door-google { display: flex; flex-direction: column; gap: 10px; }
+.google-btn { min-height: 52px; background: #fff; color: #1f1f1f; border-color: transparent; }
+.door-note { font-size: 13px; line-height: 1.45; color: var(--muted); text-align: center; }
+.door-problem { padding: 12px 14px; border-radius: 14px; background: var(--ok-soft); font-size: 14px; line-height: 1.45; }
+.door-problem b { color: var(--ok); }
+.door-problem p { margin-top: 2px; }
+.door-problem code { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); user-select: all; overflow-wrap: anywhere; }
+.door-inapp { gap: 12px; }
+.door-inapp > .muted { font-size: 14px; margin-top: -6px; }
+.door-steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; font-size: 15px; line-height: 1.4; }
+.door-steps li::marker { color: var(--accent); font-weight: 700; }
+.door-address { color: var(--text); font-weight: 600; user-select: all; overflow-wrap: anywhere; }
+.door-example { display: flex; flex-direction: column; gap: 14px; }
+.door-example-top { display: flex; align-items: flex-start; gap: 14px; }
+.door-example-top p { font-size: 13px; line-height: 1.45; margin-top: 4px; }
+.door-example > p:not(.door-note) { font-size: 15px; line-height: 1.5; }
+.door-example .door-note { margin-top: -6px; }
+.door-foot { font-size: 12px; line-height: 1.45; text-align: center; }

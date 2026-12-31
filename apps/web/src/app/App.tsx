@@ -110,7 +110,7 @@ export function App() {
   return (
     <ToastProvider>
       <div className={`app${demo ? ' is-demo' : ''}${online ? '' : ' is-offline'}`}>
-        {demo && online && <a href={href({ name: 'setup' })} className="chip ok demo-pill">Demo data</a>}
+        {demo && online && <a href={href({ name: 'setup', section: 'demo' })} className="chip ok demo-pill">Demo data</a>}
         <div role="status">
           {!online && <span className="chip demo-pill offline-pill">{demo ? 'Demo data · you’re offline' : 'You’re offline · showing what’s saved here'}</span>}
         </div>
@@ -122,7 +122,7 @@ export function App() {
             <LoadError what="the app" error={auth.error} onRetry={auth.retry} safe="Your account is safe" />
           </main>
         ) : !demo && auth.status !== 'signed-in' ? (
-          <SignInScreen unavailable={auth.status === 'unavailable'} />
+          <SignInScreen unavailable={auth.status === 'unavailable'} problem={auth.status === 'signed-out' ? auth.problem : undefined} route={route} />
         ) : (
           <Screen route={route} />
         )}

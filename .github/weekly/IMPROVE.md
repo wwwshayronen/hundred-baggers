@@ -204,6 +204,17 @@ Scores are my reading of the screens and code; there is no usage data behind the
   wrong (or that the research saw no such problem). Sold: what you had marked as broken, or whether the business kept going; a sale for money says it wasn't about the company. *Better when:* no quiet look-back
   has only an empty *Since then* (every one-tap reason on all real drops, + smoke), and the question starts on the first screen for a pass (693px of 844). *Not covered:* with a long first row (a watched stock's
   price) the question starts just under the fold; your own words are read with word rules, and words they can't place get what must go right and a news search.
+- [x] **Audit again** (eighth table below, 2026-12-31).
+- [x] **Signing in: the front door.** *Weak:* one sentence about companies that *could grow 100×*, nothing to look at and no word on risk. When Google sign-in failed you got *Firebase: Error (auth/internal-error).* for
+  a few seconds; in the installed app a failed or cancelled sign-in said nothing at all; inside Instagram or Facebook, where Google refuses everyone, nothing explained it. The demo's way out was at the bottom of Setup.
+  *Now:* the pitch says why a company could fail too, with a made-up example under the button. A failure stays by the button in plain words, with what to try; a code only when there is something to pass on. Coming back
+  from Google without an account is said. Inside another app the way out comes first (*Try here anyway* stays). Someone who signed in here before gets *Welcome back*; a link says what it opens. The demo badge leads to
+  *Leave demo and sign in*. *Better when:* no failure is silent or in Firebase's words, and the button is on the first screen (smoke, with Google blocked, a wrong address, offline, Instagram; + 9 tests).
+  *Not covered:* a real Google account can't be used in the check, so the working sign-in needs one try by hand after the merge. In-app browsers that don't name themselves aren't recognised.
+- [ ] **Waiting picks: every answer in one place.** *Weak:* going through them offers only Pass, Watchlist and later; to add one or have Claude dig deeper you leave for the full report and find *Your call* there.
+  *Should:* offer all four calls on the page. *Better when:* each of the four finishes a pick without leaving the round.
+- [ ] **A stock in My 10: what you came for first.** *Weak:* tapping a stock opens a sheet where *Open the research* and *Thinking of selling?* sit under the whole check-up form. *Should:* start with how it stands
+  (your reason, last check-up, what's new) and the things you can do; the check-up opens when you want it. *Better when:* all actions show without scrolling at 390×664.
 - [ ] **Audit again** once the two above are done.
 
 ## Audit — 2026-12-25
@@ -276,6 +287,17 @@ The steps between liking a stock and buying it, plus the report's frame, from th
 | Look back, watched and passed stocks | 3 | 4 | 4 | 2 | KORA: *No new research or check-ups since*, then *would you still wait?* |
 | Talk it over, Tips, Learn, Words, Numbers | 4 | 4 | 4 | 4 | Looked at again; nothing that needs a run now |
 
+## Audit — 2026-12-31
+The way in, which no audit had looked at (signing in, the demo's way out), plus the full-screen steps again, from this run's screenshots, the code and the production logs. Only what is weak is listed.
+
+| Feature | Useful | Easy | Reliable | Deep | Evidence |
+|---|---|---|---|---|---|
+| Signing in | 2 | 3 | 1 | 1 | Raw Firebase text in a passing message; redirect errors thrown away in the code (`catch(() => undefined)`); no example, no word on risk. **Fixed this run** |
+| Going through waiting picks | 4 | 3 | 4 | 3 | Two of the four calls (add, dig deeper) are only in the full report |
+| A stock's sheet in My 10 | 4 | 2 | 4 | 4 | The research and the sell check sit under the whole check-up form |
+| Daily delivery (live) | 5 | – | 1 | – | Dec 31: *HCKT, 0 user feed(s)*, *sent to 0 device(s)*. The fix waits in this PR |
+| Money plan, Sell check, Learn, Practice, Compare, Simulate | 4 | 4 | 4 | 4 | Looked at again; nothing that needs a run now |
+
 ## Log
 - 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
 - 2026-12-22 — audit written; bad connections fixed on Today, My 10, History, reports, Compare, sell check, Add, Setup and app start — next: Today tells the truth about the day.
@@ -311,5 +333,6 @@ The steps between liking a stock and buying it, plus the report's frame, from th
 - 2026-12-30 — seventh audit; the watchlist's second look opens what you were waiting for, what the research says about it and three answers that finish it — next: the report, its four parts within reach.
 - 2026-12-30 — the report's four parts are on the first screen, stay at the top while you read, and start from their first line in one tap — next: Look back, something to judge with.
 - 2026-12-31 — Look back gives you something to judge each call by: what you were waiting for, what would prove a pass wrong, what broke before a sale — next: audit again.
+- 2026-12-31 — eighth audit; signing in shows what you’d get, says what went wrong in plain words and how to get out of another app’s browser — next: waiting picks, every answer in one place.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.
