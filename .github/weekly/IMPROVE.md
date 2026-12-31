@@ -216,8 +216,11 @@ Scores are my reading of the screens and code; there is no usage data behind the
   says first that new picks pause, and the round's last page says it again. *Later* moved to the top corner. Without the research, adding and digging are off and the page says why; a failed load has *Try again*.
   *Better when:* each of the four finishes a pick without leaving the round, and all four show under both sides of the case at 390×664 (both in smoke). *Not covered:* *Read the full report* still needs a scroll when
   both sides show; *Try again* isn't in smoke; deep dives asked for here wait on the same queue fix as everywhere else.
-- [ ] **A stock in My 10: what you came for first.** *Weak:* tapping a stock opens a sheet where *Open the research* and *Thinking of selling?* sit under the whole check-up form. *Should:* start with how it stands
-  (your reason, last check-up, what's new) and the things you can do; the check-up opens when you want it. *Better when:* all actions show without scrolling at 390×664.
+- [x] **A stock in My 10: what you came for first.** *Weak:* tapping a stock opened a sheet where *Open the research* and *Thinking of selling?* sat under the whole check-up form.
+  *Now:* your reason first, then four rows that each say how they stand: the check-up (due, half done, or how it came out), the research (deep dives since you last looked), your file, and selling. The check-up is a second
+  page of the sheet with a way back; links that ask you to check a story open it directly (`#/portfolio/2/check`). A long reason and what you said when adding it are behind *More*.
+  *Better when:* the last action ends at 635px of 664 on the demo's fullest stock (smoke, + 7 tests). *Not covered:* at 320×640 *Thinking of selling?* still needs a short scroll; a new deep dive counts as new until your
+  next check-up, even if you've read it.
 - [ ] **Audit again** once the two above are done.
 
 ## Audit — 2026-12-25
@@ -338,5 +341,6 @@ The way in, which no audit had looked at (signing in, the demo's way out), plus 
 - 2026-12-31 — Look back gives you something to judge each call by: what you were waiting for, what would prove a pass wrong, what broke before a sale — next: audit again.
 - 2026-12-31 — eighth audit; signing in shows what you’d get, says what went wrong in plain words and how to get out of another app’s browser — next: waiting picks, every answer in one place.
 - 2026-12-31 — waiting picks: all four calls on the page, each finishes the pick without leaving the round — next: a stock in My 10, what you came for first.
+- 2026-12-31 — a stock in My 10 opens on your reason, how it stands and every action; the check-up is its own page — next: audit again.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

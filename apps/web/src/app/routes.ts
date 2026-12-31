@@ -9,8 +9,8 @@ export type Route =
   /** `tab` opens a section; `focus` lists things to point out on it (metric keys or "engines"), comma-separated in the URL. */
   | { name: 'report'; id: string; tab?: ReportTab; focus?: string[] }
   | { name: 'compare'; a: string; b?: string }
-  /** `slot` opens that holding's sheet (its story check-up). */
-  | { name: 'portfolio'; slot?: number }
+  /** `slot` opens that holding's sheet; `check` goes straight to its story check-up. */
+  | { name: 'portfolio'; slot?: number; check?: true }
   | { name: 'simulate'; focus?: string[] }
   | { name: 'history' }
   | { name: 'setup'; section?: 'notify' | 'demo' }
@@ -66,7 +66,7 @@ export function parse(hash: string): Route {
     case 'practice': return id ? { name: 'practice', lead: dec(id) } : { name: 'practice' };
     case 'tip': return id ? { name: 'tip', q: dec(id) } : { name: 'tip' };
     case 'tips': return id ? { name: 'tips', key: dec(id) } : { name: 'tips' };
-    case 'portfolio': { const slot = Number(id); return Number.isInteger(slot) && slot > 0 ? { name: 'portfolio', slot } : { name: 'portfolio' }; }
+    case 'portfolio': { const slot = Number(id); return Number.isInteger(slot) && slot > 0 ? { name: 'portfolio', slot, ...(id2 === 'check' ? { check: true as const } : {}) } : { name: 'portfolio' }; }
     case 'find': { const traits = cleanTraits(list(id) ?? []); return traits.length ? { name: 'find', traits } : { name: 'find' }; }
     case 'lookback':
     case 'checkup':
@@ -94,7 +94,7 @@ export function href(r: Route): string {
   if (r.name === 'plan' && r.step) return `#/plan/${r.step}`;
   if (r.name === 'practice' && r.lead) return `#/practice/${encodeURIComponent(r.lead)}`;
   if (r.name === 'tip' && r.q) return `#/tip/${encodeURIComponent(r.q)}`;
-  if (r.name === 'portfolio' && r.slot) return `#/portfolio/${r.slot}`;
+  if (r.name === 'portfolio' && r.slot) return `#/portfolio/${r.slot}${r.check ? '/check' : ''}`;
   if (r.name === 'find' && r.traits?.length) return `#/find/${r.traits.join(',')}`;
   if (r.name === 'tips' && r.key) return `#/tips/${encodeURIComponent(r.key)}`;
   return `#/${r.name}`;

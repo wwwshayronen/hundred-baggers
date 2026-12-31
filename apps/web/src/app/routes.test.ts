@@ -28,6 +28,8 @@ describe('routes', () => {
       { name: 'undecided' },
       { name: 'checkup' },
       { name: 'find' },
+      { name: 'portfolio', slot: 2 },
+      { name: 'portfolio', slot: 2, check: true },
       { name: 'find', traits: ['highRoic', 'runway'] },
     ];
     for (const r of routes) expect(parse(href(r))).toEqual(r.name === 'compare' ? r : JSON.parse(JSON.stringify(r)));

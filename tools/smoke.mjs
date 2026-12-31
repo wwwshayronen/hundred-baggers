@@ -426,9 +426,42 @@ await page.waitForTimeout(1000);
 await page.getByRole('button', { name: /TIDE.*Story check due/ }).waitFor();
 await page.getByText('6 stocks are ready for a check-up').waitFor();
 await page.getByRole('button', { name: /TIDE/ }).first().click();
-await page.getByRole('heading', { name: 'Is the story still true?' }).waitFor();
-await page.waitForTimeout(500);
-await page.screenshot({ path: `${out}/holding-checkup.png` });
+// What you came for first: your reason, how it stands and every action, before any scrolling on a short phone
+{
+  const sheet = page.getByRole('dialog', { name: /^TIDE/ });
+  const row = sheet.getByRole('button', { name: /Is the story still true\?.*Due now/ });
+  await row.waitFor();
+  await sheet.getByRole('link', { name: /Open the research.*2 new deep dives since you bought it/ }).waitFor();
+  await sheet.getByRole('link', { name: /^Your file on TIDE/ }).waitFor();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}/holding-open.png` });
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.waitForTimeout(300);
+  const acts = sheet.locator('.hold-acts .sell-link');
+  if ((await acts.count()) !== 4) errors.push(`holding: ${await acts.count()} actions instead of 4`);
+  const end = Math.round(await acts.last().evaluate((el) => el.getBoundingClientRect().bottom));
+  console.log(`  holding: the last action ends at ${end}px of 664`);
+  if (end > 664) errors.push(`holding: "Thinking of selling?" ends at ${end}px of 664`);
+  await page.screenshot({ path: `${out}/holding-open-664.png` });
+  for (const b of await sheet.locator('.hold-acts .sell-link, .hold-why-actions button').all()) if (((await b.boundingBox())?.height ?? 0) < 44) errors.push('holding: something to tap is under 44px');
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.waitForTimeout(300);
+  if (await sheet.evaluate((el) => el.scrollWidth > el.clientWidth + 1)) errors.push('holding: scrolls sideways at 320px');
+  await page.screenshot({ path: `${out}/holding-open-320.png` });
+  await page.setViewportSize(devices['iPhone 13'].viewport);
+  // The rest of your reason, and what you said when you added it, are one tap away
+  await sheet.getByRole('button', { name: /^More/ }).click();
+  await sheet.getByText(/When you added it, you said you could explain/).waitFor();
+  await sheet.getByRole('button', { name: /^Less/ }).click();
+  // The check-up is a page of its own, and the way back lands on its row
+  await row.click();
+  await sheet.getByRole('heading', { name: 'Is the story still true?' }).waitFor();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/holding-checkup.png` });
+  await sheet.getByRole('button', { name: 'Back to TIDE' }).click();
+  await row.waitFor();
+  if (!(await row.evaluate((el) => el === document.activeElement))) errors.push('holding: focus is lost on the way back from the check-up');
+}
 await page.getByRole('button', { name: 'Edit why you bought it' }).click();
 await page.getByRole('button', { name: /Return on capital ~19%/ }).click();
 await page.waitForTimeout(400);
@@ -438,6 +471,7 @@ await page.getByText(/Return on capital ~19%\./).waitFor();
 // Story check-up: TIDE was bought 6 months ago and never checked, so it's due
 {
   const story = page.locator('section[aria-labelledby="story-head"]');
+  await page.getByRole('button', { name: /Is the story still true\?/ }).click();
   await story.getByText('Not checked since you bought it · due now').waitFor();
   await story.getByRole('button', { name: 'Answer all 6 to save · 0 done' }).waitFor();
   // One place to look at a time, each with a way to get there
@@ -457,6 +491,7 @@ await page.getByText(/Return on capital ~19%\./).waitFor();
   // Leaving to look something up (or closing the sheet) keeps the answers so far
   await page.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: /TIDE/ }).first().click();
+  await page.getByRole('button', { name: /Is the story still true\?.*2 of 6 answered · carry on/ }).click();
   await story.getByText('Your answers from before are still here.').waitFor();
   await story.getByRole('button', { name: 'Answer all 6 to save · 2 done' }).waitFor();
   await pick('Wins airports and rail yards, not just ports', 'Still true');
@@ -474,6 +509,11 @@ await page.getByText(/Return on capital ~19%\./).waitFor();
   await story.getByRole('button', { name: 'Change an answer' }).click();
   await story.getByRole('radio', { name: 'Not sure', checked: true }).waitFor(); // fixing a fresh check-up: answers carried over
   await story.getByRole('button', { name: 'Cancel' }).click();
+  // Back on the stock, its row says how the check-up came out
+  await page.getByRole('button', { name: 'Back to TIDE' }).click();
+  await page.getByRole('button', { name: /Is the story still true\?.*Story mostly holds — 1 thing to find out · checked/ }).waitFor();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/holding-checked.png` });
 }
 // Empty note → prompt to write reasons
 await page.getByRole('button', { name: 'Close' }).click();
@@ -2252,7 +2292,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.getByRole('heading', { name: 'You added MRLN to your 10', level: 1 }).waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: MRLN step missing'));
   if (!(await page.getByText(/You didn’t write one down/).count())) errors.push('lookback: missing reason not explained');
   await page.getByRole('radio', { name: 'Not sure' }).click();
-  if ((await page.getByRole('link', { name: /Check MRLN’s story/ }).getAttribute('href').catch(() => '')) !== '#/portfolio/2') errors.push('lookback: "not sure" does not offer the story check');
+  if ((await page.getByRole('link', { name: /Check MRLN’s story/ }).getAttribute('href').catch(() => '')) !== '#/portfolio/2/check') errors.push('lookback: "not sure" does not offer the story check');
   if ((await save.innerText()) !== 'Save and finish') errors.push('lookback: last step button label');
   await save.click();
 
@@ -2345,8 +2385,8 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await page.evaluate(() => sessionStorage.removeItem('hb:sell:1'));
 
   // "Check MRLN's story" deep link opens that holding's sheet on My 10
-  await page.evaluate(() => { location.hash = '#/portfolio/2'; });
-  await page.getByRole('dialog').waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: #/portfolio/2 does not open the holding'));
+  await page.evaluate(() => { location.hash = '#/portfolio/2/check'; });
+  await page.getByRole('dialog').waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: #/portfolio/2/check does not open the holding'));
 }
 
 // Today: "Since your last visit" — what's new for you since you last opened Today (where the 9:00 note lands)
@@ -4671,6 +4711,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await rp.clock.setFixedTime(Date.now() + 95 * 864e5);
   await rp.goto(`${url}/#/portfolio`);
   await rp.getByRole('button', { name: /TIDE.*Story check due/ }).click();
+  await rp.getByRole('button', { name: /Is the story still true\?.*Due now · last checked/ }).click();
   const story = rp.locator('section[aria-labelledby="story-head"]');
   await story.getByText(/Last checked .* · due now/).waitFor();
   if (await story.getByRole('radio', { checked: true }).count()) errors.push('story check: a repeat starts already answered');

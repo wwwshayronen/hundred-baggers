@@ -75,7 +75,7 @@ function Watch({ report }: { report: Report }) {
     <section className="card rise" aria-labelledby="watch-title">
       <h3 className="title-m" id="watch-title">What to watch</h3>
       {mine && w ? (
-        <a className={`risk-check${w.due ? ' due' : ''}`} href={href({ name: 'portfolio', slot: mine.slot })}>
+        <a className={`risk-check${w.due ? ' due' : ''}`} href={href({ name: 'portfolio', slot: mine.slot, check: true })}>
           <Icon name="calendar" size={18} />
           <span><b>You own this.</b> {w.line}</span>
           <Icon name="chevron" size={16} />

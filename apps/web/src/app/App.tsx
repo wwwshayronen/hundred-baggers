@@ -65,7 +65,7 @@ function Screen({ route }: { route: Route }) {
     case 'today': return <TodayScreen />;
     case 'report': return <ReportScreen id={route.id} tab={route.tab} focus={route.focus} key={`${route.id}/${route.tab ?? ''}/${route.focus?.join() ?? ''}`} />;
     case 'compare': return <CompareScreen a={route.a} b={route.b} key={`${route.a}/${route.b ?? ''}`} />;
-    case 'portfolio': return <PortfolioScreen slot={route.slot} key={route.slot ?? ''} />;
+    case 'portfolio': return <PortfolioScreen slot={route.slot} check={route.check} key={`${route.slot ?? ''}${route.check ? '-check' : ''}`} />;
     case 'simulate': return <SimulateScreen focus={route.focus} key={route.focus?.join() ?? ''} />;
     case 'history': return <HistoryScreen />;
     case 'setup': return <SetupScreen section={route.section} />;

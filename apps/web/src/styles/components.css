@@ -954,6 +954,27 @@ button.sum-line > svg { flex: none; color: var(--muted); }
 }
 .lesson-figure-op.word { font-size: 14px; font-weight: 500; }
 
+/* A stock in My 10: why you own it, then one row per thing you can do */
+.hold-what { margin-top: 4px; font-size: 14px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hold-note { font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hold-note.short { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hold-why-actions { display: flex; margin: -8px -10px -4px 0; }
+.hold-why-actions button { min-width: 44px; min-height: 44px; padding: 0 10px; background: none; border: 0; font-size: 14px; font-weight: 600; color: var(--accent); }
+.hold-acts { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.hold-acts > * + * { border-top: 1px solid var(--line); }
+.hold-acts .sell-link { width: 100%; padding: 8px 14px; border-left: 0; border-right: 0; border-bottom: 0; border-radius: 0; font: inherit; text-align: left; }
+.hold-acts > .sell-link:first-child { border-top: 0; }
+.hold-acts .sell-link:focus-visible { outline-offset: -2px; }
+.hold-acts .tip-entry-icon.due { background: var(--ok-soft); color: var(--ok); }
+.sell-link .hold-line { background: none; }
+.hold-line { display: block; margin-top: 1px; font-size: 13px; color: var(--faint); }
+.hold-line.tone-due { color: var(--ok); font-weight: 600; }
+.hold-line.tone-new { color: var(--text); font-weight: 600; }
+.hold-line.tone-good { color: var(--good); }
+.hold-line.tone-ok { color: var(--ok); }
+.hold-line.tone-bad { color: var(--bad); }
+.hold-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -10px 0 -4px -4px; padding: 0 8px 0 0; background: none; border: 0; font-size: 14px; font-weight: 600; color: var(--accent); }
+
 /* Thinking of selling? — a calm check before a holding leaves your 10 (full screen, like a lesson) */
 .sell-lead { font-size: 15px; line-height: 1.5; margin-top: -4px; }
 .sell-option { align-items: flex-start; }

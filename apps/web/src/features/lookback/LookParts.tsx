@@ -12,7 +12,7 @@ import { LookCardBody } from '../decide/LookCardBody.tsx';
 
 const nextRoute = (to: 'sell' | 'report' | 'story', c: PastCall): Route =>
   to === 'sell' && c.slot ? { name: 'sell', slot: c.slot }
-  : to === 'story' && c.slot ? { name: 'portfolio', slot: c.slot }
+  : to === 'story' && c.slot ? { name: 'portfolio', slot: c.slot, check: true }
   : { name: 'report', id: c.id };
 
 /** What has happened since you made the call. `quiet`: something to judge by follows, so "nothing new" is one short line. */

@@ -19,6 +19,8 @@ const LABELS = { keep: KEEP_LABELS, rethink: RETHINK_LABELS };
 const LIST_TITLE = { keep: 'Needs to keep happening', rethink: 'Rethink if this happens' };
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
 const draftKey = (slot: number) => `hb:check:${slot}`;
+/** Half-done answers left on this device for this holding, if they still fit it. */
+export const checkDraft = (h: PortfolioItem, report: Report) => readCheckDraft(storage.get<unknown>(draftKey(h.slot), null), h, report);
 /** Saved: the half-done copy on this device isn't needed any more. */
 export const forgetCheckDraft = (slot: number) => storage.set(draftKey(slot), null);
 
@@ -37,7 +39,7 @@ export function StoryCheckCard({ holding: h, report, onAnswers }: {
   const blank: Answers = startingAnswers(undefined, report.mustGoRight.length, report.killSwitches.length);
   const hasSaved = !!h.storyCheck && [...last.keep, ...last.rethink].every((a) => a !== null);
   const fixing = hasSaved && isFix(h.storyCheck);
-  const [draft] = useState(() => readCheckDraft(storage.get<unknown>(draftKey(h.slot), null), h, report));
+  const [draft] = useState(() => checkDraft(h, report));
   const [resumed, setResumed] = useState(!!draft);
   const [editing, setEditing] = useState(!!draft || timing.due || !hasSaved);
   const [answers, setAnswers] = useState<Answers>(draft ?? blank);

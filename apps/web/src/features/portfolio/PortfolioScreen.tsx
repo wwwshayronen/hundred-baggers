@@ -19,14 +19,16 @@ const NO_ITEMS: PortfolioItem[] = [];
 
 const fitClass = (f: number | null) => (f === null ? '' : f >= 7 ? 'good' : f >= 5 ? 'ok' : 'bad');
 
-/** `slot` (from #/portfolio/<slot>) opens that holding's sheet once your 10 has loaded. */
-export function PortfolioScreen({ slot }: { slot?: number } = {}) {
+/** `slot` (from #/portfolio/<slot>) opens that holding's sheet once your 10 has loaded; `check` opens it at its check-up. */
+export function PortfolioScreen({ slot, check }: { slot?: number; check?: boolean } = {}) {
   const { data: loaded, loading, error, reload } = useResource('portfolio', api.portfolio);
   const items = loaded ?? NO_ITEMS;
   const { data: reports } = useResource('reports', api.reports);
   const benchCount = reports ? benchItems(reports).length : 0;
   const [open, setOpen] = useState<PortfolioItem | null>(null);
   const [opened, setOpened] = useState(false);
+  /** The link's sheet was closed: from then on every stock opens at the start. */
+  const [closed, setClosed] = useState(false);
   useEffect(() => {
     if (!slot || opened || loading) return;
     setOpened(true);
@@ -127,7 +129,7 @@ export function PortfolioScreen({ slot }: { slot?: number } = {}) {
 
       {!loading && reports && <WatchBench reports={reports} openSlots={PORTFOLIO_SIZE - items.length} />}
 
-      <HoldingSheet holding={openItem} onClose={() => setOpen(null)} />
+      <HoldingSheet holding={openItem} startAtCheck={!!check && openItem?.slot === slot && !closed} onClose={() => { setOpen(null); setClosed(true); }} />
     </main>
   );
 }
