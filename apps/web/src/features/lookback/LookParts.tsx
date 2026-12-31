@@ -1,10 +1,12 @@
 import type { Report } from '@hb/shared';
 import { href, type Route } from '../../app/router.ts';
+import type { Doubt } from '../../lib/callDoubts.ts';
 import {
   LESSON_MAX, LOOK_VERDICTS, followUp, sameCallQuestion, verdictLabel, type LookVerdict, type PastCall, type SinceItem,
 } from '../../lib/lookBack.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
+import { LookCardBody } from '../decide/LookCardBody.tsx';
 
 /** The pieces of looking back at one call, shared by the look-back round and the check-up of your 10. */
 
@@ -13,8 +15,8 @@ const nextRoute = (to: 'sell' | 'report' | 'story', c: PastCall): Route =>
   : to === 'story' && c.slot ? { name: 'portfolio', slot: c.slot }
   : { name: 'report', id: c.id };
 
-/** What has happened since you made the call. */
-export function SinceThen({ since, ready, reportId }: { since: SinceItem[]; ready: boolean; reportId: Report['id'] }) {
+/** What has happened since you made the call. `quiet`: something to judge by follows, so "nothing new" is one short line. */
+export function SinceThen({ since, ready, reportId, quiet = false }: { since: SinceItem[]; ready: boolean; reportId: Report['id']; quiet?: boolean }) {
   return (
     <section className="lookback-since" aria-labelledby="lb-since" aria-busy={!ready}>
       <h2 id="lb-since" className="label-s">Since then</h2>
@@ -26,13 +28,31 @@ export function SinceThen({ since, ready, reportId }: { since: SinceItem[]; read
               <span style={{ flex: 1, minWidth: 0 }}>
                 {s.day
                   ? <a href={href({ name: 'report', id: reportId, tab: 'dives' })}>{s.text}</a>
-                  : <span>{s.text}</span>}
+                  : <span>{quiet && s.kind === 'none' ? 'No new research from Claude.' : s.text}</span>}
                 {s.detail && <span className="faint lookback-detail">{s.detail}</span>}
               </span>
             </li>
           ))}
         </ul>
       )}
+    </section>
+  );
+}
+
+/** What to judge the call by: one row per reason, the first one open, so the question below stays near. */
+export function JudgeBy({ cards }: { cards: Doubt[] }) {
+  if (!cards.length) return null;
+  return (
+    <section aria-labelledby="lb-judge">
+      <h2 id="lb-judge" className="label-s">To judge it by</h2>
+      <div className="judge-list">
+        {cards.map((c, i) => (
+          <details key={c.kind} className="look-card judge-card" data-kind={c.kind} open={i === 0}>
+            <summary><h3>{c.title}</h3><Icon name="chevron" size={16} /></summary>
+            <LookCardBody card={c} />
+          </details>
+        ))}
+      </div>
     </section>
   );
 }

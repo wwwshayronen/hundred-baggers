@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Report } from '@hb/shared';
+import { PORTFOLIO_SIZE, type Report } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
 import { href, navigate, type Route } from '../../app/router.ts';
+import { judgeCards } from '../../lib/callDoubts.ts';
 import {
   LOOK_AFTER_DAYS, ROUND_SIZE, agoText, callSentence, cleanLookBack, dateText, dueCalls, nextDue,
   pastCalls, review, roundSummary, sinceCall, withReview,
   type LookReview, type LookVerdict, type PastCall,
 } from '../../lib/lookBack.ts';
+import { saleWhy } from '../../lib/sellCheck.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { fileHref } from '../report/YourFile.tsx';
-import { SameCall, SinceThen } from './LookParts.tsx';
+import { JudgeBy, SameCall, SinceThen } from './LookParts.tsx';
 
 const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'history' }));
 
@@ -98,6 +100,7 @@ function LookBackRound({ onAgain }: { onAgain: () => void }) {
       {round && current && (
         <CallStep key={current.id} call={current} index={step} total={total} headingRef={headingRef}
           holding={holdings?.find((h) => h.reportId === current.id) ?? null}
+          openSlots={holdings ? PORTFOLIO_SIZE - holdings.length : null}
           onSaved={(r) => { setDone((d) => [...d, r]); setStep((s) => s + 1); }} />
       )}
 
@@ -176,14 +179,16 @@ function Empty({ next, anyCalls }: { next: ReturnType<typeof nextDue>; anyCalls:
   );
 }
 
-function CallStep({ call, index, total, holding, headingRef, onSaved }: {
-  call: PastCall; index: number; total: number; holding: PortfolioItem | null;
+function CallStep({ call, index, total, holding, openSlots, headingRef, onSaved }: {
+  call: PastCall; index: number; total: number; holding: PortfolioItem | null; openSlots: number | null;
   headingRef: React.RefObject<HTMLHeadingElement | null>; onSaved: (r: LookReview) => void;
 }) {
   const { data: report, error: reportError } = useResource<Report | null>(`report:${call.id}`, () => api.report(call.id));
   // Older demo stocks have no full research — "what happened since" then uses only your own check-ups.
   const since = useMemo(() => sinceCall(call, report ?? null, holding), [call, report, holding]);
   const sinceReady = report !== undefined || !!reportError;
+  const cards = useMemo(() => judgeCards(call, report ?? null, since, openSlots), [call, report, since, openSlots]);
+  const why = call.sold ? saleWhy(call.sold, call.reason?.startsWith('Sold — ') ? call.reason : undefined)?.text : call.reason;
   const [verdict, setVerdict] = useState<LookVerdict | null>(null);
   const [lesson, setLesson] = useState('');
   const [saving, setSaving] = useState(false);
@@ -216,12 +221,13 @@ function CallStep({ call, index, total, holding, headingRef, onSaved }: {
 
         <section className="lookback-then" aria-labelledby="lb-then">
           <h2 id="lb-then" className="label-s">Your reason then</h2>
-          {call.reason
-            ? <blockquote className="lookback-quote">“{call.reason}”</blockquote>
+          {why
+            ? <blockquote className="lookback-quote">“{why}”</blockquote>
             : <p className="muted lookback-noreason">You didn’t write one down. Try to remember what made you decide — next time, one line helps a lot.</p>}
         </section>
 
-        <SinceThen since={since} ready={sinceReady} reportId={call.id} />
+        <SinceThen since={since} ready={sinceReady} reportId={call.id} quiet={cards.length > 0} />
+        {sinceReady && <JudgeBy cards={cards} />}
         <SameCall call={call} verdict={verdict} lesson={lesson} onVerdict={setVerdict} onLesson={setLesson}
           onNext={(to) => void save(to)} onEnter={() => void save()} />
         {failed && <p className="plan-each plan-error" role="alert">Couldn’t save that — check your connection and try again.</p>}

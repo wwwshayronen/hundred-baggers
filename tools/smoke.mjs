@@ -2232,7 +2232,16 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
 
   // 2 — KORA (watchlist; the demo has no newer research)
   await page.getByRole('heading', { name: 'You put KORA on your watchlist', level: 1 }).waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: KORA step missing'));
-  await page.getByText(/No new research or check-ups since/).waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: quiet stretch not explained'));
+  await page.getByText('No new research from Claude.').waitFor({ timeout: 5000 }).catch(() => errors.push('lookback: quiet stretch not explained'));
+  // …so there's something to judge it by: one row per thing you were waiting for, the first one open
+  const judge = page.locator('.judge-card');
+  if ((await judge.locator('h3').allInnerTexts()).join(' | ') !== 'Is the price better now? | Are new results out?') errors.push(`lookback: KORA is judged by ${(await judge.locator('h3').allInnerTexts()).join(' | ')}`);
+  if (!(await judge.first().getByText(/212p \(£2\.12\)/).isVisible())) errors.push('lookback: the price card does not say what one share cost');
+  if (await judge.nth(1).getByText('Good signs').isVisible()) errors.push('lookback: the second row starts open');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/lookback-judge-watch.png`, fullPage: true });
+  await judge.nth(1).locator('summary').click();
+  if (!(await judge.nth(1).getByText('Good signs').isVisible())) errors.push('lookback: the second row does not open');
   await page.getByRole('radio', { name: 'Yes — I’d still wait' }).click();
   await page.getByText('Still worth the wait').waitFor({ timeout: 3000 }).catch(() => errors.push('lookback: same-call follow-up missing'));
   await page.keyboard.press('Tab');
@@ -5007,6 +5016,56 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (await bar.getByRole('tablist').evaluate((el) => el.scrollWidth > el.clientWidth + 1)) errors.push('parts: a part is cut off at 320px');
   if (await pp.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push('parts: the report scrolls sideways at 320px');
   await pp.screenshot({ path: `${out}/parts-320.png` });
+  await ctx.close();
+}
+
+// Look back at a pass and a sale with full research: each has something to judge it by, even when nothing is new.
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  await ctx.addInitScript(() => { sessionStorage.setItem('hb.demo.calls', 'old'); localStorage.setItem('hb.introSeenAt', '1'); localStorage.setItem('hb.installDismissedAt', String(Date.now())); });
+  const op = await ctx.newPage();
+  op.on('pageerror', (e) => errors.push(`old calls: ${e.message}`));
+  await op.goto(`${url}/#/lookback`);
+  const start = op.getByRole('button', { name: 'Start the look-back' });
+  await start.waitFor({ timeout: 8000 }).catch(() => errors.push('old calls: no look-back'));
+  const seen = [];
+  for (let round = 0; round < 3 && (await start.count()); round++) {
+    await start.click();
+    while (await op.locator('.lookback-ask').waitFor({ timeout: 4000 }).then(() => true, () => false)) {
+      const title = await op.locator('h1').innerText();
+      await op.locator('.lookback-since[aria-busy="false"]').waitFor({ timeout: 5000 }).catch(() => {});
+      const quiet = await op.locator('.lookback-events .is-none').count();
+      const cards = await op.locator('.judge-card').count();
+      if (quiet && !cards) errors.push(`old calls: "${title}" has only an empty Since then`);
+      if (/passed on QUIL/.test(title)) {
+        seen.push('pass');
+        if (!(await op.getByText('What would prove you wrong').first().isVisible())) errors.push('old calls: the pass does not say what would prove you wrong');
+        if ((await op.locator('.judge-card').count()) !== 2) errors.push('old calls: two reasons for passing do not give two rows');
+        await op.waitForTimeout(400);
+        await op.screenshot({ path: `${out}/lookback-judge-pass.png`, fullPage: true });
+        const ask = await op.locator('.lookback-ask').boundingBox();
+        console.log(`  look back: the question on a pass starts at ${Math.round(ask?.y ?? 0)}px, screen 844px`);
+        await op.setViewportSize({ width: 320, height: 640 });
+        if (await op.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push('old calls: scrolls sideways at 320px');
+        await op.setViewportSize({ width: 390, height: 844 });
+      }
+      if (/sold KORA/.test(title)) {
+        seen.push('sale');
+        if (/“Sold — /.test(await op.locator('.lookback-quote').innerText())) errors.push('old calls: the reason repeats "Sold"');
+        if (!(await op.locator('.judge-card').getByText('A big grocery chain drops it').isVisible().catch(() => false))) errors.push('old calls: the sale forgets what you marked as broken');
+        await op.waitForTimeout(400);
+        await op.screenshot({ path: `${out}/lookback-judge-sold.png`, fullPage: true });
+      }
+      await op.getByRole('radio').first().click();
+      await op.locator('.lesson-foot .btn.primary').click();
+      await op.waitForFunction((t) => document.querySelector('h1')?.textContent !== t, title, { timeout: 5000 }).catch(() => errors.push(`old calls: stuck on "${title}"`));
+    }
+    const more = op.getByRole('button', { name: /^Next \d/ });
+    if (!(await more.count())) break;
+    await more.click();
+    await start.waitFor({ timeout: 5000 }).catch(() => {});
+  }
+  if (!seen.includes('pass') || !seen.includes('sale')) errors.push(`old calls: walked only ${seen.join(', ') || 'nothing'}`);
   await ctx.close();
 }
 

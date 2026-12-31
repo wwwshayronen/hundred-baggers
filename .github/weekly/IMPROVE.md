@@ -199,8 +199,11 @@ Scores are my reading of the screens and code; there is no usage data behind the
   Numbers to Risks meant going back up. *Now:* the parts are on the first screen (they end at 655–709px, the tab bar starts at 772px) and stay at the top while you read; a tap starts any part from its first line.
   Listen and the sources share one row; the estimate is one short line (the rest is in its sheet and at the dials). Back from another screen returns to the part you were reading. *Better when:* smoke checks all of this
   on three demo reports. *Not covered:* on a phone browser with its own bars showing (about 664px high) the parts still start just under the fold.
-- [ ] **Look back: something to judge with.** *Weak:* for a watched or passed stock the look-back asks *would you still wait?* over *No new research since*, though the second look now knows what to check.
-  *Should:* show the same cards for what you were waiting for, and for a pass what would prove you wrong. *Better when:* no look-back at a stock with research has only an empty *Since then*.
+- [x] **Look back: something to judge with.** *Weak:* for a watched or passed stock the look-back asked *would you still wait?* over *No new research since*, though the second look knew what to check.
+  *Now:* *To judge it by* sits above the question, one row per reason, the first one open. Watched: the second look's own cards. Passed: what the research said about your doubt, and what would prove you
+  wrong (or that the research saw no such problem). Sold: what you had marked as broken, or whether the business kept going; a sale for money says it wasn't about the company. *Better when:* no quiet look-back
+  has only an empty *Since then* (every one-tap reason on all real drops, + smoke), and the question starts on the first screen for a pass (693px of 844). *Not covered:* with a long first row (a watched stock's
+  price) the question starts just under the fold; your own words are read with word rules, and words they can't place get what must go right and a news search.
 - [ ] **Audit again** once the two above are done.
 
 ## Audit — 2026-12-25
@@ -307,5 +310,6 @@ The steps between liking a stock and buying it, plus the report's frame, from th
 - 2026-12-30 — History: what's new or ready sits in one card above the list, a new answer opens in one tap, late tips never move the list — next: audit again.
 - 2026-12-30 — seventh audit; the watchlist's second look opens what you were waiting for, what the research says about it and three answers that finish it — next: the report, its four parts within reach.
 - 2026-12-30 — the report's four parts are on the first screen, stay at the top while you read, and start from their first line in one tap — next: Look back, something to judge with.
+- 2026-12-31 — Look back gives you something to judge each call by: what you were waiting for, what would prove a pass wrong, what broke before a sale — next: audit again.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

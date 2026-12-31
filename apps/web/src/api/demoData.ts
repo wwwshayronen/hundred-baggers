@@ -291,6 +291,15 @@ export const demoKoraDive = (): Report => {
   };
 };
 
+/** Demo only, for tools/smoke.mjs (`hb.demo.calls` = "old"): a pass and a sale, both with full research and over a month old. */
+export const demoOldCalls = (): { passed: Partial<Report>; sold: Partial<Report> } => ({
+  passed: { status: 'passed', decidedAt: ago(40), decisionNote: 'The numbers aren’t strong enough. Too risky for me.' },
+  sold: {
+    status: 'watchlist', decidedAt: ago(35), decisionNote: 'Sold — something about the company changed. A chain dropped its bars.',
+    sold: { at: ago(35), addedAt: ago(70), reason: 'story-broke', storyCheck: { at: ago(36), keep: ['unsure', 'good', 'good'], rethink: ['bad', 'good', 'good'] } },
+  },
+});
+
 /** Demo only, for tools/smoke.mjs (`hb.demo.pile`): two more waiting picks, one of them without its full research.
  * `yours: false` = the same two, but picked for people with other filters. */
 export const demoPile = (yours = true): { summaries: ReportSummary[]; report: Report } => {

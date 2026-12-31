@@ -1,4 +1,4 @@
-import { LOOK_AFTER_DAYS, LOOK_AGAIN_DAYS, isLookBackDue, type CallKind, type Report } from '@hb/shared';
+import { LOOK_AFTER_DAYS, LOOK_AGAIN_DAYS, isLookBackDue, type CallKind, type Report, type SoldRecord } from '@hb/shared';
 import type { PortfolioItem, ReportSummary } from '../api/types.ts';
 
 /**
@@ -30,6 +30,8 @@ export interface PastCall {
   reason?: string;
   /** For a stock in your 10: its slot (opens "Thinking of selling?"). */
   slot?: number;
+  /** For a stock you sold: the sale, with the reason you picked and your last check-up. */
+  sold?: SoldRecord;
   fitScore: number | null;
 }
 
@@ -71,7 +73,7 @@ export function pastCalls(reports: readonly ReportSummary[], holdings: readonly 
     const sold = r.status === 'watchlist' && r.sold;
     const at = sold ? r.sold!.at : r.decidedAt;
     if (!isIso(at)) continue;
-    calls.push({ id: r.id, ticker: r.ticker, name: r.name, kind: sold ? 'sold' : r.status, at, reason: r.decisionNote?.trim() || undefined, fitScore: r.fitScore });
+    calls.push({ id: r.id, ticker: r.ticker, name: r.name, kind: sold ? 'sold' : r.status, at, reason: r.decisionNote?.trim() || undefined, ...(sold ? { sold } : {}), fitScore: r.fitScore });
   }
   return calls;
 }

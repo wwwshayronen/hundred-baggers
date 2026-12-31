@@ -12,6 +12,7 @@ import { Sheet } from '../../ui/Sheet.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { CallSheet } from './CallSheet.tsx';
 import { DecideSheet } from './DecideSheet.tsx';
+import { LookCardBody } from './LookCardBody.tsx';
 
 const MONTHS = Math.round(SECOND_LOOK_DAYS / 30);
 
@@ -116,15 +117,11 @@ function Look({ stock: s, onClose }: { stock: WatchedStock; onClose: () => void 
   );
 }
 
-function Card({ card: c, onLeave }: { card: LookCard; onLeave: () => void }) {
+function Card({ card, onLeave }: { card: LookCard; onLeave: () => void }) {
   return (
-    <section className="look-card" data-kind={c.kind}>
-      <h3>{c.title}</h3>
-      {c.lines.map((l) => <p key={l}>{l}</p>)}
-      {c.points?.map((g) => <div key={g.label}><div className="check-kind">{g.label}</div><ul>{g.items.map((x) => <li key={x}>{x}</li>)}</ul></div>)}
-      {c.link && ('url' in c.link
-        ? <a className="check-look" href={c.link.url} target="_blank" rel="noopener noreferrer">{c.link.label} <Icon name="external" size={14} /><span className="sr-only"> (opens a web search)</span></a>
-        : <a className="check-look" href={href(c.link.to)} onClick={onLeave}>{c.link.label} <Icon name="chevron" size={14} /></a>)}
+    <section className="look-card" data-kind={card.kind}>
+      <h3>{card.title}</h3>
+      <LookCardBody card={card} onLeave={onLeave} />
     </section>
   );
 }

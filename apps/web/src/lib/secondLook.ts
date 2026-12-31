@@ -77,7 +77,8 @@ export function priceYardstick(r: Pick<Report, 'twinEngines' | 'exchange' | 'che
   return `${paid}. The research counts on only ${times(fair)} later${at ? `, which is about ${at} a share if profits stay the same` : ''}. That’s a yardstick, not a target.`;
 }
 
-function priceCard(s: WatchedStock, r: Report | null, researched: string | null): LookCard {
+export function priceCard(s: WatchedStock, r: Report | null, now: Date): LookCard {
+  const researched = r && describeFreshness(r, now).researchedOn;
   const price = r && sharePrice(r);
   const yard = r && priceYardstick(r);
   return {
@@ -91,7 +92,7 @@ function priceCard(s: WatchedStock, r: Report | null, researched: string | null)
   };
 }
 
-function resultsCard(s: WatchedStock, r: Report | null, now: Date): LookCard {
+export function resultsCard(s: WatchedStock, r: Report | null, now: Date): LookCard {
   const f = r && describeFreshness(r, now);
   const age = f?.daysSinceLastLook ?? 0;
   const groups = r ? [
@@ -111,11 +112,10 @@ function resultsCard(s: WatchedStock, r: Report | null, now: Date): LookCard {
 
 /** One card per thing you're waiting for. `report` is null while it can't be read: every card still says where to look. */
 export function lookCards(s: WatchedStock, report: Report | null, openSlots: number | null, now = new Date()): LookCard[] {
-  const researched = report && describeFreshness(report, now).researchedOn;
   const news = { label: LOOK_UP.news, url: lookUpUrl('news', s) };
   return waitingFor(s).map((kind): LookCard => {
     switch (kind) {
-      case 'price': return priceCard(s, report, researched);
+      case 'price': return priceCard(s, report, now);
       case 'results': return resultsCard(s, report, now);
       case 'understand': return {
         kind, title: 'Could you explain it to a friend?',

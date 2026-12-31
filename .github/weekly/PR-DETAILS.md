@@ -203,3 +203,15 @@ Finished. Milestone detail: `.github/weekly/PR-DETAILS.md`.
 
 ## "Listen to the research": full description
 **What you get:** under every report's one-liner, **Listen to the research** (*About 4 min · the story, the fit, the risks*). Tap it and the phone's own voice reads the report in parts — *In short* · *The story* · *The 100× fit* (score in words, band, the five big questions) · *Why it could work* · *What could go wrong* (risks, what must go right, when Claude would rethink) · *Latest deep dive* · a closing *not financial advice*. Numbers are spoken as words (£344M → "344 million pounds", 12× → "12 times", 8–10% → "8 to 10 percent", ROIC → "return on capital"). A player docks above the tab bar: where you are (*2 of 6 · The story*, minutes left), a progress bar per part, the sentence being read as a caption, previous/next part, play/pause, speed (0.85× / 1× / 1.25×) and stop. If the phone's voice doesn't start, it says so with *Try again*; leaving the report stops the voice; phones with no voice don't see the button. Uses the browser's built-in voice — no new service, no cost, nothing leaves the phone, no rules change.
+
+
+## A bad connection never looks like an empty account *(22 Dec)* — full entry (moved from the PR description, 31 Dec)
+**What was weak:** if the app couldn't load, it told you things that weren't true: *Your first research arrives at 9:00*, *0/10* with ten empty slots, *No research yet*. Offline, a save could spin forever. **What's better now:** each main screen says what couldn't load and that your things are safe, with *Try again*, and it loads by itself once you're connected. A small label says when you're offline. Offline saves say *this isn't saved*, and *Add to my 10* won't choose a slot until it can check your 10. If the server is restarting when you open the app, it says so instead of *Sign-in is being set up*.
+
+**My 10 and Today when loading fails, before → after:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/bad-connection/my10-before-after.png?raw=true" width="400"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/bad-connection/today-before-after.png?raw=true" width="400">
+
+**Saving while offline:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/bad-connection/offline-save.png?raw=true" width="220">
+
+**Worth a look when reviewing:** this touches app start and sign-in (`firebase/client.ts`, `firebase/auth.ts`) and the account data code (`firestoreApi.ts`). It was checked in demo mode with made-up failures, not against the real database, and the full typecheck couldn't run here (no package access). No `firestore.rules` change.
+
+**Also this run:** every feature scored, with a prioritised to-do list, in `.github/weekly/IMPROVE.md`. Next: Today on days without a new pick.

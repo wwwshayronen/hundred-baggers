@@ -1,5 +1,5 @@
 import { DEFAULT_MORNING_CHOICE, DEFAULT_RESEARCH_SETTINGS, DIG_ANGLES, type MorningChoice, chapterAngles, goalIndex, isDigAngle, tipKey, type Report, type ResearchSettings, type TipRequest } from '@hb/shared';
-import { demoHistory, demoKora, demoKoraDive, demoMany, demoPile, demoPortfolio, demoQuil, demoReport, demoTide, demoLateTips, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
+import { demoHistory, demoOldCalls, demoKora, demoKoraDive, demoMany, demoPile, demoPortfolio, demoQuil, demoReport, demoTide, demoLateTips, demoTips, nwndDives, nwndGoalDives } from './demoData.ts';
 import type { CourseProgress } from '../lib/course.ts';
 import type { MoneyPlan } from '../lib/moneyPlan.ts';
 import type { PracticeProgress } from '../lib/practice.ts';
@@ -45,6 +45,15 @@ try {
   }
   // `hb.demo.tips` = "late": two tips whose answers never came (one of them an update of an old answer).
   if (sessionStorage.getItem('hb.demo.tips') === 'late') state.tips = demoLateTips();
+  // `hb.demo.calls` = "old": you passed on QUIL and sold KORA over a month ago.
+  if (sessionStorage.getItem('hb.demo.calls') === 'old') {
+    const { passed, sold } = demoOldCalls();
+    state.others = [{ ...structuredClone(demoQuil), ...passed }, { ...structuredClone(demoKora), ...sold }];
+    for (const [id, call] of [[demoQuil.id, passed], [demoKora.id, sold]] as const) {
+      const { status, decidedAt, decisionNote, sold: sale } = call;
+      Object.assign(state.history.find((h) => h.id === id)!, { status, decidedAt, decisionNote, sold: sale });
+    }
+  }
   // `hb.demo.pick` = "pounds": today's pick reports in pounds; "pounds-dive": and Claude has just dug deeper into it.
   const pick = sessionStorage.getItem('hb.demo.pick');
   if (pick?.startsWith('pounds')) {
