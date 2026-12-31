@@ -1,0 +1,414 @@
+{
+  "date": "2026-12-31",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2026-12-31-HCKT",
+        "createdAt": "2026-12-31T06:00:00.000Z",
+        "ticker": "HCKT",
+        "name": "The Hackett Group, Inc.",
+        "exchange": "NASDAQ",
+        "sector": "Business consulting and research",
+        "whatTheyDo": "Big companies pay it to compare how they run their finance, buying and HR teams against thousands of other companies, and then to fix what is slow or costly, often by installing new Oracle or SAP software for them.",
+        "oneLiner": "A Miami consulting firm with a huge database of how big companies run their back offices, now cheap after sales shrank, betting that its own AI tools will make each consultant far more productive.",
+        "story": "The Hackett Group, based in Miami, sells advice built on numbers. Over the years it has completed more than 28,400 studies of how large companies run things like finance, purchasing, HR and IT: how many people they need, what it costs, how long it takes. Clients pay to see how they stack up against the best, pay a yearly membership for its research and advisers, and then often hire Hackett's consultants to make the changes, which frequently means installing Oracle or SAP business software. At the end of 2025 it had 1,503 staff, 81% of them billing clients.\n\nWhy customers pay: a finance chief who wants to cut costs needs to know what 'good' looks like, and Hackett's benchmark database is hard to rebuild from scratch. That data feeds a profitable business: in the last twelve months to June 2026 it kept about $42 of every $100 of sales after paying its consultants, and it turned about $31M into spare cash on about $283M of sales.\n\nWhy it could get bigger: management is rebuilding the firm around its own AI software (called XT, AIX, AI XPLR and ZBrain) so that fewer consultants can deliver more work and some of its know-how can be sold as software. If that works, profit margins could rise a lot even without much sales growth, and the company has said it wants sales growing again 'as early as possible' in 2027. Meanwhile it is shrinking its share count: diluted shares fell from about 27.6M to 25.0M in a year.\n\nWhy the market may be missing it: a small, unloved consultancy whose sales are falling rarely gets attention. The share price fell about 35% in the year to October 2026 (StockAnalysis) and, on analysts' forecasts, it trades at about 8 times next year's adjusted profit.\n\nThe biggest worry is that AI cuts both ways. The same tools Hackett hopes will make it more efficient could let clients do benchmarking and software installs with fewer outside consultants, or let bigger rivals do it cheaper. Sales fell 11% in the first quarter of 2026 and 4.5% in the third; its Oracle work and its core advisory unit are shrinking; cash was only $12.6M against $86.1M of borrowing in September 2026. Clients can cancel contracts on 30 days' notice. This is a cheap turnaround bet, not a likely 100-bagger.",
+        "fitScore": 4.2,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About $313M at $12.60 on 30 December 2026, with about 24.8M shares."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "StockAnalysis shows about 16% return on invested capital (October 2026), just above our 15% bar and lower than in its better years."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "fail",
+            "note": "Sales fell in every quarter of 2026 so far and its consulting market is under pressure from the very AI tools it is betting on."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Directors and top executives own about 11.8% (2026 proxy); Chairman and CEO Ted Fernandez alone owns about 7.6%."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "pass",
+            "note": "About 10 times the last twelve months' spare cash and about 8 times analysts' forecast adjusted profit, though about 20 times reported profit."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Its 28,400-study benchmark database is unusual, but consulting work is won deal by deal against much bigger firms and can be cancelled on 30 days' notice."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "Management is aligned and the business throws off cash, but whether AI makes it stronger or makes it unnecessary is genuinely unknown."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Sales fell about 8% over the last twelve months and fell in every quarter of 2026 so far; only the SAP unit is growing.",
+            "grade": "bad",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": -8.4,
+                "grade": "bad",
+                "explain": "Sales in the twelve months to June 2026 were about $283M, 8.4% less than a year earlier (StockAnalysis). The third quarter of 2026 was down 4.5% at $69.8M. Bars are yearly sales; StockAnalysis did not show years before 2021.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 277580000
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 289690000
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 291270000
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 307030000
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 300850000
+                  },
+                  {
+                    "label": "TTM Jun-2026",
+                    "value": 283170000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Keeps about $42 of every $100 of sales after paying consultants and earns about 16% on its capital, with margins slowly improving.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 31150000,
+                "grade": "ok",
+                "explain": "About $31M of spare cash in the twelve months to June 2026, roughly $11 for every $100 of sales (StockAnalysis). It has been lower since 2022 and the third quarter of 2026 was weak as clients paid more slowly.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 43110000
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 54250000
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 33300000
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 43650000
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 32440000
+                  },
+                  {
+                    "label": "TTM Jun-2026",
+                    "value": 31150000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 16,
+                "grade": "good",
+                "explain": "Earns about $16 a year for every $100 tied up in the business (StockAnalysis, October 2026). Earlier years were not available to us, so there is no chart.",
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 41.8,
+                "grade": "ok",
+                "explain": "Keeps about $42 of every $100 of sales after paying the consultants who do the work (StockAnalysis, twelve months to June 2026), a little better than its usual 38–40% as AI tools start to help.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 38.07
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 39.9
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 39.96
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 40.14
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 38.95
+                  },
+                  {
+                    "label": "TTM Jun-2026",
+                    "value": 41.81
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "About $74M of net debt after borrowing to buy back shares; manageable against about $31M of yearly spare cash, but cash on hand is thin.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": -73500000,
+                "grade": "ok",
+                "explain": "Cash of $12.6M minus $86.1M borrowed on its credit line at 25 September 2026 (Q3 2026 results). The debt mostly paid for a large share buyback in late 2025; the company says it will use fourth-quarter cash to pay some down.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 42020000
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": -30850000
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": -13470000
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 690000
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": -60100000
+                  },
+                  {
+                    "label": "Q3 2026",
+                    "value": -73500000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": -7.4,
+                "grade": "good",
+                "explain": "Shares outstanding fell about 7.4% in a year (StockAnalysis) as the company bought back stock; diluted shares in the third quarter were 25.0M versus 27.6M a year earlier. Bars are diluted shares in millions.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 33
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 32
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 28
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 28
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 28
+                  },
+                  {
+                    "label": "Q3 2026",
+                    "value": 24.95
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "About 10 times spare cash and a dividend near 4%: cheap if the business stabilises, a value trap if sales keep sliding.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 312500000,
+                "grade": "good",
+                "explain": "About 24.8M shares (Stockopedia) at $12.60, the 30 December 2026 close (Macroaxis): about $313M for the whole company.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 10,
+                "grade": "good",
+                "explain": "You pay about $10 for every $1 of yearly spare cash: $313M market value against $31M of free cash flow in the twelve months to June 2026. Weaker third-quarter cash flow would push this higher.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 20,
+                "grade": "good",
+                "explain": "About 20 times reported profit ($12.60 against $0.63 of earnings per share in the twelve months to June 2026, StockAnalysis). Reported profit is held down by restructuring and AI-transition costs; on analysts' adjusted forecasts it is about 8 times.",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "Insiders own about 12% and the CEO about 7.6%, but executives and directors have sold shares back to the company in 2025 and 2026.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 11.8,
+                "grade": "ok",
+                "explain": "Directors and named executives together owned 2.97M shares, about 11.8%, in March 2026 (2026 proxy). CEO Ted Fernandez owns 1.92M shares, about 7.6%.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 8,
+          "multipleNow": 10,
+          "multipleFair": 15,
+          "explain": "Rough math: if AI tools lift margins and buybacks keep shrinking the share count so cash per share grows about 8% a year, and the market pays 15 instead of 10 times cash, the stock could roughly triple in 10 years. Getting to 100× would need cash per share to grow over 50 times, which a shrinking consultancy almost certainly cannot do."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Cheap: about 10 times spare cash and about 8 times forecast adjusted profit, with a dividend near 4%.",
+          "Its benchmark database of more than 28,400 studies is unusual and feeds both research memberships and consulting work.",
+          "Margins are rising (adjusted gross margin 44.9% in Q3 2026 versus 42.6% a year earlier) as its own AI tools make consultants more productive.",
+          "It has cut its share count by about a tenth in a year, so any recovery is spread over fewer shares.",
+          "The SAP unit grew about 22% in the third quarter, showing parts of the business can still grow."
+        ],
+        "bear": [
+          "Sales fell in every quarter of 2026 so far; Q1 2026 was down 11% and the core advisory unit fell about 14% in Q3.",
+          "AI could shrink demand for consultants and benchmarking faster than Hackett can sell AI tools.",
+          "Net debt of about $74M with only $12.6M of cash, and interest costs more than doubled in a year.",
+          "Clients can cancel on 30 days' notice and decisions are being delayed, so results can drop quickly.",
+          "Executives and directors sold shares back to the company in 2025 (at $30.78) and 2026 (at $15.22), rather than buying."
+        ],
+        "mustGoRight": [
+          "Sales must stop shrinking and start growing again in 2027, as management has targeted.",
+          "Its AI tools must lift margins and win work rather than just cut the hours clients pay for.",
+          "Cash collection must recover so debt comes down."
+        ],
+        "killSwitches": [
+          "Sales still falling through 2027 despite the AI tools being used on most projects.",
+          "Net debt rising above about two years of spare cash, or the dividend being cut to service debt.",
+          "Losing a major client or partner (Oracle or SAP work drying up further).",
+          "Insiders selling more shares while the price is low."
+        ],
+        "sources": [
+          {
+            "title": "The Hackett Group Q3 2026 results (Business Wire via Finviz, 3 Nov 2026)",
+            "url": "https://finviz.com/news/414802/the-hackett-group-announces-third-quarter-2026-results"
+          },
+          {
+            "title": "The Hackett Group Q1 2026 results (Business Wire, 5 May 2026)",
+            "url": "https://www.businesswire.com/news/home/20260505328748/en/The-Hackett-Group-Announces-First-Quarter-2026-Results"
+          },
+          {
+            "title": "Hackett Group FY2025 Form 10-K (SEC)",
+            "url": "https://www.sec.gov/Archives/edgar/data/1057379/000119312526082863/hckt-20251226.htm"
+          },
+          {
+            "title": "Hackett Group 2026 proxy statement (Boardroom Alpha)",
+            "url": "https://www.boardroomalpha.com/sec/hckt-def-14a-2026-03-20-0001193125-26-117620"
+          },
+          {
+            "title": "HCKT statistics (StockAnalysis)",
+            "url": "https://stockanalysis.com/stocks/hckt/statistics"
+          },
+          {
+            "title": "HCKT financials (StockAnalysis)",
+            "url": "https://stockanalysis.com/stocks/hckt/financials/"
+          },
+          {
+            "title": "Earnings Whispers on Hackett's Q3 2026 (Finviz)",
+            "url": "https://finviz.com/news/415040/hackett-group-hits-the-whisper-on-cost-leverage-but-revenue-gross-margin-and-cash-flow-still-lag-the-ai-pivot"
+          },
+          {
+            "title": "HCKT share price and ratios (Stockopedia)",
+            "url": "https://www.stockopedia.com/share-prices/hackett-group-NSQ:HCKT/"
+          },
+          {
+            "title": "HCKT in the news, 30 Dec 2026 close (Macroaxis)",
+            "url": "https://www.macroaxis.com/in-the-news/HCKT"
+          },
+          {
+            "title": "Hackett Q1 2026 stock reaction (Quiver Quantitative)",
+            "url": "https://www.quiverquant.com/news/Hackett+Group+Inc+%28HCKT%29+Stock+Falls+on+Q1+2026+Earnings"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2026-12-31",
+            "title": "Why Claude picked it",
+            "body": "The shares fell about 35% in the year to late October 2026 and sit at about $12.60, so the whole company now costs about $313M, roughly 10 times the spare cash it produced over the last twelve months. It still earns about $16 a year on every $100 tied up in the business, insiders own about 12%, and it has cut its share count by about a tenth in a year. The catch is big: sales have fallen in every quarter of 2026 so far while it bets the company on AI tools, and it now carries about $74M of net debt.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
