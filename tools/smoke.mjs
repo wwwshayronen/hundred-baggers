@@ -4488,6 +4488,11 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await up.getByText('One supplier makes the key sensor', { exact: false }).waitFor();
   if (await up.locator('.tabbar').count()) errors.push('undecided: tab bar shown');
   await up.waitForTimeout(300);
+  // All four calls, the same size, on the first screen with both sides of the case above them
+  const calls = up.getByRole('group', { name: 'Your call on LUMA' });
+  if ((await calls.getByRole('button').allInnerTexts()).map((t) => t.trim()).join() !== 'Add to my 10,Dig deeper,Watchlist,Pass') errors.push('undecided: the four calls are not all on the page');
+  const [caseEnd, callsBox] = [await up.locator('.undecided-points').boundingBox(), await calls.boundingBox()];
+  if (caseEnd.y + caseEnd.height > callsBox.y || callsBox.y + callsBox.height > 664) errors.push(`undecided: the case ends at ${caseEnd.y + caseEnd.height}px, the calls span ${callsBox.y}–${callsBox.y + callsBox.height}px of 664`);
   await up.screenshot({ path: `${out}/undecided-pick.png` });
   await up.getByRole('button', { name: 'Pass', exact: true }).click();
   const sheet = up.getByRole('dialog', { name: 'Pass on LUMA' });
@@ -4516,7 +4521,10 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   // The last one has no full research here: it says so, and you can still leave it
   await title('Fernway Garden Tools').waitFor();
   await up.getByText(/couldn’t load/).waitFor();
+  for (const name of ['Add to my 10', 'Dig deeper']) if (await up.getByRole('button', { name }).isEnabled()) errors.push(`undecided: ${name} is offered without the research it needs`);
+  if (await up.getByRole('button', { name: 'Try again' }).count()) errors.push('undecided: offers to load research that doesn’t exist again');
   await up.setViewportSize({ width: 320, height: 640 });
+  if (await up.locator('.undecided-calls .btn').evaluateAll((els) => els.some((el) => el.scrollWidth > el.clientWidth + 1))) errors.push('undecided: a call does not fit its button at 320px');
   if (await up.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) errors.push('undecided: scrolls sideways at 320px');
   await up.waitForTimeout(200);
   await up.screenshot({ path: `${out}/undecided-320.png` });
@@ -4547,6 +4555,65 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await ctx.setOffline(false);
   await up.getByRole('button', { name: 'Pass on it' }).click();
   await title('You’re all caught up').waitFor();
+  await ctx.close();
+}
+
+// The same round, with the two calls that used to need the full report: adding one and having Claude dig deeper
+{
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const up = await ctx.newPage();
+  up.on('pageerror', (e) => errors.push(`undecided, all calls: ${e.message}`));
+  await up.goto(url);
+  await up.evaluate(() => {
+    localStorage.setItem('hb.demo', 'true'); localStorage.setItem('hb.introSeen', 'true'); localStorage.setItem('hb.installDismissedAt', String(Date.now()));
+    sessionStorage.setItem('hb.demo.pile', '1');
+  });
+  await up.goto(`${url}/#/history`);
+  await up.reload();
+  const title = (name) => up.getByRole('heading', { level: 1, name });
+  await up.waitForTimeout(700);
+  if (await up.locator('.intro').count()) { await up.keyboard.press('Escape'); await up.waitForTimeout(400); }
+  await up.getByRole('link', { name: /3 earlier picks to decide on/ }).click();
+  await title('Lumen Water Testing').waitFor();
+  // Closing the sheet without adding changes nothing
+  await up.getByRole('button', { name: 'Add to my 10' }).click();
+  await up.getByRole('dialog', { name: 'Add LUMA' }).getByRole('button', { name: 'Close' }).click();
+  await up.getByText('Your call · 1 of 3').waitFor();
+  await up.getByRole('button', { name: 'Add to my 10' }).click();
+  const add = up.getByRole('dialog', { name: 'Add LUMA' });
+  await up.waitForTimeout(300);
+  await up.screenshot({ path: `${out}/undecided-add.png` });
+  await add.getByRole('button', { name: 'Add to my 10' }).click();
+  const added = up.getByRole('dialog', { name: 'LUMA is in your 10' });
+  await added.getByText('Now it’s up to you to buy it.').waitFor();
+  if (!(await up.getByText('Your call · 1 of 3').count())) errors.push('undecided: the round moved on before you saw how to buy it');
+  await added.getByRole('button', { name: 'Next pick' }).click();
+  // The next pick, on the same page; asking Claude finishes it too
+  await title('Quill Payments').waitFor();
+  await up.getByText('Your call · 2 of 3').waitFor();
+  await up.waitForTimeout(200);
+  if ((await up.evaluate(() => document.activeElement?.tagName)) !== 'H1') errors.push('undecided: focus does not follow after adding');
+  await up.getByRole('button', { name: 'Dig deeper' }).click();
+  const dig = up.getByRole('dialog', { name: 'What’s holding you back?' });
+  await dig.getByText('New picks pause until you decide').waitFor();
+  await dig.getByRole('radio').first().click();
+  await up.waitForTimeout(300);
+  await up.screenshot({ path: `${out}/undecided-dig.png` });
+  await dig.getByRole('button', { name: 'Ask Claude to dig in' }).click();
+  await title('Fernway Garden Tools').waitFor();
+  if (await up.locator('.toast').count()) errors.push('undecided: a message covers the next pick’s calls');
+  if (!/undecided/.test(up.url())) errors.push('undecided: a call left the round');
+  await up.getByRole('button', { name: 'Pass', exact: true }).click();
+  await up.getByRole('button', { name: 'Pass on it' }).click();
+  await title('You’re all caught up').waitFor();
+  await up.getByText('Claude digs into QUIL, and new picks stay paused until you decide on it.', { exact: false }).waitFor();
+  const chips = (await up.locator('.lookback-list .chip').allInnerTexts()).join();
+  if (chips !== 'Bought,Researching,Passed') errors.push(`undecided: a round with every call ends with ${chips}`);
+  await up.waitForTimeout(300);
+  await up.screenshot({ path: `${out}/undecided-all-calls.png` });
+  // Saved, not only shown: it's in the 10
+  await up.goto(`${url}/#/portfolio`);
+  await up.getByText('LUMA').first().waitFor();
   await ctx.close();
 }
 

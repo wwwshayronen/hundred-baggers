@@ -2071,7 +2071,11 @@ button.sum-line > svg { flex: none; color: var(--muted); }
 .undecided-points dd { margin: 4px 0 0; font-size: 15px; line-height: 1.45; }
 .undecided-thin { font-size: 14px; }
 .undecided .lesson-actions .btn.block { flex: 1; }
-.btn.undecided-later { min-height: 44px; border-color: transparent; color: var(--muted); }
+/* Four equal calls: none is pushed, buying least of all */
+.undecided-calls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.undecided-calls .btn { min-height: 52px; padding: 0 8px; gap: 6px; white-space: nowrap; }
+.btn.undecided-later { min-height: 44px; margin-left: auto; padding: 0 10px; border-color: transparent; color: var(--muted); }
+.btn.undecided-retry { align-self: flex-start; min-height: 44px; }
 
 /* Report: tabs, and Numbers with the answer first */
 /* The bar of parts stays at the top while you read; everything that scrolls to a place keeps clear of it. */

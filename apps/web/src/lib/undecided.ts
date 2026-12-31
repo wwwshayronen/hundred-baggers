@@ -1,10 +1,11 @@
 import type { ReportStatus } from '@hb/shared';
 import type { ReportSummary } from '../api/types.ts';
+import { tickerList } from './digPause.ts';
 import { needsYourCall, sortReports } from './history.ts';
 
 /**
  * "Picks waiting on your call" — earlier picks you never decided on, a few at a time: the case, the risk, then
- * watch, pass or leave it. Pure logic; the screen is features/undecided.
+ * any of the four calls, or leave it. Pure logic; the screen is features/undecided.
  */
 
 /** A pile of twenty is a chore; five is a coffee break. */
@@ -58,8 +59,11 @@ export const OUTCOME_LABEL: Record<WalkOutcome, string> = {
 export function walkSummary(done: WalkEntry[], waiting: number): { title: string; body: string } {
   const made = done.filter((d) => d.outcome !== 'later').length;
   const calls = `${made} ${made === 1 ? 'call' : 'calls'} made`;
-  if (!waiting) return { title: 'You’re all caught up', body: 'You’ve made a call on every earlier pick. You can change your mind on any of them.' };
-  const rest = `${waiting} ${waiting === 1 ? 'pick is' : 'picks are'} still waiting. There’s no deadline: ${waiting === 1 ? 'it stays' : 'they stay'} in History under Undecided.`;
+  const digs = done.filter((d) => d.outcome === 'researching').map((d) => d.ticker);
+  // Asking for deep dives has a cost that outlasts the round, so the round ends by saying it.
+  const dig = digs.length ? ` Claude digs into ${tickerList(digs)}, and new picks stay paused until you decide on ${digs.length === 1 ? 'it' : digs.length === 2 ? 'both' : 'all of them'}.` : '';
+  if (!waiting) return { title: 'You’re all caught up', body: `You’ve made a call on every earlier pick. You can change your mind on any of them.${dig}` };
+  const rest = `${waiting} ${waiting === 1 ? 'pick is' : 'picks are'} still waiting. There’s no deadline: ${waiting === 1 ? 'it stays' : 'they stay'} in History under Undecided.${dig}`;
   return { title: made ? calls : 'Left for later', body: rest };
 }
 

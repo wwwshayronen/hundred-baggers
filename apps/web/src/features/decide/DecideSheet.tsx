@@ -36,7 +36,13 @@ function keepDraft(reportId: string, d: AddDraft | null) {
  * "Add to portfolio": empty slot, or swap out the weakest holding. Adding only writes it down here, so the sheet then
  * turns into what's left to do: buying it at your own broker.
  */
-export function DecideSheet({ report, open, onClose }: { report: Report; open: boolean; onClose: () => void }) {
+export function DecideSheet({ report, open, onClose, onAdded, doneLabel = 'Done' }: {
+  report: Report; open: boolean; onClose: () => void;
+  /** It was added, and you've left the last step (how to buy it). */
+  onAdded?: () => void;
+  /** What leaving the last step does, when that's more than closing the sheet. */
+  doneLabel?: string;
+}) {
   const { data: loaded, error, reload } = useResource('portfolio', api.portfolio);
   const holdings = loaded ?? NO_HOLDINGS;
   const full = holdings.length >= PORTFOLIO_SIZE;
@@ -56,7 +62,7 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
   const stale = useRef<string[]>([]);
   const refresh = () => { if (stale.current.length) invalidate(...stale.current.splice(0)); };
   useEffect(() => refresh, []);
-  const close = () => { onClose(); setDone(null); setDraft(readAddDraft(null)); refresh(); };
+  const close = () => { onClose(); setDone(null); setDraft(readAddDraft(null)); refresh(); onAdded?.(); };
   const toast = useToast();
   const effectiveMode = full ? 'replace' : mode;
   const targetHolding = byWeakest.find((h) => h.reportId === picked) ?? byWeakest[0];
@@ -91,7 +97,7 @@ export function DecideSheet({ report, open, onClose }: { report: Report; open: b
         <BuyGuide report={report} />
         <div className="dig-footer row">
           <a className="btn ghost" style={{ flex: 1 }} href={href({ name: 'portfolio' })} onClick={close}>See my 10</a>
-          <button className="btn primary" style={{ flex: 1 }} onClick={close}>Done</button>
+          <button className="btn primary" style={{ flex: 1 }} onClick={close}>{doneLabel}</button>
         </div>
       </div>
     </Sheet>

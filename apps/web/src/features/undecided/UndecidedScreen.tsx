@@ -15,6 +15,11 @@ import { LoadError } from '../../ui/LoadError.tsx';
 import { ScoreRing } from '../../ui/ScoreRing.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { CallSheet } from '../decide/CallSheet.tsx';
+import { DecideSheet } from '../decide/DecideSheet.tsx';
+import { DigSheet } from '../decide/DigSheet.tsx';
+import { BuyHeadsUp } from '../decide/HowToBuy.tsx';
+import { useAskClaude } from '../decide/useAskClaude.ts';
+import { useOtherDigs } from '../decide/useOtherDigs.ts';
 import { FitButton } from '../report/FitSheet.tsx';
 
 /** The round in progress, kept while you read a full report (or close the screen), so you come back to the same pick. */
@@ -94,6 +99,8 @@ export function UndecidedScreen() {
             {walk!.ids.map((x, i) => <span key={x} className={i <= at ? 'on' : undefined} />)}
           </div>
         )}
+        {/* Not one of the four calls, so it sits apart from them. */}
+        {pick && <button className="btn ghost undecided-later" onClick={() => finish(pick, 'later')} aria-label="Leave it for later">Later</button>}
       </header>
 
       {!reports && error && <div className="lesson-page"><LoadError what="your picks" error={error} onRetry={reload} safe="All your research and choices are safe" /></div>}
@@ -139,8 +146,9 @@ function PickStep({ pick, index, total, headingRef, onDone }: {
   pick: ReportSummary; index: number; total: number; headingRef: React.RefObject<HTMLHeadingElement | null>;
   onDone: (o: WalkOutcome) => void;
 }) {
-  const { data: report, error, loading } = useResource<Report>(`report:${pick.id}`, () => api.report(pick.id));
+  const { data: report, error, loading, reload } = useResource<Report>(`report:${pick.id}`, () => api.report(pick.id));
   const [call, setCall] = useState<SoftCall | null>(null);
+  const [full, setFull] = useState<FullCall | null>(null);
   const toast = useToast();
   const points = report && balancedPoints(report, 1);
   const win = points?.reasons[0];
@@ -181,25 +189,54 @@ function PickStep({ pick, index, total, headingRef, onDone }: {
         )}
         {!loading && !(win && risk) && (
           <p className="muted undecided-thin" role="status">
-            {error ? 'The case for and against couldn’t load. You can still make a call, or leave it for later.' : 'This research doesn’t list both sides. Read the full report before you decide.'}
+            {error ? 'The research couldn’t load. You need it to add this one or dig deeper, but you can still pass, watch it or leave it for later.' : 'This research doesn’t list both sides. Read the full report before you decide.'}
           </p>
         )}
+        {error && !report && error.name !== 'NotFoundError' && <Retry error={error} onRetry={reload} />}
+        {report && <BuyHeadsUp report={report} />}
 
         <a className="sell-link" href={href({ name: 'report', id: pick.id })} onClick={openedReport}>
           <span className="tip-entry-icon" aria-hidden="true"><Icon name="book" size={18} /></span>
-          <span style={{ flex: 1, minWidth: 0 }}><b>Read the full report</b><span className="faint">To buy it or ask for a deep dive. Back returns here.</span></span>
+          <span style={{ flex: 1, minWidth: 0 }}><b>Read the full report</b><span className="faint">The numbers, the risks and the story. Back returns here.</span></span>
           <Icon name="chevron" size={16} />
         </a>
       </div>
 
       <footer className="lesson-foot">
-        <div className="lesson-actions">
-          <button className="btn block" onClick={() => setCall('pass')}><Icon name="x" size={18} /> Pass</button>
-          <button className="btn block" onClick={() => setCall('watchlist')}><Icon name="bell" size={18} /> Watchlist</button>
+        <div className="undecided-calls" role="group" aria-label={`Your call on ${pick.ticker}`}>
+          <button className="btn" disabled={!report} onClick={() => setFull('add')}><Icon name="plus" size={18} /> Add to my 10</button>
+          <button className="btn" disabled={!report} onClick={() => setFull('dig')}><Icon name="search" size={18} /> Dig deeper</button>
+          <button className="btn" onClick={() => setCall('watchlist')}><Icon name="bell" size={18} /> Watchlist</button>
+          <button className="btn" onClick={() => setCall('pass')}><Icon name="x" size={18} /> Pass</button>
         </div>
-        <button className="btn ghost block undecided-later" onClick={() => onDone('later')}>Leave it for later</button>
       </footer>
+      {report && <FullCalls report={report} open={full} last={index + 1 === total} onClose={() => setFull(null)} onDone={onDone} />}
       <CallSheet report={pick} call={call} effect={call ? EFFECT[call] : ''} onClose={() => setCall(null)} onConfirm={confirm} />
+    </>
+  );
+}
+
+/** Says it's trying, so a second failure doesn't look like a dead button. */
+function Retry({ error, onRetry }: { error: Error; onRetry: () => void }) {
+  const [trying, setTrying] = useState(false);
+  useEffect(() => setTrying(false), [error]);
+  return <button className="btn undecided-retry" aria-disabled={trying} onClick={() => { setTrying(true); onRetry(); }}>{trying ? 'Trying…' : 'Try again'}</button>;
+}
+
+type FullCall = 'add' | 'dig';
+
+/** The two calls that need the whole research: the same sheets as on the report. Finishing either moves the round on. */
+function FullCalls({ report, open, last, onClose, onDone }: {
+  report: Report; open: FullCall | null; last: boolean; onClose: () => void; onDone: (o: WalkOutcome) => void;
+}) {
+  const others = useOtherDigs(report.id);
+  // The round moving on is the confirmation, like Pass and Watchlist: a toast would cover the next pick's buttons.
+  const ask = useAskClaude(report, { quiet: true });
+  return (
+    <>
+      <DecideSheet report={report} open={open === 'add'} onClose={onClose} onAdded={() => onDone('added')} doneLabel={last ? 'Done' : 'Next pick'} />
+      <DigSheet report={report} others={others} open={open === 'dig'} onClose={onClose}
+        onConfirm={async (question) => { if (await ask(question)) { onClose(); onDone('researching'); } }} />
     </>
   );
 }

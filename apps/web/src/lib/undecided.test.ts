@@ -49,6 +49,10 @@ describe('undecided walk', () => {
     expect(walkSummary([e('passed')], 0).title).toBe('You’re all caught up');
     expect(walkSummary([e('passed'), e('later')], 1)).toEqual({ title: '1 call made', body: expect.stringContaining('1 pick is still waiting') });
     expect(walkSummary([e('later')], 3).title).toBe('Left for later');
+    const dig = (ticker: string) => ({ id: ticker, ticker, name: ticker, outcome: 'researching' as const });
+    expect(walkSummary([dig('A')], 0).body).toContain('Claude digs into A, and new picks stay paused until you decide on it.');
+    expect(walkSummary([dig('A'), dig('B')], 2).body).toMatch(/still waiting.*Claude digs into A and B, and new picks stay paused until you decide on both\./);
+    expect(walkSummary([e('passed')], 0).body).not.toContain('paused');
     expect(walkMinutes(1)).toBe('about 1 min');
     expect(walkMinutes(40)).toBe('about 2 min');
   });
