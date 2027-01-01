@@ -329,6 +329,15 @@ export function readDraft(raw: string | null, reportId: string, now = Date.now()
   };
 }
 
+/** You started a check on a stock that has left this slot since (swapped out from Compare): the saved check isn't about what's here now. */
+export function slotMovedOn(raw: string | null, reportId: string, now = Date.now()): boolean {
+  if (!raw) return false;
+  try {
+    const d = JSON.parse(raw) as Partial<SellDraft> | null;
+    return typeof d?.reportId === 'string' && d.reportId !== reportId && !!readDraft(raw, d.reportId, now);
+  } catch { return false; }
+}
+
 /* ---------- Remembering the call (M2) ---------- */
 
 export const MAX_KEPT = 10;

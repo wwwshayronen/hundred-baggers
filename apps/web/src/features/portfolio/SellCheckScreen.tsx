@@ -6,7 +6,7 @@ import type { PortfolioItem } from '../../api/types.ts';
 import { href, leaveLink, leaveTo, useBackSteps } from '../../app/router.ts';
 import {
   LEANING_LABEL, NO_CHANGE, SELL_REASONS, STEP_NAME, sellRecap, canSellPart, changedDetail, changedVerdict, lastKeptLine, readDraft, sellGuide, sellSteps,
-  soldNote, swapCompareLink, toggleTick, type ChangedPick, type GuideLink, type Leaning, type SellDraft, type SellReason,
+  slotMovedOn, soldNote, swapCompareLink, toggleTick, type ChangedPick, type GuideLink, type Leaning, type SellDraft, type SellReason,
 } from '../../lib/sellCheck.ts';
 import { ComparePicker } from '../compare/ComparePicker.tsx';
 import { heldFor } from '../../lib/thesis.ts';
@@ -22,9 +22,8 @@ import { FileSince } from '../report/YourFile.tsx';
 const toMy10 = () => leaveTo({ name: 'portfolio' });
 const draftKey = (slot: number) => `hb:sell:${slot}`;
 const clearDraft = (slot: number) => { try { sessionStorage.removeItem(draftKey(slot)); } catch { /* storage off */ } };
-const loadDraft = (slot: number, reportId: string) => {
-  try { return readDraft(sessionStorage.getItem(draftKey(slot)), reportId); } catch { return null; }
-};
+const savedDraft = (slot: number) => { try { return sessionStorage.getItem(draftKey(slot)); } catch { return null; } };
+const loadDraft = (slot: number, reportId: string) => readDraft(savedDraft(slot), reportId);
 const LEANING_CHIP: Record<Leaning, string> = { hold: 'good', 'sell-ok': '', depends: 'ok' };
 
 /**
@@ -35,6 +34,8 @@ const LEANING_CHIP: Record<Leaning, string> = { hold: 'good', 'sell-ok': '', dep
 export function SellCheckScreen({ slot }: { slot: number }) {
   const { data: items, error, reload } = useResource('portfolio', api.portfolio);
   const holding = items?.find((h) => h.slot === slot);
+  const [fresh, setFresh] = useState(false);
+  const moved = !fresh && !!holding && slotMovedOn(savedDraft(slot), holding.reportId);
 
   if (!items && !error) {
     return (
@@ -63,6 +64,19 @@ export function SellCheckScreen({ slot }: { slot: number }) {
             The stock may already have been moved to your watchlist.
           </p>
           <a className="btn" {...leaveLink({ name: 'portfolio' })}>Back to My 10</a>
+        </section>
+      </main>
+    );
+  }
+  if (moved) {
+    return (
+      <main className="screen">
+        <header className="spread"><CloseButton onClose={() => { clearDraft(slot); toMy10(); }} /></header>
+        <section className="card stack" style={{ gap: 10 }}>
+          <h1 className="title-m">That stock has left your 10</h1>
+          <p className="muted" style={{ fontSize: 14 }}>{holding.ticker} has its slot now, so there’s nothing left to check. What you wrote about the old one is in its research.</p>
+          <button className="btn primary" onClick={() => { clearDraft(slot); toMy10(); }}>See my 10</button>
+          <button className="btn ghost" onClick={() => { clearDraft(slot); setFresh(true); }}>Check {holding.ticker} instead</button>
         </section>
       </main>
     );

@@ -254,3 +254,23 @@ Left out on purpose: the planned image card (text already works in every chat ap
 Milestone detail: `.github/weekly/PR-DETAILS.md`.
 
 **Polish (M5) — before → after (folded) → after (opened):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/mornings-polish/before.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/mornings-polish/after-folded.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/mornings-polish/after-open.png?raw=true" width="220">
+
+## Keep researching: say how long it lasts *(24 Dec)*
+**What was weak:** *Not sure yet — keep researching* spoke only of tomorrow, but new picks stay paused every day until you decide. If you were researching two stocks, passing on one still promised *a new one tomorrow*, which wasn't true. **What's better now:** the sheet says it before you ask. While it runs, your call says new picks are paused and how to end it: add, watch or pass. Today, the watch and pass sheets and the messages after them also know about other stocks you're still researching.
+
+**Before you ask, before → after:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/keep-researching/sheet-before-after.png?raw=true" width="400"> **While it runs:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/keep-researching/your-call-before-after.png?raw=true" width="400"> **Passing while another stock is being researched:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/keep-researching/second-stock-before-after.png?raw=true" width="400">
+
+**Worth a look when reviewing:** only the words changed; picks pause exactly as before. Whether new picks should keep coming meanwhile is your call. No saved data or `firestore.rules` change. Checked in demo mode, not against the real database. Nothing to do by hand.
+
+**The full typecheck now ran for this whole PR** (packages could be installed today), which entries below say wasn't possible. It found type errors in test files and one shared helper, none affecting how the app runs; all are fixed. The production build passes. `tools/verify.sh` also gained a demo build, because its screen test couldn't start when packages were installed.
+
+(moved from the PR description, 1 Jan)
+
+## "Find by what matters to you" — pick the traits, see which companies have them *(new · done, 4 of 4 milestones)*
+**What you get:** the course teaches what 100-baggers had in common — room to grow, high returns, founders who own a lot — but until now you could only check that one report at a time. History now opens **Find by what matters to you**: four starting points (*What the course says matters most* · *Steady through bad times* · *Good business, sensible price* · *Simple to buy*, each with how many companies it finds), or pick your own from 10 traits in 4 groups (*The business today* · *Its future* · *Owners and price* · *Buying it*), each chip showing how many researched companies have it. Results update as you tap: **2 of 21 companies have all 3**, best fit first, every row marking each trait ✓ has it · ? *Not proven yet* / *Only okay* · ✕ *No* / *Harder to buy* — then **Close — missing one**. *What these mean* explains each trait and where in the report it's read from. Your picks stay in the address, so Back from a report lands on the same list. Footnote: traits come from the research, not live data — worth a closer look, not a reason to buy. Reads only the research already loaded for History — no new reads, no pipeline or rules change.
+
+Milestone detail and more screenshots: `.github/weekly/PR-DETAILS.md`.
+
+**M1 — the entry on History → starting points and trait chips → a starting point's results (matches, then close ones) → what each trait means:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/find-by-traits/m1-history-entry.png?raw=true" width="200"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/find-by-traits/m1-start.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/find-by-traits/m1-results.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/find-by-traits/m1-help.png?raw=true" width="220">
+
+(moved from the PR description, 1 Jan)

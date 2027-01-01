@@ -228,8 +228,10 @@ Scores are my reading of the screens and code; there is no usage data behind the
   ← on a page opened from a notification leads to Today, also after a sheet. *Better when:* one press closes one thing and never more, at the same place on the page, with what you typed kept (smoke walks it in a real browser, + 15 tests).
   *Not covered:* rounds without a way back of their own (practice, look back, My 10 check-up, waiting picks) still close with one Back; if the app was opened right on a page, one extra press can be needed to leave the app after
   closing a sheet with ✕. Tried in Chromium only, not on a real iPhone or Android phone.
-- [ ] **Compare: what now?** *Weak:* after every difference the page ends with two links to the research. It never says which of the two you own, watch or passed on, and there is nothing to do with what you learned.
-  *Should:* show where each one stands with you, and end on the step that fits (swap, add, watch, or leave it). *Better when:* from the last difference, the next step is one tap away.
+- [x] **Compare: what now?** *Weak:* after every difference the page ended with two links to the research. It never said which of the two you own, watch or passed on, and there was nothing to do with what you learned.
+  *Now:* each company says where it stands with you, and *What now?* follows the last difference: add to a free slot, swap these two, watch or pass, in the same sheets as on the report, with your own reason shown. Green only for a good fit
+  you haven't decided on; a near tie, a partial fit, a pass or a stock you're watching gets no push. After a swap made from the sell check, going back says the stock has left instead of asking about the new one.
+  *Better when:* the next step starts right after the last difference and is one tap (demo: 1,682px → button ends at 2,027px; smoke, + 15 tests). *Not covered:* the demo has free slots, so a full 10 is covered by tests only.
 - [ ] **Simulate: your money next to what it changes.** *Weak:* the amount, the monthly sum and the index rate sit more than two screens down, under the endings and the chart they change, so moving one shows nothing.
   *Should:* put them where the result is in view. *Better when:* a change and its result are on the same 664px screen.
 - [ ] **Today's corner button.** *Weak:* the only button in Today's header is an unlabelled copy icon that copies a long brief for another AI. *Should:* be something a beginner would use there, with the copy kept on the report.
@@ -323,7 +325,7 @@ Moving around the app, which no audit had looked at (Back, ✕, where you land a
 | Feature | Useful | Easy | Reliable | Deep | Evidence |
 |---|---|---|---|---|---|
 | Back and ✕, everywhere | – | 2 | 1 | – | 18 files use the shared sheet; none handled Back. Tried on the old build: Add sheet half filled, Back → History. First-visit tour, Back → out of the app. **Fixed this run** |
-| Compare | 3 | 4 | 4 | 4 | Ends on *NWND research* and *TIDE research*; doesn't say TIDE is in your 10 |
+| Compare | 3 | 4 | 4 | 4 | Ends on *NWND research* and *TIDE research*; doesn't say TIDE is in your 10. **Fixed later that day** |
 | Simulate | 4 | 2 | 4 | 4 | *Your money* starts about 2,200px down a 3,898px page, under everything it changes |
 | Today | 4 | 3 | 4 | 4 | The header's one button copies a brief *for another AI agent*, icon only |
 | Daily delivery (live) | 5 | – | 1 | – | Dec 31: *HCKT, 0 user feed(s)*; no request to the queue in the last 24 hours. The fix waits in this PR, the queue waits for Shay |
@@ -368,5 +370,6 @@ Moving around the app, which no audit had looked at (Back, ✕, where you land a
 - 2026-12-31 — waiting picks: all four calls on the page, each finishes the pick without leaving the round — next: a stock in My 10, what you came for first.
 - 2026-12-31 — a stock in My 10 opens on your reason, how it stands and every action; the check-up is its own page — next: audit again.
 - 2027-01-01 — ninth audit; the phone's Back closes a sheet, then a step, then the page, and nothing you closed comes back — next: Compare, what now?
+- 2027-01-01 — Compare says where each company stands with you and ends on the step that fits, done right there — next: Simulate, your money next to what it changes.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

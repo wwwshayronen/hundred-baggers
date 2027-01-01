@@ -420,6 +420,91 @@ await page.getByRole('dialog', { name: 'Cash minus debt' }).waitFor();
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${out}/compare-info.png` });
 
+// Compare, "What now?": where each one stands with you, and the step that fits, done without leaving
+{
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: 'reduce' });
+  const cp = await ctx.newPage();
+  cp.on('pageerror', (e) => errors.push(`what now: ${e.message}`));
+  await cp.goto(url);
+  await cp.evaluate(() => { localStorage.setItem('hb.demo', 'true'); localStorage.setItem('hb.introSeen', 'true'); localStorage.setItem('hb.installDismissedAt', String(Date.now())); });
+  const card = cp.locator('.cmp-next');
+  const open = async (hash) => { await cp.goto(`${url}/${hash}`); await cp.reload(); await card.locator('h2').waitFor({ timeout: 5000 }); await cp.waitForTimeout(400); if (await cp.locator('.intro').count()) { await cp.keyboard.press('Escape'); await cp.waitForTimeout(400); } };
+  const title = (t, when) => card.getByRole('heading', { name: t, exact: true }).waitFor({ timeout: 4000 }).catch(async () => errors.push(`what now: ${when} it says "${await card.locator('h2').innerText().catch(() => '?')}", not "${t}"`));
+
+  // You own TIDE and have room: nothing has to leave
+  await open('#/compare/demo-nwnd/d4');
+  await title('You don’t have to choose', 'owning one');
+  const stands = await cp.locator('.cmp-stand').allInnerTexts();
+  if (stands.join('|') !== 'No call yet|In your 10') errors.push(`what now: the two stand as "${stands.join('|')}"`);
+  const from = await cp.locator('.fit-cmp-row').last().evaluate((el) => Math.round(el.getBoundingClientRect().bottom + scrollY));
+  const lead = await card.getByRole('button', { name: 'Add NWND to your 10' }).evaluate((el) => Math.round(el.getBoundingClientRect().bottom + scrollY));
+  console.log(`  compare: last difference at ${from}px, next step at ${lead}px, screen 844px`);
+  if (lead - from > 500) errors.push(`what now: the next step is ${lead - from}px after the last difference`);
+  await cp.screenshot({ path: `${out}/compare-next-page.png`, fullPage: true });
+  await card.screenshot({ path: `${out}/compare-next.png` });
+  await cp.setViewportSize({ width: 320, height: 640 });
+  if (await cp.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push('what now: scrolls sideways at 320px');
+  await card.screenshot({ path: `${out}/compare-next-320.png` });
+  await cp.setViewportSize({ width: 390, height: 844 });
+
+  // Watch it, with a reason: the card and the head follow, and focus lands on the card
+  await card.getByRole('button', { name: /^Watch NWND/ }).click();
+  const watch = cp.getByRole('dialog', { name: 'Watch NWND' });
+  await watch.getByRole('button', { name: 'I want to see the next results first' }).click();
+  await watch.getByRole('button', { name: 'Save to watchlist' }).click();
+  await card.getByText('I want to see the next results first.').waitFor({ timeout: 4000 }).catch(() => errors.push('what now: your reason for watching isn’t shown'));
+  if ((await cp.locator('.cmp-stand').first().innerText()) !== 'On your watchlist') errors.push('what now: the head still says no call');
+  if (!(await cp.evaluate(() => document.activeElement?.id === 'cmp-next'))) errors.push('what now: focus is lost after a call');
+  if (await card.locator('.btn.primary').count()) errors.push('what now: still pushes a stock you chose to wait on');
+  await card.screenshot({ path: `${out}/compare-next-watching.png` });
+
+  // The swap opens on the stock you compared with, not the weakest; Back closes the sheet only
+  await card.getByRole('button', { name: /^Swap TIDE for NWND/ }).click();
+  const sheet = cp.getByRole('dialog', { name: 'Add NWND' });
+  await sheet.getByRole('heading', { name: 'TIDE leaves your 10' }).waitFor({ timeout: 4000 }).catch(() => errors.push('what now: the swap doesn’t start from TIDE'));
+  await cp.waitForTimeout(300);
+  await cp.screenshot({ path: `${out}/compare-next-swap.png` });
+  await cp.goBack();
+  await cp.waitForTimeout(300);
+  if (await sheet.count() || !/#\/compare\/demo-nwnd\/d4/.test(cp.url())) errors.push('what now: Back from the swap leaves the comparison');
+
+  // From the sell check: swap here, and going back doesn't ask about selling the newcomer
+  await cp.evaluate(() => { location.hash = '#/sell/1'; });
+  await cp.getByRole('radio', { name: /I found a better idea/ }).click();
+  await cp.getByRole('button', { name: 'Continue' }).click();
+  await cp.locator('.sell-changed').getByRole('button', { name: /NWND/ }).click();
+  await cp.getByRole('link', { name: /Compare TIDE and NWND/ }).click();
+  await card.getByRole('button', { name: /^Swap TIDE for NWND/ }).click();
+  await sheet.getByRole('button', { name: 'Swap TIDE for NWND' }).click();
+  const swapped = cp.getByRole('dialog', { name: 'NWND took TIDE’s place in your 10' });
+  await swapped.getByRole('button', { name: 'Done', exact: true }).click();
+  await title('You swapped TIDE for NWND', 'after the swap');
+  if (await card.getByRole('button').count()) errors.push('what now: it offers to undo a swap just made');
+  await card.screenshot({ path: `${out}/compare-next-swapped.png` });
+  await cp.getByRole('button', { name: 'Back', exact: true }).click();
+  await cp.getByRole('heading', { name: 'That stock has left your 10' }).waitFor({ timeout: 4000 }).catch(() => errors.push('what now: the sell check goes on about the newcomer'));
+  await cp.waitForTimeout(300);
+  await cp.screenshot({ path: `${out}/sell-moved-on.png` });
+  await cp.getByRole('button', { name: 'See my 10' }).click();
+  await cp.waitForURL(/#\/portfolio$/, { timeout: 4000 }).catch(() => errors.push('what now: See my 10 goes elsewhere'));
+
+  // Neither is yours: two undecided companies, then two you've made a call on
+  await open('#/compare/demo-nwnd/d5');
+  await title('NWND is the closer fit', 'owning neither');
+  await card.screenshot({ path: `${out}/compare-next-neither.png` });
+  await open('#/compare/d3/d5');
+  await title('Too close to settle on the score', 'in a near tie');
+  await card.screenshot({ path: `${out}/compare-next-close.png` });
+
+  // Without your 10 it says so, and doesn't guess
+  await cp.evaluate(() => sessionStorage.setItem('hb.demo.fail', 'portfolio'));
+  await cp.goto(`${url}/#/compare/demo-nwnd/d4`);
+  await cp.reload();
+  await cp.getByRole('heading', { name: 'Couldn’t load your 10' }).waitFor({ timeout: 4000 }).catch(() => errors.push('what now: doesn’t say your 10 couldn’t load'));
+  if (await card.count() || /No call yet/.test(await cp.locator('.cmp-heads').innerText())) errors.push('what now: guesses what you own');
+  await ctx.close();
+}
+
 // My 10 check-up: your reasons + "is the story still true?", editing with research ideas
 await page.goto(`${url}/#/portfolio`);
 await page.waitForTimeout(1000);

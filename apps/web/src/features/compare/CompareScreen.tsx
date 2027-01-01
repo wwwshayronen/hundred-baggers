@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { Metric, MetricKey, Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import { goBack, href, navigate } from '../../app/router.ts';
+import { STAND_LABEL, standOf } from '../../lib/compareNext.ts';
 import { compareReports, type CompareCell, type CompareRow, type Side } from '../../lib/compare.ts';
 import { GLOSSARY } from '../../lib/glossary.ts';
 import { localMoney, localValue } from '../../lib/localMoney.ts';
@@ -11,6 +12,7 @@ import { LoadError } from '../../ui/LoadError.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { ComparePicker } from './ComparePicker.tsx';
 import { FitCompare } from './FitCompare.tsx';
+import { WhatNow } from './WhatNow.tsx';
 
 const leave = () => goBack({ name: 'history' });
 
@@ -61,6 +63,7 @@ export function CompareScreen({ a, b }: { a: string; b?: string }) {
 function Comparison({ A, B, head, picker }: { A: Report; B: Report; head: ReactNode; picker: ReactNode }) {
   const c = useMemo(() => compareReports(A, B), [A, B]);
   const [info, setInfo] = useState<MetricKey | null>(null);
+  const { data: held } = useResource('portfolio', api.portfolio);
   const tickers: Record<Side, string> = { a: A.ticker, b: B.ticker };
   const foreign = [A, B].flatMap((r) => { const m = localMoney(r); return m ? [`${r.ticker} reports in ${m.name}`] : []; });
 
@@ -87,6 +90,8 @@ function Comparison({ A, B, head, picker }: { A: Report; B: Report; head: ReactN
                 <span className={`num ${won ? 'good' : ''}`}>{r.fitScore.toFixed(1)}</span>
                 <small className="faint">100× fit</small>
               </span>
+              {/* Blank until your 10 is known: "no call yet" on a stock you own would be wrong. */}
+              <span className={`cmp-stand${held && standOf(r, held) === 'own' ? ' own' : ''}`}>{held ? STAND_LABEL[standOf(r, held)] : '\u00a0'}</span>
             </a>
           );
         })}
@@ -123,11 +128,13 @@ function Comparison({ A, B, head, picker }: { A: Report; B: Report; head: ReactN
 
       <FitCompare A={A} B={B} checks={c.checks} />
 
+      <WhatNow A={A} B={B} />
+
       <EvenNumbers even={c.even} missing={c.missing} tickers={tickers} startOpen={!c.apart.length} onInfo={setInfo} />
 
       <div className="row">
-        <a className="btn" style={{ flex: 1 }} href={href({ name: 'report', id: A.id })}>{A.ticker} research</a>
-        <a className="btn" style={{ flex: 1 }} href={href({ name: 'report', id: B.id })}>{B.ticker} research</a>
+        <a className="btn" style={{ flex: 1 }} href={href({ name: 'report', id: A.id, tab: 'risks' })}>{A.ticker}’s risks</a>
+        <a className="btn" style={{ flex: 1 }} href={href({ name: 'report', id: B.id, tab: 'risks' })}>{B.ticker}’s risks</a>
       </div>
       <p className="faint" style={{ fontSize: 12 }}>
         “Stronger” means a better rule-of-thumb grade (Strong / Okay / Weak), not a bigger number. Numbers are only part of the story:

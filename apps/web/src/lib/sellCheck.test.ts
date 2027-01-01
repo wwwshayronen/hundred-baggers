@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from './course.ts';
 import {
-  DRAFT_TTL, NO_CHANGE, SELL_REASONS, addKept, canSellPart, changedDetail, changedVerdict, findReason, readDraft, swapCompareLink, toggleTick, keptList, keptSummary, lastKeptLine, lastStory, sellGuide, sellSteps, soldLine, soldNote, soldReasonText, soldRecord, soldShort, onBuyBack, ownedBefore, pastSales, readEarlier, type SellContext,
+  DRAFT_TTL, NO_CHANGE, SELL_REASONS, addKept, canSellPart, changedDetail, changedVerdict, findReason, slotMovedOn, readDraft, swapCompareLink, toggleTick, keptList, keptSummary, lastKeptLine, lastStory, sellGuide, sellSteps, soldLine, soldNote, soldReasonText, soldRecord, soldShort, onBuyBack, ownedBefore, pastSales, readEarlier, type SellContext,
 } from './sellCheck.ts';
 
 const DAY = 864e5;
@@ -258,5 +258,20 @@ describe('buying back a stock you sold', () => {
   });
   it('says nothing about why for a swap without a reason', () => {
     expect(ownedBefore({ sold: { ...second, reason: 'better-idea', swappedFor: 'NWND', why: 'Sold — swapped for NWND.' } }, now)!.why).toBeNull();
+  });
+});
+
+describe('the slot changed hands while you were comparing', () => {
+  const now = Date.parse('2027-01-01T10:00:00Z');
+  const raw = (at: number) => JSON.stringify({ reportId: 'd4', reason: 'better-idea', step: 1, at });
+  it('knows a check was about a stock that has left', () => {
+    expect(slotMovedOn(raw(now - 60e3), 'demo-nwnd', now)).toBe(true);
+    expect(slotMovedOn(raw(now - 60e3), 'd4', now)).toBe(false);
+  });
+  it('ignores an old, missing or broken draft', () => {
+    expect(slotMovedOn(raw(now - 864e5), 'demo-nwnd', now)).toBe(false);
+    expect(slotMovedOn(null, 'demo-nwnd', now)).toBe(false);
+    expect(slotMovedOn('{', 'demo-nwnd', now)).toBe(false);
+    expect(slotMovedOn('null', 'demo-nwnd', now)).toBe(false);
   });
 });

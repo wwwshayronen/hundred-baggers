@@ -36,8 +36,10 @@ function keepDraft(reportId: string, d: AddDraft | null) {
  * "Add to portfolio": empty slot, or swap out the weakest holding. Adding only writes it down here, so the sheet then
  * turns into what's left to do: buying it at your own broker.
  */
-export function DecideSheet({ report, open, onClose, onAdded, doneLabel = 'Done' }: {
+export function DecideSheet({ report, open, onClose, onAdded, doneLabel = 'Done', replacing }: {
   report: Report; open: boolean; onClose: () => void;
+  /** Opens on swapping out this holding (its reportId); another can still be chosen. */
+  replacing?: string;
   /** It was added, and you've left the last step (how to buy it). */
   onAdded?: () => void;
   /** What leaving the last step does, when that's more than closing the sheet. */
@@ -46,9 +48,9 @@ export function DecideSheet({ report, open, onClose, onAdded, doneLabel = 'Done'
   const { data: loaded, error, reload } = useResource('portfolio', api.portfolio);
   const holdings = loaded ?? NO_HOLDINGS;
   const full = holdings.length >= PORTFOLIO_SIZE;
-  const [mode, setMode] = useState<'slot' | 'replace'>(full ? 'replace' : 'slot');
+  const [mode, setMode] = useState<'slot' | 'replace'>(full || replacing ? 'replace' : 'slot');
   const byWeakest = useMemo(() => weakestFirst(holdings), [holdings]);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(replacing ?? null);
   const [reason, setReason] = useState<SwapReason | null>(null);
   // Leaving to read a risk or a word shouldn't cost you your answers: they wait here until it's added.
   const [draft, setDraft] = useState<AddDraft>(() => loadDraft(report.id));
