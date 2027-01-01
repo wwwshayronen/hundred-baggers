@@ -173,7 +173,7 @@ export function mixWords(mix: Mix): string {
 }
 
 export type VerdictKind = 'loss' | 'even' | 'behind' | 'level' | 'ahead';
-export interface Verdict { kind: VerdictKind; tone: 'good' | 'ok' | 'bad'; text: string }
+export interface Verdict { kind: VerdictKind; tone: 'good' | 'ok' | 'bad'; text: string; /** The same in a few words, for a row next to the value. */ short: string }
 
 /** Differences under 2% are "about the same": the model isn't precise enough to call them. */
 const CLOSE = 0.02;
@@ -185,12 +185,12 @@ export function verdict(value: number, paidIn: number, index: number): Verdict |
   const indexWins = better > index * CLOSE;
   const indexText = indexWins ? ` An index fund would have left you ${money(better)} better off.` : '';
   if (value < paidIn * (1 - CLOSE)) {
-    return { kind: 'loss', tone: 'bad', text: `You’d lose ${money(paidIn - value)} of the money you put in.${indexText}` };
+    return { kind: 'loss', tone: 'bad', short: `${money(paidIn - value)} less than you put in`, text: `You’d lose ${money(paidIn - value)} of the money you put in.${indexText}` };
   }
-  if (value <= paidIn * (1 + CLOSE)) return { kind: 'even', tone: 'ok', text: `You’d only get back about what you put in.${indexText}` };
-  if (indexWins) return { kind: 'behind', tone: 'ok', text: `You’d make ${money(value - paidIn)}, but an index fund would have left you ${money(better)} better off.` };
-  if (-better <= index * CLOSE) return { kind: 'level', tone: 'ok', text: 'You’d end up about level with an index fund, for a much bumpier ride.' };
-  return { kind: 'ahead', tone: 'good', text: `You’d end up ${money(-better)} ahead of an index fund.` };
+  if (value <= paidIn * (1 + CLOSE)) return { kind: 'even', tone: 'ok', short: 'About what you put in', text: `You’d only get back about what you put in.${indexText}` };
+  if (indexWins) return { kind: 'behind', tone: 'ok', short: `${money(better)} behind the index fund`, text: `You’d make ${money(value - paidIn)}, but an index fund would have left you ${money(better)} better off.` };
+  if (-better <= index * CLOSE) return { kind: 'level', tone: 'ok', short: 'Level with the index fund', text: 'You’d end up about level with an index fund, for a much bumpier ride.' };
+  return { kind: 'ahead', tone: 'good', short: `${money(-better)} ahead of the index fund`, text: `You’d end up ${money(-better)} ahead of an index fund.` };
 }
 
 /** The same scenario if its 100-baggers had gone nowhere instead; null when it has none. */
@@ -206,4 +206,10 @@ export function indexScore(verdicts: (Verdict | null)[], indexValue: number, res
   if (wins === 0) return `The index fund doesn’t win any of these ${n} cases. Are they too hopeful?`;
   if (wins === n) return `You’d have been better off in the index fund in all ${n} cases.`;
   return `You’d have been better off in the index fund in ${wins} of these ${n} cases.`;
+}
+
+/** What's typed in the amount box as a number: empty or nonsense is 0, never negative, never past a billion. */
+export function typedAmount(text: string): number {
+  const n = Math.round(Number(text));
+  return Number.isFinite(n) ? Math.min(1e9, Math.max(0, n)) : 0;
 }

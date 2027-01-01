@@ -9,7 +9,7 @@ import { Icon } from '../../ui/Icon.tsx';
 import { LoadError } from '../../ui/LoadError.tsx';
 
 /** Your real stocks on the estimates in their research, and what happens to the total when one of them fails. */
-export function YourTen({ stake, indexPct }: { stake: number; indexPct: number }) {
+export function YourTen({ stake, startTenth, indexPct }: { stake: number; startTenth: number; indexPct: number }) {
   const { data, error, reload } = useResource('portfolio', api.portfolio);
   const [failed, setFailed] = useState<ReadonlySet<number>>(new Set());
 
@@ -92,7 +92,7 @@ export function YourTen({ stake, indexPct }: { stake: number; indexPct: number }
           </li>
         ))}
       </ul>
-      {n > 0 && <p className="faint ten-foot">Tap a name to see where its number comes from. Not a forecast: taxes, fees and rising prices aren’t counted, and the index fund grows {indexPct}% a year here.</p>}
+      {n > 0 && <p className="faint ten-foot">Tap a name to see where its number comes from. {money(stake, { compact: false })} is {stake === startTenth ? 'a tenth of your starting amount, which you can change below' : 'an example'}. Not a forecast: taxes, fees and rising prices aren’t counted, and the index fund grows {indexPct}% a year here.</p>}
     </section>
   );
 }

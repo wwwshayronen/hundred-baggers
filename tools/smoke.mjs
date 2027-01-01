@@ -88,6 +88,18 @@ await page.waitForTimeout(800);
   // The endings can still be changed, one tap down
   await page.getByText('Change the three endings').click();
   await page.getByRole('tab', { name: 'Mediocre' }).waitFor();
+  {
+    const now = page.locator('.sim-now b').last();
+    const was = await now.innerText();
+    const more = page.getByRole('button', { name: 'More Wiped out' });
+    if ((await more.boundingBox()).height < 43.99) errors.push('simulate: the − and + buttons are under 44px');
+    await more.click();
+    if ((await now.innerText()) === was) errors.push('simulate: changing an ending does not show its new result there');
+    await page.setViewportSize({ width: 320, height: 844 });
+    if ((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) > 0) errors.push('simulate: the endings editor scrolls sideways at 320px');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => localStorage.removeItem('hb.sim'));
+  }
   // A new account: no empty zeros, just what will be here
   await page.evaluate(() => sessionStorage.setItem('hb.demo.day', 'new'));
   await page.reload();
@@ -102,8 +114,45 @@ await page.waitForTimeout(800);
   await said('worst', /You’d lose \$\d+K of the money you put in/);
   await said('mediocre', /You’d make .* but an index fund would have left you/);
   await said('best', /ahead of an index fund.*went nowhere instead/s);
-  await said('index', /better off in the index fund in 2 of these 3 cases/);
+  if (!/better off in the index fund in 2 of these 3 cases/.test(await page.locator('.sim-money').innerText())) errors.push('simulate: does not say how often the index fund wins');
   if (await page.evaluate(() => localStorage.getItem('hb.sim'))) errors.push('simulate: just looking saved numbers you never chose');
+  // What you change and what it changes fit one small phone screen, above the tab bar
+  {
+    await page.setViewportSize({ width: 390, height: 664 });
+    const top = () => page.locator('.sim-money').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 4));
+    await top();
+    await page.waitForTimeout(400);
+    const end = await page.locator('#bench').evaluate((el) => Math.round(el.getBoundingClientRect().bottom));
+    const bar = await page.locator('.tabbar').evaluate((el) => Math.round(el.getBoundingClientRect().top));
+    console.log(`  simulate: results and every control end at ${end}px, tab bar at ${bar}px, screen 664px`);
+    if (end > bar) errors.push(`simulate: the last control ends at ${end}px, under the tab bar at ${bar}px`);
+    await page.screenshot({ path: `${out}/simulate-money.png` });
+    const values = () => page.locator('.sim-row-value').allInnerTexts();
+    const before = await values();
+    await page.locator('#monthly').focus();
+    for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight');
+    const after = await values();
+    if (after.some((v, i) => v === before[i])) errors.push(`simulate: $500 more a month doesn't change every result (${before} → ${after})`);
+    await page.screenshot({ path: `${out}/simulate-money-changed.png` });
+    // An emptied box stays empty while you type the new amount, and doesn't start with a 0
+    const start = page.getByLabel('Starting amount ($)');
+    await start.fill('');
+    if ((await start.inputValue()) !== '') errors.push('simulate: an emptied amount turns into a 0');
+    await start.pressSequentially('0250');
+    if ((await start.inputValue()) !== '250') errors.push(`simulate: typing 0250 shows ${await start.inputValue()}`);
+    await page.setViewportSize({ width: 320, height: 664 });
+    await top();
+    if ((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) > 0) errors.push('simulate: your money scrolls sideways at 320px');
+    await page.screenshot({ path: `${out}/simulate-money-320.png` });
+    for (const el of await page.locator('.sim-money :is(button, input, a)').all()) { const h = (await el.boundingBox())?.height ?? 0; if (h < 43.99) errors.push(`simulate: a control is ${h}px tall`); }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => localStorage.removeItem('hb.sim'));
+    await page.reload();
+    await page.locator('.sim-money').waitFor();
+    await page.locator('section.ten').waitFor();
+    await page.locator('.sim-why').evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 12));
+    await page.waitForTimeout(700);
+  }
   await page.screenshot({ path: `${out}/simulate-honest.png` });
   await page.getByRole('tab', { name: 'In 10 years' }).click();
   await page.waitForTimeout(300);

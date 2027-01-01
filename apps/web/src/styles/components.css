@@ -1165,15 +1165,39 @@ button.sum-line > svg { flex: none; color: var(--muted); }
 .sim-plan .chip { gap: 6px; }
 .sim-plan .btn.small, .sim-offer .btn.small { min-height: 44px; padding: 0 14px; }
 .sim-offer { gap: 12px; }
-.sim-offer h2, .sim-case h2 { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.sim-offer h2, .sim-case h3 { font-size: 16px; font-weight: 600; line-height: 1.4; }
 .sim-offer p { font-size: 13px; line-height: 1.5; margin-top: 4px; }
 .sim-mix { font-size: 12px; line-height: 1.5; margin-top: 6px; }
 .sim-verdict { font-size: 14px; line-height: 1.5; margin-top: 8px; }
-.sim-verdict.bad { color: var(--bad); }
-.sim-verdict.ok { color: var(--ok); }
-.sim-verdict.good { color: var(--good); }
-.sim-index { background: transparent; border: 1px dashed var(--line); }
-.sim-score { font-size: 14px; font-weight: 600; line-height: 1.5; margin-top: 8px; }
+.sim-score { font-size: 14px; font-weight: 600; line-height: 1.45; }
+.sim-money { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; }
+.sim-money .segmented button { min-height: 44px; }
+.sim-paid { font-size: 14px; line-height: 1.4; }
+.sim-paid b, .sim-early b { color: var(--text); }
+.sim-board { list-style: none; margin: 0; padding: 0; }
+.sim-board li { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.sim-board .dot, .sim-case .dot { flex: none; width: 10px; height: 10px; }
+.sim-row-name { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3; }
+.sim-row-name b { font-size: 15px; font-weight: 600; }
+.sim-row-name span { font-size: 13px; }
+.sim-row-name .good { color: var(--good); }
+.sim-row-name .ok { color: var(--ok); }
+.sim-row-name .bad { color: var(--bad); }
+.sim-row-value { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.sim-controls { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.sim-controls .field { gap: 0; }
+.sim-controls label { font-size: 14px; color: var(--muted); font-weight: 500; }
+.sim-controls input[type='range'] { height: 44px; margin: 0; }
+.sim-start { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.sim-start .input { width: 132px; min-height: 44px; text-align: right; font-weight: 700; font-size: 16px; }
+.sim-why { display: flex; flex-direction: column; gap: 14px; }
+.sim-case h3 { display: flex; align-items: center; gap: 10px; }
+.sim-case + .sim-case { border-top: 1px solid var(--line); padding-top: 14px; }
+.sim-case .sim-mix, .sim-case .sim-verdict { margin-top: 4px; }
+.sim-case .sim-mix { font-size: 13px; color: var(--muted); }
+.sim-early { font-size: 13px; line-height: 1.5; border-top: 1px solid var(--line); padding-top: 14px; }
+.sim-shape .stepper button { width: 44px; height: 44px; }
+.sim-now { min-height: 44px; margin-top: 6px; }
 .sim-shape summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; cursor: pointer; }
 .sim-shape summary::-webkit-details-marker { display: none; }
 .sim-shape summary .faint { display: block; font-size: 13px; margin-top: 2px; }

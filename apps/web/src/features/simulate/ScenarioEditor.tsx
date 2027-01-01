@@ -2,13 +2,15 @@ import { money } from '../../lib/format.ts';
 import { HORIZON_YEARS, OUTCOMES, STOCKS, adjustMix, bucketMultiple, portfolioMultiple, type Scenario } from '../../lib/simulation.ts';
 
 /** Steppers for how the 10 stocks end up; "went nowhere" absorbs the rest so the total stays 10. */
-export function ScenarioEditor({ scenario, onChange, perStock, years, benchmarkPct }: {
+export function ScenarioEditor({ scenario, onChange, perStock, years, benchmarkPct, value }: {
   scenario: Scenario;
   onChange: (s: Scenario) => void;
   /** Your starting amount split across the 10 stocks. */
   perStock: number;
   years: number;
   benchmarkPct: number;
+  /** What this ending leaves you with, monthly money included: the result, next to what you're changing. */
+  value: number;
 }) {
   const m20 = portfolioMultiple(scenario.mix, 20);
   return (
@@ -41,7 +43,8 @@ export function ScenarioEditor({ scenario, onChange, perStock, years, benchmarkP
           </div>
         );
       })}
-      <p style={{ fontSize: 13, marginTop: 10 }} className="muted">
+      <div className="spread sim-now" aria-live="polite"><b>{scenario.name}, year {years}</b><b className="num title-m">{money(value)}</b></div>
+      <p style={{ fontSize: 13 }} className="muted">
         Together your first money {m20 < 0.995 ? 'shrinks to' : 'grows to'} <b style={{ color: 'var(--text)' }}>{m20.toFixed(1)}×</b> in 20 years.
         In the index fund: <b style={{ color: 'var(--text)' }}>{Math.pow(1 + benchmarkPct / 100, HORIZON_YEARS).toFixed(1)}×</b>.
       </p>

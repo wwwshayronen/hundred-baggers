@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_INPUTS, adjustMix, hasDefaultScenarios, hasOldDefaults, indexScore, isOrdered, mixTotal, mixWords, portfolioMultiple, runSimulation,
-  simulatePath, verdict, withoutHundredBaggers, type Mix, type SimInputs,
+  simulatePath, typedAmount, verdict, withoutHundredBaggers, type Mix, type SimInputs,
 } from './simulation.ts';
 
 describe('simulation', () => {
@@ -84,6 +84,17 @@ describe('verdicts', () => {
     expect(verdict(1_500, 1_000, 2_000)!.text).toBe('You’d make $500, but an index fund would have left you $500 better off.');
     expect(verdict(1_990, 1_000, 2_000)!.kind).toBe('level');
     expect(verdict(3_000, 1_000, 2_000)!.text).toBe('You’d end up $1,000 ahead of an index fund.');
+  });
+  it('says the same in a few words, for the row next to the value', () => {
+    const short = (v: number) => verdict(v, 1_000, 2_000)!.short;
+    expect(short(900)).toBe('$100 less than you put in');
+    expect(short(1_005)).toBe('About what you put in');
+    expect(short(1_500)).toBe('$500 behind the index fund');
+    expect(short(1_990)).toBe('Level with the index fund');
+    expect(short(3_000)).toBe('$1,000 ahead of the index fund');
+  });
+  it('reads the amount as typed: empty is 0, never negative or endless', () => {
+    expect(['', '0500', '7000', '-5', '1e99', 'abc', '12.6'].map(typedAmount)).toEqual([0, 500, 7000, 0, 1e9, 0, 13]);
   });
   it('doesn’t credit the index when it did worse, or judge no money at all', () => {
     expect(verdict(900, 1_000, 850)!.text).toBe('You’d lose $100 of the money you put in.');

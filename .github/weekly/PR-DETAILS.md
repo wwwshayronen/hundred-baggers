@@ -274,3 +274,11 @@ Milestone detail and more screenshots: `.github/weekly/PR-DETAILS.md`.
 **M1 — the entry on History → starting points and trait chips → a starting point's results (matches, then close ones) → what each trait means:** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/find-by-traits/m1-history-entry.png?raw=true" width="200"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/find-by-traits/m1-start.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/find-by-traits/m1-results.png?raw=true" width="220"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/find-by-traits/m1-help.png?raw=true" width="220">
 
 (moved from the PR description, 1 Jan)
+
+(moved from the PR description, 1 Jan, night)
+
+### "Practice with real research" — learn to read the numbers by doing *(new · 4 of 4 milestones — feature complete)*
+**What you get:** a Practice card on Learn → quick 5-question rounds built from the reports Claude actually wrote for you: *is this number strong, okay or weak?* (answered with the report's own "How it measures up" ruler), *which of two of your companies looks better on this number?* (teaches that lower P/E, fewer new shares and smaller size are better), *which line is a reason it could fail?*, *does it pass this line of the 100-bagger checklist?*, and the two engines (*how much bigger do profits get when growth compounds?*, *does the price investors pay help or hurt?*). Rounds lean on what you've missed, and after a round you can *Practice what you missed*. At the end, every question in one line that opens the exact spot in the research. No streaks or points — just practice.
+Finished. Milestone detail and more screenshots: `.github/weekly/PR-DETAILS.md`.
+
+**Polish (M4):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/practice/m4-results-you-said.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/practice/m4-keyboard.png?raw=true" width="420">
