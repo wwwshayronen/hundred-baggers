@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { Report } from '@hb/shared';
 import { api } from '../../api/index.ts';
-import { href, navigate } from '../../app/router.ts';
+import { href, leaveTo } from '../../app/router.ts';
 import { findTerm } from '../../lib/learn.ts';
 import { buildRound, isAbout, MIN_ROUND, practiceKey, readPractice, recordRound, rightAnswerLine, roundVerdict, skillName, yourAnswerLine, type PracticeQuestion } from '../../lib/practice.ts';
 import { Icon } from '../../ui/Icon.tsx';
@@ -9,7 +9,7 @@ import { Benchmark } from '../report/Benchmark.tsx';
 
 /** Where ✕ / Esc go: back to Today for a "today's pick" round, otherwise Learn. */
 let closeTo: 'today' | 'learn' = 'learn';
-const toLearn = () => navigate({ name: closeTo });
+const toLearn = () => leaveTo({ name: closeTo });
 
 type Load =
   | { state: 'loading' }

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Report } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
-import { href, navigate } from '../../app/router.ts';
+import { href, leaveLink, leaveTo, useBackSteps } from '../../app/router.ts';
 import {
   LEANING_LABEL, NO_CHANGE, SELL_REASONS, STEP_NAME, sellRecap, canSellPart, changedDetail, changedVerdict, lastKeptLine, readDraft, sellGuide, sellSteps,
   soldNote, swapCompareLink, toggleTick, type ChangedPick, type GuideLink, type Leaning, type SellDraft, type SellReason,
@@ -19,7 +19,7 @@ import { beforeLine, heldPromise } from '../../lib/preBuy.ts';
 import { NeedMoneyNote } from '../plan/PlanNotes.tsx';
 import { FileSince } from '../report/YourFile.tsx';
 
-const toMy10 = () => navigate({ name: 'portfolio' });
+const toMy10 = () => leaveTo({ name: 'portfolio' });
 const draftKey = (slot: number) => `hb:sell:${slot}`;
 const clearDraft = (slot: number) => { try { sessionStorage.removeItem(draftKey(slot)); } catch { /* storage off */ } };
 const loadDraft = (slot: number, reportId: string) => {
@@ -62,7 +62,7 @@ export function SellCheckScreen({ slot }: { slot: number }) {
           <p className="muted" style={{ fontSize: 14 }}>
             The stock may already have been moved to your watchlist.
           </p>
-          <a className="btn" href={href({ name: 'portfolio' })}>Back to My 10</a>
+          <a className="btn" {...leaveLink({ name: 'portfolio' })}>Back to My 10</a>
         </section>
       </main>
     );
@@ -80,6 +80,8 @@ function SellFlow({ holding: h }: { holding: PortfolioItem }) {
   const [draft] = useState(() => loadDraft(h.slot, h.reportId));
   const [reason, setReason] = useState<SellReason | null>(draft?.reason ?? null);
   const [step, setStep] = useState(draft?.step ?? 0);
+  // A resumed check still has the steps before it to go back to.
+  useBackSteps(step, setStep, { before: Array.from({ length: draft?.step ?? 0 }, (_, i) => i) });
   const [choice, setChoice] = useState<SellDraft['choice']>(draft?.choice ?? null);
   const [words, setWords] = useState(draft?.words ?? '');
   const [changed, setChanged] = useState<ChangedPick>(draft?.changed ?? NO_CHANGE);

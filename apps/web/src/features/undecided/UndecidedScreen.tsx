@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Report } from '@hb/shared';
 import { api, onAccountChange, invalidate, useResource } from '../../api/index.ts';
 import type { ReportSummary } from '../../api/types.ts';
-import { href, navigate } from '../../app/router.ts';
+import { href, leaveLink, leaveTo } from '../../app/router.ts';
 import type { SoftCall } from '../../lib/decisionNote.ts';
 import { relativeDay } from '../../lib/format.ts';
 import { balancedPoints } from '../../lib/talkItOver.ts';
@@ -38,7 +38,7 @@ function forgetWalk() {
 onAccountChange(forgetWalk);
 
 const openedReport = () => { reading = true; };
-const goHistory = () => navigate({ name: 'history' });
+const goHistory = () => leaveTo({ name: 'history' });
 
 /** What a call on an *earlier* pick does (Today's wording is about tomorrow's new pick). */
 const EFFECT: Record<SoftCall, string> = {
@@ -278,8 +278,8 @@ function Done({ done, waiting, headingRef, onAgain }: { done: WalkEntry[]; waiti
       <footer className="lesson-foot">
         <div className="lesson-actions">
           {more
-            ? <><a className="btn block" href={href({ name: 'history' })}>Done for now</a><button className="btn block primary" onClick={onAgain}>Keep going</button></>
-            : <a className="btn block primary" href={href({ name: 'history' })}>Done</a>}
+            ? <><a className="btn block" {...leaveLink({ name: 'history' })}>Done for now</a><button className="btn block primary" onClick={onAgain}>Keep going</button></>
+            : <a className="btn block primary" {...leaveLink({ name: 'history' })}>Done</a>}
         </div>
       </footer>
     </>

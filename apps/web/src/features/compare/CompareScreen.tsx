@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import type { Metric, MetricKey, Report } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
-import { href, navigate } from '../../app/router.ts';
+import { goBack, href, navigate } from '../../app/router.ts';
 import { compareReports, type CompareCell, type CompareRow, type Side } from '../../lib/compare.ts';
 import { GLOSSARY } from '../../lib/glossary.ts';
 import { localMoney, localValue } from '../../lib/localMoney.ts';
@@ -12,7 +12,7 @@ import { Sheet } from '../../ui/Sheet.tsx';
 import { ComparePicker } from './ComparePicker.tsx';
 import { FitCompare } from './FitCompare.tsx';
 
-const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'history' }));
+const leave = () => goBack({ name: 'history' });
 
 /** Two researched companies side by side: the same numbers, graded the same way. */
 export function CompareScreen({ a, b }: { a: string; b?: string }) {
@@ -22,7 +22,7 @@ export function CompareScreen({ a, b }: { a: string; b?: string }) {
 
   const head = (
     <header className="spread">
-      <button className="icon-btn" onClick={goBack} aria-label="Back"><Icon name="back" /></button>
+      <button className="icon-btn" onClick={leave} aria-label="Back"><Icon name="back" /></button>
       {b && <button className="btn small" onClick={() => setPicking(true)}><Icon name="swap" size={16} /> Change</button>}
     </header>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { href, navigate } from '../../app/router.ts';
+import { href, leaveTo } from '../../app/router.ts';
 import { practiceKey } from '../../lib/practice.ts';
 import { plainWord } from '../../lib/plainWords.ts';
 import { readWords, saveRecall, useWords } from '../../lib/wordsLog.ts';
@@ -7,7 +7,7 @@ import { BLANK, WORDS_MIN, buildWordsRound, readyToKnow, recallVerdict, roundSiz
 import { Icon } from '../../ui/Icon.tsx';
 import { KnowThis, Quote } from '../../ui/PlainWords.tsx';
 
-const toLearn = () => navigate({ name: 'learn', term: 'your-words' });
+const toLearn = () => leaveTo({ name: 'learn', term: 'your-words' });
 
 /** "Do you remember?": a short round on the money words you looked up in the research. */
 export function WordsPracticeScreen() {

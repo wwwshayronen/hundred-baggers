@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReportStatus } from '@hb/shared';
 import { api, useDemo, useResource } from '../../api/index.ts';
 import type { ReportSummary } from '../../api/types.ts';
-import { href, navigate, placeKept } from '../../app/router.ts';
+import { goBack, href, placeKept, renameRoute } from '../../app/router.ts';
 import { fitBand } from '../../lib/history.ts';
 import {
   MARK_LEGEND, TRAITS, TRAIT_GROUPS, TRAIT_PRESETS, countsIfAdded, findByTraits, pickToDrop, pickingLine, presetCount, resultHeadline, rowSentence, traitById,
@@ -13,7 +13,7 @@ import { Icon } from '../../ui/Icon.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
 import { TraitMark, TraitMarks } from './TraitMarks.tsx';
 
-const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'history' }));
+const leave = () => goBack({ name: 'history' });
 const factsOf = (r: ReportSummary) => r.facts;
 
 const STATUS: Partial<Record<ReportStatus, string>> = { added: 'In your 10', watchlist: 'Watchlist', passed: 'Passed', researching: 'Researching' };
@@ -39,19 +39,19 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
   const [allClose, setAllClose] = useState(placeKept() !== null);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') goBack(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') leave(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   useEffect(() => { headingRef.current?.focus({ preventScroll: true }); }, []);
   // The picks live in the address (#/find/runway,highRoic), so Back from a report lands on the same list.
-  // replaceState: no history entry per tap and no jump to the top.
+  // Renamed, not opened: no history entry per tap and no jump to the top.
   const setTraits = (next: TraitId[]) => {
     const ordered = TRAITS.filter((t) => next.includes(t.id)).map((t) => t.id);
     setPicked(ordered);
     setJustSaved(false);
     setAllClose(false);
-    history.replaceState(history.state, '', href(ordered.length ? { name: 'find', traits: ordered } : { name: 'find' }));
+    renameRoute(ordered.length ? { name: 'find', traits: ordered } : { name: 'find' });
   };
   const toggle = (id: TraitId) => setTraits(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id]);
 
@@ -82,7 +82,7 @@ export function FindScreen({ traits: initial }: { traits?: TraitId[] }) {
   return (
     <main className="screen lesson find">
       <header className="lesson-top">
-        <button className="icon-btn" onClick={goBack} aria-label="Close"><Icon name="close" /></button>
+        <button className="icon-btn" onClick={leave} aria-label="Close"><Icon name="close" /></button>
         <span className="tips-top-title">History</span>
       </header>
 

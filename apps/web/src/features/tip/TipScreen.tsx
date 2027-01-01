@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, useResource } from '../../api/index.ts';
-import { href, navigate, type Route } from '../../app/router.ts';
+import { goBack, href, useBackSteps, type Route } from '../../app/router.ts';
 import { relativeDay } from '../../lib/format.ts';
 import {
   CLAUDE_CHECKS, TIP_HOOKS, TIP_SOURCES, TIP_STEPS, TIP_STEP_NAME, VERDICT_LABEL, askState, cleanQuery, findResearched, queryIssue, tipNotes, tipSummary,
@@ -14,7 +14,7 @@ import { Icon } from '../../ui/Icon.tsx';
 import { PlainWordsProvider, Worded, useMarked } from '../../ui/PlainWords.tsx';
 import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 
-const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'today' }));
+const leave = () => goBack({ name: 'today' });
 
 const learnRoute = (l: TipLearn): Route => ('lesson' in l ? { name: 'lesson', id: l.lesson } : { name: 'learn', term: l.term });
 
@@ -56,24 +56,25 @@ export function TipScreen({ q }: { q?: string }) {
   }, [step]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') goBack(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') leave(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   const go = (n: number) => { setTouched(true); setStep(n); };
+  useBackSteps(step, go);
   const toggleHook = (id: TipHook) => setHooks((hs) => (hs.includes(id) ? hs.filter((h) => h !== id) : [...hs, id]));
   const restart = () => { setText(''); setSource(null); setHooks([]); setTouched(false); setStep(0); };
 
   const primary =
     page === 'which' ? { label: issue === 'empty' ? 'Type a name or ticker' : issue ? 'Use letters, like a name or ticker' : 'Continue', disabled: !!issue, onClick: () => go(1) }
     : page === 'heard' ? { label: source ? 'Check this tip' : 'Pick where you heard it', disabled: !source, onClick: () => go(2) }
-    : { label: 'Done', disabled: false, onClick: goBack, plain: true };
+    : { label: 'Done', disabled: false, onClick: leave, plain: true };
 
   return (
     <main className="screen lesson tip">
       <header className="lesson-top">
-        <button className="icon-btn" onClick={goBack} aria-label="Close the tip check"><Icon name="close" /></button>
+        <button className="icon-btn" onClick={leave} aria-label="Close the tip check"><Icon name="close" /></button>
         <div className="lesson-progress" role="progressbar" aria-label="Tip check progress"
           aria-valuemin={1} aria-valuemax={TIP_STEPS.length} aria-valuenow={step + 1} aria-valuetext={`Step ${step + 1} of ${TIP_STEPS.length}: ${TIP_STEP_NAME[page]}`}>
           {TIP_STEPS.map((s, i) => <span key={s} className={i <= step ? 'on' : undefined} />)}

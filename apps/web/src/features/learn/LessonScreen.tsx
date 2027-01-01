@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { api, useResource } from '../../api/index.ts';
 import { COURSE_TRAITS } from '../../lib/findTraits.ts';
-import { href, navigate, type Route } from '../../app/router.ts';
+import { href, leaveLink, leaveTo, useBackSteps, type Route } from '../../app/router.ts';
 import { findLesson, finishLesson, LESSONS, lessonSteps, lessonToTakeAfter, summarize, useCourseProgress, type Lesson, type LessonFigure, type LessonPage, type TryPlace } from '../../lib/course.ts';
 import { findTerm } from '../../lib/learn.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { CourseRecap } from './CourseRecap.tsx';
 
-const toCourse = () => navigate({ name: 'learn' });
+const toCourse = () => leaveTo({ name: 'learn' });
 
 /** One lesson of "The 100-bagger course": a few short pages, one check question, then what to remember. */
 export function LessonScreen({ id }: { id: string }) {
@@ -21,7 +21,7 @@ export function LessonScreen({ id }: { id: string }) {
         <section className="card stack" style={{ gap: 10 }}>
           <h1 className="title-m">We couldn’t find that lesson</h1>
           <p className="muted" style={{ fontSize: 14 }}>It may have been renamed. All the lessons are in the course.</p>
-          <a className="btn" href={href({ name: 'learn' })}>Go to the course</a>
+          <a className="btn" {...leaveLink({ name: 'learn' })}>Go to the course</a>
         </section>
       </main>
     );
@@ -38,6 +38,7 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
   const n = LESSONS.indexOf(lesson) + 1;
   const isCheck = step === lesson.pages.length;
   const isDone = step === total - 1;
+  useBackSteps(step, setStep, { done: isDone });
   const answeredRight = picked !== null && !!lesson.check.options[picked]?.correct;
 
   useEffect(() => {
@@ -160,9 +161,9 @@ function LessonFlow({ lesson }: { lesson: Lesson }) {
         {isDone ? (
           <>
             {after
-              ? <a className="btn primary block" href={href({ name: 'lesson', id: after.id })}>Next lesson: {after.title}</a>
-              : <a className="btn primary block" href={href({ name: 'learn' })}>Back to the course</a>}
-            {after && <a className="btn ghost block" href={href({ name: 'learn' })}>Back to the course</a>}
+              ? <a className="btn primary block" {...leaveLink({ name: 'lesson', id: after.id })}>Next lesson: {after.title}</a>
+              : <a className="btn primary block" {...leaveLink({ name: 'learn' })}>Back to the course</a>}
+            {after && <a className="btn ghost block" {...leaveLink({ name: 'learn' })}>Back to the course</a>}
           </>
         ) : (
           <div className="lesson-actions">

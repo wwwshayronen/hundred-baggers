@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { api, useDemo, useResource } from '../../api/index.ts';
-import { href, navigate } from '../../app/router.ts';
+import { goBack, href, leaveTo, useBackSteps } from '../../app/router.ts';
 import { money } from '../../lib/format.ts';
 import {
   AMOUNT_PRESETS, DEFAULT_RULES, PLAN_STEPS, READINESS_COPY, READY_ANSWERS, READY_CHECKS, RULES, SMALL_BUY, STEP_NAME,
@@ -11,7 +11,7 @@ import { onRadioKeys, tabStop } from '../../ui/radio.ts';
 import { useToast } from '../../ui/Toast.tsx';
 import { keepPlanAsIs, saveMoneyPlan, useMoneyPlan } from './planStore.ts';
 
-const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'portfolio' }));
+const leave = () => goBack({ name: 'portfolio' });
 const usd = (n: number) => money(n, { compact: false });
 const shortDay = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const toText = (n: number) => (n > 0 ? n.toLocaleString('en-US') : '');
@@ -55,7 +55,7 @@ function PlanFlow({ saved, recheck }: { saved: MoneyPlan | null; recheck: boolea
   }, [step]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') goBack(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') leave(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
@@ -63,6 +63,7 @@ function PlanFlow({ saved, recheck }: { saved: MoneyPlan | null; recheck: boolea
   const answer = (id: ReadyId, a: ReadyAnswer) => { setReady((r) => ({ ...r, [id]: a })); setTouched(true); };
   const toggleRule = (id: RuleId) => setRules((rs) => (rs.includes(id) ? rs.filter((r) => r !== id) : [...rs, id]));
   const go = (n: number) => { setTouched(true); setStep(n); };
+  useBackSteps(step, go);
 
   const save = () => {
     if (!plan) return;
@@ -78,7 +79,7 @@ function PlanFlow({ saved, recheck }: { saved: MoneyPlan | null; recheck: boolea
       keepPlanAsIs(saved, demo);
       toast(`Got it — we’ll check in again in ${RECHECK_DAYS} days`);
     }
-    navigate({ name: 'portfolio' });
+    leaveTo({ name: 'portfolio' });
   };
 
   const primary =
@@ -93,7 +94,7 @@ function PlanFlow({ saved, recheck }: { saved: MoneyPlan | null; recheck: boolea
   return (
     <main className="screen lesson plan">
       <header className="lesson-top">
-        <button className="icon-btn" onClick={goBack} aria-label={saved ? 'Close — keep your plan as it was' : 'Close — nothing is saved'}><Icon name="close" /></button>
+        <button className="icon-btn" onClick={leave} aria-label={saved ? 'Close — keep your plan as it was' : 'Close — nothing is saved'}><Icon name="close" /></button>
         <div className="lesson-progress" role="progressbar" aria-label="Money plan progress"
           aria-valuemin={1} aria-valuemax={PLAN_STEPS.length} aria-valuenow={step + 1} aria-valuetext={`Step ${step + 1} of ${PLAN_STEPS.length}: ${STEP_NAME[page]}`}>
           {PLAN_STEPS.map((s, i) => <span key={s} className={i <= step ? 'on' : undefined} />)}

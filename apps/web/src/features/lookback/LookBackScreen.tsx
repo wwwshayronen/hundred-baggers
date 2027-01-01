@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PORTFOLIO_SIZE, type Report } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
-import { href, navigate, type Route } from '../../app/router.ts';
+import { goBack, href, leaveLink, navigate, type Route } from '../../app/router.ts';
 import { judgeCards } from '../../lib/callDoubts.ts';
 import {
   LOOK_AFTER_DAYS, ROUND_SIZE, agoText, callSentence, cleanLookBack, dateText, dueCalls, nextDue,
@@ -14,7 +14,7 @@ import { Icon } from '../../ui/Icon.tsx';
 import { fileHref } from '../report/YourFile.tsx';
 import { JudgeBy, SameCall, SinceThen } from './LookParts.tsx';
 
-const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'history' }));
+const leave = () => goBack({ name: 'history' });
 
 const KIND_LABEL: Record<PastCall['kind'], string> = { added: 'Bought', watchlist: 'Watchlist', passed: 'Passed', sold: 'Sold' };
 
@@ -56,7 +56,7 @@ function LookBackRound({ onAgain }: { onAgain: () => void }) {
       // Esc in the note field only leaves the field, so a half-written line isn't thrown away with the screen.
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) { t.blur(); return; }
-      goBack();
+      leave();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -73,7 +73,7 @@ function LookBackRound({ onAgain }: { onAgain: () => void }) {
   return (
     <main className="screen lesson lookback">
       <header className="lesson-top">
-        <button className="icon-btn" onClick={goBack} aria-label="Close the look-back"><Icon name="close" /></button>
+        <button className="icon-btn" onClick={leave} aria-label="Close the look-back"><Icon name="close" /></button>
         {current && (
           <div className="lesson-progress" role="progressbar" aria-label="Look-back progress" aria-valuemin={1} aria-valuemax={total}
             aria-valuenow={step + 1} aria-valuetext={`Call ${step + 1} of ${total}: ${current.ticker}`}>
@@ -286,8 +286,8 @@ function Done({ done, left, headingRef, onAgain }: { done: LookReview[]; left: n
       <footer className="lesson-foot">
         <div className="lesson-actions">
           {left
-            ? <><a className="btn block" href={href({ name: 'history' })}>Done for now</a><button className="btn block primary" onClick={onAgain}>Next {Math.min(left, ROUND_SIZE)}</button></>
-            : <a className="btn block primary" href={href({ name: 'history' })}>Done</a>}
+            ? <><a className="btn block" {...leaveLink({ name: 'history' })}>Done for now</a><button className="btn block primary" onClick={onAgain}>Next {Math.min(left, ROUND_SIZE)}</button></>
+            : <a className="btn block primary" {...leaveLink({ name: 'history' })}>Done</a>}
         </div>
       </footer>
     </>

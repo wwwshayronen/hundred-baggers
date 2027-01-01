@@ -5288,6 +5288,105 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   }
 }
 
+// The phone's Back (button or edge swipe): closes what's on top, then a step, then the page; ✕ never leaves a page for it to reopen
+{
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 2 });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errors.push(`back: ${e.message}`));
+  await p.addInitScript(() => { localStorage.setItem('hb.demo', 'true'); localStorage.setItem('hb.installDismissedAt', String(Date.now())); });
+  const at = () => new URL(p.url()).hash;
+  const press = async () => { await p.evaluate(() => history.back()); await p.waitForTimeout(600); };
+  const open = async (hash) => { await p.evaluate((h) => { location.hash = h; }, hash); await p.waitForTimeout(900); };
+  const dialog = p.getByRole('dialog');
+  const want = async (what, ok) => { if (!(await ok)) errors.push(`back: ${what} (at ${at()})`); };
+
+  // The first-visit tour: a page back, not out of the app
+  await p.goto(`${url}/#/today`);
+  await p.getByRole('dialog', { name: 'What’s a 100-bagger?' }).waitFor();
+  await p.getByRole('button', { name: 'Next' }).click();
+  await p.getByRole('heading', { name: 'One company a day, researched for you' }).waitFor();
+  await press();
+  await want('the tour does not go back a page', p.getByRole('heading', { name: 'What’s a 100-bagger?' }).isVisible());
+  await p.getByRole('button', { name: 'Skip' }).click();
+
+  // A sheet closes; the page stays, at the same place, and what you typed is still there
+  await open('#/history');
+  await open('#/report/demo-nwnd');
+  await p.getByRole('button', { name: /Add to my 10/ }).first().click();
+  await dialog.waitFor();
+  await dialog.locator('textarea').first().fill('Truckers I know swear by it');
+  await p.screenshot({ path: `${out}/back-sheet-open.png` });
+  await press();
+  await want('Back on an open sheet leaves the report', at().startsWith('#/report/demo-nwnd'));
+  await want('Back does not close the sheet', dialog.count().then((n) => !n));
+  await p.screenshot({ path: `${out}/back-sheet-closed.png` });
+  await p.getByRole('button', { name: /Add to my 10/ }).first().click();
+  await want('Back on the Add sheet loses what you typed', dialog.locator('textarea').first().inputValue({ timeout: 3000 }).then((v) => v === 'Truckers I know swear by it', () => false));
+  await press();
+  await p.getByRole('tab', { name: 'Numbers' }).click();
+  await p.waitForTimeout(400);
+  await p.evaluate(() => window.scrollTo(0, 1200));
+  await p.getByRole('button', { name: /What it means|100× fit/ }).first().evaluate((el) => el.click());
+  await dialog.waitFor();
+  const y = await p.evaluate(() => scrollY);
+  await press();
+  await want('closing a sheet with Back moves the page', p.evaluate(() => scrollY).then((now) => Math.abs(now - y) <= 4));
+  await want('closing a sheet forgets which part you were reading', at() === '#/report/demo-nwnd/numbers');
+  await want('the part you were reading is no longer shown', p.getByRole('tab', { name: 'Numbers' }).getAttribute('aria-selected').then((v) => v === 'true'));
+  // Closed with ✕: the next press leaves the page, it isn't swallowed
+  await p.getByRole('button', { name: /What it means|100× fit/ }).first().evaluate((el) => el.click());
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await press();
+  await want('after ✕ one press does not leave the report', at() === '#/history');
+
+  // A page inside a sheet, then the sheet
+  await open('#/portfolio');
+  await p.getByRole('button', { name: /TIDE/ }).first().click();
+  await dialog.locator('[data-act="check"]').click();
+  await dialog.locator('.hold-back').waitFor();
+  await press();
+  await want('Back from the check-up closes the whole stock', dialog.locator('[data-act="check"]').isVisible());
+  await press();
+  await want('Back does not close the stock', dialog.count().then((n) => !n && at() === '#/portfolio'));
+
+  // Steps: back one at a time with answers kept; ✕ leaves at once and the check can't come back
+  await open('#/portfolio/1');
+  await dialog.getByRole('link', { name: /Thinking of selling/ }).click();
+  await p.waitForURL(/#\/sell\//);
+  await p.getByRole('radio', { name: /The price dropped a lot/ }).click();
+  await p.getByRole('button', { name: 'Continue' }).click();
+  await p.getByRole('button', { name: 'I’ve thought it through' }).waitFor();
+  await p.screenshot({ path: `${out}/back-step-2.png` });
+  await press();
+  await want('Back on step 2 of the sell check loses the check', p.getByRole('radio', { name: /The price dropped a lot/ }).getAttribute('aria-checked', { timeout: 2000 }).then((v) => v === 'true', () => false));
+  await p.screenshot({ path: `${out}/back-step-1.png` });
+  await p.getByRole('button', { name: 'Continue' }).click();
+  await p.getByRole('button', { name: /^Close/ }).click();
+  await p.waitForTimeout(700);
+  await want('✕ on the sell check does not lead to My 10', at() === '#/portfolio');
+  await press();
+  await want('Back after ✕ reopens the sell check', !at().startsWith('#/sell'));
+
+  // A finished or closed lesson stays closed
+  await open('#/setup');
+  await open('#/learn');
+  await open('#/lesson/what-is-a-100-bagger');
+  await p.getByRole('button', { name: /^Close lesson/ }).click();
+  await p.waitForTimeout(700);
+  await want('✕ on a lesson does not lead to the course', at() === '#/learn');
+  await press();
+  await want('Back after closing a lesson reopens it', at() === '#/setup');
+
+  // Opened straight from a notification: ← leads to Today, also after a sheet
+  const q = await ctx.newPage();
+  await q.goto(`${url}/#/report/demo-nwnd`);
+  await q.getByRole('button', { name: /What it means|100× fit/ }).first().click();
+  await q.getByRole('dialog').getByRole('button', { name: 'Close' }).click();
+  await q.getByRole('button', { name: 'Back', exact: true }).click();
+  await q.waitForURL(/#\/today/, { timeout: 4000 }).catch(() => errors.push('back: ← on a report opened from a notification goes nowhere'));
+  await ctx.close();
+}
+
 await browser.close();
 if (errors.length) {
   console.error(`✗ ${errors.length} page error(s):\n- ${errors.join('\n- ')}`);

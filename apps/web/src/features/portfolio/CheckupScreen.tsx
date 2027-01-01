@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { StoryCheck } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
-import { href, navigate, type Route } from '../../app/router.ts';
+import { goBack, href, leaveLink, navigate, type Route } from '../../app/router.ts';
 import {
   checkVisit, leftOver, minutes, needsLine, readVisitDraft, resultLine, startAt, visitSummary,
   type Need, type StockResult, type VisitDraft, type VisitStock,
@@ -16,7 +16,7 @@ import { ThesisField } from '../decide/ThesisField.tsx';
 import { SameCall, SinceThen } from '../lookback/LookParts.tsx';
 import { StoryCheckCard, forgetCheckDraft } from './StoryCheckCard.tsx';
 
-const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'portfolio' }));
+const leave = () => goBack({ name: 'portfolio' });
 const draftKey = (slot: number) => `hb:visit:${slot}`;
 
 /**
@@ -44,7 +44,7 @@ export function CheckupScreen() {
       // Esc in a text field only leaves the field.
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) { t.blur(); return; }
-      goBack();
+      leave();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -62,7 +62,7 @@ export function CheckupScreen() {
   return (
     <main className="screen lesson lookback checkup">
       <header className="lesson-top">
-        <button className="icon-btn" onClick={goBack} aria-label="Close the check-up"><Icon name="close" /></button>
+        <button className="icon-btn" onClick={leave} aria-label="Close the check-up"><Icon name="close" /></button>
         {current && (
           <div className="lesson-progress" role="progressbar" aria-label="Check-up progress" aria-valuemin={1} aria-valuemax={total}
             aria-valuenow={step + 1} aria-valuetext={`Stock ${step + 1} of ${total}: ${current.ticker}`}>
@@ -262,7 +262,7 @@ function AllDone({ any }: { any: boolean }) {
             : 'Once a stock is in your 10, it comes back here a month later, so you can see whether your reason held up.'}
         </p>
       </div>
-      <footer className="lesson-foot"><div className="lesson-actions"><a className="btn block primary" href={href({ name: 'portfolio' })}>Back to My 10</a></div></footer>
+      <footer className="lesson-foot"><div className="lesson-actions"><a className="btn block primary" {...leaveLink({ name: 'portfolio' })}>Back to My 10</a></div></footer>
     </>
   );
 }
@@ -295,7 +295,7 @@ function Done({ results, headingRef }: { results: StockResult[]; headingRef: Rea
           })}
         </ul>
       </div>
-      <footer className="lesson-foot"><div className="lesson-actions"><a className="btn block primary" href={href({ name: 'portfolio' })}>Back to My 10</a></div></footer>
+      <footer className="lesson-foot"><div className="lesson-actions"><a className="btn block primary" {...leaveLink({ name: 'portfolio' })}>Back to My 10</a></div></footer>
     </>
   );
 }

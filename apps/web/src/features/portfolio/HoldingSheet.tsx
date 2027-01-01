@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Report } from '@hb/shared';
 import { api, invalidate, useResource } from '../../api/index.ts';
 import type { PortfolioItem } from '../../api/types.ts';
-import { href } from '../../app/router.ts';
+import { href, useBackLayer } from '../../app/router.ts';
 import { checkLine, researchLine, type HoldingLine } from '../../lib/holdingNow.ts';
 import { keptList, keptSummary } from '../../lib/sellCheck.ts';
 import { beforeLine } from '../../lib/preBuy.ts';
@@ -35,6 +35,8 @@ function HoldingBody({ holding: h, startAtCheck, onClose }: { holding: Portfolio
   const bodyRef = useRef<HTMLDivElement>(null);
   const turned = useRef(false);
   const turn = (to: boolean) => { turned.current = true; setChecking(to); };
+  // The phone's Back: from the check-up to the page you opened it from (a link straight to it closes the sheet).
+  useBackLayer(checking && turned.current, () => turn(false));
   // The other page starts at its top, with the keyboard on the way back (or on the row you came from).
   useEffect(() => {
     if (!turned.current) return;

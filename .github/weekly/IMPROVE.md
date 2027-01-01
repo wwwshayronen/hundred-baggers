@@ -221,7 +221,20 @@ Scores are my reading of the screens and code; there is no usage data behind the
   page of the sheet with a way back; links that ask you to check a story open it directly (`#/portfolio/2/check`). A long reason and what you said when adding it are behind *More*.
   *Better when:* the last action ends at 635px of 664 on the demo's fullest stock (smoke, + 7 tests). *Not covered:* at 320×640 *Thinking of selling?* still needs a short scroll; a new deep dive counts as new until your
   next check-up, even if you've read it.
-- [ ] **Audit again** once the two above are done.
+- [x] **Audit again** (ninth table below, 2027-01-01).
+- [x] **The phone's Back does what you expect.** *Weak:* nothing in the app knew about the phone's own Back (button or edge swipe). With a sheet open it left the page underneath; on step 3 of the sell check or the money plan it
+  threw you out of the whole thing; in the first-visit tour it left the app. ✕ on a lesson or the sell check added a page instead of going back, so Back reopened what you had just closed.
+  *Now:* Back takes away what's on top: the sheet, then the step, then the page (all sheets; tour, lessons, sell check, money plan, tip check, the check-up inside a stock). ✕, Done and *Next lesson* leave nothing behind to reopen.
+  ← on a page opened from a notification leads to Today, also after a sheet. *Better when:* one press closes one thing and never more, at the same place on the page, with what you typed kept (smoke walks it in a real browser, + 15 tests).
+  *Not covered:* rounds without a way back of their own (practice, look back, My 10 check-up, waiting picks) still close with one Back; if the app was opened right on a page, one extra press can be needed to leave the app after
+  closing a sheet with ✕. Tried in Chromium only, not on a real iPhone or Android phone.
+- [ ] **Compare: what now?** *Weak:* after every difference the page ends with two links to the research. It never says which of the two you own, watch or passed on, and there is nothing to do with what you learned.
+  *Should:* show where each one stands with you, and end on the step that fits (swap, add, watch, or leave it). *Better when:* from the last difference, the next step is one tap away.
+- [ ] **Simulate: your money next to what it changes.** *Weak:* the amount, the monthly sum and the index rate sit more than two screens down, under the endings and the chart they change, so moving one shows nothing.
+  *Should:* put them where the result is in view. *Better when:* a change and its result are on the same 664px screen.
+- [ ] **Today's corner button.** *Weak:* the only button in Today's header is an unlabelled copy icon that copies a long brief for another AI. *Should:* be something a beginner would use there, with the copy kept on the report.
+  *Better when:* every icon in the header is understood without trying it.
+- [ ] **Audit again** once these are done.
 
 ## Audit — 2026-12-25
 Same method, plus the production logs and a slowed-down phone. Only what moved or is weak is listed; the rest kept its earlier score.
@@ -304,6 +317,18 @@ The way in, which no audit had looked at (signing in, the demo's way out), plus 
 | Daily delivery (live) | 5 | – | 1 | – | Dec 31: *HCKT, 0 user feed(s)*, *sent to 0 device(s)*. The fix waits in this PR |
 | Money plan, Sell check, Learn, Practice, Compare, Simulate | 4 | 4 | 4 | 4 | Looked at again; nothing that needs a run now |
 
+## Audit — 2027-01-01
+Moving around the app, which no audit had looked at (Back, ✕, where you land afterwards), plus Compare, Simulate and Today again, from this run's screenshots, the code and the production logs. Only what is weak is listed.
+
+| Feature | Useful | Easy | Reliable | Deep | Evidence |
+|---|---|---|---|---|---|
+| Back and ✕, everywhere | – | 2 | 1 | – | 18 files use the shared sheet; none handled Back. Tried on the old build: Add sheet half filled, Back → History. First-visit tour, Back → out of the app. **Fixed this run** |
+| Compare | 3 | 4 | 4 | 4 | Ends on *NWND research* and *TIDE research*; doesn't say TIDE is in your 10 |
+| Simulate | 4 | 2 | 4 | 4 | *Your money* starts about 2,200px down a 3,898px page, under everything it changes |
+| Today | 4 | 3 | 4 | 4 | The header's one button copies a brief *for another AI agent*, icon only |
+| Daily delivery (live) | 5 | – | 1 | – | Dec 31: *HCKT, 0 user feed(s)*; no request to the queue in the last 24 hours. The fix waits in this PR, the queue waits for Shay |
+| Setup, Learn, Money plan, Sell check, Look back | 4 | 4 | 4 | 4 | Looked at again; nothing that needs a run now |
+
 ## Log
 - 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
 - 2026-12-22 — audit written; bad connections fixed on Today, My 10, History, reports, Compare, sell check, Add, Setup and app start — next: Today tells the truth about the day.
@@ -342,5 +367,6 @@ The way in, which no audit had looked at (signing in, the demo's way out), plus 
 - 2026-12-31 — eighth audit; signing in shows what you’d get, says what went wrong in plain words and how to get out of another app’s browser — next: waiting picks, every answer in one place.
 - 2026-12-31 — waiting picks: all four calls on the page, each finishes the pick without leaving the round — next: a stock in My 10, what you came for first.
 - 2026-12-31 — a stock in My 10 opens on your reason, how it stands and every action; the check-up is its own page — next: audit again.
+- 2027-01-01 — ninth audit; the phone's Back closes a sheet, then a step, then the page, and nothing you closed comes back — next: Compare, what now?
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

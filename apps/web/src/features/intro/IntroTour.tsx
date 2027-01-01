@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { finishIntro, INTRO_STEPS, stepAt } from '../../lib/intro.ts';
+import { useBackLayer, useBackSteps } from '../../app/router.ts';
 import { Icon } from '../../ui/Icon.tsx';
 
 /**
@@ -32,6 +33,9 @@ export function IntroTour() {
   useEffect(() => headingRef.current?.focus(), [index]);
 
   const go = (n: number) => setI(stepAt(n).index);
+  // The phone's Back: the page before, and out of the tour from its first page.
+  useBackLayer(true, finishIntro);
+  useBackSteps(index, go);
 
   return createPortal(
     <div

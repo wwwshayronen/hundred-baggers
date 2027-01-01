@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api, useResource } from '../../api/index.ts';
-import { href, navigate, type ReportTab } from '../../app/router.ts';
+import { goBack, href, renameRoute, type ReportTab } from '../../app/router.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { LoadError } from '../../ui/LoadError.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
@@ -25,7 +25,7 @@ import { TalkItOverButton } from '../share/TalkItOver.tsx';
 type Tab = ReportTab;
 
 function BackButton() {
-  return <button className="icon-btn" onClick={() => history.length > 1 ? history.back() : navigate({ name: 'today' })} aria-label="Back"><Icon name="back" /></button>;
+  return <button className="icon-btn" onClick={() => goBack({ name: 'today' })} aria-label="Back"><Icon name="back" /></button>;
 }
 
 export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?: Tab; focus?: string[] }) {
@@ -34,7 +34,7 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
   // The address follows the part you're reading, so Back (say, from Compare) returns to that part and not to Story.
   const setTab = useCallback((t: Tab) => {
     setTabOnly(t);
-    history.replaceState(history.state, '', href({ name: 'report', id, tab: t }));
+    renameRoute({ name: 'report', id, tab: t });
   }, [id]);
   useSpotlight(focus, !!report);
   // "Show me" in the player and "See the numbers" on Deep dives: switch to the tab and point the place out.

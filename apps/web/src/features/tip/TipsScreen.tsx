@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { TipAnswer, TipRequest } from '@hb/shared';
 import { api, invalidate, useDemo, useResource } from '../../api/index.ts';
-import { href, navigate } from '../../app/router.ts';
+import { goBack, href, leaveTo } from '../../app/router.ts';
 import { CLAUDE_CHECKS, TIP_HOOKS, TIP_SOURCES, VERDICT_LABEL, checkSearchUrl, tipNotes, type TipHook, type TipSource } from '../../lib/tipCheck.ts';
 import {
   ASK_TERMS, VERDICT_SHORT, VERDICT_TONE, answeredText, daysBetween, isLateTip, isNewAnswer, lateTipText, needsUpdate, orderTips, researchDateLine, tipName, tipTitle,
@@ -10,8 +10,8 @@ import {
 import { Icon } from '../../ui/Icon.tsx';
 import { PlainWordsProvider, Worded, useMarked } from '../../ui/PlainWords.tsx';
 
-const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'today' }));
-const toList = () => navigate({ name: 'tips' });
+const leave = () => goBack({ name: 'today' });
+const toList = () => leaveTo({ name: 'tips' });
 
 /** "Your tips" (#/tips) — the companies you asked Claude to look into; `tipKey` opens one answer (#/tips/<key>). */
 export function TipsScreen({ tipKey }: { tipKey?: string }) {
@@ -19,7 +19,7 @@ export function TipsScreen({ tipKey }: { tipKey?: string }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') (tipKey ? toList() : goBack()); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') (tipKey ? toList() : leave()); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [tipKey]);
@@ -36,7 +36,7 @@ export function TipsScreen({ tipKey }: { tipKey?: string }) {
       <header className="lesson-top">
         {tipKey
           ? <button className="icon-btn" onClick={toList} aria-label="Back to your tips"><Icon name="back" /></button>
-          : <button className="icon-btn" onClick={goBack} aria-label="Close your tips"><Icon name="close" /></button>}
+          : <button className="icon-btn" onClick={leave} aria-label="Close your tips"><Icon name="close" /></button>}
         <span className="tips-top-title">{tipKey ? 'Your tips' : ''}</span>
       </header>
 

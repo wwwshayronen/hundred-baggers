@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { navigate } from '../../app/router.ts';
+import { goBack } from '../../app/router.ts';
 import { ALL_TERMS, findTerm, searchLearn, type LearnTerm } from '../../lib/learn.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { CourseCard } from './CourseCard.tsx';
@@ -7,7 +7,7 @@ import { PracticeCard } from './PracticeCard.tsx';
 import { YourRulesCard } from '../lookback/YourRulesCard.tsx';
 import { WordsCard } from './WordsCard.tsx';
 
-const goBack = () => (history.length > 1 ? history.back() : navigate({ name: 'setup' }));
+const leave = () => goBack({ name: 'setup' });
 
 /** "Investing words": every idea and number the app uses, in plain words, searchable. */
 export function LearnScreen({ term }: { term?: string }) {
@@ -42,7 +42,7 @@ export function LearnScreen({ term }: { term?: string }) {
   return (
     <main className="screen">
       <header className="spread">
-        <button className="icon-btn" onClick={goBack} aria-label="Back"><Icon name="back" /></button>
+        <button className="icon-btn" onClick={leave} aria-label="Back"><Icon name="back" /></button>
       </header>
       <div>
         <div className="eyebrow">Plain language, no jargon</div>

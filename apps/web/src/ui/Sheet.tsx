@@ -1,16 +1,18 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useBackLayer } from '../app/router.ts';
 import { Icon } from './Icon.tsx';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * Bottom sheet: Escape / backdrop closes, body scroll locked while open. A real modal for keyboards and screen
+ * Bottom sheet: Escape, the backdrop and the phone's Back close it; body scroll locked while open. A real modal for keyboards and screen
  * readers: focus moves into it (its title, unless something inside already took focus), Tab stays inside, the page
  * behind is `inert`, and focus goes back to what opened it on close.
  */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const id = useId();
+  useBackLayer(open, onClose);
   const sheetRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLHeadingElement>(null);
   // Callers often pass a new onClose each render; the effect below must run once per opening, not per render.
