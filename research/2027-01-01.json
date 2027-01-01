@@ -1,0 +1,415 @@
+{
+  "date": "2027-01-01",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2027-01-01-SWP",
+        "createdAt": "2027-01-01T06:00:00.000Z",
+        "ticker": "SWP",
+        "name": "Sword Group S.E.",
+        "exchange": "Euronext Paris",
+        "sector": "IT services",
+        "whatTheyDo": "Big organisations like European Union offices, UN agencies, Shell and Swiss watchmakers pay its 3,900 computer specialists to run, protect and modernise their computer systems, usually under contracts that last several years.",
+        "oneLiner": "A founder-controlled Luxembourg company whose computer experts keep the systems of EU offices and energy firms running, growing about 15% a year and paying a fat dividend, but with thin margins and rising debt.",
+        "story": "Sword Group was founded in 2000 by Jacques Mottard and is based in Luxembourg, with its shares listed in Paris. It sells people and know-how: about 3,900 computer specialists who build software, run cloud systems and help desks, guard against hackers and, increasingly, set up AI tools for clients. Its biggest customers include several European Commission departments (IT, statistics and customs), the UN's World Intellectual Property Organization, the World Anti-Doping Agency, Shell UK and the power company SSE. In 2025 it had sales of about €358M (about $380M).\n\nWhy customers pay: once Sword runs a piece of a client's systems, switching to someone else is risky and slow, so much of the work renews. At the end of 2025 it had €704.5M of signed work waiting, about 21.7 months of sales. No single client is bigger than 4.5% of sales, and the top ten together are about 27%.\n\nWhy it could get bigger: Sword is tiny in a huge market for outside computer help. It grew sales every year from about €215M in 2021 to €358M in 2025, and growth sped up in 2026: about 12.6% without acquisitions in the first half and about 16.6% in the third quarter. Management is targeting about 12% growth without acquisitions and a 12% profit margin before interest, tax and depreciation for 2026. It also buys small firms, such as CirrusHQ in 2026.\n\nWhy the market may be missing it: it is a small, oddly located company (Luxembourg head office, Paris listing, UK and Swiss businesses), covered by only two analysts on StockAnalysis. Before the recent rise it traded at about 8 times its spare cash.\n\nThe biggest worry: this is a people business with thin margins. It keeps only about $12 of every $100 of sales before interest, tax and depreciation, and its gross margin has slid from about 49% in 2021 to about 38%. Its return on capital has fallen from over 40% in 2021 to about 20% as it bought companies. It pays out almost all its profit as dividends and has borrowed to fund deals, so net debt reached about €74M in June 2026. And AI could let clients need fewer outside programmers. After a roughly 50% rise since October, a lot of good news is already in the price.",
+        "fitScore": 5.2,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About €410M (about $435M) at €43.35 on 31 December 2026 with about 9.46M shares."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "About 20% return on invested capital (StockAnalysis, December 2026), above our 15% bar but down from over 40% in 2021."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "pass",
+            "note": "About $400M of yearly sales in a market for outside IT help that is many hundreds of times bigger, and growth sped up in 2026."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "pass",
+            "note": "Founder and chairman Jacques Mottard controls 17.9% through Financière Sémaphore (2025 annual report); another long-term holder, Eximium, owns 20%."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "unclear",
+            "note": "About 19 times last year's profit and about 11 times recent spare cash, but that spare cash was boosted by a one-off swing and the price rose about 50% since October."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Long multi-year contracts with EU bodies are sticky, but IT services are sold on price against many larger rivals."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "A steady, founder-run grower with a long record, but thin margins, rising debt and AI pressure on programmer work make a 10-year hold a real judgement call."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Sales grew every year since 2021 and about 15% without acquisitions in the first nine months of 2026.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 10.8,
+                "grade": "ok",
+                "explain": "Sales rose about 10.8% in 2025 to €357.7M; without acquisitions and currency moves they grew about 12.3%, and about 14.6% in the first nine months of 2026. Yearly sales shown in USD at about $1.06 per euro (late December 2026).",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 227400000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 288600000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 305400000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 342400000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 379200000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Earns about 20% on its capital, but keeps only about $12 of every $100 of sales before interest, tax and depreciation, and margins have slipped.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 41100000,
+                "grade": "ok",
+                "explain": "About €38.8M (about $41M) of spare cash in the twelve months to June 2026, far above the €21–22M of earlier years, partly from a one-off boost in cash collected, so the normal level is probably lower. Converted at about $1.06 per euro.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 15700000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 13800000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 22000000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 23100000
+                  },
+                  {
+                    "label": "2025",
+                    "value": 22800000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 20.4,
+                "grade": "good",
+                "explain": "Sword earns about $20 a year on every $100 invested in the business (StockAnalysis, December 2026), still good, but the number has fallen every year as it paid for acquisitions.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 43.5
+                  },
+                  {
+                    "label": "2022",
+                    "value": 43
+                  },
+                  {
+                    "label": "2023",
+                    "value": 28.4
+                  },
+                  {
+                    "label": "2024",
+                    "value": 27.1
+                  },
+                  {
+                    "label": "2025",
+                    "value": 24.7
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 38.3,
+                "grade": "ok",
+                "explain": "After paying the staff who do the work, Sword keeps about $38 of every $100 of sales (twelve months to June 2026), down from about $49 in 2021.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 49.2
+                  },
+                  {
+                    "label": "2022",
+                    "value": 46.5
+                  },
+                  {
+                    "label": "2023",
+                    "value": 42.4
+                  },
+                  {
+                    "label": "2024",
+                    "value": 44.7
+                  },
+                  {
+                    "label": "2025",
+                    "value": 40.1
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "About €74M of net debt in June 2026 (including leases) after acquisitions, against about €43M a year of profit before interest, tax and depreciation: manageable, but rising.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": -78600000,
+                "grade": "ok",
+                "explain": "Cash minus all debt: about €74M of net debt (about $79M) in June 2026, including leases. Excluding leases, the company put 2025 year-end net debt at about €28M. It had net cash until 2024. Converted at about $1.06 per euro.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 48800000
+                  },
+                  {
+                    "label": "2022",
+                    "value": 27500000
+                  },
+                  {
+                    "label": "2023",
+                    "value": 16000000
+                  },
+                  {
+                    "label": "2024",
+                    "value": 3500000
+                  },
+                  {
+                    "label": "2025",
+                    "value": -46100000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": 0.2,
+                "grade": "good",
+                "explain": "Yearly % change in shares: almost flat (+0.2%). Sword doesn't dilute owners, but rarely buys back shares either; it hands cash back as dividends.",
+                "series": [
+                  {
+                    "label": "2021",
+                    "value": 9.54
+                  },
+                  {
+                    "label": "2022",
+                    "value": 9.53
+                  },
+                  {
+                    "label": "2023",
+                    "value": 9.4
+                  },
+                  {
+                    "label": "2024",
+                    "value": 9.44
+                  },
+                  {
+                    "label": "2025",
+                    "value": 9.46
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "About 19 times profit with a dividend near 4.6% after a sharp rally: fair, not a bargain.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 435000000,
+                "grade": "good",
+                "explain": "The whole company costs about €410M (about $435M) at €43.35 per share on 31 December 2026, converted at about $1.06 per euro.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 10.6,
+                "grade": "good",
+                "explain": "You pay about $10.60 for each $1 of spare cash from the last twelve months; using the more normal 2025 level it would be about 19 times.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 19.2,
+                "grade": "good",
+                "explain": "You pay about $19 for each $1 of yearly profit (€21.4M in the twelve months to June 2026).",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "The founder controls about 18% and a second long-term holder owns 20%; the founder takes little personal pay, though his holding company billed €500,000 for services in 2025.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 17.9,
+                "grade": "good",
+                "explain": "Founder Jacques Mottard controls 17.9% of the shares through his company Financière Sémaphore (2025 annual report). Eximium holds another 20%, but we couldn't confirm it counts as an insider, so it isn't included.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 12,
+          "multipleNow": 19,
+          "multipleFair": 20,
+          "explain": "If profit grows about 12% a year (roughly the company's growth target), it doubles about every six years, about 10× in 20 years. The price is already about 19 times profit, so a bigger multiple adds little. Add a roughly 4–5% dividend reinvested, and you get maybe 20–25× in 20 years if all goes well. 100× would need much faster growth or much higher margins than Sword has ever shown."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Growth without acquisitions sped up to about 16.6% in the third quarter of 2026, with a €704.5M order book covering about 21.7 months of sales.",
+          "The founder controls about 18% and has run the company since 2000; he takes little personal pay.",
+          "About 20% return on capital and a dividend near 4.6% mean owners are paid while they wait."
+        ],
+        "bear": [
+          "Margins are thin (about 12% before interest, tax and depreciation) and gross margin has slid for years.",
+          "Net debt of about €74M (including leases) built up by paying almost all profit as dividends while buying companies.",
+          "AI could reduce how many outside programmers clients need, and EU and public-sector budgets can be cut or re-tendered."
+        ],
+        "mustGoRight": [
+          "Growth without acquisitions stays around 10%+ a year as EU and Swiss/Canadian contracts ramp up.",
+          "Acquisitions like CirrusHQ earn good returns so return on capital stops falling.",
+          "AI becomes something Sword sells to clients rather than something that replaces its staff."
+        ],
+        "killSwitches": [
+          "Losing or failing to renew a big European Commission framework contract.",
+          "Return on capital falling below about 15% or net debt climbing well above one year of profit before interest, tax and depreciation.",
+          "Growth without acquisitions dropping to low single digits for several quarters, or the dividend being funded by more borrowing."
+        ],
+        "sources": [
+          {
+            "title": "Sword Group FY2025 results presentation (SFAF, 12 March 2026)",
+            "url": "https://www.sword-group.com/wp-content/uploads/2026/03/Sword-Group_FY2025-SFAF-Presentation-V12032026.pdf"
+          },
+          {
+            "title": "Sword Group 2025 financial report (shareholding, dividend)",
+            "url": "https://www.sword-group.com/wp-content/uploads/2026/07/Sword-Group_-2025-Financier-Report-FV.pdf"
+          },
+          {
+            "title": "Sword Group 2025 remuneration report",
+            "url": "https://www.sword-group.com/wp-content/uploads/2026/03/Sword-Group_Rapport-annuel-de-Remuneration-des-dirigeants-et-administrateurs_2025-VF.pdf"
+          },
+          {
+            "title": "Sword Group Q2 2026 results (GlobeNewswire)",
+            "url": "https://www.globenewswire.com/news-release/2026/07/23/3331919/0/en/sword-group-q2-2026-results.html"
+          },
+          {
+            "title": "Sword Group: 16.6% organic growth in Q3 2026 (Idéal Investisseur)",
+            "url": "https://www.ideal-investisseur.fr/en/stock-news/sword-group-16-6-organic-growth-in-third-quarter-ebitda-margin-stable-at-12/27799.html"
+          },
+          {
+            "title": "StockAnalysis: Sword Group statistics",
+            "url": "https://stockanalysis.com/quote/epa/SWP/statistics/"
+          },
+          {
+            "title": "StockAnalysis: Sword Group income statement",
+            "url": "https://stockanalysis.com/quote/epa/SWP/financials/income-statement/"
+          },
+          {
+            "title": "StockAnalysis: Sword Group cash flow statement",
+            "url": "https://stockanalysis.com/quote/epa/SWP/financials/cash-flow-statement/"
+          },
+          {
+            "title": "StockAnalysis: Sword Group balance sheet",
+            "url": "https://stockanalysis.com/quote/epa/SWP/financials/balance-sheet/"
+          },
+          {
+            "title": "StockAnalysis: Sword Group ratios",
+            "url": "https://stockanalysis.com/quote/epa/SWP/financials/ratios/"
+          },
+          {
+            "title": "Euro's 2026 fall against the dollar (Demócrata, 30 Dec 2026)",
+            "url": "https://www.democrata.es/en/economy/the-dollar-reaches-its-highest-level-in-22-months-against-the-euro-at-the-close-of-2026/"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2027-01-01",
+            "title": "Why Claude picked it",
+            "body": "Sword's sales grew about 15% without counting acquisitions in the first nine months of 2026, and it earns about $20 a year on every $100 tied up in the business. Its founder controls about 18% through his holding company. The shares have already jumped from about €29 in early October to €43.35 on 31 December 2026, so the company now costs about $435M. That is fair rather than cheap, and it now carries net debt after buying companies while paying out almost all its profit as dividends.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
