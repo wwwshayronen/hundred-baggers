@@ -4863,6 +4863,15 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   if (((await kind.boundingBox())?.height ?? 0) < 44) errors.push('risks: a heading is under 44px');
   await kind.click();
   await rp.getByText(/This kind of risk, in any company:/).waitFor();
+  // What to look for is answered with the company's own graded number, and it explains itself in place
+  const ownNum = rp.locator('[data-spot="bear-0"] .risk-num');
+  await ownNum.filter({ hasText: /Gross margin.*(Strong|Okay|Weak)/s }).waitFor({ timeout: 5000 }).catch(() => errors.push('risks: no number of its own under a heading'));
+  if (((await ownNum.first().boundingBox())?.height ?? 0) < 44) errors.push('risks: a number is under 44px');
+  await ownNum.first().click();
+  await rp.getByRole('dialog', { name: 'Gross margin' }).getByText('For NWND').waitFor();
+  await rp.goBack();
+  await rp.getByRole('dialog').waitFor({ state: 'detached' });
+  if (!/\/report\/demo-nwnd\/risks$/.test(rp.url()) || (await kind.getAttribute('aria-expanded')) !== 'true') errors.push('risks: closing a number loses your place');
   await rp.locator('[data-spot="kill-1"]').getByText('You’d see it when insiders trade').waitFor();
   await rp.getByText('How do I check these?').click();
   await rp.getByText(/must report when they buy or sell/).waitFor();

@@ -299,3 +299,26 @@ Moved here from the PR description on 2 Jan.
 
 ## An honest simulator *(23 Dec)*
 **Worth a look when reviewing:** results with monthly money are lower than before, even for scenarios people shaped themselves; their saved settings don't change. The full typecheck couldn't run here (no package access). Nothing to do by hand. Next: History.
+
+
+# Notes for reviewing, 25–27 Dec entries
+
+Moved here from the PR description on 2 Jan, midday.
+
+## History: find your way in a long list *(27 Dec, midday)*
+**Worth a look when reviewing:** the groups are read from the research's own sector words, so an unusual company can land in *Everything else*. Lists with nothing in them (*Bought 0*) are no longer shown. Coming back to your place changes the shared page router (`apps/web/src/app/router.ts`), but only for History. No saved data or `firestore.rules` change.
+
+## What the research really expects, next to the score *(26 Dec, night)*
+**Worth a look when reviewing:** this makes the app blunter: so far every pick will say *not 100×*. The numbers are the research's own; 15 years is what the dials already used. It leaves out dividends and new shares. No saved data or `firestore.rules` change.
+
+## The story in five parts, main points first *(26 Dec, afternoon)*
+**Worth a look when reviewing:** no sentence is rewritten or lost (checked on all 27 stories), and a story written in another order shows as before. No saved account data or `firestore.rules` change.
+
+## Today: the pick higher up *(26 Dec, midday)*
+**Worth a look when reviewing:** Today now waits up to 0.4 s for the news before showing the pick. No saved data or `firestore.rules` change.
+
+## Compare: the differences first *(26 Dec)*
+**Worth a look when reviewing:** how near counts as "too close to call" is my choice (4% of each number's usual range). The doubling times assume past growth goes on, which is why they say *at this pace*. No saved data or `firestore.rules` change.
+
+## Setup: how strict is all of it together? *(25 Dec, evening)*
+**Worth a look when reviewing:** the count is a feel for strictness, not a forecast. Most of those companies were found with the standard filters, and the app says so. The *Strict* labels start below 50% and 25%; those cut-offs are my choice. No saved data or `firestore.rules` change. Changing your filters still brings no picks until the research task can read the queue (see *To do by hand* below).

@@ -2223,6 +2223,14 @@ button.story-head { cursor: pointer; }
 .risk-text { line-height: 1.5; }
 .risk-more { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); font-size: 14px; line-height: 1.5; color: var(--muted); display: grid; gap: 8px; }
 .risk-more b { color: var(--text); font-weight: 600; }
+.risk-own { margin-top: 2px; padding-top: 10px; border-top: 1px solid var(--line); }
+.risk-num { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 0; text-align: left; font: inherit; color: var(--muted); background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.risk-num:last-child { border-bottom: 0; padding-bottom: 0; }
+.risk-num > svg { flex: none; }
+.risk-num-what { flex: 1; min-width: 0; display: grid; font-size: 13px; }
+.risk-num-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; font-size: 16px; font-weight: 700; color: var(--text); }
+.risk-num-value small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.risk-num:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 .risk-group { margin-top: 18px; }
 .risk-group > .faint { font-size: 13px; margin-top: 2px; }
 .risk-where { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; color: var(--muted); }

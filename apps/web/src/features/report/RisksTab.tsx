@@ -1,12 +1,17 @@
 import { useState } from 'react';
-import type { Report, StoryAnswer } from '@hb/shared';
+import type { Metric, Report, StoryAnswer } from '@hb/shared';
 import { api, useResource } from '../../api/index.ts';
 import { href } from '../../app/router.ts';
-import { riskKind, SIGNAL_PLACES, signalPlaces, watching, type RiskInfo, type SignalPlace } from '../../lib/riskGuide.ts';
+import { formatValue } from '../../lib/format.ts';
+import { localMoney } from '../../lib/localMoney.ts';
+import { riskKind, riskNumbers, SIGNAL_PLACES, signalPlaces, watching, type RiskInfo, type SignalPlace } from '../../lib/riskGuide.ts';
 import { KEEP_LABELS, RETHINK_LABELS } from '../../lib/storyCheck.ts';
+import { describeTrend } from '../../lib/trend.ts';
+import { GradeChip } from '../../ui/GradeChip.tsx';
 import { Icon } from '../../ui/Icon.tsx';
 import { Worded, useMarked } from '../../ui/PlainWords.tsx';
 import type { Segment } from '../../lib/plainWords.ts';
+import { MetricSheet } from './MetricSheet.tsx';
 import { MoneyLine } from './MoneyNote.tsx';
 
 /**
@@ -17,28 +22,37 @@ export function RisksTab({ report }: { report: Report }) {
   return (
     <>
       <MoneyLine report={report} texts={[...report.bear, ...report.mustGoRight, ...report.killSwitches, ...report.bull]} />
-      {report.bear.length > 0 && <CouldFail items={report.bear} />}
+      {report.bear.length > 0 && <CouldFail report={report} />}
       {(report.mustGoRight.length > 0 || report.killSwitches.length > 0) && <Watch report={report} />}
       {report.bull.length > 0 && <CouldWork items={report.bull} />}
     </>
   );
 }
 
-function CouldFail({ items }: { items: string[] }) {
+function CouldFail({ report }: { report: Report }) {
+  const items = report.bear;
   const marked = useMarked(items);
   const kinds = items.map(riskKind);
+  const [metric, setMetric] = useState<Metric | null>(null);
   return (
     <section className="card rise" data-spot="bear" aria-labelledby="bear-title">
       <h3 className="title-m" id="bear-title">Why it could fail</h3>
-      <p className="muted risk-hint">Read this twice.{kinds.some(Boolean) && ' Tap a heading to see what that kind of risk can do.'}</p>
-      {items.map((t, i) => <Risk key={i} text={t} segs={marked?.[i]} kind={kinds[i]!} labelled={kinds.some(Boolean)} spot={`bear-${i}`} />)}
+      <p className="muted risk-hint">Read this twice.{kinds.some(Boolean) && ` Tap a heading to see what that kind of risk can do, and what to check at ${report.ticker}.`}</p>
+      {items.map((t, i) => (
+        <Risk key={i} text={t} segs={marked?.[i]} kind={kinds[i]!} spot={`bear-${i}`} report={report} onMetric={setMetric}
+          plain={kinds.some(Boolean) ? (i ? 'Another risk' : 'First risk') : null} />
+      ))}
+      <MetricSheet metric={metric} ticker={report.ticker} local={localMoney(report)} onClose={() => setMetric(null)} />
     </section>
   );
 }
 
-/** `labelled`: others in the list have a heading, so one we can't place gets a plain one instead of seeming to belong above. */
-function Risk({ text, segs, kind, labelled, spot }: { text: string; segs?: Segment[]; kind: RiskInfo | null; labelled: boolean; spot: string }) {
+/** `plain`: others in the list have a heading, so one we can't place gets a plain one instead of seeming to belong above. */
+function Risk({ text, segs, kind, plain, spot, report, onMetric }: {
+  text: string; segs?: Segment[]; kind: RiskInfo | null; plain: string | null; spot: string; report: Report; onMetric: (m: Metric) => void;
+}) {
   const [open, setOpen] = useState(false);
+  const own = kind && open ? riskNumbers(kind, report) : null;
   return (
     <div className="risk" data-spot={spot}>
       {kind ? (
@@ -48,15 +62,37 @@ function Risk({ text, segs, kind, labelled, spot }: { text: string; segs?: Segme
             <span className="learn-chevron" aria-hidden="true"><Icon name="chevron" size={16} /></span>
           </button>
         </h4>
-      ) : labelled && <h4 className="story-head risk-head">Another risk</h4>}
+      ) : plain && <h4 className="story-head risk-head">{plain}</h4>}
       <p className="risk-text"><Worded text={text} segs={segs} /></p>
       {kind && open && (
         <div className="risk-more">
           <p><b>This kind of risk, in any company:</b> {kind.means}</p>
           <p><b>What to look for:</b> {kind.look}</p>
+          {own && (
+            <div className="risk-own">
+              <p>{own.line ? <><b>At {report.ticker}:</b> {own.line}</> : <b>A number from {report.ticker} that helps:</b>}</p>
+              {own.metrics.map((m) => <OwnNumber key={m.key} m={m} onOpen={() => onMetric(m)} />)}
+            </div>
+          )}
         </div>
       )}
     </div>
+  );
+}
+
+/** One of the report's graded numbers; a tap opens the same explanation as on the Numbers tab. */
+function OwnNumber({ m, onOpen }: { m: Metric; onOpen: () => void }) {
+  // This number is a pace, and its history is the sales themselves: "−8% · Holding steady" would only confuse.
+  const trend = m.key === 'revenueGrowth' ? null : describeTrend(m);
+  return (
+    <button type="button" className="risk-num" onClick={onOpen}>
+      <span className="risk-num-what">
+        <span>{m.label}</span>
+        <span className="risk-num-value num">{formatValue(m.value, m.unit)}{trend && <small>{trend.short}</small>}</span>
+      </span>
+      <GradeChip grade={m.grade} />
+      <Icon name="chevron" size={16} />
+    </button>
   );
 }
 

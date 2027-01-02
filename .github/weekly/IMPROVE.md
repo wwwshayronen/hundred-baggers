@@ -243,6 +243,20 @@ Scores are my reading of the screens and code; there is no usage data behind the
   other spellings (*diluted*, *10-k*), half-typed words and questions (*what is a dividend?*). The report's copy button says *Copy for AI*. ← on Learn leads to Today when there's nothing to go back to.
   *Better when:* no icon-only button in Today's header; the box ends on the first screen (demo: 229px of 664); every underlined word is found (a test walks all 48; smoke looks five up from Today, 320px and 200% zoom too).
   *Not covered:* words nobody has written an entry for (*IPO*, *stock split*) still say so; the box doesn't search company names.
+- [x] **Audit again** (tenth table below, 2027-01-02).
+- [x] **Risks: every one named, and checked against the company's own numbers.** *Weak:* the headings come from word rules written for the companies we had on 28 Dec. On the seven picks since, 13 of 25 risks were only *Another risk*, among
+  them $71M of net debt and a price of 36× profit. An opened heading asked *Does it bring in more cash than it spends?* and left you to find out. *The founder or CEO sells…* was filed under news, not insider trades.
+  *Now:* the rules cover how the newer research writes, with four kinds that were missing (the need could fade, customers can walk away, earns little on its money, one weak link). Under *What to look for* come the report's own graded numbers
+  for that kind, with one line on whether the risk already shows; a tap explains the number in place. No verdict where a number only helps you judge (the people in charge, competition, the economy).
+  *Better when:* 129 of 130 real risks have a heading (was 110), the other one being an analyst's rating; most have a number (test); opening and closing a number keeps your place (smoke).
+  *Not covered:* still word rules, so new wording can miss again; the tests now print a warning when the newest 8 companies have more than 3 without a heading. The rules were read against 128 other sentences from the stories and no label looked wrong, but
+  that was my own reading. Look back's *What to look for* uses the same kinds, without the numbers.
+- [ ] **Sales growth: the pace and the history must not contradict each other.** *Weak:* the tile shows this year's pace with the history of sales under it. W7L: *−8.4%*, *Weak*, then a green *Up every year*. JDG: *−21%*, *Up 3 of 4 years*.
+  Also SMID, TXT, TFW, CER, HCKT (*Holding steady*). *Instead:* say what the history is about and let the newest year speak (*Sales grew for years, now falling*), no green when the pace is weak. Same on Compare, the number's sheet and in Listen if they use it.
+  *Better when:* no real company shows a falling pace next to a green trend (test on all drops).
+- [ ] **Find: close matches worth looking at.** *Weak:* with *Earns a lot on its money* and *Long runway to grow*, 6 match and 26 *miss one*; the first five all say *Long runway to grow · Not proven yet*, in a label that breaks over two lines. *Instead:* group them by what's
+  missing, and tell *not proven yet* from *no*. *Better when:* each missing trait is said once, and a clear no comes after an unproven one.
+- [ ] **Long company names.** *Weak:* today's pick reads *Innovative Aerosystems, I…* on Today, and the report spells out the old name in brackets. *Instead:* drop the legal ending and the former name where space is short (the full name stays on the report).
 - [ ] **Audit again** once these are done.
 
 ## Audit — 2026-12-25
@@ -338,6 +352,17 @@ Moving around the app, which no audit had looked at (Back, ✕, where you land a
 | Daily delivery (live) | 5 | – | 1 | – | Dec 31: *HCKT, 0 user feed(s)*; no request to the queue in the last 24 hours. The fix waits in this PR, the queue waits for Shay |
 | Setup, Learn, Money plan, Sell check, Look back | 4 | 4 | 4 | 4 | Looked at again; nothing that needs a run now |
 
+## Audit — 2027-01-02, with real research
+The app loaded with all 34 researched companies again (a scratch build, not committed), since the demo's sentences are easier than the real ones. Production logs weren't read this time. Only what is weak is listed.
+
+| Feature | Useful | Easy | Reliable | Deep | Evidence |
+|---|---|---|---|---|---|
+| Risks | 4 | 3 | 2 | 3 | Today's pick: *Another risk* on 2 of 3. Since 28 Dec: 13 of 25. **Fixed this run** |
+| Numbers, sales growth | 4 | 2 | 2 | 4 | 7 of 34 companies: a falling or very slow pace next to *Up every year* and the like |
+| Find, close matches | 4 | 3 | 4 | 3 | 26 of 34 *miss one*, mostly the same one |
+| Today | 4 | 4 | 4 | 4 | The pick's name is cut off when it is long |
+| Story, Deep dives, History, Waiting picks, Look back, Simulate, Compare | 4 | 4 | 4 | 4 | Looked at with the newest companies; nothing that needs a run now |
+
 ## Log
 - 2026-12-22 — finished Talk it over (what they said, shown where you decide) — next: the audit.
 - 2026-12-22 — audit written; bad connections fixed on Today, My 10, History, reports, Compare, sell check, Add, Setup and app start — next: Today tells the truth about the day.
@@ -380,5 +405,6 @@ Moving around the app, which no audit had looked at (Back, ✕, where you land a
 - 2027-01-01 — Compare says where each company stands with you and ends on the step that fits, done right there — next: Simulate, your money next to what it changes.
 - 2027-01-01 — Simulate: the results and the amounts that change them fit one small screen, what each ending means in a few words — next: Today's corner button.
 - 2027-01-02 — Today's corner opens Learn, which starts with looking a word up and now knows every word the research underlines; the report's copy button says what it does — next: audit again.
+- 2027-01-02 — Audited with all 34 real companies; Risks names every risk and answers *What to look for* with the company's own numbers — next: sales growth, the pace and its history.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.
