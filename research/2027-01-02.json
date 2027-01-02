@@ -1,0 +1,415 @@
+{
+  "date": "2027-01-02",
+  "picks": [
+    {
+      "groups": [
+        "default"
+      ],
+      "pick": {
+        "id": "2027-01-02-IA",
+        "createdAt": "2027-01-02T06:00:00.000Z",
+        "ticker": "IA",
+        "name": "Innovative Aerosystems, Inc. (Innovative Solutions & Support)",
+        "exchange": "NASDAQ",
+        "sector": "Aerospace & defense electronics",
+        "whatTheyDo": "Builds the screens, computers and controls pilots use in the cockpit, for fighter jets, cargo planes and Swiss business planes, and sells spare parts and repairs for older planes. Lockheed Martin, cargo airlines and the US military are among the buyers.",
+        "oneLiner": "A small Pennsylvania maker of cockpit screens and flight computers for fighter jets and cargo planes, growing fast by buying old Honeywell product lines, but now carrying debt, priced richly and not owned much by its managers.",
+        "story": "Innovative Aerosystems was founded in 1988 near Philadelphia as Innovative Solutions & Support and renamed itself in October 2025 (new ticker IA from August 2026). It makes the 'glass cockpit' on a plane: the flat screens that replace old dials, the computers that work out speed and height, autopilots, radios and, newer, an automatic throttle that helps a single pilot fly. It makes everything in its own factory in Exton, Pennsylvania.\n\nWhy customers pay: once a screen or flight computer is certified on a type of plane, it is very hard and slow to swap out, so the maker sells spare parts and repairs for decades. About 35% of sales are services like that. Its biggest customer in the last year was Lockheed Martin (21% of sales, for F-16 fighter jets), followed by the cargo airline group ATSG (7%) and Swiss planemaker Pilatus (6%).\n\nWhy it could get bigger: since 2023 the CEO, Shahram Askarpour, has bought a string of older product lines from Honeywell (about $56M in 2023–24, more in 2026) and rugged military screens maker Aydin Displays ($24.5M, July 2026). Sales went from $23M in 2021 to $105M in 2026, and the order book rose from $77.4M to $100.9M in a year. Management targets about $250M of sales in the medium term, helped by its new Liberty Flight Deck and by helping older military planes need fewer crew.\n\nWhy the market may be missing it: it had only about 150 staff in 2025 (about 229 now) and is followed by just four analysts. Before 2023 it was a sleepy, debt-free company growing slowly.\n\nThe biggest worries: it now owes about $78M against $7M of cash, all borrowed for deals. One fighter-jet program for one customer drives a big share of sales, and military sales actually fell $6.3M last year. Managers and directors own only about 5%, with the CEO and CFO making small regular sales. And at about $23 a share, it costs about 26 times last year's profit and about 45 times its spare cash, so a lot of success is already expected.",
+        "fitScore": 4.6,
+        "checklist": [
+          {
+            "key": "smallCap",
+            "label": "Small company (under $1B)",
+            "status": "pass",
+            "note": "About $417M at $23.28 on 31 December 2026 with about 17.9M shares (WallStreetZen)."
+          },
+          {
+            "key": "highRoic",
+            "label": "Earns a lot on its money",
+            "status": "pass",
+            "note": "About 20.5% return on invested capital (StockAnalysis, December 2026), above our 15% bar, though it swung between 12% and 36% in recent years."
+          },
+          {
+            "key": "runway",
+            "label": "Long runway to grow",
+            "status": "pass",
+            "note": "About $105M of sales in a cockpit electronics market dominated by giants many times bigger, with a record $100.9M order book and a $250M medium-term target."
+          },
+          {
+            "key": "ownerOperator",
+            "label": "Founders/insiders own a lot",
+            "status": "fail",
+            "note": "Managers and directors own about 5% (TipRanks); the CEO owns about 2.75%, and the founder, who died, left a large stake to his estate rather than to people running the company."
+          },
+          {
+            "key": "valuation",
+            "label": "Reasonable price",
+            "status": "fail",
+            "note": "About 26 times last year's profit and about 45 times last year's spare cash after the shares nearly doubled during 2026."
+          },
+          {
+            "key": "moat",
+            "label": "Hard to copy",
+            "status": "unclear",
+            "note": "Certified cockpit parts are sticky for decades, but it competes with much larger rivals and depends on a few big customers."
+          },
+          {
+            "key": "coffeeCan",
+            "label": "Could you hold it 10+ years?",
+            "status": "unclear",
+            "note": "The parts-and-repairs income is durable, but new debt, reliance on one fighter-jet program and a price that already expects a lot make a 10-year hold uncertain."
+          }
+        ],
+        "sections": [
+          {
+            "id": "growth",
+            "title": "Is it growing?",
+            "verdict": "Sales grew every year since 2021 and 25% in the year to September 2026 (14% without acquisitions), with a record order book.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "revenueGrowth",
+                "label": "Sales growth / yr",
+                "unit": "pct",
+                "value": 25.1,
+                "grade": "good",
+                "explain": "Sales rose about 25% to $105.4M in the year to September 2026; about 14% of that came without acquisitions, the rest from bought Honeywell product lines and Aydin Displays.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 23040000
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 27740000
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 34810000
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 47200000
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 84300000
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 105400000
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "profitability",
+            "title": "Does it make real money?",
+            "verdict": "Keeps about $51 of every $100 of sales after making its products and earns about 20% on its capital, though profit barely grew last year.",
+            "grade": "good",
+            "metrics": [
+              {
+                "key": "freeCashFlow",
+                "label": "Free cash flow",
+                "unit": "usd",
+                "value": 9290000,
+                "grade": "good",
+                "explain": "About $9.3M of spare cash in the year to September 2026, or about $9 of every $100 of sales, up from $6.8M but low next to its $16.1M profit because cash got tied up in stock and unpaid bills.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 4250000
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 5930000
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 1800000
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 890000
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 6790000
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 9290000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "roic",
+                "label": "Return on capital",
+                "unit": "pct",
+                "value": 20.5,
+                "grade": "good",
+                "explain": "It earns about $20 a year on every $100 invested in the business (StockAnalysis, December 2026), good but bumpy: it fell to 12% in 2024 after the first Honeywell purchases.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 24.7
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 36.4
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 17.9
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 12.1
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 19.6
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "grossMargin",
+                "label": "Gross margin",
+                "unit": "pct",
+                "value": 50.7,
+                "grade": "good",
+                "explain": "After paying for parts and factory work, it keeps about $51 of every $100 of sales, down from about $61 in 2023; management expects mid-to-high 40s in fiscal 2027 as lower-margin Aydin screens are added.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 55.5
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 60.1
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": 61.2
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": 54.9
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": 48.1
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 50.7
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "safety",
+            "title": "Can it survive bad times?",
+            "verdict": "About $71M of net debt against about $32M a year of adjusted profit before interest, tax and depreciation (about 2.2 times): manageable, but new and rising.",
+            "grade": "ok",
+            "metrics": [
+              {
+                "key": "netCash",
+                "label": "Cash minus debt",
+                "unit": "usd",
+                "value": -71100000,
+                "grade": "bad",
+                "explain": "Cash minus all debt: about $7M of cash against $78M of bank loans at September 2026, so about $71M of net debt, almost all borrowed to buy product lines and Aydin.",
+                "series": [
+                  {
+                    "label": "FY2021",
+                    "value": 8250000
+                  },
+                  {
+                    "label": "FY2022",
+                    "value": 17220000
+                  },
+                  {
+                    "label": "FY2023",
+                    "value": -16420000
+                  },
+                  {
+                    "label": "FY2024",
+                    "value": -27490000
+                  },
+                  {
+                    "label": "FY2025",
+                    "value": -21700000
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": -71100000
+                  }
+                ],
+                "source": "web-research"
+              },
+              {
+                "key": "shareCount",
+                "label": "Share dilution / yr",
+                "unit": "pct",
+                "value": 2.5,
+                "grade": "ok",
+                "explain": "Yearly % change in diluted shares: about 18.27M in fiscal 2026 versus 17.83M a year earlier, a small rise from staff share awards. Earlier years not checked.",
+                "series": [
+                  {
+                    "label": "FY2025",
+                    "value": 17.83
+                  },
+                  {
+                    "label": "FY2026",
+                    "value": 18.27
+                  }
+                ],
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "price",
+            "title": "Is the price fair?",
+            "verdict": "About 26 times profit and about 45 times spare cash: expensive for a company of this size.",
+            "grade": "bad",
+            "metrics": [
+              {
+                "key": "marketCap",
+                "label": "Company size",
+                "unit": "usd",
+                "value": 416900000,
+                "grade": "good",
+                "explain": "All the shares together cost about $417M at $23.28 on 31 December 2026 (WallStreetZen), up from about $220M at the end of September 2025.",
+                "source": "web-research"
+              },
+              {
+                "key": "priceToFcf",
+                "label": "Price / free cash flow",
+                "unit": "x",
+                "value": 44.9,
+                "grade": "bad",
+                "explain": "You pay about $45 for every $1 of yearly spare cash ($417M ÷ $9.3M), expensive unless cash flow catches up with profit.",
+                "source": "web-research"
+              },
+              {
+                "key": "peRatio",
+                "label": "Price / earnings",
+                "unit": "x",
+                "value": 26.5,
+                "grade": "ok",
+                "explain": "You pay about $26.50 for every $1 of yearly profit ($23.28 ÷ $0.88 of diluted profit per share in fiscal 2026).",
+                "source": "web-research"
+              }
+            ]
+          },
+          {
+            "id": "owners",
+            "title": "Do the bosses have skin in the game?",
+            "verdict": "Managers and directors own only about 5%, and the CEO and CFO make small regular share sales; one director has been buying.",
+            "grade": "bad",
+            "metrics": [
+              {
+                "key": "insiderOwnership",
+                "label": "Owned by insiders",
+                "unit": "pct",
+                "value": 5.1,
+                "grade": "ok",
+                "explain": "Managers and directors own about 5% (TipRanks); CEO Shahram Askarpour holds about 493,000 shares (about 2.75%). The late founder's estate holds a large extra stake, but the filings we found disagree on its size, so we left it out.",
+                "source": "web-research"
+              }
+            ]
+          }
+        ],
+        "twinEngines": {
+          "earningsGrowthPct": 15,
+          "multipleNow": 26,
+          "multipleFair": 20,
+          "explain": "If profit grows about 15% a year, it doubles about every five years, about 16× in 20 years. But today's price of about 26 times profit would more likely shrink toward 20 as a bigger, slower company, taking that to about 12×. Getting anywhere near 100× would need the $250M sales target reached soon and then years of 20%+ growth after that, without the debt becoming a problem."
+        },
+        "priceHistory": [],
+        "bull": [
+          "Sales grew from $23M in 2021 to $105M in 2026 and the order book rose 30% in a year to a record $100.9M.",
+          "Cockpit parts stay on planes for decades, so each product line bought brings years of spare-parts and repair income.",
+          "Management targets about $250M of sales in the medium term with a 25–30% adjusted profit margin before interest, tax and depreciation, and everything is made in its own expanded US factory."
+        ],
+        "bear": [
+          "About $71M of net debt, all taken on for acquisitions in the last few years, with interest around 6.6% before hedges.",
+          "One customer, Lockheed Martin, was 21% of sales (36% the year before), mostly for the F-16, and military sales fell $6.3M last year.",
+          "Managers own only about 5% and make small regular share sales, and the price is about 45 times spare cash."
+        ],
+        "mustGoRight": [
+          "The Liberty Flight Deck and new autopilot and throttle products win real orders beyond the first awards.",
+          "Bought Honeywell lines and Aydin Displays are integrated so profit and cash flow grow faster than debt.",
+          "The F-16 work with Lockheed holds up or grows while other customers make Lockheed a smaller share."
+        ],
+        "killSwitches": [
+          "Net debt rising above about 3 times yearly adjusted profit before interest, tax and depreciation, or new share sales under its $40M sales program to pay for deals.",
+          "Losing or sharply shrinking the F-16 work with Lockheed Martin.",
+          "The order book shrinking for two or more quarters in a row, or return on capital falling back toward 12%."
+        ],
+        "sources": [
+          {
+            "title": "Innovative Aerosystems Q4 and full-year fiscal 2026 results (17 Dec 2026)",
+            "url": "https://investor.wedbush.com/wedbush/article/bizwire-2026-12-17-innovative-aerosystems-reports-fourth-quarter-and-full-year-fiscal-2026-results"
+          },
+          {
+            "title": "Form 10-K for the year ended 30 September 2026 (SEC)",
+            "url": "https://www.sec.gov/Archives/edgar/data/0000836690/000110465926139726/issc-20260930x10k.htm"
+          },
+          {
+            "title": "StockAnalysis: IA financial ratios",
+            "url": "https://stockanalysis.com/stocks/ia/financials/ratios/"
+          },
+          {
+            "title": "StockAnalysis: IA financials",
+            "url": "https://stockanalysis.com/stocks/ia/financials/"
+          },
+          {
+            "title": "WallStreetZen: IA price and market cap",
+            "url": "https://www.wallstreetzen.com/stocks/us/nasdaq/issc"
+          },
+          {
+            "title": "TipRanks: IA ownership",
+            "url": "https://www.tipranks.com/stocks/ia/ownership"
+          },
+          {
+            "title": "WallStreetZen: IA insider ownership and trades",
+            "url": "https://www.wallstreetzen.com/stocks/us/nasdaq/ia/ownership"
+          },
+          {
+            "title": "Philadelphia Inquirer: Innovative Aerosystems expands its Exton plant (Nov 2025)",
+            "url": "https://www.inquirer.com/business/innovative-aerosystems-exton-pennsylvania-ai-technology-engineering-jobs-20251110.html"
+          },
+          {
+            "title": "MyChesCo: Innovative Aerosystems buys Aydin Displays for $24.5 million",
+            "url": "https://www.mychesco.com/a/news/business/mergers-and-acquisitions/innovative-aerosystems-buys-aydin-displays-for-24-5-million/"
+          },
+          {
+            "title": "MyChesCo: Innovative Aerosystems acquires Honeywell avionics assets",
+            "url": "https://www.mychesco.com/a/news/business/innovative-aerosystems-acquires-honeywell-avionics-assets/"
+          }
+        ],
+        "chapters": [
+          {
+            "day": 1,
+            "date": "2027-01-02",
+            "title": "Why Claude picked it",
+            "body": "Sales grew 25% to $105.4M in the year to September 2026, the order book hit a record $100.9M, and management is aiming for about $250M of sales in the medium term. It earns about $20 a year on every $100 invested and costs about $417M. But it misses our owner test: managers and directors own only about 5% (the late founder's estate holds more), it borrowed about $58M for acquisitions, and after a big rise the shares cost about 45 times last year's spare cash.",
+            "findings": [],
+            "scoreChange": 0
+          }
+        ],
+        "status": "new"
+      }
+    }
+  ],
+  "deepDives": []
+}
