@@ -1,16 +1,31 @@
 /// <reference lib="webworker" />
 /**
- * Service worker: offline app shell, last report cached for offline reading,
- * and the 9:00 push notification.
+ * Service worker: keeps the whole app on the phone so it opens fast and without a connection,
+ * and shows the 9:00 push notification.
  */
 declare const self: ServiceWorkerGlobalScope;
 export {};
 
-const SHELL = 'hb-shell-v1';
+/**
+ * One release of the app, filled in by the build (vite.config.ts): a new release is a new sw.js, which downloads
+ * everything first and only then replaces the old copy. Without a build (local preview) the list stays empty.
+ */
+const VERSION = '__HB_VERSION__';
+const FILES = '__HB_PRECACHE__'.split(',').filter((f) => f.startsWith('/'));
+const SHELL = `hb-shell-${VERSION}`;
 const DATA = 'hb-data-v1';
 
+/** How long to wait for the network when the phone already has a copy that works. */
+const PATIENCE = 2500;
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(['/', '/manifest.webmanifest', '/icon.svg'])));
+  event.waitUntil(
+    caches.open(SHELL).then(async (c) => {
+      // The page itself must be this release's, never the browser's older copy.
+      await c.add(new Request('/', { cache: 'reload' }));
+      await c.addAll(['/manifest.webmanifest', '/icon.svg', '/fonts/inter-latin-v5.woff2', ...FILES]);
+    }),
+  );
   self.skipWaiting();
 });
 
@@ -22,39 +37,48 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/** The network's answer, or our copy when there's no connection — or a connection so weak it would keep you waiting. */
+async function networkOrCopy(network: Promise<Response>, copy: () => Promise<Response | undefined>): Promise<Response> {
+  const slow = new Promise<'slow'>((r) => setTimeout(() => r('slow'), PATIENCE));
+  const first = await Promise.race([network.catch(() => null), slow]);
+  if (first instanceof Response && first.status < 500) return first;
+  return (await copy()) ?? network;
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Google sign-in's own pages: never ours to answer.
+  if (url.pathname.startsWith('/__/')) return;
 
-  // API: network first, fall back to the last copy so reports read offline.
+  // API: network first, else the last copy, so the app starts without a connection.
   if (url.pathname.startsWith('/api/')) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            void caches.open(DATA).then((c) => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(async () => (await caches.match(req)) ?? Response.error()),
-    );
+    const network = fetch(req);
+    // Kept even when it arrives after we stopped waiting for it: the next start has the newer answer.
+    event.waitUntil(network.then(async (res) => {
+      if (!res.ok) return;
+      const copy = res.clone();
+      await (await caches.open(DATA)).put(req, copy);
+    }).catch(() => undefined));
+    event.respondWith(networkOrCopy(network, () => caches.match(req)));
     return;
   }
 
-  // Hashed assets: cache first. Navigations: network, then cached shell.
-  if (url.pathname.startsWith('/assets/')) {
+  // Files whose name changes with their content: our copy first. Only a real file is kept, never an error page.
+  if (/^\/(assets|fonts)\//.test(url.pathname)) {
     event.respondWith(
       caches.match(req).then((hit) => hit ?? fetch(req).then((res) => {
-        const copy = res.clone();
-        void caches.open(SHELL).then((c) => c.put(req, copy));
+        if (res.ok && !res.headers.get('content-type')?.includes('text/html')) {
+          const copy = res.clone();
+          void caches.open(SHELL).then((c) => c.put(req, copy));
+        }
         return res;
       })),
     );
   } else if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).catch(async () => (await caches.match('/')) ?? Response.error()));
+    event.respondWith(networkOrCopy(fetch(req), () => caches.match('/')));
   }
 });
 

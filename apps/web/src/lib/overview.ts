@@ -1,5 +1,6 @@
 import type { Report } from '@hb/shared';
 import { formatValue } from './format.ts';
+import { localMoney, localValue } from './localMoney.ts';
 import { GLOSSARY } from './glossary.ts';
 
 /**
@@ -8,6 +9,7 @@ import { GLOSSARY } from './glossary.ts';
  */
 export function buildOverview(r: Report): string {
   const lines: string[] = [];
+  const local = localMoney(r);
   const push = (...l: string[]) => lines.push(...l);
 
   push(
@@ -24,11 +26,13 @@ export function buildOverview(r: Report): string {
     ...r.checklist.map((c) => `- ${c.status === 'pass' ? '✅' : c.status === 'fail' ? '❌' : '❔'} **${c.label}** — ${c.note}`),
     '',
     '## Key numbers',
+    ...(local ? [`_${r.ticker} reports in ${local.name}. Headline numbers and histories are in US dollars${local.rate ? `, converted at $${local.rate} per ${local.symbol}` : ''}._`, ''] : []),
   );
   for (const s of r.sections) {
     push(`### ${s.title} — ${s.verdict}`);
     for (const m of s.metrics) {
-      push(`- **${m.label}** (${GLOSSARY[m.key].term}): ${formatValue(m.value, m.unit)} — ${m.explain}`);
+      const own = localValue(m, local);
+      push(`- **${m.label}** (${GLOSSARY[m.key].term}): ${formatValue(m.value, m.unit)}${own ? ` (≈ ${own})` : ''} — ${m.explain}`);
       if (m.series?.length) {
         const unit = m.key === 'shareCount' ? 'usd' : m.unit;
         const fmt = (v: number) => (m.key === 'shareCount' ? `${v.toFixed(1)}M sh` : formatValue(v, unit));

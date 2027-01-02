@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Chapter } from '@hb/shared';
-import { anglesCovered, changeWords, journeySummary, readyToDecide, scoreJourney, shortDate } from './deepDives.ts';
+import { changeWords, journeySummary, readyToDecide, scoreJourney, shortDate } from './deepDives.ts';
 
 const ch = (day: number, title: string, scoreChange = 0): Chapter =>
   ({ day, date: `2026-11-${String(day).padStart(2, '0')}`, title, body: '', findings: [], scoreChange });
@@ -24,14 +24,6 @@ describe('deep dives', () => {
     expect(changeWords(0.5)).toEqual({ text: '+0.5 · case stronger', tone: 'good' });
     expect(changeWords(-0.2).text).toBe('−0.2 · case a little weaker');
     expect(changeWords(1.5).text).toBe('+1.5 · case a lot stronger');
-  });
-
-  it('finds which angles were covered from titles, ignoring the original pick', () => {
-    const { covered, open } = anglesCovered(dived.chapters);
-    expect(covered.map((a) => a.key)).toEqual(['management', 'bear']);
-    expect(open).toHaveLength(4);
-    expect(anglesCovered([ch(1, 'Why Claude picked it — management is great')]).covered).toHaveLength(0);
-    expect(anglesCovered([ch(1, 'x'), ch(2, 'Valuation: what would 100× need?')]).covered.map((a) => a.key)).toEqual(['valuation']);
   });
 
   it('nudges to decide after two dives on an undecided stock only', () => {

@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
-import { serveStatic } from '@hono/node-server/serve-static';
 import { config } from '../config.ts';
 import { firebase, paths } from '../firebase.ts';
 import { pushEnabled, sendPush } from '../push/pushService.ts';
 import { researchQueue } from '../research/audience.ts';
+import { staticFiles } from './staticFiles.ts';
 
 export function createApp() {
   const app = new Hono();
@@ -20,12 +20,13 @@ export function createApp() {
 
   /**
    * Public, read by the daily Claude research run: one job per group of users with the same
-   * filters (settings + tickers to skip), and the reports users asked to keep researching.
+   * filters (settings + tickers to skip), the reports users asked to keep researching, and the tips
+   * ("Heard about a stock?") people asked Claude to look into.
    * Contains no user ids, names or emails.
    */
   app.get('/api/public/queue', async (c) => {
     const fb = firebase();
-    if (!fb) return c.json({ groups: [], deepDives: [], note: 'Firebase not configured yet' });
+    if (!fb) return c.json({ groups: [], deepDives: [], tips: [], note: 'Firebase not configured yet' });
     return c.json(await researchQueue(fb.db));
   });
 
@@ -69,7 +70,6 @@ export function createApp() {
     return new Response(upstream.body, { status: upstream.status, headers: { 'content-type': upstream.headers.get('content-type') ?? 'application/json' } });
   });
 
-  app.use('/*', serveStatic({ root: config.webDist }));
-  app.get('*', serveStatic({ root: config.webDist, path: 'index.html' }));
+  app.route('/', staticFiles(config.webDist));
   return app;
 }

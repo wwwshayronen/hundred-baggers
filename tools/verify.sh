@@ -17,7 +17,7 @@ step "Research tools"
 node tools/research-context.ts >/dev/null && echo "✓ research-context runs"
 
 MODE=offline
-if timeout 120 npm install --no-audit --no-fund --loglevel=error >/dev/null 2>&1; then MODE=npm; fi
+if timeout 120 npm install --no-package-lock --no-audit --no-fund --loglevel=error >/dev/null 2>&1; then MODE=npm; fi
 echo "dependency mode: $MODE"
 
 if [ "$MODE" = npm ]; then
@@ -27,7 +27,10 @@ if [ "$MODE" = npm ]; then
   npm test
   step "Production build"
   npm run build
-  rm -rf "$PREVIEW" && cp -r apps/web/dist "$PREVIEW"
+  # The smoke test walks demo mode, which the production build doesn't start in: give it its own build.
+  step "Demo build for the smoke test"
+  rm -rf "$PREVIEW"
+  VITE_DEMO=true NODE_ENV=development npm exec -w @hb/web -- vite build --mode development --outDir "$PREVIEW" --emptyOutDir --logLevel error
 else
   step "Offline setup (global React, Firebase stand-ins)"
   mkdir -p node_modules/@hb
@@ -38,10 +41,10 @@ else
 
   step "Bundle web app (Bun)"
   rm -rf "$PREVIEW" && mkdir -p "$PREVIEW"
-  bun build apps/web/src/main.tsx --outdir "$PREVIEW" --target browser \
+  bun build apps/web/src/main.tsx --outdir "$PREVIEW" --target browser --external '/fonts/*' \
     --define 'import.meta.env.PROD=false' --define 'import.meta.env.VITE_DEMO="true"' >/dev/null
   bun build apps/web/src/sw.ts --outdir "$PREVIEW" --target browser >/dev/null
-  cp apps/web/public/* "$PREVIEW/"
+  cp -r apps/web/public/* "$PREVIEW/"
   cat > "$PREVIEW/index.html" <<'HTML'
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="/main.css"><title>preview</title></head><body><div id="root"></div><script type="module" src="/main.js"></script></body></html>
 HTML
@@ -62,5 +65,10 @@ step "Smoke test + screenshots"
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT
 sleep 1
+if [ "$MODE" = npm ]; then
+  step "Opening the built app: speed, offline, new releases"
+  node tools/opening.ts apps/web/dist "$OUT"
+fi
+step "Every screen in demo mode"
 node tools/smoke.mjs "http://localhost:$PORT" "$OUT"
 echo -e "\n✓ verify passed ($MODE)"

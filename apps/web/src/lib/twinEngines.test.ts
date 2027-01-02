@@ -1,5 +1,7 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import type { Report } from '@hb/shared';
 import { describe, expect, it } from 'vitest';
-import { defaultInputs, engineVerdict, growthNeeded, progressTo100, runEngines, times, yearsToTarget } from './twinEngines.ts';
+import { countsOtherYears, defaultInputs, engineField, engineSum, engineVerdict, growthNeeded, progressTo100, runEngines, times, yearsToTarget } from './twinEngines.ts';
 
 const nwnd = { twinEngines: { earningsGrowthPct: 30, multipleNow: 26.7, multipleFair: 35, explain: '' } };
 
@@ -55,5 +57,67 @@ describe('two engines', () => {
     expect(progressTo100(1)).toBe(0);
     expect(progressTo100(10)).toBeCloseTo(0.5, 6);
     expect(progressTo100(500)).toBe(1);
+  });
+});
+
+describe('what the estimate adds up to', () => {
+  const engines = (earningsGrowthPct: number | null, multipleNow: number | null, multipleFair: number | null) => ({ twinEngines: { earningsGrowthPct, multipleNow, multipleFair, explain: '' } });
+
+  it('says how far it gets and what 100× would take', () => {
+    const s = engineSum(engines(15, 19, 20))!;
+    expect(s.outcome).toBe('reaches about 9× today’s price, not 100×');
+    expect(s.need).toBe('Getting there would take profits growing 36% a year, not 15%.');
+    expect(s.caution).toBeNull();
+  });
+
+  it('is the total the dials open on', () => {
+    expect(engineSum(nwnd)!.total).toBe(runEngines(defaultInputs(nwnd)).total);
+    expect(engineSum(nwnd)!.short).toBe('about 67× today’s price in 15 years, not 100×');
+    expect(engineSum(engines(0, 40, 20))!.short).toBe('below today’s price in 15 years');
+    expect(engineSum(nwnd)!.caution).toBe('Even 30% a year for that long is rare.');
+  });
+
+  it('never makes up an estimate the research does not have', () => {
+    expect(engineSum(engines(null, 20, 25))).toBeNull();
+    expect(engineSum(engines(12, null, null))!.caution).toMatch(/growing profits only/);
+  });
+
+  it('is honest at both ends', () => {
+    expect(engineSum(engines(0, 40, 20))!.outcome).toBe('ends up below today’s price');
+    const win = engineSum(engines(40, 15, 30))!;
+    expect(win.reaches).toBe(true);
+    expect(win.outcome).not.toContain('not 100×');
+    expect(win.need).toContain('after about 12 years');
+  });
+
+  it('keeps the asked-for growth above the estimate whenever it falls short', () => {
+    // 99× at 30%: rounding must never read "30% a year, not 30%".
+    const s = engineSum(engines(35, 20, 21.9))!;
+    expect(s.reaches).toBe(false);
+    const [need, est] = [...s.need.matchAll(/(\d+)%/g)].map((m) => Number(m[1]));
+    expect(need!).toBeGreaterThan(est!);
+  });
+
+  it('puts one company next to the rest', () => {
+    const few = [engines(10, 15, 20), engines(15, 19, 20), engines(25, 31, 20)];
+    expect(engineField(few)).toBeNull();
+    expect(engineField([...few, engines(10, 24, 20)])).toBe('None of the 4 companies Claude has researched adds up to 100×. The furthest gets to about 18×.');
+    expect(engineField([...few, engines(40, 15, 30)])).toMatch(/^1 of the 4 .* adds up to 100× on its own estimate/);
+  });
+
+  it('reads every real estimate, and notices when its text counts other years', () => {
+    const drops = new URL('../../../../research/', import.meta.url);
+    const all = readdirSync(drops).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
+      .flatMap((f) => (JSON.parse(readFileSync(new URL(f, drops), 'utf8')).picks as { pick: Pick<Report, 'twinEngines'> }[]).map(({ pick }) => pick));
+    expect(all.length).toBeGreaterThan(20);
+    for (const p of all) {
+      const s = engineSum(p);
+      if (p.twinEngines.earningsGrowthPct !== null) expect(s!.total).toBeGreaterThan(0);
+      if (s && !s.reaches) expect(s.need).toMatch(/^Getting there would take profits growing \d+% a year, not \d+%\.$/);
+    }
+    expect(countsOtherYears('about 9× in 15 years')).toBe(false);
+    expect(countsOtherYears('for 12 years it becomes 7×')).toBe(true);
+    expect(countsOtherYears('25% a year for two decades')).toBe(true);
+    expect(countsOtherYears('would need to grow faster')).toBe(false);
   });
 });

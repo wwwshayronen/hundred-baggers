@@ -1,22 +1,4 @@
-import type { Chapter, Report } from '@hb/shared';
-
-/** The angles a deep dive can take — same list as research/GUIDE.md step 4. */
-export const ANGLES = [
-  { key: 'management', label: 'Management & insiders', match: /manage|insider|ceo|founder|board|leader|boss|who runs|pay(?:ed|s)?\b|compensation/i },
-  { key: 'moat', label: 'Moat & competitors', match: /moat|compet|rival|copy|edge/i },
-  { key: 'bear', label: 'The bear case', match: /bear|risk|could fail|short.?seller|what could go wrong|devil/i },
-  { key: 'customers', label: 'Customers & unit economics', match: /customer|unit economics|churn|retention|clients|pricing power/i },
-  { key: 'valuation', label: 'Valuation for 10× and 100×', match: /valuation|scenario|10×|100×|10x|100x|what it.?s worth|fair price/i },
-  { key: 'news', label: 'Latest filings & news', match: /filing|news|results|quarter|earnings call|update|latest/i },
-] as const;
-export type AngleKey = (typeof ANGLES)[number]['key'];
-
-/** Which angles the deep dives so far have looked at (from their titles). Day 1 is the original pick, not a dive. */
-export function anglesCovered(chapters: Chapter[]): { covered: typeof ANGLES[number][]; open: typeof ANGLES[number][] } {
-  const titles = chapters.filter((c) => c.day > 1).map((c) => c.title);
-  const covered = ANGLES.filter((a) => titles.some((t) => a.match.test(t)));
-  return { covered, open: ANGLES.filter((a) => !covered.includes(a)) };
-}
+import type { Report } from '@hb/shared';
 
 export interface JourneyStep { day: number; date: string; title: string; change: number; scoreAfter: number }
 

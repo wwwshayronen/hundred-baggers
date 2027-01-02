@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Report } from '@hb/shared';
 import { href } from '../../app/router.ts';
 import {
-  GROWTH_RANGE, MULTIPLE_RANGE, YEARS_RANGE, defaultInputs, engineVerdict, progressTo100, runEngines, times, type EngineInputs,
+  countsOtherYears,  GROWTH_RANGE, MULTIPLE_RANGE, YEARS_RANGE, defaultInputs, engineVerdict, progressTo100, runEngines, times, type EngineInputs,
 } from '../../lib/twinEngines.ts';
 import { Icon } from '../../ui/Icon.tsx';
 
@@ -21,9 +21,9 @@ export function TwoEngines({ report }: { report: Report }) {
   const fill = progressTo100(total);
 
   return (
-    <section className="card rise stack engines" style={{ gap: 16 }} aria-labelledby="engines-title">
+    <section className="card rise stack engines" data-spot="engines" style={{ gap: 16 }} aria-labelledby="engines-title">
       <div>
-        <h3 className="title-m" id="engines-title">How it could get to 100×</h3>
+        <h3 className="title-m" id="engines-title" tabIndex={-1} data-spot-focus>How it could get to 100×</h3>
         <p className="muted" style={{ fontSize: 13, marginTop: 4 }}>
           Two engines multiply each other: the business grows its profits, and investors pay more for each dollar it earns.
           Move the dials to see what 100× would take.
@@ -84,6 +84,11 @@ export function TwoEngines({ report }: { report: Report }) {
       <details className="engine-take">
         <summary><span className="learn-chevron" aria-hidden="true"><Icon name="chevron" size={16} /></span>What the research estimated{t.earningsGrowthPct !== null ? ` (${t.earningsGrowthPct}% a year${t.multipleNow && t.multipleFair ? `, ${fmtX(t.multipleNow)} → ${fmtX(t.multipleFair)}` : ''})` : ''}</summary>
         <p className="body" style={{ marginTop: 8 }}>{t.explain}</p>
+        {countsOtherYears(t.explain) && (
+          <p className="faint" style={{ fontSize: 12, marginTop: 6 }}>
+            This text counts a different number of years than the dials, which start at {start.years}, so its totals differ. Move “For how long” to match it.
+          </p>
+        )}
       </details>
 
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>

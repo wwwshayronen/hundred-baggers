@@ -10,6 +10,8 @@ investors: everything is plain language, with professional numbers underneath an
   `src/firebase` (runtime config from the server, Google sign-in). Styles: `src/styles/{tokens,base,components}.css`.
 - `apps/server` — Hono on Railway: serves the PWA, `/api/public/config`, `/api/public/queue`, ingests `research/*.json`
   into Firestore on boot, fans out each user's daily feed, sends the 9:00 web push.
+- Opening the app: every screen except Today is its own file (`src/app/lazyScreen.tsx`), so import screens only through `App.tsx`. The build compresses files and
+  gives the service worker its file list (`vite.config.ts`, `src/sw.ts`); `apps/server/src/http/staticFiles.ts` sends them. `tools/opening.ts` checks all of it.
 - `research/` — daily drops written by the scheduled research run (see `research/GUIDE.md`). **Never edit existing drops.**
 - `firestore.rules` — reports read-only; users own `users/{uid}/**`. If you change data shapes, update the rules and say so
   in the PR (Shay publishes them by hand).

@@ -24,5 +24,7 @@ export const paths = {
   daily: (date: string) => `daily/${date}`,
   ingestMeta: 'meta/ingest',
   deepDiveRequests: 'deepDiveRequests',
+  tipAnswers: 'tipAnswers', // tipAnswers/{key} — server only (no client rule); requests live at users/{uid}/tips/{key}
+  tips: 'tips', // collection-group id of users/{uid}/tips
   pushSubs: 'pushSubs', // users/{uid}/pushSubs/{id}
 };

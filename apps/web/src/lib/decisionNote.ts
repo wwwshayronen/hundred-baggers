@@ -72,9 +72,3 @@ export function changeOptions(status: ReportStatus): ('add' | 'watchlist' | 'pas
   if (status === 'passed') return ['add', 'watchlist'];
   return [];
 }
-
-/** The plain-words effect of each soft call, shown before you confirm. */
-export const CALL_EFFECT: Record<SoftCall, string> = {
-  watchlist: 'It stays in History under Watchlist. Tomorrow Claude brings you a new pick.',
-  pass: 'Claude finds a new one tomorrow. Passing is a good call when you don’t understand or believe it.',
-};
