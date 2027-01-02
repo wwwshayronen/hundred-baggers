@@ -19,7 +19,7 @@ export function TalkItOverButton({ report }: { report: Report }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button className="btn small" style={{ minHeight: 44 }} onClick={() => setOpen(true)} aria-haspopup="dialog">
+      <button className="btn small" onClick={() => setOpen(true)} aria-haspopup="dialog">
         <Icon name="share" size={16} /> Talk it over
       </button>
       {open && <TalkItOverSheet report={report} onClose={() => setOpen(false)} />}

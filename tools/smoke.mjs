@@ -963,7 +963,7 @@ await page.waitForTimeout(1000);
   await notNow.waitFor();
   if (!(await notNow.evaluate((el) => el === document.activeElement))) errors.push('for you: focus not on Not now after ⋯');
   if ((await more.getAttribute('aria-expanded')) !== 'true') errors.push('for you: ⋯ does not say it is expanded');
-  await also.getByText(/^Hidden for 3 days · the course is always in Setup → Learn$/).waitFor();
+  await also.getByText(/^Hidden for 3 days · the course is always in Learn, at the top$/).waitFor();
   await why.evaluate((el) => el.scrollIntoView({ block: 'start' }));
   await page.evaluate(() => window.scrollBy(0, -70));
   await page.waitForTimeout(400);
@@ -1219,9 +1219,62 @@ await page.getByRole('heading', { name: 'Investing words' }).evaluate((el) => el
 await page.evaluate(() => window.scrollBy(0, -56));
 await page.waitForTimeout(400);
 await page.screenshot({ path: `${out}/learn.png` });
-await page.getByLabel('Search investing words').fill('debt');
-await page.getByRole('button', { name: /^Cash minus debt/ }).waitFor();
-if (await page.getByRole('button', { name: /^Compounding/ }).count()) errors.push('learn search did not filter');
+// Look a word up from Today: the corner button says Learn, the box comes first, and the answer needs no second tap
+{
+  await page.goto(`${url}/#/today`);
+  const corner = page.locator('.screen-head').getByRole('link', { name: 'Learn', exact: true });
+  await corner.waitFor({ timeout: 5000 }).catch(() => errors.push('learn: no Learn button in Today’s corner'));
+  const unnamed = await page.locator('.screen-head').locator('a, button').evaluateAll((els) => els.filter((e) => !e.textContent.trim()).length);
+  if (unnamed) errors.push('learn: Today’s header has a button without a word on it');
+  if (((await corner.boundingBox())?.height ?? 0) < 43.99) errors.push('learn: Today’s Learn button under 44px');
+  await corner.click();
+  const box = page.getByLabel('What does a word mean?');
+  await box.waitFor();
+  const at = await box.evaluate((el) => Math.round(el.getBoundingClientRect().bottom + scrollY));
+  console.log(`  learn: the look-up box ends at ${at}px`);
+  if (at > 300) errors.push(`learn: the look-up box ends at ${at}px, not on the first screen`);
+  const best = page.locator('.learn-best');
+  for (const [q, title] of [['backlog', 'Backlog'], ['ebitda', 'EBITDA'], ['what is a dividend?', 'Dividend'], ['debt', 'Cash minus debt'], ['stock', 'Stock']]) {
+    await box.fill(q);
+    await best.getByRole('heading', { name: title, exact: true }).waitFor({ timeout: 2000 }).catch(() => errors.push(`learn: "${q}" does not lead with ${title}`));
+    if (!(await best.getByText('What it means').count())) errors.push(`learn: "${q}" needs another tap for its meaning`);
+  }
+  if (await page.getByRole('heading', { name: 'The 100-bagger course' }).count()) errors.push('learn: the course stays in the way of what you looked up');
+  await box.fill('margin');
+  await page.getByRole('button', { name: /^Gross margin/ }).click();
+  await page.getByRole('button', { name: /^Gross margin/, expanded: true }).waitFor();
+  await box.fill('backlog');
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/learn-lookup.png` });
+  await box.fill('zzzz');
+  await page.getByRole('heading', { name: /zzzz.* isn’t explained here yet/ }).waitFor();
+  await box.fill('');
+  await page.getByRole('heading', { name: 'The 100-bagger course' }).waitFor();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/learn-top.png` });
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await corner.waitFor({ timeout: 3000 }).catch(() => errors.push('learn: Back does not return to Today'));
+  // The report's two header buttons say what they do and fit the narrowest phone on one line each
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`${url}/#/report/demo-nwnd`);
+  for (const name of ['Talk it over', 'Copy for AI']) {
+    const b = await page.getByRole('button', { name, exact: true }).boundingBox({ timeout: 5000 }).catch(() => null);
+    if (!b || b.height < 43.99 || b.height > 46 || b.x + b.width > 301) errors.push(`report: "${name}" does not fit at 320px (${JSON.stringify(b)})`);
+  }
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/report-header-320.png` });
+  // 200% zoom: the words on the buttons never make a page wider than the screen
+  await page.setViewportSize({ width: 195, height: 422 });
+  for (const hash of ['#/report/demo-nwnd', '#/today', '#/learn']) {
+    await page.goto(`${url}/${hash}`);
+    await page.waitForTimeout(500);
+    const wide = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('header a, header button, .learn-search')].map((e) => Math.round(e.getBoundingClientRect().right))));
+    if (wide > 196) errors.push(`learn: ${hash} reaches ${wide}px at 200% zoom (195px)`);
+  }
+  await page.setViewportSize(size);
+}
 await page.goto(`${url}/#/report/demo-nwnd`);
 await page.waitForTimeout(800);
 await page.getByRole('tab', { name: 'Numbers' }).click();
@@ -4214,6 +4267,7 @@ const unrestLookBack = (page) => page.evaluate(() => localStorage.removeItem('hb
   await dp.screenshot({ path: `${out}/my10-new.png` });
   await dp.evaluate(() => { location.hash = '#/today'; });
   await dp.waitForTimeout(600);
+  if (!(await dp.locator('.screen-head').getByRole('link', { name: 'Learn', exact: true }).count())) errors.push('day (new account): no way to Learn while you wait');
   await says('new', [/Welcome/, /Your first research arrives (tomorrow )?at \d/], [/Today’s pick|No new research/]);
   await dp.screenshot({ path: `${out}/day-new.png` });
 

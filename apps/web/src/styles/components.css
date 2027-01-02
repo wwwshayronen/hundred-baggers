@@ -488,6 +488,20 @@ body:has(.save-bar) .screen { padding-bottom: calc(var(--tabbar-h) + var(--safe-
 .health-visit-meta { margin-top: 8px; font-size: 13px; text-align: center; }
 
 /* Investing words (Learn) */
+.btn.small.today-learn { flex: none; min-height: 44px; padding: 0 10px; gap: 6px; }
+.screen-head:has(.today-learn) { gap: 8px; }
+/* "Today’s deep dive" stays on one line beside the button, also on a 360px phone. */
+.screen-head:has(.today-learn) .title-xl { font-size: clamp(24px, 7.5vw, 30px); }
+/* 200% zoom: the button goes under the heading instead of widening the page. */
+@media (max-width: 260px) { .screen-head:has(.today-learn) { flex-wrap: wrap; } }
+.report-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; min-width: 0; }
+.report-acts .btn { min-height: 44px; white-space: nowrap; }
+@media (max-width: 340px) { .report-acts .btn > svg { display: none; } }
+.learn-search { position: relative; display: block; }
+.learn-search > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; }
+.learn-search .input { width: 100%; padding-left: 42px; }
+.learn-best { overflow-wrap: anywhere; }
+.learn-best .learn-body { padding: 12px 0 0; }
 .learn-term { border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--safe-t) + 72px); }
 .learn-term:last-child { border-bottom: 0; }
 .learn-head {

@@ -79,7 +79,7 @@ export function useTodayFocus(report: Report | undefined, owned: number, listedA
       ready.push({
         kind: 'lesson', icon: 'book', to: { name: 'lesson', id: course.next.id },
         title: course.next.title, sub: `Lesson ${n} of ${course.total} · ${course.next.minutes} min`,
-        later: { label: 'Not now', note: `Hidden for ${SNOOZE_DAYS} days · the course is always in Setup → Learn`, run: () => snoozeNudge() },
+        later: { label: 'Not now', note: `Hidden for ${SNOOZE_DAYS} days · the course is always in Learn, at the top`, run: () => snoozeNudge() },
       });
     }
 

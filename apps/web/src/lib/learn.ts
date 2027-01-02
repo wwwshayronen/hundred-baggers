@@ -1,5 +1,6 @@
 import type { MetricKey } from '@hb/shared';
 import { GLOSSARY } from './glossary.ts';
+import { findWords, PLAIN_WORDS, type PlainWord } from './plainWords.ts';
 
 /** One word in the "Investing words" guide. */
 export interface LearnTerm {
@@ -34,6 +35,13 @@ export const LEARN_SECTIONS: LearnSection[] = [
     title: 'The big idea',
     intro: 'Why this app looks for small companies and asks you to hold them for a long time.',
     terms: [
+      {
+        id: 'stock',
+        title: 'Stock',
+        pro: 'Share, equity',
+        what: 'A small slice of a company. Own one and you own that part of the business; its price moves as people change their minds about what the company is worth.',
+        why: 'Over many years a stock tends to follow how the business does. If the company grows a lot, your slice can too; if it fails, your slice can go to zero.',
+      },
       {
         id: 'hundred-bagger',
         title: '100-bagger',
@@ -224,23 +232,67 @@ export function findTerm(id: string | undefined): LearnTerm | undefined {
   return id ? ALL_TERMS.find((t) => t.id === id) : undefined;
 }
 
-const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '');
+/** A word you can look up: a longer entry of the guide, or a shorter one for a money word the research uses. */
+export type LookUpWord = Omit<LearnTerm, 'why'> & { why?: string };
+
+/** The longer entry that explains the very same thing ("Dilution" in the research is "Share dilution" here), if any. */
+const guideEntry = (w: PlainWord): string | undefined => (w.learn && (w.learn === w.metric || w.learn === w.id) ? w.learn : undefined);
+
+/** The money words Claude's research uses that the guide above doesn't already cover, by name. */
+export const RESEARCH_WORDS: LookUpWord[] = PLAIN_WORDS.filter((w) => !guideEntry(w))
+  .map((w) => ({ id: w.id, title: w.label, what: w.meaning, why: w.why }))
+  .sort((a, b) => a.title.localeCompare(b.title, 'en'));
+
+const ALL_WORDS: LookUpWord[] = [...ALL_TERMS, ...RESEARCH_WORDS];
+export const WORD_COUNT = ALL_WORDS.length;
+
+/** What #/learn/<id> opens: a guide entry or a money word. */
+export const findLearnWord = (id: string | undefined): LookUpWord | undefined => (id ? ALL_WORDS.find((w) => w.id === id) : undefined);
+
+/** Lowercase, no accents or quotes, one space between words. "/", "-" and "&" stay: "P/E", "10-K". */
+const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f’']/g, '').replace(/[^a-z0-9/&-]+/g, ' ').trim();
+const loose = (s: string) => s.replace(/[/-]+/g, ' ').replace(/\s+/g, ' ').trim();
+const searchable = (parts: (string | undefined)[]) => { const t = norm(parts.filter(Boolean).join(' ')); return ` ${t} ${loose(t)}`; };
+
+const INDEX = ALL_WORDS.map((w) => {
+  const labels = PLAIN_WORDS.filter((p) => guideEntry(p) === w.id).map((p) => p.label);
+  return { w, title: norm(w.title), names: searchable([w.title, w.pro, ...(w.alsoKnownAs ?? []), ...labels]), text: searchable([w.what]) };
+});
+
+export interface LookUp {
+  /** Words called that (or whose name has it), best match first. */
+  named: LookUpWord[];
+  /** Other words whose explanation uses it. */
+  mentioned: LookUpWord[];
+}
 
 /**
- * Filter the guide by a search query. Names and other names match first;
- * the explanation text counts too, so "debt" finds "Cash minus debt".
- * Sections with no matching terms are dropped.
+ * Look a word up the way it's written in the research ("diluted", "10-K", "ebitda"), by the start of a name ("backl"),
+ * or in a question ("what is a dividend?"). Words only match from their start, so "sec" isn't found inside "second".
  */
-export function searchLearn(query: string, sections: LearnSection[] = LEARN_SECTIONS): LearnSection[] {
-  const words = norm(query).split(/\s+/).filter(Boolean);
-  if (!words.length) return sections;
-  return sections
-    .map((s) => ({
-      ...s,
-      terms: s.terms.filter((t) => {
-        const hay = norm([t.title, t.pro, ...(t.alsoKnownAs ?? []), t.what].filter(Boolean).join(' '));
-        return words.every((w) => hay.includes(w));
-      }),
-    }))
-    .filter((s) => s.terms.length > 0);
+export function lookUp(query: string): LookUp {
+  const q = norm(query);
+  if (!q) return { named: [], mentioned: [] };
+  // Acronyms only count in capitals in the research; typed on a phone, "aim" means AIM.
+  const exact = new Set([query, query.toUpperCase()].flatMap((t) => findWords(t)).map((h) => {
+    const p = PLAIN_WORDS.find((w) => w.id === h.id)!;
+    return guideEntry(p) ?? p.id;
+  }));
+  const search = (text: string): LookUp => {
+    const words = text.split(' ').filter(Boolean);
+    const has = (hay: string) => words.length > 0 && words.every((x) => hay.includes(` ${x}`));
+    const named = INDEX.filter((e) => exact.has(e.w.id) || has(e.names));
+    const rank = (e: (typeof INDEX)[number]) => (e.title === text ? 0 : exact.has(e.w.id) ? 1 : e.title.startsWith(text) ? 2 : 3);
+    return {
+      named: named.sort((a, b) => rank(a) - rank(b)).map((e) => e.w),
+      mentioned: INDEX.filter((e) => !named.includes(e) && has(e.text)).map((e) => e.w),
+    };
+  };
+  // As typed, then without dashes, then without a plural s.
+  let found = search(q);
+  for (const again of [loose(q), q.replace(/s$/, '')]) {
+    if (found.named.length || found.mentioned.length) break;
+    found = search(again);
+  }
+  return found;
 }

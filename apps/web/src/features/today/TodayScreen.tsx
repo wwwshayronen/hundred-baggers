@@ -16,7 +16,6 @@ import { MoneyLine } from '../report/MoneyNote.tsx';
 import { EngineSumLine } from '../report/EngineSum.tsx';
 import { WhatTheyDo } from '../../ui/WhatTheyDo.tsx';
 import { DecisionBar } from '../decide/DecisionBar.tsx';
-import { CopyOverviewButton } from '../report/CopyOverviewButton.tsx';
 import { SecondOpinions, TalkFirst } from '../share/SecondOpinions.tsx';
 import { Listen } from '../listen/Listen.tsx';
 import { NotifyPrompt } from './NotifyPrompt.tsx';
@@ -127,6 +126,11 @@ function YourCall({ report, filled, title, answerAbove }: { report: Report; fill
   );
 }
 
+/** Today's corner: the course and what any money word means. Here every day, also before the first research arrives. */
+const LearnLink = () => (
+  <a className="btn small today-learn" href={href({ name: 'learn' })}><Icon name="book" size={16} /> Learn</a>
+);
+
 export function TodayScreen() {
   const { data, loading, error, reload } = useResource('today', api.today);
   const date = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -139,9 +143,12 @@ export function TodayScreen() {
   // Couldn't load is not "no research yet": say so, and don't offer anything built on missing data.
   if (!data || !day) return (
     <main className="screen">
-      <header>
-        <div className="eyebrow">{date}</div>
-        <h1 className="title-xl">Today</h1>
+      <header className="screen-head">
+        <div>
+          <div className="eyebrow">{date}</div>
+          <h1 className="title-xl">Today</h1>
+        </div>
+        <LearnLink />
       </header>
       <LoadError what="today’s research" error={error!} onRetry={reload} safe="Your picks and choices are safe" />
     </main>
@@ -163,7 +170,7 @@ export function TodayScreen() {
           <div className="eyebrow">{date}</div>
           <h1 className="title-xl">{day.heading}</h1>
         </div>
-        {report && <CopyOverviewButton report={report} />}
+        <LearnLink />
       </header>
       {day.note && <p className="day-note">{day.note}</p>}
 

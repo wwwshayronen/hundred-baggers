@@ -88,7 +88,7 @@ export function ReportScreen({ id, tab: initialTab, focus }: { id: string; tab?:
     <main className="screen">
       <header className="spread">
         <BackButton />
-        <div className="row" style={{ gap: 8 }}>
+        <div className="report-acts">
           <TalkItOverButton report={report} />
           <CopyOverviewButton report={report} />
         </div>

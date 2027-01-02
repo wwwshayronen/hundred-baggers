@@ -3,17 +3,16 @@ import { buildOverview } from '../../lib/overview.ts';
 import { Icon } from '../../ui/Icon.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 
-export function CopyOverviewButton({ report, label = false }: { report: Report; label?: boolean }) {
+/** The whole report as text, to paste into another AI and ask more. */
+export function CopyOverviewButton({ report }: { report: Report }) {
   const toast = useToast();
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(buildOverview(report));
-      toast('Overview copied — paste it into any AI agent');
+      toast('Research copied — paste it into any AI to ask more');
     } catch {
       toast('Copy failed — your browser blocked the clipboard');
     }
   };
-  return label
-    ? <button className="btn small" onClick={copy}><Icon name="copy" size={16} /> Copy overview</button>
-    : <button className="icon-btn" onClick={copy} aria-label="Copy overview for another AI agent"><Icon name="copy" size={18} /></button>;
+  return <button className="btn small" onClick={copy}><Icon name="copy" size={16} /> Copy for AI</button>;
 }

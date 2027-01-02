@@ -39,7 +39,7 @@ export interface FocusItem {
 export interface FocusLater {
   /** Button label — "Not now", or "Not yet" for a check-in. */
   label: string;
-  /** What happens, in one faint line: "Hidden for 3 days · the course is always in Setup → Learn". */
+  /** What happens, in one faint line: "Hidden for 3 days · the course is always in Learn, at the top". */
   note: string;
   run: () => void;
 }

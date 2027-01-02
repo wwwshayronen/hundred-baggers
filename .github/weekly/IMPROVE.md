@@ -237,8 +237,12 @@ Scores are my reading of the screens and code; there is no usage data behind the
   Emptying the amount box no longer leaves a 0 in front of what you type, and the monthly slider keeps its scale while you drag.
   *Better when:* a change and its result are on the same 664px screen (demo: all of it ends at 553px, tab bar at 592px; smoke checks that $500 more a month changes all four results, + 2 tests).
   *Not covered:* at 320px wide the last slider can touch the tab bar. *Your stocks* at the top uses a tenth of the starting amount, so that total still changes out of view; its footnote now says so.
-- [ ] **Today's corner button.** *Weak:* the only button in Today's header is an unlabelled copy icon that copies a long brief for another AI. *Should:* be something a beginner would use there, with the copy kept on the report.
-  *Better when:* every icon in the header is understood without trying it.
+- [x] **Today's corner button, and looking a word up.** *Weak:* the only button in Today's header was an unlabelled copy icon that copies a long brief for another AI. Learn had no way in from Today except cards that come and go: it sat in
+  Setup. Its word search came after the course, practice, notes and words cards, and knew 27 words: of the 48 money words the research underlines, 34 (backlog, dividend, guidance, EBITDA …) gave *No words match*.
+  *Now:* the corner says **Learn**, every day, also before the first research arrives. Learn opens with *What does a word mean?*; typing puts the meaning right under the box, no second tap. It knows all 48, plus *stock*, and understands
+  other spellings (*diluted*, *10-k*), half-typed words and questions (*what is a dividend?*). The report's copy button says *Copy for AI*. ← on Learn leads to Today when there's nothing to go back to.
+  *Better when:* no icon-only button in Today's header; the box ends on the first screen (demo: 229px of 664); every underlined word is found (a test walks all 48; smoke looks five up from Today, 320px and 200% zoom too).
+  *Not covered:* words nobody has written an entry for (*IPO*, *stock split*) still say so; the box doesn't search company names.
 - [ ] **Audit again** once these are done.
 
 ## Audit — 2026-12-25
@@ -375,5 +379,6 @@ Moving around the app, which no audit had looked at (Back, ✕, where you land a
 - 2027-01-01 — ninth audit; the phone's Back closes a sheet, then a step, then the page, and nothing you closed comes back — next: Compare, what now?
 - 2027-01-01 — Compare says where each company stands with you and ends on the step that fits, done right there — next: Simulate, your money next to what it changes.
 - 2027-01-01 — Simulate: the results and the amounts that change them fit one small screen, what each ending means in a few words — next: Today's corner button.
+- 2027-01-02 — Today's corner opens Learn, which starts with looking a word up and now knows every word the research underlines; the report's copy button says what it does — next: audit again.
 
 Note: GitHub limits the PR description to 65,536 characters. Older entries' milestone lists now live in PR-DETAILS.md; move more there when it fills up.

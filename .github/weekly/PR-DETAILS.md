@@ -282,3 +282,20 @@ Milestone detail and more screenshots: `.github/weekly/PR-DETAILS.md`.
 Finished. Milestone detail and more screenshots: `.github/weekly/PR-DETAILS.md`.
 
 **Polish (M4):** <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/practice/m4-results-you-said.png?raw=true" width="260"> <img src="https://github.com/wwwshayronen/hundred-baggers/blob/weekly/2026-12-04/.github/pr-screens/practice/m4-keyboard.png?raw=true" width="420">
+
+
+# Notes for reviewing, 22–24 Dec entries
+
+Moved here from the PR description on 2 Jan.
+
+## My 10: less empty space *(24 Dec)*
+**Worth a look when reviewing:** the slot numbers (7, 8, 9, 10) are no longer shown; stocks keep their slots underneath. No saved data or `firestore.rules` change. Checked in demo mode; the full typecheck couldn't run here (no package access). Nothing to do by hand. Next: Keep researching.
+
+## Numbers: the answer first *(24 Dec)*
+**Worth a look when reviewing:** charts now take one tap to open. The grades and reasons are the research's own; nothing new is scored. No saved data or `firestore.rules` change. Checked in demo mode; the full typecheck couldn't run here (no package access). Nothing to do by hand.
+
+## History: clear the undecided pile *(23 Dec)*
+**Worth a look when reviewing:** calls save the same way as before, with no new data and no `firestore.rules` change. The pass / watchlist sheet now keeps its button in view everywhere it's used. Checked in demo mode, not against the real database; the full typecheck couldn't run here (no package access). Nothing to do by hand.
+
+## An honest simulator *(23 Dec)*
+**Worth a look when reviewing:** results with monthly money are lower than before, even for scenarios people shaped themselves; their saved settings don't change. The full typecheck couldn't run here (no package access). Nothing to do by hand. Next: History.

@@ -43,7 +43,7 @@ export function NextLessonCard() {
         <button
           type="button"
           className="btn ghost"
-          onClick={() => { snoozeNudge(); toast(`Hidden for ${SNOOZE_DAYS} days · the course is always in Setup → Learn`); }}
+          onClick={() => { snoozeNudge(); toast(`Hidden for ${SNOOZE_DAYS} days · the course is always in Learn, at the top`); }}
         >
           Not now
         </button>
